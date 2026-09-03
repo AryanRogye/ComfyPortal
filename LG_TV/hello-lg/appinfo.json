@@ -1,0 +1,10 @@
+{
+  "id": "com.aryanrogye.app.huluportaltv",
+  "version": "1.0.0",
+  "vendor": "Aryan Rogye",
+  "type": "web",
+  "main": "index.html",
+  "title": "Hulu Portal TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png"
+}

@@ -1,0 +1,169 @@
+//
+//  WebViewModel.swift
+//  HuluPortal
+//
+//  Created by Aryan Rogye on 3/8/26.
+//
+
+import SwiftUI
+import WebKit
+import Combine
+
+/// Owns a WKWebView and publishes navigation state for the UI.
+@MainActor
+final class WebViewModel: ObservableObject, Identifiable {
+
+    // MARK: – Public State
+
+    let id = UUID()
+
+    @Published var canGoBack = false
+    @Published var canGoForward = false
+    @Published var isLoading = false
+    @Published var pageTitle: String = "Hulu"
+    @Published var estimatedProgress: Double = 0
+    @Published var showError = false
+    @Published var errorMessage: String = ""
+
+    // MARK: – Settings (read from UserDefaults)
+
+    @AppStorage("desktopMode") var desktopMode: Bool = true
+    @AppStorage("customUserAgent") var customUserAgent: String =
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
+    @AppStorage("autoRetryEnabled") var autoRetryEnabled: Bool = true
+    @AppStorage("retryDelay") var retryDelay: Int = 5
+
+    // MARK: – Internal
+
+    let webView: WKWebView
+    private var observations: Set<AnyCancellable> = []
+    private var kvoTokens: [NSKeyValueObservation] = []
+    private var retryCount = 0
+    private let maxRetries = 3
+
+    static let huluHome = URL(string: "https://www.hulu.com")!
+
+    // MARK: – Init
+
+    init() {
+        let config = WKWebViewConfiguration()
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
+        // Use default data store for cookie persistence
+        config.websiteDataStore = .default()
+
+        let wv = WKWebView(frame: .zero, configuration: config)
+        wv.allowsBackForwardNavigationGestures = true
+
+        // GPU rendering optimizations
+        wv.isOpaque = true
+        wv.layer.drawsAsynchronously = true
+        wv.layer.shouldRasterize = false          // let the GPU composite live
+        wv.scrollView.decelerationRate = .normal
+
+        self.webView = wv
+
+        applyUserAgent()
+        startObserving()
+    }
+
+    // MARK: – Public API
+
+    func loadHome() {
+        retryCount = 0
+        showError = false
+        webView.load(URLRequest(url: Self.huluHome))
+    }
+
+    /// Navigates to a URL string or performs a Google search.
+    func loadURL(_ input: String) {
+        retryCount = 0
+        showError = false
+
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+
+        // If it looks like a URL, navigate directly
+        if let url = URL(string: trimmed), url.scheme != nil, url.host != nil {
+            webView.load(URLRequest(url: url))
+        } else if trimmed.contains(".") && !trimmed.contains(" "),
+                  let url = URL(string: "https://\(trimmed)") {
+            webView.load(URLRequest(url: url))
+        } else {
+            // Search Google
+            let query = trimmed.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? trimmed
+            if let url = URL(string: "https://www.google.com/search?q=\(query)") {
+                webView.load(URLRequest(url: url))
+            }
+        }
+    }
+
+    func goBack() { webView.goBack() }
+    func goForward() { webView.goForward() }
+
+    func reload() {
+        retryCount = 0
+        showError = false
+        webView.reload()
+    }
+
+    func applyUserAgent() {
+        webView.customUserAgent = desktopMode ? customUserAgent : nil
+    }
+
+    // MARK: – Retry Logic
+
+    func handleLoadFailure(_ error: Error) {
+        guard autoRetryEnabled, retryCount < maxRetries else {
+            showError = true
+            errorMessage = error.localizedDescription
+            return
+        }
+        retryCount += 1
+        Task {
+            try? await Task.sleep(for: .seconds(retryDelay))
+            webView.reload()
+        }
+    }
+
+    // MARK: – KVO
+
+    private func startObserving() {
+        kvoTokens.append(
+            webView.observe(\.canGoBack, options: .new) { [weak self] _, change in
+                guard let self else { return }
+                let val = change.newValue ?? false
+                Task { @MainActor in self.canGoBack = val }
+            }
+        )
+        kvoTokens.append(
+            webView.observe(\.canGoForward, options: .new) { [weak self] _, change in
+                guard let self else { return }
+                let val = change.newValue ?? false
+                Task { @MainActor in self.canGoForward = val }
+            }
+        )
+        kvoTokens.append(
+            webView.observe(\.isLoading, options: .new) { [weak self] _, change in
+                guard let self else { return }
+                let val = change.newValue ?? false
+                Task { @MainActor in self.isLoading = val }
+            }
+        )
+        kvoTokens.append(
+            webView.observe(\.title, options: .new) { [weak self] _, change in
+                guard let self else { return }
+                let raw = change.newValue ?? nil
+                let title = (raw?.isEmpty == false) ? raw! : "Hulu"
+                Task { @MainActor in self.pageTitle = title }
+            }
+        )
+        kvoTokens.append(
+            webView.observe(\.estimatedProgress, options: .new) { [weak self] _, change in
+                guard let self else { return }
+                let val = change.newValue ?? 0
+                Task { @MainActor in self.estimatedProgress = val }
+            }
+        )
+    }
+}

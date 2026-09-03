@@ -1,0 +1,9 @@
+{
+  "id": "com.aryanrogye.app.huluportaltv.service",
+  "description": "Hulu Portal TV media probe service",
+  "services": [
+    {
+      "name": "com.aryanrogye.app.huluportaltv.service"
+    }
+  ]
+}

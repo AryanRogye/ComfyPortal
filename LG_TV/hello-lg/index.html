@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hulu Portal TV</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="webOSTVjs-1.2.13/webOSTV.js" charset="utf-8"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <div class="background-orb orb-left"></div>
+        <div class="background-orb orb-right"></div>
+
+        <header class="masthead panel">
+            <div>
+                <p class="eyebrow">Hulu Portal</p>
+                <h1>Your iOS shell, adapted for webOS TV.</h1>
+                <p class="lede">
+                    Tabs, home URL, and freeroam controls stay local. Hulu opens full-screen
+                    because webOS web apps cannot embed Hulu inside app chrome the way iOS can.
+                </p>
+            </div>
+            <div class="masthead-meta">
+                <span class="badge">webOS TV shell</span>
+                <span class="badge badge-muted" id="status-badge">Ready to launch</span>
+            </div>
+        </header>
+
+        <main class="stage">
+            <section class="panel hero-panel">
+                <div class="panel-label">Active tab</div>
+                <div class="title-row">
+                    <div>
+                        <h2 id="active-tab-title">Hulu</h2>
+                        <p class="tab-url" id="active-tab-url">https://www.hulu.com/</p>
+                    </div>
+                    <div class="mode-stack">
+                        <span class="mode-pill" id="mode-pill">Pinned to Hulu</span>
+                        <span class="mode-pill mode-pill-secondary" id="launch-pill">Launches full-screen</span>
+                    </div>
+                </div>
+
+                <div class="preview-card">
+                    <div class="preview-browser-bar">
+                        <span class="preview-dot"></span>
+                        <span class="preview-dot"></span>
+                        <span class="preview-dot"></span>
+                        <span class="preview-caption">TV-safe launch flow</span>
+                    </div>
+                    <div class="preview-body">
+                        <p id="preview-copy">
+                            Select a tab, adjust its URL if freeroam is on, then launch it in the app window.
+                        </p>
+                        <ul class="preview-list">
+                            <li>Back from the shell exits to Home.</li>
+                            <li>Back from Hulu walks backward through browser history.</li>
+                            <li>Your tab state persists locally on the TV.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="address-panel" id="address-panel">
+                    <label class="field-label" for="address-input">Freeroam address or search</label>
+                    <div class="input-row">
+                        <input
+                            id="address-input"
+                            class="focusable text-input"
+                            type="text"
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder="Search or enter URL">
+                        <button id="apply-url-button" class="focusable action-button action-secondary">Update tab</button>
+                    </div>
+                </div>
+
+                <div class="action-grid">
+                    <button id="launch-button" class="focusable action-button action-primary">Launch current</button>
+                    <button id="new-tab-button" class="focusable action-button action-secondary">New tab</button>
+                    <button id="duplicate-tab-button" class="focusable action-button action-secondary">Duplicate tab</button>
+                    <button id="close-tab-button" class="focusable action-button action-secondary">Close tab</button>
+                </div>
+
+                <div class="info-ribbon">
+                    <span class="ribbon-label">Current home</span>
+                    <span id="home-url-label">https://www.hulu.com/</span>
+                </div>
+            </section>
+
+            <aside class="side-column">
+                <section class="panel side-card">
+                    <div class="panel-label">Session</div>
+                    <div class="stat-row">
+                        <span>Tabs</span>
+                        <strong id="tab-count">1</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Mode</span>
+                        <strong id="mode-summary">Hulu only</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Startup</span>
+                        <strong id="startup-summary">Manual</strong>
+                    </div>
+                </section>
+
+                <section class="panel side-card">
+                    <div class="panel-label">Shortcuts</div>
+                    <div class="shortcut-stack">
+                        <button id="jump-home-button" class="focusable shortcut-button">Use Hulu home</button>
+                        <button id="set-home-button" class="focusable shortcut-button">Set current as home</button>
+                        <button id="toggle-freeroam-button" class="focusable shortcut-button">Enable freeroam</button>
+                        <button id="settings-button" class="focusable shortcut-button">Settings</button>
+                    </div>
+                </section>
+
+                <section class="panel side-card">
+                    <div class="panel-label">Debug Service</div>
+                    <div class="debug-actions">
+                        <button id="service-ping-button" class="focusable shortcut-button">Ping service</button>
+                        <button id="service-probe-button" class="focusable shortcut-button">Probe media</button>
+                        <button id="service-seek-button" class="focusable shortcut-button">Try +15s seek</button>
+                    </div>
+                    <pre class="debug-output" id="service-debug-output">Waiting for service check…</pre>
+                </section>
+
+                <section class="panel side-card">
+                    <div class="panel-label">Remote</div>
+                    <p class="side-copy">
+                        Arrow keys move focus. OK selects. Back closes settings or exits the shell.
+                    </p>
+                    <p class="side-copy side-copy-muted">
+                        This is the workable webOS equivalent of your SwiftUI wrapper, not a 1:1 embedded browser port.
+                    </p>
+                </section>
+            </aside>
+        </main>
+
+        <section class="panel dock">
+            <div class="dock-header">
+                <div>
+                    <p class="eyebrow eyebrow-small">Tabs</p>
+                    <h3>Launch presets</h3>
+                </div>
+                <p class="dock-copy">The selected tab is what opens when you press Launch.</p>
+            </div>
+            <div class="tab-strip" id="tab-strip"></div>
+        </section>
+    </div>
+
+    <div class="modal-backdrop hidden" id="settings-modal" aria-hidden="true">
+        <section class="modal-card panel" aria-labelledby="settings-title">
+            <div class="modal-header">
+                <div>
+                    <p class="eyebrow eyebrow-small">Settings</p>
+                    <h2 id="settings-title">Portal options</h2>
+                </div>
+                <button id="close-settings-button" class="focusable action-button action-secondary">Close</button>
+            </div>
+
+            <div class="settings-grid">
+                <label class="setting-row" for="freeroam-setting">
+                    <span>Freeroam mode</span>
+                    <input id="freeroam-setting" class="focusable checkbox-input" type="checkbox">
+                </label>
+
+                <label class="setting-row" for="autolaunch-setting">
+                    <span>Launch current tab on startup</span>
+                    <input id="autolaunch-setting" class="focusable checkbox-input" type="checkbox">
+                </label>
+
+                <label class="setting-block" for="home-url-input">
+                    <span>Home URL</span>
+                    <input
+                        id="home-url-input"
+                        class="focusable text-input"
+                        type="text"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="https://www.hulu.com/">
+                </label>
+            </div>
+
+            <div class="modal-actions">
+                <button id="save-settings-button" class="focusable action-button action-primary">Save settings</button>
+                <button id="reset-app-button" class="focusable action-button action-secondary">Reset portal</button>
+            </div>
+
+            <p class="modal-note">
+                Desktop user-agent spoofing and in-app Hulu embedding from the iOS build do not carry over to webOS web apps.
+            </p>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
