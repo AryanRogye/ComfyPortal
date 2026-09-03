@@ -10,6 +10,7 @@ import SwiftUI
 /// Main screen: full-bleed web view + tab bar + navigation toolbar.
 struct PortalView: View {
 
+    @State private var faviconService = FaviconService()
     @State private var tabManager = TabManager()
     @State private var showSidebar = false
 
@@ -35,7 +36,7 @@ struct PortalView: View {
                 }
             }
         } sidebar: {
-            SidebarView(tabManager: tabManager)
+            SidebarView(tabManager: tabManager, faviconService: faviconService)
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {

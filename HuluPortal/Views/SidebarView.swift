@@ -6,10 +6,13 @@
 //
 
 import SwiftUI
+import WebKit
 
 struct SidebarView: View {
 
     @Bindable var tabManager: TabManager
+    @Bindable var faviconService: FaviconService
+
     let sidebarWidth: CGFloat = 250
 
     var body: some View {
@@ -18,13 +21,16 @@ struct SidebarView: View {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack {
                         ForEach(Array(tabManager.tabs.enumerated()), id: \.element.id) { index, tab in
-                            TabButton(tab: tab, tabManager: tabManager, index: index)
-                                .id(tab.id)
+                            TabButton(
+                                tab: tab,
+                                tabManager: tabManager,
+                                faviconService: faviconService,
+                                index: index
+                            )
+                            .id(tab.id)
                         }
-
                     }
                 }
-
 
                 HStack {
                     Button {
@@ -73,6 +79,7 @@ private struct TabButton: View {
 
     @ObservedObject var tab: WebViewModel
     @Bindable var tabManager: TabManager
+    @Bindable var faviconService: FaviconService
     let index: Int
 
     var isActive: Bool {
@@ -81,11 +88,30 @@ private struct TabButton: View {
 
     var body: some View {
         HStack(spacing: 4) {
+            if let favicon = faviconService.favicon(
+                for: tab.currentURL,
+                declaredAt: tab.faviconURL
+            ) {
+                Image(uiImage: favicon)
+                    .resizable()
+                    .frame(width: 35, height: 35)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+            } else {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color.green.opacity(0.5))
+                    .frame(width: 35, height: 35)
+                    .overlay {
+                        Image(systemName: "questionmark")
+                            .font(.system(size: 14))
+                    }
+            }
+
             Text(tab.pageTitle)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: 22, weight: .medium, design: .rounded))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.5)
+                .padding(.leading, 4)
 
             Spacer()
 
@@ -105,14 +131,14 @@ private struct TabButton: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
+        .frame(height: 50)
+        .padding(.horizontal, 8)
         .background(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: 12)
                 .fill(isActive ? .white.opacity(0.14) : .clear)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: 12)
                 .strokeBorder(Color.green.opacity(0.5), lineWidth: 1)
         )
         .contentShape(Rectangle())

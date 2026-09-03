@@ -21,6 +21,8 @@ final class WebViewModel: ObservableObject, Identifiable {
     @Published var canGoForward = false
     @Published var isLoading = false
     @Published var pageTitle: String = "Hulu"
+    @Published private(set) var currentURL: URL?
+    @Published private(set) var faviconURL: URL?
     @Published var estimatedProgress: Double = 0
     @Published var showError = false
     @Published var errorMessage: String = ""
@@ -111,6 +113,46 @@ final class WebViewModel: ObservableObject, Identifiable {
         webView.customUserAgent = desktopMode ? customUserAgent : nil
     }
 
+    func refreshFaviconURL() {
+        let pageURL = webView.url
+        let script = """
+            (() => {
+                const links = Array.from(document.querySelectorAll(
+                    'link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"]'
+                ));
+
+                const candidates = links.map(link => {
+                    const sizes = (link.getAttribute('sizes') || '')
+                        .split(/\\s+/)
+                        .map(size => Number(size.split('x')[0]))
+                        .filter(Number.isFinite);
+                    return {
+                        href: link.href,
+                        size: sizes.length ? Math.max(...sizes) : 0
+                    };
+                });
+
+                candidates.sort((lhs, rhs) => rhs.size - lhs.size);
+                return candidates[0]?.href || null;
+            })();
+            """
+
+        webView.evaluateJavaScript(script) { [weak self] result, _ in
+            guard let self else { return }
+
+            Task { @MainActor in
+                guard self.webView.url == pageURL else { return }
+
+                if let value = result as? String,
+                   let discoveredURL = URL(string: value) {
+                    self.faviconURL = discoveredURL
+                } else {
+                    self.faviconURL = pageURL.flatMap(Self.defaultFaviconURL(for:))
+                }
+            }
+        }
+    }
+
     // MARK: – Retry Logic
 
     func handleLoadFailure(_ error: Error) {
@@ -159,11 +201,40 @@ final class WebViewModel: ObservableObject, Identifiable {
             }
         )
         kvoTokens.append(
+            webView.observe(\.url, options: [.initial, .new]) { [weak self] _, change in
+                guard let self else { return }
+                let url = change.newValue ?? nil
+                Task { @MainActor in
+                    if Self.originIdentifier(for: self.currentURL)
+                        != Self.originIdentifier(for: url) {
+                        self.faviconURL = nil
+                    }
+                    self.currentURL = url
+                }
+            }
+        )
+        kvoTokens.append(
             webView.observe(\.estimatedProgress, options: .new) { [weak self] _, change in
                 guard let self else { return }
                 let val = change.newValue ?? 0
                 Task { @MainActor in self.estimatedProgress = val }
             }
         )
+    }
+
+    private static func defaultFaviconURL(for pageURL: URL) -> URL? {
+        guard let scheme = pageURL.scheme, let host = pageURL.host else { return nil }
+
+        var components = URLComponents()
+        components.scheme = scheme
+        components.host = host
+        components.port = pageURL.port
+        components.path = "/favicon.ico"
+        return components.url
+    }
+
+    private static func originIdentifier(for url: URL?) -> String? {
+        guard let url, let scheme = url.scheme, let host = url.host else { return nil }
+        return "\(scheme.lowercased())://\(host.lowercased()):\(url.port ?? 0)"
     }
 }

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		9B69826C2F8F31DB00D437F7 /* HuluPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* HuluPortal.icon */; };
+		9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F85CD304A091A00F6148E /* FaviconFinder */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +42,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -84,6 +86,7 @@
 			);
 			name = HuluPortal;
 			packageProductDependencies = (
+				9B6F85CD304A091A00F6148E /* FaviconFinder */,
 			);
 			productName = HuluPortal;
 			productReference = 9BC8E5B32F5E2B58004C4DCD /* HuluPortal.app */;
@@ -113,6 +116,9 @@
 			);
 			mainGroup = 9BC8E5AA2F5E2B58004C4DCD;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9BC8E5B42F5E2B58004C4DCD /* Products */;
 			projectDirPath = "";
@@ -354,6 +360,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/will-lumley/FaviconFinder";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.1.5;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		9B6F85CD304A091A00F6148E /* FaviconFinder */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */;
+			productName = FaviconFinder;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 9BC8E5AB2F5E2B58004C4DCD /* Project object */;
 }

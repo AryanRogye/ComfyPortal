@@ -93,6 +93,7 @@ struct WebView: UIViewRepresentable {
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             Task { @MainActor in
                 viewModel.showError = false
+                viewModel.refreshFaviconURL()
             }
         }
     }
