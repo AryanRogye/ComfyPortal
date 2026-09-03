@@ -121,7 +121,7 @@ struct SettingsView: View {
     // MARK: – Helpers
 
     private func applyUAToAllTabs() {
-        for tab in tabManager.tabs {
+        for tab in tabManager.allTabs {
             tab.applyUserAgent()
             tab.reload()
         }
@@ -133,7 +133,7 @@ struct SettingsView: View {
         dataStore.fetchDataRecords(ofTypes: types) { records in
             dataStore.removeData(ofTypes: types, for: records) {
                 Task { @MainActor in
-                    for tab in tabManager.tabs {
+                    for tab in tabManager.allTabs {
                         tab.loadHome()
                     }
                 }

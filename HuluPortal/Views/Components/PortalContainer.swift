@@ -1,11 +1,11 @@
 //
-//  SidebarContainer.swift
+//  PortalContainer.swift
 //  HuluPortal
 //
 
 import SwiftUI
 
-struct SidebarContainer<Content: View, Sidebar: View>: View {
+struct PortalContainer<Content: View, Sidebar: View>: View {
 
     @Binding private var showSidebar: Bool
     @State private var sidebarDragTranslation: CGFloat = 0

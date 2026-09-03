@@ -1,0 +1,107 @@
+//
+//  TabManager.swift
+//  HuluPortal
+//
+//  Created by Aryan Rogye on 3/8/26.
+//
+
+import SwiftUI
+
+/// Manages a collection of tabs, each backed by its own `WebViewModel`.
+@MainActor
+@Observable
+final class TabManager {
+
+    private(set) var pinnedTabs: [WebViewModel] = []
+    private(set) var tabs: [WebViewModel] = []
+    private(set) var activeTabID: WebViewModel.ID?
+
+    private let tabRestoration = TabRestoration()
+
+    /// The currently visible tab's view model.
+    var activeTab: WebViewModel? {
+        guard let activeTabID else { return nil }
+        return allTabs.first { $0.id == activeTabID }
+    }
+
+    var allTabs: [WebViewModel] {
+        pinnedTabs + tabs
+    }
+
+    var canCloseTab: Bool {
+        pinnedTabs.count + tabs.count > 1
+    }
+
+    init() {
+        pinnedTabs = tabRestoration.restorePinnedTabs() ?? []
+        tabs = tabRestoration.restoreTabs() ?? []
+
+        if pinnedTabs.isEmpty && tabs.isEmpty {
+            addTab(switchTo: true)
+        } else {
+            activeTabID = tabRestoration.restoreActiveTabID(
+                pinnedTabs: pinnedTabs,
+                tabs: tabs
+            ) ?? allTabs.first?.id
+        }
+    }
+
+    func unpinTab(_ tab: WebViewModel) {
+        guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else { return }
+        tabs.append(pinnedTabs.remove(at: index))
+        saveTabs()
+    }
+
+    func pinTab(_ tab: WebViewModel) {
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+        pinnedTabs.append(tabs.remove(at: index))
+        saveTabs()
+    }
+
+    func saveTabs() {
+        tabRestoration.saveTabs(
+            pinnedTabs: pinnedTabs,
+            tabs: tabs,
+            activeTabID: activeTabID
+        )
+    }
+
+    // MARK: – Public API
+
+    /// Creates a new tab and optionally switches to it.
+    @discardableResult
+    func addTab(switchTo: Bool = true) -> WebViewModel {
+        let vm = WebViewModel()
+        tabs.append(vm)
+        if switchTo {
+            activeTabID = vm.id
+        }
+        vm.loadHome()
+        return vm
+    }
+
+    func close(tab: WebViewModel) {
+        guard canCloseTab else { return }
+
+        let tabsBeforeClosing = allTabs
+        guard let closedIndex = tabsBeforeClosing.firstIndex(where: { $0.id == tab.id }) else {
+            return
+        }
+
+        pinnedTabs.removeAll { $0.id == tab.id }
+        tabs.removeAll { $0.id == tab.id }
+
+        if activeTabID == tab.id {
+            let remainingTabs = allTabs
+            let nextIndex = min(closedIndex, remainingTabs.count - 1)
+            activeTabID = remainingTabs[nextIndex].id
+        }
+
+        saveTabs()
+    }
+
+    func switchTo(_ tab: WebViewModel) {
+        guard allTabs.contains(where: { $0.id == tab.id }) else { return }
+        activeTabID = tab.id
+    }
+}

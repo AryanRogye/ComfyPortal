@@ -15,12 +15,12 @@ final class WebViewModel: ObservableObject, Identifiable {
 
     // MARK: – Public State
 
-    let id = UUID()
+    let id: UUID
 
     @Published var canGoBack = false
     @Published var canGoForward = false
     @Published var isLoading = false
-    @Published var pageTitle: String = "Hulu"
+    @Published var pageTitle: String
     @Published private(set) var currentURL: URL?
     @Published private(set) var faviconURL: URL?
     @Published var estimatedProgress: Double = 0
@@ -47,7 +47,10 @@ final class WebViewModel: ObservableObject, Identifiable {
 
     // MARK: – Init
 
-    init() {
+    init(id: UUID = UUID(), pageTitle: String = "Hulu") {
+        self.id = id
+        self.pageTitle = pageTitle
+
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []

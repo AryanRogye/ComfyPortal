@@ -17,7 +17,7 @@ struct PortalView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        SidebarContainer(showSidebar: $showSidebar) {
+        PortalContainer(showSidebar: $showSidebar) {
             Rectangle()
                 .fill(.ultraThinMaterial)
                 .ignoresSafeArea()

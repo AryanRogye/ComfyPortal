@@ -1,0 +1,204 @@
+//
+//  SidebarView.swift
+//  HuluPortal
+//
+//  Created by Aryan Rogye on 9/3/26.
+//
+
+import SwiftUI
+import WebKit
+
+struct SidebarView: View {
+
+    @Bindable var tabManager: TabManager
+    @Bindable var faviconService: FaviconService
+
+    let sidebarWidth: CGFloat = 250
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            VStack {
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack(alignment: .leading, spacing: 8) {
+                        pinnedSection
+
+                        Divider()
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 4)
+
+                        regularTabs
+                    }
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
+                }
+
+                HStack {
+
+                    addTabButton(proxy: proxy)
+
+                    settingsButton
+                }
+                .padding(.horizontal)
+            }
+        }
+        .frame(width: sidebarWidth) // Only expand vertically now
+        .frame(maxHeight: .infinity)
+        .background(.ultraThinMaterial)
+    }
+
+    private var pinnedSection: some View {
+        TabSection(
+            sectionHeaderTitle: "Pinned",
+            sectionHeaderSystemImage: "pin.fill",
+            tabs: tabManager.pinnedTabs,
+            isPinned: true,
+            rowIDPrefix: "pinned-",
+            contextMenuLabel: "Unpin",
+            contextMenuSystemImage: "pin.slash",
+            tabManager: tabManager,
+            faviconService: faviconService
+        ) {
+            if tabManager.pinnedTabs.isEmpty {
+                Text("Pin a tab to keep it within easy reach.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 4)
+            }
+        } contextMenuAction: { tab in
+            tabManager.unpinTab(tab)
+        }
+    }
+
+    private var regularTabs: some View {
+        TabSection(
+            sectionHeaderTitle: "Tabs",
+            sectionHeaderSystemImage: "rectangle.stack",
+            tabs: tabManager.tabs,
+            isPinned: false,
+            rowIDPrefix: "regular-",
+            contextMenuLabel: "Pin",
+            contextMenuSystemImage: "pin",
+            tabManager: tabManager,
+            faviconService: faviconService
+        ) {
+
+        } contextMenuAction: { tab in
+            tabManager.pinTab(tab)
+        }
+    }
+
+    private func addTabButton(proxy: ScrollViewProxy) -> some View {
+        SidebarBottomButton {
+            tabManager.addTab()
+
+            if let last = tabManager.tabs.last {
+                withAnimation {
+                    proxy.scrollTo(last.id)
+                }
+            }
+        } label: {
+            Image(systemName: "plus")
+        }
+    }
+
+    private var settingsButton: some View {
+        NavigationLink {
+            SettingsView(tabManager: tabManager)
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.7))
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+                .background(
+                    .white.opacity(0.08),
+                    in: RoundedRectangle(cornerRadius: 8)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(
+                            Color.green.opacity(0.5),
+                            lineWidth: 1
+                        )
+                }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Tab Section
+private struct TabSection<HeaderContent: View>: View {
+
+    let sectionHeaderTitle: LocalizedStringKey
+    let sectionHeaderSystemImage: String
+    let tabs: [WebViewModel]
+    let isPinned: Bool
+    let rowIDPrefix: String
+    let contextMenuLabel: String
+    let contextMenuSystemImage: String
+    @Bindable var tabManager: TabManager
+    @Bindable var faviconService: FaviconService
+    @ViewBuilder var headerContent: HeaderContent
+    let contextMenuAction: (WebViewModel) -> Void
+
+    var sectionHeaderCount: Int {
+        tabs.count
+    }
+
+    var body: some View {
+        SidebarSectionHeader(
+            title: sectionHeaderTitle,
+            systemImage: sectionHeaderSystemImage,
+            count: sectionHeaderCount
+        )
+
+        headerContent
+
+        ForEach(tabs) { tab in
+            SidebarTabButton(
+                tab: tab,
+                tabManager: tabManager,
+                faviconService: faviconService,
+                isPinned: isPinned,
+                isActive: tabManager.activeTab?.id == tab.id
+            )
+            .id("\(rowIDPrefix)\(tab.id)")
+            .contextMenu {
+                Button(action: { contextMenuAction(tab) }) {
+                    Label(contextMenuLabel, systemImage: contextMenuSystemImage)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Sidebar Bottom Button
+private struct SidebarBottomButton<Label: View>: View {
+    let action: () -> Void
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        Button(action: action) {
+            label
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.7))
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+                .background(
+                    .white.opacity(0.08),
+                    in: RoundedRectangle(cornerRadius: 8)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(
+                            Color.green.opacity(0.5),
+                            lineWidth: 1
+                        )
+                }
+        }
+        .buttonStyle(.plain)
+    }
+}
