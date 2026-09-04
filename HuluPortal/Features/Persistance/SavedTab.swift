@@ -17,3 +17,8 @@ struct SavedPinnedTab: Codable, Identifiable, Hashable {
     let intialUrl: URL
     let title: String
 }
+struct SavedTabGroups: Codable, Identifiable, Hashable {
+    let id: UUID
+    let name: String
+    let tabs: [SavedPinnedTab]
+}

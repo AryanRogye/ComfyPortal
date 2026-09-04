@@ -14,6 +14,7 @@ import WebKit
 @Observable
 final class TabManager {
 
+    private(set) var tabGroups: [TabGroup] = []
     private(set) var pinnedTabs: [PinnedTab] = []
     private(set) var tabs: [RegularTab] = []
     private(set) var activeTabID: WebViewModel.ID?
@@ -38,13 +39,15 @@ final class TabManager {
     init() {
         pinnedTabs = tabRestoration.restorePinnedTabs(with: networkFilteringService) ?? []
         tabs = tabRestoration.restoreRegularTabs(with: networkFilteringService) ?? []
+        tabGroups = tabRestoration.restoreTabGroups(with: networkFilteringService) ?? []
 
         if pinnedTabs.isEmpty && tabs.isEmpty {
             addTab(switchTo: true)
         } else {
             activeTabID = tabRestoration.restoreActiveTabID(
                 pinnedTabs: pinnedTabs,
-                tabs: tabs
+                tabs: tabs,
+                tabGroups: tabGroups
             ) ?? allTabs.first?.id
         }
     }
@@ -66,6 +69,7 @@ final class TabManager {
     func saveTabs() {
         tabRestoration.saveTabs(
             pinnedTabs: pinnedTabs.filter { !$0.isPrivate },
+            tabGroups: tabGroups.onlyPublic(),
             tabs: tabs.filter { !$0.isPrivate },
             activeTabID: activeTab?.isPrivate == false ? activeTabID : nil
         )

@@ -11,18 +11,20 @@ import WebKit
 @MainActor
 final class TabRestoration {
 
+    private let tabGroupsKey = "tabGroups"
     private let pinnedTabsKey = "pinnedTabs"
     private let tabsKey = "savedTabs"
     private let activeTabIDKey = "activeTabID"
-    private let legacyActiveTabIndexKey = "activeTabIndex"
 
     func saveTabs(
         pinnedTabs: [PinnedTab],
+        tabGroups: [TabGroup],
         tabs: [RegularTab],
         activeTabID: WebViewModel.ID?
     ) {
         savePinned(tabs: pinnedTabs)
         saveRegular(tabs: tabs)
+        saveTabGroups(tabs: tabGroups)
         UserDefaults.standard.set(activeTabID?.uuidString, forKey: activeTabIDKey)
     }
 
@@ -34,21 +36,21 @@ final class TabRestoration {
         restoreRegularTabsFromDefaults(with: networkFilteringService)
     }
 
+    func restoreTabGroups(with networkFilteringService: NetworkFilteringService) -> [TabGroup]? {
+        restoreTabGroupsFromDefaults(with: networkFilteringService)
+    }
+
     func restoreActiveTabID(
         pinnedTabs: [PinnedTab],
-        tabs: [RegularTab]
+        tabs: [RegularTab],
+        tabGroups: [TabGroup]
     ) -> WebViewModel.ID? {
-        let allTabs = pinnedTabs.map(\.webViewModel) + tabs.map(\.webViewModel)
+        let allTabs = pinnedTabs.map(\.webViewModel) + tabs.map(\.webViewModel) + tabGroups.flatMap(\.tabs).map(\.webViewModel)
 
         if let savedValue = UserDefaults.standard.string(forKey: activeTabIDKey),
            let savedID = UUID(uuidString: savedValue),
            allTabs.contains(where: { $0.id == savedID }) {
             return savedID
-        }
-
-        let legacyIndex = UserDefaults.standard.integer(forKey: legacyActiveTabIndexKey)
-        if tabs.indices.contains(legacyIndex) {
-            return tabs[legacyIndex].id
         }
 
         return allTabs.first?.id
@@ -57,6 +59,17 @@ final class TabRestoration {
 
 // MARK: - Saving
 extension TabRestoration {
+    private func saveTabGroups(tabs: [TabGroup]) {
+        let savedGroups = tabs.map {
+            SavedTabGroups(id: $0.id, name: $0.name, tabs: $0.tabs.map {
+                SavedPinnedTab(id: $0.id, intialUrl: $0.initialUrl, title: $0.initialPageTitle)
+            })
+        }
+        if let data = try? JSONEncoder().encode(savedGroups) {
+            UserDefaults.standard.set(data, forKey: tabGroupsKey)
+        }
+    }
+
     private func savePinned(tabs: [PinnedTab]) {
         let savedTabs = tabs.map {
             SavedPinnedTab(id: $0.id, intialUrl: $0.initialUrl, title: $0.initialPageTitle)
@@ -79,6 +92,32 @@ extension TabRestoration {
 
 // MARK: - Restoring
 extension TabRestoration {
+
+    private func restoreTabGroupsFromDefaults(with networkFilteringService: NetworkFilteringService) -> [TabGroup]? {
+        guard let data = UserDefaults.standard.data(forKey: tabGroupsKey),
+              let tabGroups = try? JSONDecoder().decode([SavedTabGroups].self, from: data)
+        else {
+            return nil
+        }
+
+        return tabGroups.map { group in
+            let tabGroup = TabGroup(
+                id: group.id,
+                name: group.name,
+                tabs: group.tabs.compactMap { pinned in
+                    let vm = WebViewModel(
+                        id: pinned.id,
+                        pageTitle: pinned.title,
+                        networkFilteringService: networkFilteringService
+                    )
+                    vm.loadURL(pinned.intialUrl.absoluteString)
+                    return PinnedTab(vm: vm)
+                }
+            )
+            return tabGroup
+        }
+    }
+
     private func restorePinnedTabsFromDefaults(with networkFilteringService: NetworkFilteringService) -> [PinnedTab]? {
         guard let data = UserDefaults.standard.data(forKey: pinnedTabsKey),
               let pinnedTabs = try? JSONDecoder().decode([SavedPinnedTab].self, from: data)
