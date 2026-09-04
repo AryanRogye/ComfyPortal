@@ -13,7 +13,7 @@ struct PortalView: View {
     @State private var faviconService = FaviconService()
     @State private var tabManager = TabManager()
     @State private var showSidebar = false
-    @State private var showIntelligence = false
+    @AppStorage("ShowIntelligence") private var showIntelligence = false
 
     @Environment(\.scenePhase) private var scenePhase
 
