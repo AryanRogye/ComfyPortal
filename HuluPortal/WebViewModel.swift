@@ -8,6 +8,7 @@
 import SwiftUI
 import WebKit
 import Combine
+import Defaults
 
 extension [WebViewModel] {
     func index(tabID: UUID) -> Int? {
@@ -15,39 +16,60 @@ extension [WebViewModel] {
     }
 }
 
-
 /// Owns a WKWebView and publishes navigation state for the UI.
 @MainActor
-final class WebViewModel: ObservableObject, Identifiable {
+@Observable
+final class WebViewModel: Identifiable {
 
     // MARK: – Public State
 
     let id: UUID
     let isPrivate: Bool
 
-    @Published var canGoBack = false
-    @Published var canGoForward = false
-    @Published var isLoading = false
-    @Published var pageTitle: String
-    @Published private(set) var currentURL: URL?
-    @Published private(set) var faviconURL: URL?
-    @Published var estimatedProgress: Double = 0
-    @Published var showError = false
-    @Published var errorMessage: String = ""
+    let networkFilteringService = NetworkFilteringService()
 
-    // MARK: – Settings (read from UserDefaults)
+    var canGoBack = false
+    var canGoForward = false
+    var isLoading = false
+    var pageTitle: String
+    private(set) var currentURL: URL?
+    private(set) var faviconURL: URL?
+    var estimatedProgress: Double = 0
+    var showError = false
+    var errorMessage: String = ""
 
-    @AppStorage("desktopMode") var desktopMode: Bool = true
-    @AppStorage("customUserAgent") var customUserAgent: String = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
-    @AppStorage("autoRetryEnabled") var autoRetryEnabled: Bool = true
-    @AppStorage("retryDelay") var retryDelay: Int = 5
+    // MARK: – Settings (read Defaults Framework)
+
+    /// `desktopMode`, `customUserAgent`, `autoRetryEnabled`, and `retryDelay`
+    /// are all initially getting their values from the `Defaults` Framework
+    /// since the `SettingsView` does not get each `WebViewModel` it sends out:
+    /// [desktopModeDidChange](x-source-tag://settingsView_desktopModeDidChange)
+    /// [customUserAgentDidChange](x-source-tag://settingsView_customUserAgentDidChange)
+    /// [autoRetryEnabledDidChange](x-source-tag://settingsView_autoRetryEnabledDidChange)
+    /// [retryDelayDidChange](x-source-tag://settingsView_retryDelayDidChange)
+    public static let desktopModeDidChange = Notification.Name("WebViewModel.desktopModeDidChange")
+    public static let customUserAgentDidChange = Notification.Name("WebViewModel.customUserAgentDidChange")
+    public static let autoRetryEnabledDidChange = Notification.Name("WebViewModel.autoRetryEnabledDidChange")
+    public static let retryDelayDidChange = Notification.Name("WebViewModel.retryDelayDidChange")
+
+    private var desktopModeObserver: NSObjectProtocol?
+    private var customUserAgentObserver: NSObjectProtocol?
+    private var autoRetryObserver: NSObjectProtocol?
+    private var retryDelayObserver: NSObjectProtocol?
+
+    var desktopMode: Bool = Defaults[.desktopMode]
+    var customUserAgent: String = Defaults[.customUserAgent]
+    var autoRetryEnabled: Bool = Defaults[.autoRetryEnabled]
+    var retryDelay: Int = Defaults[.retryDelay]
 
     // MARK: – Internal
 
     let webView: WKWebView
-    private var observations: Set<AnyCancellable> = []
-    private var kvoTokens: [NSKeyValueObservation] = []
-    private var retryCount = 0
+
+    @ObservationIgnored private var observations: Set<AnyCancellable> = []
+    @ObservationIgnored private var kvoTokens: [NSKeyValueObservation] = []
+    @ObservationIgnored private var retryCount = 0
+
     private let maxRetries = 3
 
     static let huluHome = URL(string: "https://www.hulu.com")!
@@ -79,6 +101,21 @@ final class WebViewModel: ObservableObject, Identifiable {
 
         applyUserAgent()
         startObserving()
+        observeDesktopMode()
+        observeCustomUserAgent()
+        observeAutoRetryEnabled()
+        observeRetryDelay()
+    }
+
+    @MainActor
+    deinit {
+        func remove(_ observer: NSObjectProtocol) {
+            NotificationCenter.default.removeObserver(observer)
+        }
+        if let desktopModeObserver { remove(desktopModeObserver ) }
+        if let customUserAgentObserver { remove(customUserAgentObserver) }
+        if let autoRetryObserver { remove(autoRetryObserver) }
+        if let retryDelayObserver { remove(retryDelayObserver) }
     }
 
     // MARK: – Public API
@@ -183,8 +220,63 @@ final class WebViewModel: ObservableObject, Identifiable {
     }
 }
 
-// MARK: - Favicon
+// MARK: - Observation
+extension WebViewModel {
+    public func observeDesktopMode() {
+        desktopModeObserver = NotificationCenter.default.addObserver(
+            forName: Self.desktopModeDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.desktopMode = Defaults[.desktopMode]
+                self.applyUserAgent()
+                self.reload()
+            }
+        }
+    }
+    public func observeCustomUserAgent() {
+        customUserAgentObserver = NotificationCenter.default.addObserver(
+            forName: Self.customUserAgentDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.customUserAgent = Defaults[.customUserAgent]
+                self.applyUserAgent()
+                self.reload()
+            }
+        }
+    }
+    public func observeAutoRetryEnabled() {
+        autoRetryObserver = NotificationCenter.default.addObserver(
+            forName: Self.autoRetryEnabledDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.autoRetryEnabled = Defaults[.autoRetryEnabled]
+            }
+        }
+    }
+    public func observeRetryDelay() {
+        retryDelayObserver = NotificationCenter.default.addObserver(
+            forName: Self.retryDelayDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.retryDelay = Defaults[.retryDelay]
+            }
+        }
+    }
+}
 
+// MARK: - Favicon
 extension WebViewModel {
 
     func refreshFaviconURL() {

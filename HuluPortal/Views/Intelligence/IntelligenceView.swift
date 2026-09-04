@@ -28,7 +28,7 @@ enum LabTool: String, CaseIterable, Identifiable {
 
 struct IntelligenceView: View {
 
-    @ObservedObject var currentTab: WebViewModel
+    @Bindable var currentTab: WebViewModel
     @AppStorage("SelectedTool") private var selectedTool: LabTool = .snapshot
 
     @State private var consoleContent: [String] = []

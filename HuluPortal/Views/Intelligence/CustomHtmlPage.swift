@@ -10,7 +10,7 @@ import WebKit
 
 struct CustomHtmlPage: View {
 
-    @ObservedObject var currentTab: WebViewModel
+    @Bindable var currentTab: WebViewModel
     @Binding var consoleContent: [String]
 
     var body: some View {

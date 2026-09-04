@@ -9,7 +9,7 @@ import SwiftUI
 import WebKit
 
 struct NetworkFiltering: View {
-    @ObservedObject var currentTab: WebViewModel
+    @Bindable var currentTab: WebViewModel
     @Binding var consoleContent: [String]
 
     /// Rule List

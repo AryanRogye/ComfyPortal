@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct BrowserContentView: View {
-    @ObservedObject var tab: WebViewModel
+    @Bindable var tab: WebViewModel
 
     var body: some View {
         ZStack {

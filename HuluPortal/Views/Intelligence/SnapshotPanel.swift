@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct SnapshotPanel: View {
-    @ObservedObject var currentTab: WebViewModel
+    @Bindable var currentTab: WebViewModel
     @State private var pageSnapshot: PageSnapshot?
     @State private var error: String?
     @State private var showError = false

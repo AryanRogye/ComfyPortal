@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SidebarTabButton: View {
 
-    @ObservedObject var tab: WebViewModel
+    @Bindable var tab: WebViewModel
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     let isPinned: Bool
