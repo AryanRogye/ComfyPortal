@@ -26,7 +26,7 @@ final class WebViewModel: Identifiable {
     let id: UUID
     let isPrivate: Bool
 
-    let networkFilteringService = NetworkFilteringService()
+    let networkFilteringService: NetworkFilteringService
 
     var canGoBack = false
     var canGoForward = false
@@ -77,10 +77,11 @@ final class WebViewModel: Identifiable {
 
     // MARK: – Init
 
-    init(id: UUID = UUID(), pageTitle: String = "Hulu", isPrivate: Bool = false) {
+    init(id: UUID = UUID(), pageTitle: String = "Hulu", isPrivate: Bool = false, networkFilteringService: NetworkFilteringService) {
         self.id = id
         self.isPrivate = isPrivate
         self.pageTitle = pageTitle
+        self.networkFilteringService = networkFilteringService
 
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true

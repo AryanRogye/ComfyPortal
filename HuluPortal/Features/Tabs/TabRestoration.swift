@@ -26,12 +26,12 @@ final class TabRestoration {
         UserDefaults.standard.set(activeTabID?.uuidString, forKey: activeTabIDKey)
     }
 
-    func restorePinnedTabs() -> [WebViewModel]? {
-        restoreTabs(forKey: pinnedTabsKey)
+    func restorePinnedTabs(with networkFilteringService: NetworkFilteringService) -> [WebViewModel]? {
+        restoreTabs(forKey: pinnedTabsKey, with: networkFilteringService)
     }
 
-    func restoreTabs() -> [WebViewModel]? {
-        restoreTabs(forKey: tabsKey)
+    func restoreTabs(with networkFilteringService: NetworkFilteringService) -> [WebViewModel]? {
+        restoreTabs(forKey: tabsKey, with: networkFilteringService)
     }
 
     func restoreActiveTabID(
@@ -64,7 +64,7 @@ final class TabRestoration {
         }
     }
 
-    private func restoreTabs(forKey key: String) -> [WebViewModel]? {
+    private func restoreTabs(forKey key: String, with networkFilteringService: NetworkFilteringService) -> [WebViewModel]? {
         guard
             let data = UserDefaults.standard.data(forKey: key),
             let savedTabs = try? JSONDecoder().decode([SavedTab].self, from: data)
@@ -73,7 +73,7 @@ final class TabRestoration {
         }
 
         return savedTabs.map { saved in
-            let tab = WebViewModel(id: saved.id, pageTitle: saved.title)
+            let tab = WebViewModel(id: saved.id, pageTitle: saved.title, networkFilteringService: networkFilteringService)
             if let url = saved.url {
                 tab.loadURL(url.absoluteString)
             } else {

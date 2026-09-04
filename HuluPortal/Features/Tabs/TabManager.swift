@@ -15,6 +15,7 @@ final class TabManager {
     private(set) var pinnedTabs: [WebViewModel] = []
     private(set) var tabs: [WebViewModel] = []
     private(set) var activeTabID: WebViewModel.ID?
+    let networkFilteringService = NetworkFilteringService()
 
     private let tabRestoration = TabRestoration()
 
@@ -33,8 +34,8 @@ final class TabManager {
     }
 
     init() {
-        pinnedTabs = tabRestoration.restorePinnedTabs() ?? []
-        tabs = tabRestoration.restoreTabs() ?? []
+        pinnedTabs = tabRestoration.restorePinnedTabs(with: networkFilteringService) ?? []
+        tabs = tabRestoration.restoreTabs(with: networkFilteringService) ?? []
 
         if pinnedTabs.isEmpty && tabs.isEmpty {
             addTab(switchTo: true)
@@ -97,7 +98,7 @@ final class TabManager {
     /// Creates a new tab and optionally switches to it.
     @discardableResult
     func addTab(isPrivate: Bool = false, switchTo: Bool = true) -> WebViewModel {
-        let vm = WebViewModel(isPrivate: isPrivate)
+        let vm = WebViewModel(isPrivate: isPrivate, networkFilteringService: networkFilteringService)
         tabs.append(vm)
         if switchTo {
             activeTabID = vm.id
