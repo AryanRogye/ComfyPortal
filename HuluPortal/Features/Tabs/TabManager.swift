@@ -60,9 +60,9 @@ final class TabManager {
 
     func saveTabs() {
         tabRestoration.saveTabs(
-            pinnedTabs: pinnedTabs,
-            tabs: tabs,
-            activeTabID: activeTabID
+            pinnedTabs: pinnedTabs.filter { !$0.isPrivate },
+            tabs: tabs.filter { !$0.isPrivate },
+            activeTabID: activeTab?.isPrivate == false ? activeTabID : nil
         )
     }
 
@@ -96,8 +96,8 @@ final class TabManager {
 
     /// Creates a new tab and optionally switches to it.
     @discardableResult
-    func addTab(switchTo: Bool = true) -> WebViewModel {
-        let vm = WebViewModel()
+    func addTab(isPrivate: Bool = false, switchTo: Bool = true) -> WebViewModel {
+        let vm = WebViewModel(isPrivate: isPrivate)
         tabs.append(vm)
         if switchTo {
             activeTabID = vm.id

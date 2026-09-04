@@ -7,6 +7,7 @@
 
 import SwiftUI
 import WebKit
+import Defaults
 
 /// Settings sheet for tweaking portal behaviour.
 struct SettingsView: View {
@@ -14,11 +15,17 @@ struct SettingsView: View {
     @Bindable var tabManager: TabManager
     @Environment(\.dismiss) private var dismiss
 
-    @AppStorage("desktopMode") private var desktopMode: Bool = true
-    @AppStorage("customUserAgent") private var customUserAgent: String =
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
-    @AppStorage("autoRetryEnabled") private var autoRetryEnabled: Bool = true
-    @AppStorage("retryDelay") private var retryDelay: Int = 5
+    @Default(.desktopMode)
+    private var desktopMode
+
+    @Default(.customUserAgent)
+    private var customUserAgent
+
+    @Default(.autoRetryEnabled)
+    private var autoRetryEnabled
+
+    @Default(.retryDelay)
+    private var retryDelay
 
     @State private var showClearCookiesConfirmation = false
 
@@ -29,9 +36,6 @@ struct SettingsView: View {
                 Section {
                     Toggle("Desktop Mode", isOn: $desktopMode)
                         .tint(.green)
-                        .onChange(of: desktopMode) {
-                            applyUAToAllTabs()
-                        }
 
                     if desktopMode {
                         VStack(alignment: .leading, spacing: 4) {
@@ -43,7 +47,7 @@ struct SettingsView: View {
                                 .lineLimit(3...6)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
-                                .onSubmit { applyUAToAllTabs() }
+                                .onSubmit { postCustomUserAgentDidChange() }
                         }
                     }
                 } header: {
@@ -116,17 +120,50 @@ struct SettingsView: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-    }
-
-    // MARK: – Helpers
-
-    private func applyUAToAllTabs() {
-        for tab in tabManager.allTabs {
-            tab.applyUserAgent()
-            tab.reload()
+        .onChange(of: desktopMode) {
+            postDesktopModeDidChange()
+        }
+        .onChange(of: autoRetryEnabled) {
+            postAutoRetryEnabledDidChange()
+        }
+        .onChange(of: retryDelay) {
+            postRetryDelayDidChange()
         }
     }
 
+    /// - Tag: settingsView_desktopModeDidChange
+    private func postDesktopModeDidChange() {
+        NotificationCenter.default.post(
+            name: WebViewModel.desktopModeDidChange,
+            object: self
+        )
+    }
+
+    /// - Tag: settingsView_customUserAgentDidChange
+    private func postCustomUserAgentDidChange() {
+        NotificationCenter.default.post(
+            name: WebViewModel.customUserAgentDidChange,
+            object: self
+        )
+    }
+
+    /// - Tag: settingsView_autoRetryEnabledDidChange
+    private func postAutoRetryEnabledDidChange() {
+        NotificationCenter.default.post(
+            name: WebViewModel.autoRetryEnabledDidChange,
+            object: self
+        )
+    }
+
+    /// - Tag: settingsView_retryDelayDidChange
+    private func postRetryDelayDidChange() {
+        NotificationCenter.default.post(
+            name: WebViewModel.retryDelayDidChange,
+            object: self
+        )
+    }
+
+    // MARK: – Helpers
     private func clearSiteData() {
         let dataStore = WKWebsiteDataStore.default()
         let types = WKWebsiteDataStore.allWebsiteDataTypes()

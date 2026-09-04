@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		9B69826C2F8F31DB00D437F7 /* HuluPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* HuluPortal.icon */; };
 		9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F85CD304A091A00F6148E /* FaviconFinder */; };
+		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,6 +43,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */,
 				9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -87,6 +89,7 @@
 			name = HuluPortal;
 			packageProductDependencies = (
 				9B6F85CD304A091A00F6148E /* FaviconFinder */,
+				9B6F8680304B3C4F00F6148E /* Defaults */,
 			);
 			productName = HuluPortal;
 			productReference = 9BC8E5B32F5E2B58004C4DCD /* HuluPortal.app */;
@@ -118,6 +121,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */,
+				9B6F867F304B3C4F00F6148E /* XCRemoteSwiftPackageReference "Defaults" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9BC8E5B42F5E2B58004C4DCD /* Products */;
@@ -372,6 +376,14 @@
 				minimumVersion = 5.1.5;
 			};
 		};
+		9B6F867F304B3C4F00F6148E /* XCRemoteSwiftPackageReference "Defaults" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sindresorhus/Defaults.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.9;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -379,6 +391,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */;
 			productName = FaviconFinder;
+		};
+		9B6F8680304B3C4F00F6148E /* Defaults */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9B6F867F304B3C4F00F6148E /* XCRemoteSwiftPackageReference "Defaults" */;
+			productName = Defaults;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

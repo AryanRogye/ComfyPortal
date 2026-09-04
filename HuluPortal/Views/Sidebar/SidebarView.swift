@@ -37,6 +37,8 @@ struct SidebarView: View {
                 HStack {
                     addTabButton(proxy: proxy)
 
+                    privateTabButton(proxy: proxy)
+
                     aiButton
 
                     settingsButton
@@ -102,6 +104,16 @@ struct SidebarView: View {
             }
         } label: {
             Image(systemName: "plus")
+        }
+    }
+
+    private func privateTabButton(proxy: ScrollViewProxy) -> some View {
+        SidebarBottomButton {
+            let tab = tabManager.addTab(isPrivate: true)
+            withAnimation { proxy.scrollTo(tab.id) }
+        } label: {
+            Image(systemName: "eye.slash")
+                .accessibilityLabel("New private tab")
         }
     }
 
