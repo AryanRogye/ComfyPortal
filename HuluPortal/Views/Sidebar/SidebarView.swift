@@ -10,6 +10,7 @@ import WebKit
 
 struct SidebarView: View {
 
+    @Binding var showIntelligence: Bool
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
 
@@ -35,6 +36,8 @@ struct SidebarView: View {
 
                 HStack {
                     addTabButton(proxy: proxy)
+
+                    aiButton
 
                     settingsButton
                 }
@@ -99,6 +102,14 @@ struct SidebarView: View {
             }
         } label: {
             Image(systemName: "plus")
+        }
+    }
+
+    private var aiButton: some View {
+        SidebarBottomButton {
+            showIntelligence.toggle()
+        } label: {
+            Image(systemName: "apple.intelligence")
         }
     }
 

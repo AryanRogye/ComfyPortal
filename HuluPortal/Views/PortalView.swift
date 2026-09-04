@@ -13,30 +13,40 @@ struct PortalView: View {
     @State private var faviconService = FaviconService()
     @State private var tabManager = TabManager()
     @State private var showSidebar = false
+    @State private var showIntelligence = false
 
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        PortalContainer(showSidebar: $showSidebar) {
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .ignoresSafeArea()
+        VStack(spacing: 0) {
+            PortalContainer(showSidebar: $showSidebar) {
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .ignoresSafeArea()
 
-            /// Main Content Here
-            VStack(spacing: 0) {
-                /// Top Bar
-                TopBar(
-                    tabManager: tabManager,
-                    showSidebar: $showSidebar
-                )
+                /// Main Content Here
+                VStack(spacing: 0) {
+                    /// Top Bar
+                    TopBar(
+                        tabManager: tabManager,
+                        showSidebar: $showSidebar
+                    )
 
-                /// Web View
-                if let activeTab = tabManager.activeTab {
-                    BrowserContentView(tab: activeTab)
+                    /// Web View
+                    if let activeTab = tabManager.activeTab {
+                        BrowserContentView(tab: activeTab)
+                    }
                 }
+            } sidebar: {
+                SidebarView(
+                    showIntelligence: $showIntelligence,
+                    tabManager: tabManager,
+                    faviconService: faviconService
+                )
             }
-        } sidebar: {
-            SidebarView(tabManager: tabManager, faviconService: faviconService)
+            if showIntelligence, let activeTab = tabManager.activeTab {
+                IntelligenceView(currentTab: activeTab)
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {

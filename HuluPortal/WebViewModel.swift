@@ -37,8 +37,7 @@ final class WebViewModel: ObservableObject, Identifiable {
     // MARK: – Settings (read from UserDefaults)
 
     @AppStorage("desktopMode") var desktopMode: Bool = true
-    @AppStorage("customUserAgent") var customUserAgent: String =
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
+    @AppStorage("customUserAgent") var customUserAgent: String = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
     @AppStorage("autoRetryEnabled") var autoRetryEnabled: Bool = true
     @AppStorage("retryDelay") var retryDelay: Int = 5
 
@@ -60,8 +59,8 @@ final class WebViewModel: ObservableObject, Identifiable {
 
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
+        config.allowsPictureInPictureMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-        // Use default data store for cookie persistence
         config.websiteDataStore = .default()
 
         let wv = WKWebView(frame: .zero, configuration: config)
@@ -123,46 +122,6 @@ final class WebViewModel: ObservableObject, Identifiable {
         webView.customUserAgent = desktopMode ? customUserAgent : nil
     }
 
-    func refreshFaviconURL() {
-        let pageURL = webView.url
-        let script = """
-            (() => {
-                const links = Array.from(document.querySelectorAll(
-                    'link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"]'
-                ));
-
-                const candidates = links.map(link => {
-                    const sizes = (link.getAttribute('sizes') || '')
-                        .split(/\\s+/)
-                        .map(size => Number(size.split('x')[0]))
-                        .filter(Number.isFinite);
-                    return {
-                        href: link.href,
-                        size: sizes.length ? Math.max(...sizes) : 0
-                    };
-                });
-
-                candidates.sort((lhs, rhs) => rhs.size - lhs.size);
-                return candidates[0]?.href || null;
-            })();
-            """
-
-        webView.evaluateJavaScript(script) { [weak self] result, _ in
-            guard let self else { return }
-
-            Task { @MainActor in
-                guard self.webView.url == pageURL else { return }
-
-                if let value = result as? String,
-                   let discoveredURL = URL(string: value) {
-                    self.faviconURL = discoveredURL
-                } else {
-                    self.faviconURL = pageURL.flatMap(Self.defaultFaviconURL(for:))
-                }
-            }
-        }
-    }
-
     // MARK: – Retry Logic
 
     func handleLoadFailure(_ error: Error) {
@@ -210,10 +169,67 @@ final class WebViewModel: ObservableObject, Identifiable {
                 Task { @MainActor in self.pageTitle = title }
             }
         )
+        startObservingFaviconURL()
+        kvoTokens.append(
+            webView.observe(\.estimatedProgress, options: .new) { [weak self] _, change in
+                guard let self else { return }
+                let val = change.newValue ?? 0
+                Task { @MainActor in self.estimatedProgress = val }
+            }
+        )
+    }
+}
+
+// MARK: - Favicon
+
+extension WebViewModel {
+
+    func refreshFaviconURL() {
+        let pageURL = webView.url
+        let script = """
+            (() => {
+                const links = Array.from(document.querySelectorAll(
+                    'link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"]'
+                ));
+
+                const candidates = links.map(link => {
+                    const sizes = (link.getAttribute('sizes') || '')
+                        .split(/\\s+/)
+                        .map(size => Number(size.split('x')[0]))
+                        .filter(Number.isFinite);
+                    return {
+                        href: link.href,
+                        size: sizes.length ? Math.max(...sizes) : 0
+                    };
+                });
+
+                candidates.sort((lhs, rhs) => rhs.size - lhs.size);
+                return candidates[0]?.href || null;
+            })();
+            """
+
+        webView.evaluateJavaScript(script) { [weak self] result, _ in
+            guard let self else { return }
+
+            Task { @MainActor in
+                guard self.webView.url == pageURL else { return }
+
+                if let value = result as? String,
+                   let discoveredURL = URL(string: value) {
+                    self.faviconURL = discoveredURL
+                } else {
+                    self.faviconURL = pageURL.flatMap(Self.defaultFaviconURL(for:))
+                }
+            }
+        }
+    }
+
+    private func startObservingFaviconURL() {
         kvoTokens.append(
             webView.observe(\.url, options: [.initial, .new]) { [weak self] _, change in
                 guard let self else { return }
                 let url = change.newValue ?? nil
+
                 Task { @MainActor in
                     if Self.originIdentifier(for: self.currentURL)
                         != Self.originIdentifier(for: url) {
@@ -221,13 +237,6 @@ final class WebViewModel: ObservableObject, Identifiable {
                     }
                     self.currentURL = url
                 }
-            }
-        )
-        kvoTokens.append(
-            webView.observe(\.estimatedProgress, options: .new) { [weak self] _, change in
-                guard let self else { return }
-                let val = change.newValue ?? 0
-                Task { @MainActor in self.estimatedProgress = val }
             }
         )
     }
