@@ -10,37 +10,145 @@ import SwiftUI
 struct TabInfoView: View {
     @Bindable var tab: WebViewModel
 
-    private var filteringStatus: String {
-        if tab.appliedNetworkFiltering {
-            return "Enabled"
-        }
-
-        if tab.isCompilingNetworkFiltering {
-            return "Compiling"
-        }
-
-        return "Disabled"
-    }
-
     var body: some View {
         Form {
-            Section("Blocking") {
-                LabeledContent("Network Filtering") {
-                    Text(filteringStatus)
-                        .foregroundStyle(.secondary)
-                }
+            pageSection
+            tabSection
+            blockingSection
+            configurationSection
+        }
+        .navigationTitle(tab.pageTitle)
+        .navigationBarTitleDisplayMode(.inline)
+    }
 
-                if let error = tab.networkFilterError {
-                    Text(error)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+    // MARK: – Sections
 
-                    Button("Retry") {
-                        tab.retryNetworkFilters()
-                    }
-                    .disabled(tab.isCompilingNetworkFiltering)
+    private var pageSection: some View {
+        Section("Page") {
+            LabeledContent("Title") {
+                Text(tab.pageTitle)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+
+            if let url = tab.currentURL {
+                LabeledContent("URL") {
+                    Text(url.absoluteString)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .minimumScaleFactor(0.75)
+                        .textSelection(.enabled)
                 }
             }
+        }
+    }
+
+    private var tabSection: some View {
+        Section("Tab") {
+            LabeledContent("Mode") {
+                HStack(spacing: 8) {
+                    Image(systemName: tab.isPrivate ? "eye.slash" : "eye")
+
+                    Text(tab.isPrivate ? "Private" : "Standard")
+                }
+                .foregroundStyle(tab.isPrivate ? .purple : .blue)
+            }
+
+            LabeledContent("Back History") {
+                Text(tab.canGoBack ? "Available" : "Empty")
+                    .foregroundStyle(.secondary)
+            }
+
+            LabeledContent("Forward History") {
+                Text(tab.canGoForward ? "Available" : "Empty")
+                    .foregroundStyle(.secondary)
+            }
+
+            if tab.isLoading {
+                LabeledContent("Progress") {
+                    ProgressView(value: tab.estimatedProgress)
+                        .frame(width: 120)
+                }
+            }
+        }
+        .environment(\.defaultMinListRowHeight, 44)
+    }
+
+    private var blockingSection: some View {
+        Section("Blocking") {
+            LabeledContent("Network Filtering") {
+                filteringStatusLabel
+            }
+
+            if let error = tab.networkFilterError {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+
+                Button("Retry") {
+                    tab.retryNetworkFilters()
+                }
+                .disabled(tab.isCompilingNetworkFiltering)
+            }
+        }
+        .environment(\.defaultMinListRowHeight, 44)
+    }
+
+    private var configurationSection: some View {
+        Section("Configuration") {
+            LabeledContent("Desktop Mode") {
+                Text(tab.desktopMode ? "On" : "Off")
+                    .foregroundStyle(.secondary)
+            }
+
+            if tab.desktopMode, !tab.customUserAgent.isEmpty {
+                LabeledContent("User Agent") {
+                    Text(tab.customUserAgent)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .minimumScaleFactor(0.75)
+                        .textSelection(.enabled)
+                }
+            }
+
+            LabeledContent("Auto-Retry") {
+                Text(tab.autoRetryEnabled ? "On" : "Off")
+                    .foregroundStyle(.secondary)
+            }
+
+            if tab.autoRetryEnabled {
+                LabeledContent("Retry Delay") {
+                    Text("\(tab.retryDelay) sec")
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    // MARK: – Filtering Status
+
+    @ViewBuilder
+    private var filteringStatusLabel: some View {
+        if tab.appliedNetworkFiltering {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill")
+                Text("Enabled")
+            }
+            .foregroundStyle(.green)
+
+        } else if tab.isCompilingNetworkFiltering {
+            HStack(spacing: 8) {
+                Image(systemName: "gearshape.2")
+                Text("Compiling")
+            }
+            .foregroundStyle(.orange)
+
+        } else {
+            HStack(spacing: 8) {
+                Image(systemName: "xmark.circle")
+                Text("Disabled")
+            }
+            .foregroundStyle(.secondary)
         }
     }
 }
