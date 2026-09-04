@@ -39,6 +39,10 @@ final class WebViewModel: Identifiable {
 
     var isCompilingNetworkFiltering: Bool = false
     var appliedNetworkFiltering = false
+    var hasAttemptedNetworkFiltering = false
+    var networkFilterError: String? = nil
+    var networkFilterTask: Task<Void, Never>?
+
     var errorMessage: String = ""
 
     // MARK: – Settings (read Defaults Framework)
@@ -103,16 +107,14 @@ final class WebViewModel: Identifiable {
 
         self.webView = wv
 
-        isCompilingNetworkFiltering = true
-        networkFilteringService.compileNetworkRules { [weak self] ruleList, _ in
-            guard let self else { return }
-            if let ruleList {
-                wv.configuration.userContentController.add(ruleList)
-                self.appliedNetworkFiltering = true
-                self.isCompilingNetworkFiltering = false
-            }
+        if let cachedRuleList = networkFilteringService.ruleList {
+            self.webView.configuration.userContentController.add(cachedRuleList)
+            appliedNetworkFiltering = true
+            hasAttemptedNetworkFiltering = true
+            networkFilterError = nil
+        } else {
+            attachNetworkFilters()
         }
-
 
         applyUserAgent()
         startObserving()
@@ -120,6 +122,41 @@ final class WebViewModel: Identifiable {
         observeCustomUserAgent()
         observeAutoRetryEnabled()
         observeRetryDelay()
+    }
+
+    func retryNetworkFilters() {
+        networkFilterError = nil
+        hasAttemptedNetworkFiltering = false
+        attachNetworkFilters()
+    }
+
+    private func attachNetworkFilters() {
+        if appliedNetworkFiltering || hasAttemptedNetworkFiltering {
+            return
+        }
+
+        isCompilingNetworkFiltering = true
+        networkFilterError = nil
+
+        networkFilterTask?.cancel()
+        networkFilterTask = Task {
+            defer {
+                self.isCompilingNetworkFiltering = false
+                self.hasAttemptedNetworkFiltering = true
+            }
+            do {
+                let ruleList = try await networkFilteringService.compileNetworkRules()
+                try Task.checkCancellation()
+                self.webView.configuration.userContentController.add(ruleList)
+                self.appliedNetworkFiltering = true
+            } catch is CancellationError {
+                /// Ignore
+            } catch {
+                /// Ignore Error
+                /// we dont want to block the users flow
+                self.networkFilterError = error.localizedDescription
+            }
+        }
     }
 
     @MainActor

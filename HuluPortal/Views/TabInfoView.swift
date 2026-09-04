@@ -29,6 +29,17 @@ struct TabInfoView: View {
                     Text(filteringStatus)
                         .foregroundStyle(.secondary)
                 }
+
+                if let error = tab.networkFilterError {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Button("Retry") {
+                        tab.retryNetworkFilters()
+                    }
+                    .disabled(tab.isCompilingNetworkFiltering)
+                }
             }
         }
     }

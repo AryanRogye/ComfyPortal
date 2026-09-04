@@ -12,7 +12,11 @@ import WebKit
 final class NetworkFilteringService {
 
     private(set) var ruleList: WKContentRuleList?
-    private static let networkFilteringIdentifier: String = "com.aryanrogye.HuluPortal.network-blocking"
+
+    /// Update On Change
+    private static let networkFilteringIdentifier: String = "com.aryanrogye.HuluPortal.network-blocking.\(1)"
+
+    private var compilationTask: Task<WKContentRuleList, Error>?
 
     enum NetworkFilteringError: LocalizedError {
         case cantFindNetworkBlockingJson
@@ -31,63 +35,92 @@ final class NetworkFilteringService {
         }
     }
 
-    public func compileNetworkRules(completionHandler: @escaping (WKContentRuleList?, Error?) -> Void) {
+    func compileNetworkRules() async throws -> WKContentRuleList {
 
         /// Rulelist already is compiled so we can reuse this
         if let ruleList {
-            completionHandler(ruleList, nil)
-            return
+            return ruleList
+        }
+        /// If there is a `compilationTask` we just await it
+        if let compilationTask {
+            return try await compilationTask.value
         }
 
-        /// Check Existing NetworkFiltering
-        checkExistingNetworkFiltering { ruleList, error in
-            /// if we have a error or ruleList is NIL
-            /// we continue on with our compilation
-            if error != nil || ruleList == nil {
+        /// we set a task variable to the output of loadOrCompileRuleList
+        /// this is because this task is not nil and we can check it after
+        let task = Task {
+            try await loadOrCompileRuleList()
+        }
 
-                let rules: String
-                do {
-                    rules = try self.rulesJson()
-                } catch {
-                    completionHandler(nil, error)
+        /// set `compilationTask` to task so any future callers
+        /// know that its in progress
+        compilationTask = task
+
+        /// Assignment
+        do {
+            let ruleList = try await task.value
+
+            self.ruleList = ruleList
+            self.compilationTask = nil
+
+            return ruleList
+        } catch {
+            /// Important: allow another attempt later if this one failed.
+            self.compilationTask = nil
+            self.ruleList = nil
+            throw error
+        }
+    }
+
+    private func loadOrCompileRuleList() async throws -> WKContentRuleList {
+        do {
+            if let existing = try await existingRuleList() {
+                return existing
+            }
+        } catch {
+            /// Cached list couldn't be loaded.
+            /// Fall through and rebuild it.
+        }
+
+        let rules = try self.rulesJson()
+
+        return try await compileRuleList(rules)
+    }
+
+    private func compileRuleList(_ rules: String) async throws -> WKContentRuleList {
+        try await withCheckedThrowingContinuation { continuation in
+            WKContentRuleListStore.default().compileContentRuleList(
+                forIdentifier: Self.networkFilteringIdentifier,
+                encodedContentRuleList: rules
+            ) { ruleList, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+                guard let ruleList else {
+                    continuation.resume(throwing: NetworkFilteringError.ruleListWasNil)
                     return
                 }
 
-                WKContentRuleListStore.default().compileContentRuleList(
-                    forIdentifier: Self.networkFilteringIdentifier,
-                    encodedContentRuleList: rules
-                ) { ruleList, error in
-                    if let error {
-                        completionHandler(nil, error)
-                        return
-                    }
-
-                    guard let ruleList else {
-                        completionHandler(nil, NetworkFilteringError.ruleListWasNil)
-                        return
-                    }
-
-                    Task { @MainActor in
-                        self.ruleList = ruleList
-                        completionHandler(ruleList, nil)
-                    }
-                }
-
-
-            } else {
-                Task { @MainActor in
-                    self.ruleList = ruleList
-                    completionHandler(ruleList, nil)
-                }
+                continuation.resume(returning: ruleList)
             }
         }
     }
 
-    private func checkExistingNetworkFiltering(completionHandler: @escaping (WKContentRuleList?, Error?) -> Void) {
-        WKContentRuleListStore.default().lookUpContentRuleList(
-            forIdentifier: Self.networkFilteringIdentifier
-        ) { ruleList, error in
-            completionHandler(ruleList, error)
+    /// Returns `WKContentRuleList` that is stored on disk
+    private func existingRuleList() async throws -> WKContentRuleList? {
+        try await withCheckedThrowingContinuation { continuation in
+            WKContentRuleListStore.default().lookUpContentRuleList(
+                forIdentifier: Self.networkFilteringIdentifier
+            ) { ruleList, error in
+
+                if let error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+
+                continuation.resume(returning: ruleList)
+            }
         }
     }
 
