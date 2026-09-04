@@ -28,6 +28,15 @@ struct TopBar: View {
             }
             .disabled(tabManager.activeTab?.canGoForward != true)
 
+            if tabManager.activeTab?.isPrivate == true {
+                Label("Private", systemImage: "eye.slash.fill")
+                    .font(.caption.bold())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 8)
+            }
+
             addressBar
         }
         .frame(maxWidth: .infinity)

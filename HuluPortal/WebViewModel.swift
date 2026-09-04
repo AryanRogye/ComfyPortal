@@ -23,6 +23,7 @@ final class WebViewModel: ObservableObject, Identifiable {
     // MARK: – Public State
 
     let id: UUID
+    let isPrivate: Bool
 
     @Published var canGoBack = false
     @Published var canGoForward = false
@@ -50,18 +51,20 @@ final class WebViewModel: ObservableObject, Identifiable {
     private let maxRetries = 3
 
     static let huluHome = URL(string: "https://www.hulu.com")!
+    private static let privateDataStore = WKWebsiteDataStore.nonPersistent()
 
     // MARK: – Init
 
-    init(id: UUID = UUID(), pageTitle: String = "Hulu") {
+    init(id: UUID = UUID(), pageTitle: String = "Hulu", isPrivate: Bool = false) {
         self.id = id
+        self.isPrivate = isPrivate
         self.pageTitle = pageTitle
 
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.allowsPictureInPictureMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-        config.websiteDataStore = .default()
+        config.websiteDataStore = isPrivate ? Self.privateDataStore : .default()
 
         let wv = WKWebView(frame: .zero, configuration: config)
         wv.allowsBackForwardNavigationGestures = true

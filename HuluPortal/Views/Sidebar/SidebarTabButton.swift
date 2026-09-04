@@ -17,7 +17,7 @@ struct SidebarTabButton: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            if let favicon = faviconService.favicon(
+            if !tab.isPrivate, let favicon = faviconService.favicon(
                 for: tab.currentURL,
                 declaredAt: tab.faviconURL
             ) {
@@ -30,7 +30,7 @@ struct SidebarTabButton: View {
                     .fill(Color.green.opacity(0.5))
                     .frame(width: 35, height: 35)
                     .overlay {
-                        Image(systemName: "questionmark")
+                        Image(systemName: tab.isPrivate ? "eye.slash" : "questionmark")
                             .font(.system(size: 14))
                     }
             }
@@ -43,6 +43,13 @@ struct SidebarTabButton: View {
                 .padding(.leading, 4)
 
             Spacer()
+
+            if tab.isPrivate {
+                Image(systemName: "eye.slash.fill")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("Private tab")
+            }
 
             if isPinned {
                 Image(systemName: "pin.fill")
