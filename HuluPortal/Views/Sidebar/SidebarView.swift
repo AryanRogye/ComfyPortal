@@ -10,6 +10,7 @@ import WebKit
 
 struct SidebarView: View {
 
+    @Environment(PasskeyService.self) var passkeyService
     @Binding var showIntelligence: Bool
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
@@ -138,6 +139,7 @@ struct SidebarView: View {
     private var settingsButton: some View {
         NavigationLink {
             SettingsView(tabManager: tabManager)
+                .environment(passkeyService)
         } label: {
             Image(systemName: "gearshape")
                 .font(.system(size: 14, weight: .semibold))

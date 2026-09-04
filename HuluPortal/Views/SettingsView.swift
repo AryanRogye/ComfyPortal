@@ -12,6 +12,7 @@ import Defaults
 /// Settings sheet for tweaking portal behaviour.
 struct SettingsView: View {
 
+    @Environment(PasskeyService.self) var passkeyService
     @Bindable var tabManager: TabManager
     @Environment(\.dismiss) private var dismiss
 
@@ -32,6 +33,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                PasskeySettingsSection(passkeyService: passkeyService)
                 // MARK: – User Agent
                 Section {
                     Toggle("Desktop Mode", isOn: $desktopMode)

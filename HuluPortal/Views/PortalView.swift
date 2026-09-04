@@ -10,6 +10,7 @@ import SwiftUI
 /// Main screen: full-bleed web view + tab bar + navigation toolbar.
 struct PortalView: View {
 
+    @State private var passkeyService = PasskeyService()
     @State private var faviconService = FaviconService()
     @State private var tabManager = TabManager()
     @State private var showSidebar = false
@@ -43,14 +44,20 @@ struct PortalView: View {
                     tabManager: tabManager,
                     faviconService: faviconService
                 )
+                .environment(passkeyService)
             }
             if showIntelligence, let activeTab = tabManager.activeTab {
                 IntelligenceView(currentTab: activeTab)
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background {
+            switch phase {
+            case .active:
+                passkeyService.refreshAuthorizationState()
+            case .background:
                 tabManager.saveTabs()
+            default:
+                break
             }
         }
     }
