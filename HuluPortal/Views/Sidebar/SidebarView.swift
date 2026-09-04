@@ -163,11 +163,11 @@ struct SidebarView: View {
 }
 
 // MARK: - Tab Section
-private struct TabSection<HeaderContent: View, ContextMenuUI: View>: View {
+private struct TabSection<TabItem: Tab, HeaderContent: View, ContextMenuUI: View>: View {
 
     let sectionHeaderTitle: LocalizedStringKey
     let sectionHeaderSystemImage: String
-    let tabs: [WebViewModel]
+    let tabs: [TabItem]
     let isPinned: Bool
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
@@ -187,16 +187,16 @@ private struct TabSection<HeaderContent: View, ContextMenuUI: View>: View {
 
         headerContent
 
-        ForEach(tabs) { tab in
+        ForEach(tabs, id: \.id) { tab in
             SidebarTabButton(
-                tab: tab,
+                tab: tab.webViewModel,
                 tabManager: tabManager,
                 faviconService: faviconService,
                 isPinned: isPinned,
                 isActive: tabManager.activeTab?.id == tab.id
             )
             .contextMenu {
-                contextMenuUI(tab)
+                contextMenuUI(tab.webViewModel)
             }
         }
         .if(isPinned) {

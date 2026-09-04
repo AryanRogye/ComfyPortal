@@ -6,14 +6,16 @@
 //
 
 import SwiftUI
+import WebKit
+
 
 /// Manages a collection of tabs, each backed by its own `WebViewModel`.
 @MainActor
 @Observable
 final class TabManager {
 
-    private(set) var pinnedTabs: [WebViewModel] = []
-    private(set) var tabs: [WebViewModel] = []
+    private(set) var pinnedTabs: [PinnedTab] = []
+    private(set) var tabs: [RegularTab] = []
     private(set) var activeTabID: WebViewModel.ID?
     let networkFilteringService = NetworkFilteringService()
 
@@ -26,7 +28,7 @@ final class TabManager {
     }
 
     var allTabs: [WebViewModel] {
-        pinnedTabs + tabs
+        pinnedTabs.map(\.webViewModel) + tabs.map(\.webViewModel)
     }
 
     var canCloseTab: Bool {
@@ -35,7 +37,7 @@ final class TabManager {
 
     init() {
         pinnedTabs = tabRestoration.restorePinnedTabs(with: networkFilteringService) ?? []
-        tabs = tabRestoration.restoreTabs(with: networkFilteringService) ?? []
+        tabs = tabRestoration.restoreRegularTabs(with: networkFilteringService) ?? []
 
         if pinnedTabs.isEmpty && tabs.isEmpty {
             addTab(switchTo: true)
@@ -49,13 +51,15 @@ final class TabManager {
 
     func unpinTab(_ tab: WebViewModel) {
         guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else { return }
-        tabs.append(pinnedTabs.remove(at: index))
+        tabs.append(pinnedTabs.removeAndGetRegular(at: index))
         saveTabs()
     }
 
     func pinTab(_ tab: WebViewModel) {
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
-        pinnedTabs.append(tabs.remove(at: index))
+        if let pinned = tabs.removeAndGetPinned(at: index) {
+            pinnedTabs.append(pinned)
+        }
         saveTabs()
     }
 
@@ -99,7 +103,7 @@ final class TabManager {
     @discardableResult
     func addTab(isPrivate: Bool = false, switchTo: Bool = true) -> WebViewModel {
         let vm = WebViewModel(isPrivate: isPrivate, networkFilteringService: networkFilteringService)
-        tabs.append(vm)
+        tabs.append(.init(vm: vm))
         if switchTo {
             activeTabID = vm.id
         }
