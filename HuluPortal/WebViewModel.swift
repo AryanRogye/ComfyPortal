@@ -9,6 +9,13 @@ import SwiftUI
 import WebKit
 import Combine
 
+extension [WebViewModel] {
+    func index(tabID: UUID) -> Int? {
+        firstIndex(where: { $0.id == tabID })
+    }
+}
+
+
 /// Owns a WKWebView and publishes navigation state for the UI.
 @MainActor
 final class WebViewModel: ObservableObject, Identifiable {

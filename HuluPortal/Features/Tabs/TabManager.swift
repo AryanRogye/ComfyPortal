@@ -67,6 +67,32 @@ final class TabManager {
     }
 
     // MARK: – Public API
+    func reorderTabs(difference: ReorderDifference<UUID, ReorderableSingleCollectionIdentifier>) {
+        guard let sourceID = difference.sources.first else { return }
+        guard let sourceIndex = pinnedTabs.index(tabID: sourceID) else { return }
+
+        switch difference.destination.position {
+        case .before(let destinationID):
+            guard let destinationIndex = pinnedTabs.index(tabID: destinationID) else {
+                return
+            }
+
+            let tab = pinnedTabs.remove(at: sourceIndex)
+
+            let adjustedIndex =
+            sourceIndex < destinationIndex
+            ? destinationIndex - 1
+            : destinationIndex
+
+            pinnedTabs.insert(tab, at: adjustedIndex)
+
+        case .end:
+            let tab = pinnedTabs.remove(at: sourceIndex)
+            pinnedTabs.append(tab)
+        }
+
+        saveTabs()
+    }
 
     /// Creates a new tab and optionally switches to it.
     @discardableResult

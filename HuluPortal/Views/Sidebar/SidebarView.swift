@@ -30,10 +30,10 @@ struct SidebarView: View {
                     }
                     .padding(.top, 12)
                     .padding(.bottom, 8)
+                    .reorderContainer(for: SavedTab.self, move: tabManager.reorderTabs)
                 }
 
                 HStack {
-
                     addTabButton(proxy: proxy)
 
                     settingsButton
@@ -52,7 +52,6 @@ struct SidebarView: View {
             sectionHeaderSystemImage: "pin.fill",
             tabs: tabManager.pinnedTabs,
             isPinned: true,
-            rowIDPrefix: "pinned-",
             contextMenuLabel: "Unpin",
             contextMenuSystemImage: "pin.slash",
             tabManager: tabManager,
@@ -78,7 +77,6 @@ struct SidebarView: View {
             sectionHeaderSystemImage: "rectangle.stack",
             tabs: tabManager.tabs,
             isPinned: false,
-            rowIDPrefix: "regular-",
             contextMenuLabel: "Pin",
             contextMenuSystemImage: "pin",
             tabManager: tabManager,
@@ -136,7 +134,6 @@ private struct TabSection<HeaderContent: View>: View {
     let sectionHeaderSystemImage: String
     let tabs: [WebViewModel]
     let isPinned: Bool
-    let rowIDPrefix: String
     let contextMenuLabel: String
     let contextMenuSystemImage: String
     @Bindable var tabManager: TabManager
@@ -165,12 +162,14 @@ private struct TabSection<HeaderContent: View>: View {
                 isPinned: isPinned,
                 isActive: tabManager.activeTab?.id == tab.id
             )
-            .id("\(rowIDPrefix)\(tab.id)")
             .contextMenu {
                 Button(action: { contextMenuAction(tab) }) {
                     Label(contextMenuLabel, systemImage: contextMenuSystemImage)
                 }
             }
+        }
+        .if(isPinned) {
+            $0.reorderable()
         }
     }
 }

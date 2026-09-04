@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct SavedTab: Codable, Identifiable {
+struct SavedTab: Codable, Identifiable, Hashable {
     let id: UUID
     let url: URL?
     let title: String
