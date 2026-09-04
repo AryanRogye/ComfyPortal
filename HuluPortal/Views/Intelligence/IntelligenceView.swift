@@ -10,7 +10,6 @@ import SwiftUI
 
 enum LabTool: String, CaseIterable, Identifiable {
     case snapshot = "Snapshot"
-    case networkFiltering = "Network Filtering"
     case customHtml = "Custom Html"
     case console = "Console"
 
@@ -19,7 +18,6 @@ enum LabTool: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .snapshot: return "camera.viewfinder"
-        case .networkFiltering: return "network.badge.shield.half.filled"
         case .customHtml: return "book.pages"
         case .console: return "terminal"
         }
@@ -46,11 +44,6 @@ struct IntelligenceView: View {
                     switch selectedTool {
                     case .snapshot:
                         SnapshotPanel(currentTab: currentTab)
-                    case .networkFiltering:
-                        NetworkFiltering(
-                            currentTab: currentTab,
-                            consoleContent: $consoleContent
-                        )
                     case .customHtml:
                         CustomHtmlPage(
                             currentTab: currentTab,
