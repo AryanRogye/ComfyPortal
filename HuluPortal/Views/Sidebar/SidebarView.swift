@@ -15,13 +15,25 @@ struct SidebarView: View {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
 
-    let sidebarWidth: CGFloat = 250
+    let sidebarWidth: CGFloat = 300
+
+    @State private var showRenameGroupAlert = false
+    @State private var groupName = ""
+    @State private var groupRenaming: TabGroup?
 
     var body: some View {
         ScrollViewReader { proxy in
             VStack {
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(alignment: .leading, spacing: 8) {
+
+                        tabGroups
+
+                        if !tabManager.tabGroups.isEmpty {
+                            Divider()
+                                .padding(.horizontal, 12)
+                        }
+
                         pinnedSection
 
                         Divider()
@@ -32,7 +44,11 @@ struct SidebarView: View {
                     }
                     .padding(.top, 12)
                     .padding(.bottom, 8)
-                    .reorderContainer(for: SavedTab.self, move: tabManager.reorderTabs)
+                    .reorderContainer(
+                        for: PinnedTab.self,
+                        in: TabCollectionID.self,
+                        move: tabManager.reorderTabs
+                    )
                 }
 
                 HStack {
@@ -47,9 +63,82 @@ struct SidebarView: View {
                 .padding(.horizontal)
             }
         }
-        .frame(width: sidebarWidth) // Only expand vertically now
+        .frame(width: sidebarWidth)
         .frame(maxHeight: .infinity)
         .background(.ultraThinMaterial)
+        .alert("Change Group Name", isPresented: $showRenameGroupAlert) {
+            TextField("Group Name", text: $groupName)
+
+            Button("Cancel", role: .cancel) {
+                groupName = ""
+            }
+
+            Button("Rename") {
+                if let groupRenaming {
+                    tabManager.renameGroup(groupRenaming, to: groupName)
+                }
+                self.groupRenaming = nil
+                groupName = ""
+            }
+        } message: {
+            Text("Enter a new name for the tab group.")
+        }
+    }
+
+    private var tabGroups: some View {
+        ForEach(tabManager.tabGroups) { group in
+            VStack(alignment: .leading) {
+                Text(group.name)
+                    .fontWeight(.medium)
+                    .fontDesign(.rounded)
+                    .font(.callout)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+
+                ForEach(group.tabs, id: \.id) { tab in
+                    SidebarTabButton(
+                        tab: tab.webViewModel,
+                        tabManager: tabManager,
+                        faviconService: faviconService,
+                        isPinned: true,
+                        isActive: tabManager.activeTab?.id == tab.id,
+                        horizontalPadding: 0
+                    )
+                    .contextMenu {
+                        Button(action: { tabManager.unpinGroupedTab(tab.webViewModel, inGroup: group) }) {
+                            Label("Unpin", systemImage: "pin.slash")
+                        }
+                        Button(action: { tabManager.removeFromGroup(group, tab) }) {
+                            Label("Remove From Group", systemImage: "rectangle.stack.badge.minus")
+                        }
+                        NavigationLink {
+                            TabInfoView(tab: tab.webViewModel)
+                        } label: {
+                            Label("Info", systemImage: "info.circle")
+                        }
+                    }
+                }
+                .reorderable(collectionID: TabCollectionID.group(group.id))
+            }
+            .padding(8)
+            .background {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(.ultraThinMaterial)
+            }
+            .padding(.horizontal, 10)
+            .contextMenu {
+                Button(action: {
+                    showRenameGroupAlert = true
+                    groupName = group.name
+                    self.groupRenaming = group
+                }) {
+                    Label("Rename", systemImage: "pencil")
+                }
+                Button("Delete Group", role: .destructive) {
+                    tabManager.deleteTabGroup(group)
+                }
+            }
+        }
     }
 
     private var pinnedSection: some View {
@@ -74,6 +163,9 @@ struct SidebarView: View {
             Button(action: { tabManager.unpinTab(tab) }) {
                 Label("Unpin", systemImage: "pin.slash")
             }
+            Button(action: { tabManager.createTabGroup(tab) }) {
+                Label("Create Tab Group", systemImage: "rectangle.stack")
+            }
             NavigationLink {
                 TabInfoView(tab: tab)
             } label: {
@@ -95,6 +187,9 @@ struct SidebarView: View {
         } contextMenuUI: { tab in
             Button(action: { tabManager.pinTab(tab) }) {
                 Label("Pin", systemImage: "pin")
+            }
+            Button(action: { tabManager.createTabGroup(tab) }) {
+                Label("Create Tab Group", systemImage: "rectangle.stack")
             }
             NavigationLink {
                 TabInfoView(tab: tab)
@@ -200,7 +295,7 @@ private struct TabSection<TabItem: Tab, HeaderContent: View, ContextMenuUI: View
             }
         }
         .if(isPinned) {
-            $0.reorderable()
+            $0.reorderable(collectionID: TabCollectionID.pinned)
         }
     }
 }

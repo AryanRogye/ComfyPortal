@@ -26,15 +26,22 @@ struct TabGroup: Identifiable {
         self.name = name
     }
 
-    public mutating func remove(_ tab: UUID) {
-        self.tabs.removeAll(where: { $0.id == tab })
+    @discardableResult
+    public mutating func remove(_ tab: UUID) -> PinnedTab? {
+        guard let index = self.tabs.firstIndex(where: { $0.id == tab }) else { return nil }
+        return self.tabs.remove(at: index)
     }
 
-    public mutating func add(_ tab: PinnedTab) {
+    mutating func add(_ tab: PinnedTab) {
+        guard !tabs.contains(where: { $0.id == tab.id }) else {
+            return
+        }
+
         tabs.append(tab)
     }
 }
 
+/// This filters to only return TabGroups where it contains tabs that are only non private
 extension [TabGroup] {
     func onlyPublic() -> [TabGroup] {
         map { group in
@@ -44,5 +51,16 @@ extension [TabGroup] {
                 tabs: group.tabs.filter { !$0.isPrivate }
             )
         }
+    }
+}
+
+/// This is for reordering
+extension [TabGroup] {
+    func index(tabID: UUID) -> Int? {
+        firstIndex(where: { $0.tabs.contains(where: { $0.id == tabID})})
+    }
+
+    func index(groupID: UUID) -> Int? {
+        firstIndex(where: { $0.id == groupID })
     }
 }

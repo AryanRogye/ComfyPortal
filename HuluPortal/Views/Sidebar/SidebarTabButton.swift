@@ -14,6 +14,7 @@ struct SidebarTabButton: View {
     @Bindable var faviconService: FaviconService
     let isPinned: Bool
     let isActive: Bool
+    var horizontalPadding: CGFloat = 10
 
     var body: some View {
         HStack(spacing: 4) {
@@ -82,7 +83,7 @@ struct SidebarTabButton: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(Color.green.opacity(0.5), lineWidth: 1)
+                .strokeBorder(isActive ? Color.green.opacity(0.5) : .clear, lineWidth: 1)
         )
         .contentShape(Rectangle())
         .onTapGesture {
@@ -90,6 +91,6 @@ struct SidebarTabButton: View {
                 tabManager.switchTo(tab)
             }
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, horizontalPadding)
     }
 }

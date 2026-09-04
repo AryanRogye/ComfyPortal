@@ -20,7 +20,7 @@ struct PortalContainer<Content: View, Sidebar: View>: View {
 
     init(
         showSidebar: Binding<Bool>,
-        sidebarWidth: CGFloat = 250,
+        sidebarWidth: CGFloat = 300,
         @ViewBuilder content: () -> Content,
         @ViewBuilder sidebar: () -> Sidebar
     ) {
