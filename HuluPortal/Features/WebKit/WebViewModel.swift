@@ -36,6 +36,9 @@ final class WebViewModel: Identifiable {
     private(set) var faviconURL: URL?
     var estimatedProgress: Double = 0
     var showError = false
+
+    var isCompilingNetworkFiltering: Bool = false
+    var appliedNetworkFiltering = false
     var errorMessage: String = ""
 
     // MARK: – Settings (read Defaults Framework)
@@ -99,6 +102,17 @@ final class WebViewModel: Identifiable {
         wv.scrollView.decelerationRate = .normal
 
         self.webView = wv
+
+        isCompilingNetworkFiltering = true
+        networkFilteringService.compileNetworkRules { [weak self] ruleList, _ in
+            guard let self else { return }
+            if let ruleList {
+                wv.configuration.userContentController.add(ruleList)
+                self.appliedNetworkFiltering = true
+                self.isCompilingNetworkFiltering = false
+            }
+        }
+
 
         applyUserAgent()
         startObserving()

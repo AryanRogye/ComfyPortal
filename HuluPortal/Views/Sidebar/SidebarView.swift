@@ -57,8 +57,6 @@ struct SidebarView: View {
             sectionHeaderSystemImage: "pin.fill",
             tabs: tabManager.pinnedTabs,
             isPinned: true,
-            contextMenuLabel: "Unpin",
-            contextMenuSystemImage: "pin.slash",
             tabManager: tabManager,
             faviconService: faviconService
         ) {
@@ -71,8 +69,15 @@ struct SidebarView: View {
                     .padding(.horizontal, 12)
                     .padding(.bottom, 4)
             }
-        } contextMenuAction: { tab in
-            tabManager.unpinTab(tab)
+        } contextMenuUI: { tab in
+            Button(action: { tabManager.unpinTab(tab) }) {
+                Label("Unpin", systemImage: "pin.slash")
+            }
+            NavigationLink {
+                TabInfoView(tab: tab)
+            } label: {
+                Label("Info", systemImage: "info.circle")
+            }
         }
     }
 
@@ -82,14 +87,19 @@ struct SidebarView: View {
             sectionHeaderSystemImage: "rectangle.stack",
             tabs: tabManager.tabs,
             isPinned: false,
-            contextMenuLabel: "Pin",
-            contextMenuSystemImage: "pin",
             tabManager: tabManager,
             faviconService: faviconService
         ) {
 
-        } contextMenuAction: { tab in
-            tabManager.pinTab(tab)
+        } contextMenuUI: { tab in
+            Button(action: { tabManager.pinTab(tab) }) {
+                Label("Pin", systemImage: "pin")
+            }
+            NavigationLink {
+                TabInfoView(tab: tab)
+            } label: {
+                Label("Info", systemImage: "info.circle")
+            }
         }
     }
 
@@ -151,18 +161,16 @@ struct SidebarView: View {
 }
 
 // MARK: - Tab Section
-private struct TabSection<HeaderContent: View>: View {
+private struct TabSection<HeaderContent: View, ContextMenuUI: View>: View {
 
     let sectionHeaderTitle: LocalizedStringKey
     let sectionHeaderSystemImage: String
     let tabs: [WebViewModel]
     let isPinned: Bool
-    let contextMenuLabel: String
-    let contextMenuSystemImage: String
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     @ViewBuilder var headerContent: HeaderContent
-    let contextMenuAction: (WebViewModel) -> Void
+    @ViewBuilder var contextMenuUI: (WebViewModel) -> ContextMenuUI
 
     var sectionHeaderCount: Int {
         tabs.count
@@ -186,9 +194,7 @@ private struct TabSection<HeaderContent: View>: View {
                 isActive: tabManager.activeTab?.id == tab.id
             )
             .contextMenu {
-                Button(action: { contextMenuAction(tab) }) {
-                    Label(contextMenuLabel, systemImage: contextMenuSystemImage)
-                }
+                contextMenuUI(tab)
             }
         }
         .if(isPinned) {

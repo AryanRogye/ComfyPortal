@@ -8,12 +8,11 @@
 import Foundation
 import WebKit
 
-@Observable
 @MainActor
 final class NetworkFilteringService {
 
     private(set) var ruleList: WKContentRuleList?
-    private(set) var compilingRuleList: Bool = false
+    private static let networkFilteringIdentifier: String = "com.aryanrogye.HuluPortal.network-blocking"
 
     enum NetworkFilteringError: LocalizedError {
         case cantFindNetworkBlockingJson
@@ -32,42 +31,69 @@ final class NetworkFilteringService {
         }
     }
 
-    public func compileNetworkRules(errorCompletion: @escaping (Error?) -> Void) throws {
+    public func compileNetworkRules(completionHandler: @escaping (WKContentRuleList?, Error?) -> Void) {
+
         /// Rulelist already is compiled so we can reuse this
         if let ruleList {
+            completionHandler(ruleList, nil)
             return
         }
-        let rules = try rulesJson()
 
-        /// Set CompilingRuleList to true
-        self.compilingRuleList = true
+        /// Check Existing NetworkFiltering
+        checkExistingNetworkFiltering { ruleList, error in
+            /// if we have a error or ruleList is NIL
+            /// we continue on with our compilation
+            if error != nil || ruleList == nil {
 
-        WKContentRuleListStore.default().compileContentRuleList(
-            forIdentifier: "NetworkFiltering",
-            encodedContentRuleList: rules
+                let rules: String
+                do {
+                    rules = try self.rulesJson()
+                } catch {
+                    completionHandler(nil, error)
+                    return
+                }
+
+                WKContentRuleListStore.default().compileContentRuleList(
+                    forIdentifier: Self.networkFilteringIdentifier,
+                    encodedContentRuleList: rules
+                ) { ruleList, error in
+                    if let error {
+                        completionHandler(nil, error)
+                        return
+                    }
+
+                    guard let ruleList else {
+                        completionHandler(nil, NetworkFilteringError.ruleListWasNil)
+                        return
+                    }
+
+                    Task { @MainActor in
+                        self.ruleList = ruleList
+                        completionHandler(ruleList, nil)
+                    }
+                }
+
+
+            } else {
+                Task { @MainActor in
+                    self.ruleList = ruleList
+                    completionHandler(ruleList, nil)
+                }
+            }
+        }
+    }
+
+    private func checkExistingNetworkFiltering(completionHandler: @escaping (WKContentRuleList?, Error?) -> Void) {
+        WKContentRuleListStore.default().lookUpContentRuleList(
+            forIdentifier: Self.networkFilteringIdentifier
         ) { ruleList, error in
-            Task { @MainActor in
-                self.compilingRuleList = false
-            }
-            if let error {
-                errorCompletion(error)
-                return
-            }
-
-            guard let ruleList else {
-                errorCompletion(NetworkFilteringError.ruleListWasNil)
-                return
-            }
-
-            Task { @MainActor in
-                self.ruleList = ruleList
-            }
+            completionHandler(ruleList, error)
         }
     }
 
     /// Function Loads `NetworkBlockingRules.Json` and
     /// returns as `String`
-    private func rulesJson() throws -> String {
+    private nonisolated func rulesJson() throws -> String {
         guard let url = Bundle.main.url(
             forResource: "NetworkBlockingRules",
             withExtension: "json",
