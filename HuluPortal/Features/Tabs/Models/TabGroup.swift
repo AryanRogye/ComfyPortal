@@ -25,7 +25,7 @@ struct TabGroup: Identifiable {
         self.tabs = tabs
     }
 
-    public mutating func toggleOpen() {
+    public mutating func toggleIsOpen() {
         self.isOpen.toggle()
     }
 
@@ -55,6 +55,7 @@ extension [TabGroup] {
             TabGroup(
                 id: group.id,
                 name: group.name,
+                isOpen: group.isOpen,
                 tabs: group.tabs.filter { !$0.isPrivate }
             )
         }

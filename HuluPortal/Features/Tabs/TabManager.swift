@@ -79,7 +79,7 @@ final class TabManager {
 
     func toggleGroupOpening(_ group: TabGroup) {
         guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
-        tabGroups[index].toggleOpen()
+        tabGroups[index].toggleIsOpen()
         saveTabs()
     }
 

@@ -104,6 +104,7 @@ extension TabRestoration {
             let tabGroup = TabGroup(
                 id: group.id,
                 name: group.name,
+                isOpen: group.isOpen,
                 tabs: group.tabs.compactMap { pinned in
                     let vm = WebViewModel(
                         id: pinned.id,
