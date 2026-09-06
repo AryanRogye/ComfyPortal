@@ -28,8 +28,12 @@ final class TabManager {
         return allTabs.first { $0.id == activeTabID }
     }
 
+    var groupedTabs: [WebViewModel] {
+        tabGroups.flatMap(\.tabs).map(\.webViewModel)
+    }
+
     var allTabs: [WebViewModel] {
-        return pinnedTabs.map(\.webViewModel) + tabs.map(\.webViewModel) + tabGroups.flatMap(\.tabs).map(\.webViewModel)
+        pinnedTabs.map(\.webViewModel) + tabs.map(\.webViewModel) + groupedTabs
     }
 
     var canCloseTab: Bool {

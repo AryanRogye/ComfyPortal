@@ -173,7 +173,7 @@ struct SidebarView: View {
                     Text("Pin a tab to keep it within easy reach.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .padding(.horizontal, 12)
                         .padding(.bottom, 4)
@@ -209,11 +209,13 @@ struct SidebarView: View {
             ) {
 
             } contextMenuUI: { tab in
-                Button(action: { tabManager.pinTab(tab) }) {
-                    Label("Pin", systemImage: "pin")
-                }
-                Button(action: { tabManager.createTabGroup(tab) }) {
-                    Label("Create Tab Group", systemImage: "rectangle.stack")
+                if !tab.isPrivate {
+                    Button(action: { tabManager.pinTab(tab) }) {
+                        Label("Pin", systemImage: "pin")
+                    }
+                    Button(action: { tabManager.createTabGroup(tab) }) {
+                        Label("Create Tab Group", systemImage: "rectangle.stack")
+                    }
                 }
                 NavigationLink {
                     TabInfoView(tab: tab)
