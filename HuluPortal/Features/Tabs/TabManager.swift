@@ -56,10 +56,30 @@ final class TabManager {
         }
     }
 
+#if DEBUG
+    init(
+        previewPinnedTabs: [PinnedTab],
+        previewTabs: [RegularTab],
+        previewTabGroups: [TabGroup],
+        activeTabID: WebViewModel.ID?
+    ) {
+        pinnedTabs = previewPinnedTabs
+        tabs = previewTabs
+        tabGroups = previewTabGroups
+        self.activeTabID = activeTabID ?? allTabs.first?.id
+    }
+#endif
+
     /// Function Unpins a tab and ads it to the regular tabs
     func unpinTab(_ tab: WebViewModel) {
         guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else { return }
         tabs.append(pinnedTabs.removeAndGetRegular(at: index))
+        saveTabs()
+    }
+
+    func toggleGroupOpening(_ group: TabGroup) {
+        guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
+        tabGroups[index].toggleOpen()
         saveTabs()
     }
 

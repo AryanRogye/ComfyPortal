@@ -6,20 +6,27 @@
 //
 
 import Foundation
+import SwiftUI
 
 struct TabGroup: Identifiable {
     let id: UUID
     var name: String
+    var isOpen: Bool
     var tabs: [PinnedTab]
 
     var nonPrivateTabs: [PinnedTab] {
         tabs.filter { !$0.isPrivate }
     }
 
-    init(id: UUID = UUID(), name: String = "Unnamed", tabs: [PinnedTab]) {
+    init(id: UUID = UUID(), name: String = "Unnamed", isOpen: Bool = true, tabs: [PinnedTab]) {
         self.id = id
         self.name = name
+        self.isOpen = isOpen
         self.tabs = tabs
+    }
+
+    public mutating func toggleOpen() {
+        self.isOpen.toggle()
     }
 
     public mutating func changeName(_ name: String) {

@@ -16,6 +16,7 @@ struct WebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let wv = viewModel.webView
         wv.navigationDelegate = context.coordinator
+        wv.uiDelegate = context.coordinator
         return wv
     }
 
@@ -27,9 +28,9 @@ struct WebView: UIViewRepresentable {
         Coordinator(viewModel: viewModel)
     }
 
-    // MARK: – Navigation Delegate
+    // MARK: – Web View Delegates
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
 
         let viewModel: WebViewModel
 
@@ -37,45 +38,58 @@ struct WebView: UIViewRepresentable {
             self.viewModel = viewModel
         }
 
-        /// Only intercept user-tapped links that leave hulu.com.
-        /// All redirects, form submissions, and sub-resource loads are allowed
-        /// through so Hulu's internal CDN/auth/tracking flows aren't broken.
-        /// In freeroam mode, everything is allowed — acts like a regular browser.
+        /// Turns user-tapped universal links into programmatic web view loads.
+        /// This keeps associated links, such as x.com, from opening their app.
         func webView(
             _ webView: WKWebView,
             decidePolicyFor navigationAction: WKNavigationAction,
             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
         ) {
-            // Freeroam mode: allow everything, no restrictions
-            if UserDefaults.standard.bool(forKey: "freeroamMode") {
+            // A missing target is a new-window request. Only promote actual
+            // links from the page; window.open() and embedded ad pop-ups must
+            // never replace the current tab, even when triggered by a tap.
+            if navigationAction.targetFrame == nil {
+                decisionHandler(.cancel)
+                if Self.canOpenInCurrentTab(navigationAction) {
+                    webView.load(navigationAction.request)
+                }
+                return
+            }
+
+            guard navigationAction.navigationType == .linkActivated,
+                  navigationAction.targetFrame?.isMainFrame == true,
+                  Self.isWebRequest(navigationAction.request) else {
                 decisionHandler(.allow)
                 return
             }
 
-            guard let url = navigationAction.request.url else {
-                decisionHandler(.allow)
-                return
-            }
-
-            // Only gate user-tapped links — let everything else through
-            guard navigationAction.navigationType == .linkActivated else {
-                decisionHandler(.allow)
-                return
-            }
-
-            let host = url.host?.lowercased() ?? ""
-
-            // Allow links that stay on hulu.com
-            if host.isEmpty || host == "hulu.com" || host.hasSuffix(".hulu.com") {
-                decisionHandler(.allow)
-                return
-            }
-
-            // User tapped a link that leaves hulu.com → open in Safari
-            Task { @MainActor in
-                UIApplication.shared.open(url)
-            }
             decisionHandler(.cancel)
+            webView.load(navigationAction.request)
+        }
+
+        /// Apply the same restriction if WebKit delivers a new-window request
+        /// directly to the UI delegate. Never load arbitrary scripted pop-ups.
+        func webView(
+            _ webView: WKWebView,
+            createWebViewWith configuration: WKWebViewConfiguration,
+            for navigationAction: WKNavigationAction,
+            windowFeatures: WKWindowFeatures
+        ) -> WKWebView? {
+            guard navigationAction.targetFrame == nil,
+                  Self.canOpenInCurrentTab(navigationAction) else { return nil }
+            webView.load(navigationAction.request)
+            return nil
+        }
+
+        private static func canOpenInCurrentTab(_ action: WKNavigationAction) -> Bool {
+            action.navigationType == .linkActivated
+                && action.sourceFrame.isMainFrame
+                && isWebRequest(action.request)
+        }
+
+        private static func isWebRequest(_ request: URLRequest) -> Bool {
+            guard let scheme = request.url?.scheme?.lowercased() else { return false }
+            return scheme == "http" || scheme == "https"
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {

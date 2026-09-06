@@ -16,6 +16,7 @@ struct SidebarView: View {
     @Bindable var faviconService: FaviconService
 
     let sidebarWidth: CGFloat = 300
+    var isReorderingEnabled = true
 
     @State private var showRenameGroupAlert = false
     @State private var groupName = ""
@@ -25,30 +26,20 @@ struct SidebarView: View {
         ScrollViewReader { proxy in
             VStack {
                 ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(alignment: .leading, spacing: 8) {
-
-                        tabGroups
-
-                        if !tabManager.tabGroups.isEmpty {
-                            Divider()
-                                .padding(.horizontal, 12)
-                        }
-
+                    LazyVStack(alignment: .leading, spacing: 24) {
                         pinnedSection
-
-                        Divider()
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 4)
 
                         regularTabs
                     }
                     .padding(.top, 12)
                     .padding(.bottom, 8)
-                    .reorderContainer(
-                        for: PinnedTab.self,
-                        in: TabCollectionID.self,
-                        move: tabManager.reorderTabs
-                    )
+                    .if(isReorderingEnabled) {
+                        $0.reorderContainer(
+                            for: PinnedTab.self,
+                            in: TabCollectionID.self,
+                            move: tabManager.reorderTabs
+                        )
+                    }
                 }
 
                 HStack {
@@ -86,115 +77,149 @@ struct SidebarView: View {
     }
 
     private var tabGroups: some View {
-        ForEach(tabManager.tabGroups) { group in
-            VStack(alignment: .leading) {
-                Text(group.name)
-                    .fontWeight(.medium)
-                    .fontDesign(.rounded)
-                    .font(.callout)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(tabManager.tabGroups) { group in
+                VStack(alignment: .leading, spacing: 8) {
+                    Button(action: { tabManager.toggleGroupOpening(group) }) {
+                        HStack {
+                            Text(group.name)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.9)
+                                .truncationMode(.tail)
+                                .frame(maxWidth: .infinity, alignment: .leading)
 
-                ForEach(group.tabs, id: \.id) { tab in
-                    SidebarTabButton(
-                        tab: tab.webViewModel,
-                        tabManager: tabManager,
-                        faviconService: faviconService,
-                        isPinned: true,
-                        isActive: tabManager.activeTab?.id == tab.id,
-                        horizontalPadding: 0
-                    )
-                    .contextMenu {
-                        Button(action: { tabManager.unpinGroupedTab(tab.webViewModel, inGroup: group) }) {
-                            Label("Unpin", systemImage: "pin.slash")
+                            Spacer()
+
+                            Image(systemName: "chevron.right")
+                                .resizable()
+                                .frame(width: 8, height: 12)
+                                .foregroundStyle(.secondary)
+                                .rotationEffect(.degrees(
+                                    group.isOpen ? 90 : 0
+                                ))
+                                .padding(.trailing, 4)
                         }
-                        Button(action: { tabManager.removeFromGroup(group, tab) }) {
-                            Label("Remove From Group", systemImage: "rectangle.stack.badge.minus")
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+
+                    if group.isOpen {
+                        ForEach(group.tabs, id: \.id) { tab in
+                            SidebarTabButton(
+                                tab: tab.webViewModel,
+                                tabManager: tabManager,
+                                faviconService: faviconService,
+                                isPinned: true,
+                                isActive: tabManager.activeTab?.id == tab.id,
+                                horizontalPadding: 0
+                            )
+                            .contextMenu {
+                                Button(action: { tabManager.unpinGroupedTab(tab.webViewModel, inGroup: group) }) {
+                                    Label("Unpin", systemImage: "pin.slash")
+                                }
+                                Button(action: { tabManager.removeFromGroup(group, tab) }) {
+                                    Label("Remove From Group", systemImage: "rectangle.stack.badge.minus")
+                                }
+                                NavigationLink {
+                                    TabInfoView(tab: tab.webViewModel)
+                                } label: {
+                                    Label("Info", systemImage: "info.circle")
+                                }
+                            }
                         }
-                        NavigationLink {
-                            TabInfoView(tab: tab.webViewModel)
-                        } label: {
-                            Label("Info", systemImage: "info.circle")
+                        .if(isReorderingEnabled) {
+                            $0.reorderable(collectionID: TabCollectionID.group(group.id))
                         }
                     }
                 }
-                .reorderable(collectionID: TabCollectionID.group(group.id))
-            }
-            .padding(8)
-            .background {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(.ultraThinMaterial)
-            }
-            .padding(.horizontal, 10)
-            .contextMenu {
-                Button(action: {
-                    showRenameGroupAlert = true
-                    groupName = group.name
-                    self.groupRenaming = group
-                }) {
-                    Label("Rename", systemImage: "pencil")
+                .padding(8)
+                .frame(maxWidth: .infinity)
+                .background {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(.ultraThickMaterial)
                 }
-                Button("Delete Group", role: .destructive) {
-                    tabManager.deleteTabGroup(group)
+                .padding(.horizontal, 10)
+                .contextMenu {
+                    Button(action: {
+                        showRenameGroupAlert = true
+                        groupName = group.name
+                        self.groupRenaming = group
+                    }) {
+                        Label("Rename", systemImage: "pencil")
+                    }
+                    Button("Delete Group", role: .destructive) {
+                        tabManager.deleteTabGroup(group)
+                    }
                 }
             }
         }
     }
 
     private var pinnedSection: some View {
-        TabSection(
-            sectionHeaderTitle: "Pinned",
-            sectionHeaderSystemImage: "pin.fill",
-            tabs: tabManager.pinnedTabs,
-            isPinned: true,
-            tabManager: tabManager,
-            faviconService: faviconService
-        ) {
-            if tabManager.pinnedTabs.isEmpty {
-                Text("Pin a tab to keep it within easy reach.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 4)
-            }
-        } contextMenuUI: { tab in
-            Button(action: { tabManager.unpinTab(tab) }) {
-                Label("Unpin", systemImage: "pin.slash")
-            }
-            Button(action: { tabManager.createTabGroup(tab) }) {
-                Label("Create Tab Group", systemImage: "rectangle.stack")
-            }
-            NavigationLink {
-                TabInfoView(tab: tab)
-            } label: {
-                Label("Info", systemImage: "info.circle")
+        VStack(alignment: .leading, spacing: 8) {
+            TabSection(
+                sectionHeaderTitle: "Pinned",
+                sectionHeaderSystemImage: "pin.fill",
+                tabs: tabManager.pinnedTabs,
+                isPinned: true,
+                isReorderingEnabled: isReorderingEnabled,
+                sectionHeaderCount: tabManager.pinnedTabs.count + tabManager.groupedTabs.count,
+                tabManager: tabManager,
+                faviconService: faviconService
+            ) {
+                if tabManager.pinnedTabs.isEmpty && tabManager.groupedTabs.isEmpty {
+                    Text("Pin a tab to keep it within easy reach.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, 4)
+                }
+                tabGroups
+            } contextMenuUI: { tab in
+                Button(action: { tabManager.unpinTab(tab) }) {
+                    Label("Unpin", systemImage: "pin.slash")
+                }
+                Button(action: { tabManager.createTabGroup(tab) }) {
+                    Label("Create Tab Group", systemImage: "rectangle.stack")
+                }
+                NavigationLink {
+                    TabInfoView(tab: tab)
+                } label: {
+                    Label("Info", systemImage: "info.circle")
+                }
             }
         }
     }
 
     private var regularTabs: some View {
-        TabSection(
-            sectionHeaderTitle: "Tabs",
-            sectionHeaderSystemImage: "rectangle.stack",
-            tabs: tabManager.tabs,
-            isPinned: false,
-            tabManager: tabManager,
-            faviconService: faviconService
-        ) {
+        VStack(alignment: .leading, spacing: 8) {
+            TabSection(
+                sectionHeaderTitle: "Tabs",
+                sectionHeaderSystemImage: "rectangle.stack",
+                tabs: tabManager.tabs,
+                isPinned: false,
+                isReorderingEnabled: isReorderingEnabled,
+                sectionHeaderCount: tabManager.tabs.count,
+                tabManager: tabManager,
+                faviconService: faviconService
+            ) {
 
-        } contextMenuUI: { tab in
-            Button(action: { tabManager.pinTab(tab) }) {
-                Label("Pin", systemImage: "pin")
-            }
-            Button(action: { tabManager.createTabGroup(tab) }) {
-                Label("Create Tab Group", systemImage: "rectangle.stack")
-            }
-            NavigationLink {
-                TabInfoView(tab: tab)
-            } label: {
-                Label("Info", systemImage: "info.circle")
+            } contextMenuUI: { tab in
+                Button(action: { tabManager.pinTab(tab) }) {
+                    Label("Pin", systemImage: "pin")
+                }
+                Button(action: { tabManager.createTabGroup(tab) }) {
+                    Label("Create Tab Group", systemImage: "rectangle.stack")
+                }
+                NavigationLink {
+                    TabInfoView(tab: tab)
+                } label: {
+                    Label("Info", systemImage: "info.circle")
+                }
             }
         }
     }
@@ -248,7 +273,7 @@ struct SidebarView: View {
                 .overlay {
                     RoundedRectangle(cornerRadius: 8)
                         .strokeBorder(
-                            Color.green.opacity(0.5),
+                            .white.opacity(0.2),
                             lineWidth: 1
                         )
                 }
@@ -264,14 +289,13 @@ private struct TabSection<TabItem: Tab, HeaderContent: View, ContextMenuUI: View
     let sectionHeaderSystemImage: String
     let tabs: [TabItem]
     let isPinned: Bool
+    let isReorderingEnabled: Bool
+    var sectionHeaderCount: Int
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     @ViewBuilder var headerContent: HeaderContent
     @ViewBuilder var contextMenuUI: (WebViewModel) -> ContextMenuUI
 
-    var sectionHeaderCount: Int {
-        tabs.count
-    }
 
     var body: some View {
         SidebarSectionHeader(
@@ -279,6 +303,10 @@ private struct TabSection<TabItem: Tab, HeaderContent: View, ContextMenuUI: View
             systemImage: sectionHeaderSystemImage,
             count: sectionHeaderCount
         )
+
+        if !tabs.isEmpty {
+            Divider()
+        }
 
         headerContent
 
@@ -294,7 +322,7 @@ private struct TabSection<TabItem: Tab, HeaderContent: View, ContextMenuUI: View
                 contextMenuUI(tab.webViewModel)
             }
         }
-        .if(isPinned) {
+        .if(isPinned && isReorderingEnabled) {
             $0.reorderable(collectionID: TabCollectionID.pinned)
         }
     }
@@ -319,7 +347,7 @@ private struct SidebarBottomButton<Label: View>: View {
                 .overlay {
                     RoundedRectangle(cornerRadius: 8)
                         .strokeBorder(
-                            Color.green.opacity(0.5),
+                            .white.opacity(0.2),
                             lineWidth: 1
                         )
                 }

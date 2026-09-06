@@ -61,7 +61,7 @@ final class TabRestoration {
 extension TabRestoration {
     private func saveTabGroups(tabs: [TabGroup]) {
         let savedGroups = tabs.map {
-            SavedTabGroups(id: $0.id, name: $0.name, tabs: $0.tabs.map {
+            SavedTabGroups(id: $0.id, name: $0.name, isOpen: $0.isOpen, tabs: $0.tabs.map {
                 SavedPinnedTab(id: $0.id, intialUrl: $0.initialUrl, title: $0.initialPageTitle)
             })
         }

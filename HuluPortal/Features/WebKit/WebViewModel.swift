@@ -85,6 +85,7 @@ final class WebViewModel: Identifiable {
         self.networkFilteringService = networkFilteringService
 
         let config = WKWebViewConfiguration()
+        config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.allowsInlineMediaPlayback = true
         config.allowsPictureInPictureMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
@@ -211,6 +212,12 @@ final class WebViewModel: Identifiable {
     // MARK: – Retry Logic
 
     func handleLoadFailure(_ error: Error) {
+        let error = error as NSError
+        if error.domain == NSURLErrorDomain,
+           error.code == NSURLErrorCancelled {
+            return
+        }
+
         guard autoRetryEnabled, retryCount < maxRetries else {
             showError = true
             errorMessage = error.localizedDescription
