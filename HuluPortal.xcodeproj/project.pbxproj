@@ -10,33 +10,101 @@
 		9B69826C2F8F31DB00D437F7 /* HuluPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* HuluPortal.icon */; };
 		9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F85CD304A091A00F6148E /* FaviconFinder */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
+		9B6F8AFD304E4E3000F6148E /* HuluPortalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AC3304E4E3000F6148E /* HuluPortalApp.swift */; };
+		9B6F8AFE304E4E3000F6148E /* Root.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AC4304E4E3000F6148E /* Root.swift */; };
+		9B6F8AFF304E4E3000F6148E /* View+if.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AC6304E4E3000F6148E /* View+if.swift */; };
+		9B6F8B00304E4E3000F6148E /* DefaultKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AC8304E4E3000F6148E /* DefaultKeys.swift */; };
+		9B6F8B01304E4E3000F6148E /* SavedTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AC9304E4E3000F6148E /* SavedTab.swift */; };
+		9B6F8B02304E4E3000F6148E /* TabRestoration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8ACA304E4E3000F6148E /* TabRestoration.swift */; };
+		9B6F8B03304E4E3000F6148E /* PinnedTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8ACC304E4E3000F6148E /* PinnedTab.swift */; };
+		9B6F8B04304E4E3000F6148E /* RegularTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8ACD304E4E3000F6148E /* RegularTab.swift */; };
+		9B6F8B05304E4E3000F6148E /* ReorderableTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8ACE304E4E3000F6148E /* ReorderableTab.swift */; };
+		9B6F8B06304E4E3000F6148E /* Tab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8ACF304E4E3000F6148E /* Tab.swift */; };
+		9B6F8B07304E4E3000F6148E /* Tab+removeAndGet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AD0304E4E3000F6148E /* Tab+removeAndGet.swift */; };
+		9B6F8B08304E4E3000F6148E /* TabCollectionID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AD1304E4E3000F6148E /* TabCollectionID.swift */; };
+		9B6F8B09304E4E3000F6148E /* TabGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AD2304E4E3000F6148E /* TabGroup.swift */; };
+		9B6F8B0A304E4E3000F6148E /* FaviconService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AD4304E4E3000F6148E /* FaviconService.swift */; };
+		9B6F8B0B304E4E3000F6148E /* TabManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AD5304E4E3000F6148E /* TabManager.swift */; };
+		9B6F8B0C304E4E3000F6148E /* NetworkFilteringService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8ADA304E4E3000F6148E /* NetworkFilteringService.swift */; };
+		9B6F8B0D304E4E3000F6148E /* PasskeyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8ADC304E4E3000F6148E /* PasskeyService.swift */; };
+		9B6F8B0E304E4E3000F6148E /* PageSnapshotService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8ADE304E4E3000F6148E /* PageSnapshotService.swift */; };
+		9B6F8B0F304E4E3000F6148E /* WebViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8ADF304E4E3000F6148E /* WebViewModel.swift */; };
+		9B6F8B10304E4E3000F6148E /* PortalContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AE2304E4E3000F6148E /* PortalContainer.swift */; };
+		9B6F8B11304E4E3000F6148E /* ToolbarButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AE3304E4E3000F6148E /* ToolbarButton.swift */; };
+		9B6F8B12304E4E3000F6148E /* CustomHtmlPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AE5304E4E3000F6148E /* CustomHtmlPage.swift */; };
+		9B6F8B13304E4E3000F6148E /* IntelligenceTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AE6304E4E3000F6148E /* IntelligenceTabView.swift */; };
+		9B6F8B14304E4E3000F6148E /* IntelligenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AE7304E4E3000F6148E /* IntelligenceView.swift */; };
+		9B6F8B15304E4E3000F6148E /* SnapshotPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AE8304E4E3000F6148E /* SnapshotPanel.swift */; };
+		9B6F8B16304E4E3000F6148E /* SidebarTabButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AEA304E4E3000F6148E /* SidebarTabButton.swift */; };
+		9B6F8B17304E4E3000F6148E /* SidebarTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AEB304E4E3000F6148E /* SidebarTabs.swift */; };
+		9B6F8B18304E4E3000F6148E /* SidebarBottomRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AED304E4E3000F6148E /* SidebarBottomRow.swift */; };
+		9B6F8B19304E4E3000F6148E /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AEE304E4E3000F6148E /* SidebarView.swift */; };
+		9B6F8B1A304E4E3000F6148E /* SidebarViewPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AEF304E4E3000F6148E /* SidebarViewPreview.swift */; };
+		9B6F8B1B304E4E3000F6148E /* WiggleModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AF0304E4E3000F6148E /* WiggleModifier.swift */; };
+		9B6F8B1C304E4E3000F6148E /* BrowserContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AF2304E4E3000F6148E /* BrowserContentView.swift */; };
+		9B6F8B1D304E4E3000F6148E /* PasskeySettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AF3304E4E3000F6148E /* PasskeySettingsSection.swift */; };
+		9B6F8B1E304E4E3000F6148E /* PortalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AF4304E4E3000F6148E /* PortalView.swift */; };
+		9B6F8B1F304E4E3000F6148E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AF5304E4E3000F6148E /* SettingsView.swift */; };
+		9B6F8B20304E4E3000F6148E /* TabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AF6304E4E3000F6148E /* TabInfoView.swift */; };
+		9B6F8B21304E4E3000F6148E /* TopBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AF7304E4E3000F6148E /* TopBar.swift */; };
+		9B6F8B22304E4E3000F6148E /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AF8304E4E3000F6148E /* WebView.swift */; };
+		9B6F8B23304E4E3000F6148E /* push-notification.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B6F8AD7304E4E3000F6148E /* push-notification.js */; };
+		9B6F8B24304E4E3000F6148E /* NetworkBlockingRules.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B6F8AD9304E4E3000F6148E /* NetworkBlockingRules.json */; };
+		9B6F8B25304E4E3000F6148E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9B6F8AFA304E4E3000F6148E /* Assets.xcassets */; };
+		9B6F8B28304E4E3D00F6148E /* TabGroupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B27304E4E3D00F6148E /* TabGroupView.swift */; };
+		9B6F8B2A304E4E5A00F6148E /* TabSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B29304E4E5A00F6148E /* TabSection.swift */; };
+		9B6F8B2C304E4E7E00F6148E /* EmptyTabDropTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B2B304E4E7E00F6148E /* EmptyTabDropTarget.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		9B69826B2F8F31DB00D437F7 /* HuluPortal.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = HuluPortal.icon; sourceTree = "<group>"; };
+		9B6F8AC3304E4E3000F6148E /* HuluPortalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuluPortalApp.swift; sourceTree = "<group>"; };
+		9B6F8AC4304E4E3000F6148E /* Root.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Root.swift; sourceTree = "<group>"; };
+		9B6F8AC6304E4E3000F6148E /* View+if.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+if.swift"; sourceTree = "<group>"; };
+		9B6F8AC8304E4E3000F6148E /* DefaultKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultKeys.swift; sourceTree = "<group>"; };
+		9B6F8AC9304E4E3000F6148E /* SavedTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedTab.swift; sourceTree = "<group>"; };
+		9B6F8ACA304E4E3000F6148E /* TabRestoration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabRestoration.swift; sourceTree = "<group>"; };
+		9B6F8ACC304E4E3000F6148E /* PinnedTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedTab.swift; sourceTree = "<group>"; };
+		9B6F8ACD304E4E3000F6148E /* RegularTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTab.swift; sourceTree = "<group>"; };
+		9B6F8ACE304E4E3000F6148E /* ReorderableTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReorderableTab.swift; sourceTree = "<group>"; };
+		9B6F8ACF304E4E3000F6148E /* Tab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tab.swift; sourceTree = "<group>"; };
+		9B6F8AD0304E4E3000F6148E /* Tab+removeAndGet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Tab+removeAndGet.swift"; sourceTree = "<group>"; };
+		9B6F8AD1304E4E3000F6148E /* TabCollectionID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabCollectionID.swift; sourceTree = "<group>"; };
+		9B6F8AD2304E4E3000F6148E /* TabGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroup.swift; sourceTree = "<group>"; };
+		9B6F8AD4304E4E3000F6148E /* FaviconService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaviconService.swift; sourceTree = "<group>"; };
+		9B6F8AD5304E4E3000F6148E /* TabManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabManager.swift; sourceTree = "<group>"; };
+		9B6F8AD7304E4E3000F6148E /* push-notification.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "push-notification.js"; sourceTree = "<group>"; };
+		9B6F8AD9304E4E3000F6148E /* NetworkBlockingRules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = NetworkBlockingRules.json; sourceTree = "<group>"; };
+		9B6F8ADA304E4E3000F6148E /* NetworkFilteringService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkFilteringService.swift; sourceTree = "<group>"; };
+		9B6F8ADC304E4E3000F6148E /* PasskeyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasskeyService.swift; sourceTree = "<group>"; };
+		9B6F8ADE304E4E3000F6148E /* PageSnapshotService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageSnapshotService.swift; sourceTree = "<group>"; };
+		9B6F8ADF304E4E3000F6148E /* WebViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewModel.swift; sourceTree = "<group>"; };
+		9B6F8AE2304E4E3000F6148E /* PortalContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortalContainer.swift; sourceTree = "<group>"; };
+		9B6F8AE3304E4E3000F6148E /* ToolbarButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarButton.swift; sourceTree = "<group>"; };
+		9B6F8AE5304E4E3000F6148E /* CustomHtmlPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomHtmlPage.swift; sourceTree = "<group>"; };
+		9B6F8AE6304E4E3000F6148E /* IntelligenceTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntelligenceTabView.swift; sourceTree = "<group>"; };
+		9B6F8AE7304E4E3000F6148E /* IntelligenceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntelligenceView.swift; sourceTree = "<group>"; };
+		9B6F8AE8304E4E3000F6148E /* SnapshotPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotPanel.swift; sourceTree = "<group>"; };
+		9B6F8AEA304E4E3000F6148E /* SidebarTabButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarTabButton.swift; sourceTree = "<group>"; };
+		9B6F8AEB304E4E3000F6148E /* SidebarTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarTabs.swift; sourceTree = "<group>"; };
+		9B6F8AED304E4E3000F6148E /* SidebarBottomRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarBottomRow.swift; sourceTree = "<group>"; };
+		9B6F8AEE304E4E3000F6148E /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
+		9B6F8AEF304E4E3000F6148E /* SidebarViewPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarViewPreview.swift; sourceTree = "<group>"; };
+		9B6F8AF0304E4E3000F6148E /* WiggleModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WiggleModifier.swift; sourceTree = "<group>"; };
+		9B6F8AF2304E4E3000F6148E /* BrowserContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserContentView.swift; sourceTree = "<group>"; };
+		9B6F8AF3304E4E3000F6148E /* PasskeySettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasskeySettingsSection.swift; sourceTree = "<group>"; };
+		9B6F8AF4304E4E3000F6148E /* PortalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortalView.swift; sourceTree = "<group>"; };
+		9B6F8AF5304E4E3000F6148E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		9B6F8AF6304E4E3000F6148E /* TabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabInfoView.swift; sourceTree = "<group>"; };
+		9B6F8AF7304E4E3000F6148E /* TopBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopBar.swift; sourceTree = "<group>"; };
+		9B6F8AF8304E4E3000F6148E /* WebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebView.swift; sourceTree = "<group>"; };
+		9B6F8AFA304E4E3000F6148E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9B6F8AFB304E4E3000F6148E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9B6F8B27304E4E3D00F6148E /* TabGroupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupView.swift; sourceTree = "<group>"; };
+		9B6F8B29304E4E5A00F6148E /* TabSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSection.swift; sourceTree = "<group>"; };
+		9B6F8B2B304E4E7E00F6148E /* EmptyTabDropTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyTabDropTarget.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* HuluPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HuluPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
-
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		9BC8E5D02F5E2B58004C4DCD /* Exceptions for "HuluPortal" folder in "HuluPortal" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = 9BC8E5B22F5E2B58004C4DCD /* HuluPortal */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-		9BC8E5B52F5E2B58004C4DCD /* HuluPortal */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				9BC8E5D02F5E2B58004C4DCD /* Exceptions for "HuluPortal" folder in "HuluPortal" target */,
-			);
-			path = HuluPortal;
-			sourceTree = "<group>";
-		};
-/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		9BC8E5B02F5E2B58004C4DCD /* Frameworks */ = {
@@ -51,11 +119,183 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		9B6F8AC5304E4E3000F6148E /* App */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AC3304E4E3000F6148E /* HuluPortalApp.swift */,
+				9B6F8AC4304E4E3000F6148E /* Root.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		9B6F8AC7304E4E3000F6148E /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AC6304E4E3000F6148E /* View+if.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		9B6F8ACB304E4E3000F6148E /* Persistance */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AC8304E4E3000F6148E /* DefaultKeys.swift */,
+				9B6F8AC9304E4E3000F6148E /* SavedTab.swift */,
+				9B6F8ACA304E4E3000F6148E /* TabRestoration.swift */,
+			);
+			path = Persistance;
+			sourceTree = "<group>";
+		};
+		9B6F8AD3304E4E3000F6148E /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8ACC304E4E3000F6148E /* PinnedTab.swift */,
+				9B6F8ACD304E4E3000F6148E /* RegularTab.swift */,
+				9B6F8ACE304E4E3000F6148E /* ReorderableTab.swift */,
+				9B6F8ACF304E4E3000F6148E /* Tab.swift */,
+				9B6F8AD0304E4E3000F6148E /* Tab+removeAndGet.swift */,
+				9B6F8AD1304E4E3000F6148E /* TabCollectionID.swift */,
+				9B6F8AD2304E4E3000F6148E /* TabGroup.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		9B6F8AD6304E4E3000F6148E /* Tabs */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AD3304E4E3000F6148E /* Models */,
+				9B6F8AD4304E4E3000F6148E /* FaviconService.swift */,
+				9B6F8AD5304E4E3000F6148E /* TabManager.swift */,
+			);
+			path = Tabs;
+			sourceTree = "<group>";
+		};
+		9B6F8AD8304E4E3000F6148E /* Javascript */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AD7304E4E3000F6148E /* push-notification.js */,
+			);
+			path = Javascript;
+			sourceTree = "<group>";
+		};
+		9B6F8ADB304E4E3000F6148E /* NetworkFiltering */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AD9304E4E3000F6148E /* NetworkBlockingRules.json */,
+				9B6F8ADA304E4E3000F6148E /* NetworkFilteringService.swift */,
+			);
+			path = NetworkFiltering;
+			sourceTree = "<group>";
+		};
+		9B6F8ADD304E4E3000F6148E /* Passkey */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8ADC304E4E3000F6148E /* PasskeyService.swift */,
+			);
+			path = Passkey;
+			sourceTree = "<group>";
+		};
+		9B6F8AE0304E4E3000F6148E /* WebKit */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AD8304E4E3000F6148E /* Javascript */,
+				9B6F8ADB304E4E3000F6148E /* NetworkFiltering */,
+				9B6F8ADD304E4E3000F6148E /* Passkey */,
+				9B6F8ADE304E4E3000F6148E /* PageSnapshotService.swift */,
+				9B6F8ADF304E4E3000F6148E /* WebViewModel.swift */,
+			);
+			path = WebKit;
+			sourceTree = "<group>";
+		};
+		9B6F8AE1304E4E3000F6148E /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8ACB304E4E3000F6148E /* Persistance */,
+				9B6F8AD6304E4E3000F6148E /* Tabs */,
+				9B6F8AE0304E4E3000F6148E /* WebKit */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		9B6F8AE4304E4E3000F6148E /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AE2304E4E3000F6148E /* PortalContainer.swift */,
+				9B6F8AE3304E4E3000F6148E /* ToolbarButton.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		9B6F8AE9304E4E3000F6148E /* Intelligence */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AE5304E4E3000F6148E /* CustomHtmlPage.swift */,
+				9B6F8AE6304E4E3000F6148E /* IntelligenceTabView.swift */,
+				9B6F8AE7304E4E3000F6148E /* IntelligenceView.swift */,
+				9B6F8AE8304E4E3000F6148E /* SnapshotPanel.swift */,
+			);
+			path = Intelligence;
+			sourceTree = "<group>";
+		};
+		9B6F8AEC304E4E3000F6148E /* Tabs */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AEB304E4E3000F6148E /* SidebarTabs.swift */,
+				9B6F8B27304E4E3D00F6148E /* TabGroupView.swift */,
+				9B6F8B29304E4E5A00F6148E /* TabSection.swift */,
+				9B6F8B2B304E4E7E00F6148E /* EmptyTabDropTarget.swift */,
+				9B6F8AEA304E4E3000F6148E /* SidebarTabButton.swift */,
+			);
+			path = Tabs;
+			sourceTree = "<group>";
+		};
+		9B6F8AF1304E4E3000F6148E /* Sidebar */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AEC304E4E3000F6148E /* Tabs */,
+				9B6F8AED304E4E3000F6148E /* SidebarBottomRow.swift */,
+				9B6F8AEE304E4E3000F6148E /* SidebarView.swift */,
+				9B6F8AEF304E4E3000F6148E /* SidebarViewPreview.swift */,
+				9B6F8AF0304E4E3000F6148E /* WiggleModifier.swift */,
+			);
+			path = Sidebar;
+			sourceTree = "<group>";
+		};
+		9B6F8AF9304E4E3000F6148E /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AE4304E4E3000F6148E /* Components */,
+				9B6F8AE9304E4E3000F6148E /* Intelligence */,
+				9B6F8AF1304E4E3000F6148E /* Sidebar */,
+				9B6F8AF2304E4E3000F6148E /* BrowserContentView.swift */,
+				9B6F8AF3304E4E3000F6148E /* PasskeySettingsSection.swift */,
+				9B6F8AF4304E4E3000F6148E /* PortalView.swift */,
+				9B6F8AF5304E4E3000F6148E /* SettingsView.swift */,
+				9B6F8AF6304E4E3000F6148E /* TabInfoView.swift */,
+				9B6F8AF7304E4E3000F6148E /* TopBar.swift */,
+				9B6F8AF8304E4E3000F6148E /* WebView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		9B6F8AFC304E4E3000F6148E /* HuluPortal */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8AC5304E4E3000F6148E /* App */,
+				9B6F8AC7304E4E3000F6148E /* Extensions */,
+				9B6F8AE1304E4E3000F6148E /* Features */,
+				9B6F8AF9304E4E3000F6148E /* Views */,
+				9B6F8AFA304E4E3000F6148E /* Assets.xcassets */,
+				9B6F8AFB304E4E3000F6148E /* Info.plist */,
+			);
+			path = HuluPortal;
+			sourceTree = "<group>";
+		};
 		9BC8E5AA2F5E2B58004C4DCD = {
 			isa = PBXGroup;
 			children = (
 				9B69826B2F8F31DB00D437F7 /* HuluPortal.icon */,
-				9BC8E5B52F5E2B58004C4DCD /* HuluPortal */,
+				9B6F8AFC304E4E3000F6148E /* HuluPortal */,
 				9BC8E5B42F5E2B58004C4DCD /* Products */,
 			);
 			sourceTree = "<group>";
@@ -82,9 +322,6 @@
 			buildRules = (
 			);
 			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				9BC8E5B52F5E2B58004C4DCD /* HuluPortal */,
 			);
 			name = HuluPortal;
 			packageProductDependencies = (
@@ -138,6 +375,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B6F8B23304E4E3000F6148E /* push-notification.js in Resources */,
+				9B6F8B24304E4E3000F6148E /* NetworkBlockingRules.json in Resources */,
+				9B6F8B25304E4E3000F6148E /* Assets.xcassets in Resources */,
 				9B69826C2F8F31DB00D437F7 /* HuluPortal.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -149,6 +389,47 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B6F8AFD304E4E3000F6148E /* HuluPortalApp.swift in Sources */,
+				9B6F8AFE304E4E3000F6148E /* Root.swift in Sources */,
+				9B6F8AFF304E4E3000F6148E /* View+if.swift in Sources */,
+				9B6F8B00304E4E3000F6148E /* DefaultKeys.swift in Sources */,
+				9B6F8B01304E4E3000F6148E /* SavedTab.swift in Sources */,
+				9B6F8B28304E4E3D00F6148E /* TabGroupView.swift in Sources */,
+				9B6F8B02304E4E3000F6148E /* TabRestoration.swift in Sources */,
+				9B6F8B03304E4E3000F6148E /* PinnedTab.swift in Sources */,
+				9B6F8B04304E4E3000F6148E /* RegularTab.swift in Sources */,
+				9B6F8B05304E4E3000F6148E /* ReorderableTab.swift in Sources */,
+				9B6F8B06304E4E3000F6148E /* Tab.swift in Sources */,
+				9B6F8B07304E4E3000F6148E /* Tab+removeAndGet.swift in Sources */,
+				9B6F8B08304E4E3000F6148E /* TabCollectionID.swift in Sources */,
+				9B6F8B09304E4E3000F6148E /* TabGroup.swift in Sources */,
+				9B6F8B0A304E4E3000F6148E /* FaviconService.swift in Sources */,
+				9B6F8B2A304E4E5A00F6148E /* TabSection.swift in Sources */,
+				9B6F8B0B304E4E3000F6148E /* TabManager.swift in Sources */,
+				9B6F8B0C304E4E3000F6148E /* NetworkFilteringService.swift in Sources */,
+				9B6F8B2C304E4E7E00F6148E /* EmptyTabDropTarget.swift in Sources */,
+				9B6F8B0D304E4E3000F6148E /* PasskeyService.swift in Sources */,
+				9B6F8B0E304E4E3000F6148E /* PageSnapshotService.swift in Sources */,
+				9B6F8B0F304E4E3000F6148E /* WebViewModel.swift in Sources */,
+				9B6F8B10304E4E3000F6148E /* PortalContainer.swift in Sources */,
+				9B6F8B11304E4E3000F6148E /* ToolbarButton.swift in Sources */,
+				9B6F8B12304E4E3000F6148E /* CustomHtmlPage.swift in Sources */,
+				9B6F8B13304E4E3000F6148E /* IntelligenceTabView.swift in Sources */,
+				9B6F8B14304E4E3000F6148E /* IntelligenceView.swift in Sources */,
+				9B6F8B15304E4E3000F6148E /* SnapshotPanel.swift in Sources */,
+				9B6F8B16304E4E3000F6148E /* SidebarTabButton.swift in Sources */,
+				9B6F8B17304E4E3000F6148E /* SidebarTabs.swift in Sources */,
+				9B6F8B18304E4E3000F6148E /* SidebarBottomRow.swift in Sources */,
+				9B6F8B19304E4E3000F6148E /* SidebarView.swift in Sources */,
+				9B6F8B1A304E4E3000F6148E /* SidebarViewPreview.swift in Sources */,
+				9B6F8B1B304E4E3000F6148E /* WiggleModifier.swift in Sources */,
+				9B6F8B1C304E4E3000F6148E /* BrowserContentView.swift in Sources */,
+				9B6F8B1D304E4E3000F6148E /* PasskeySettingsSection.swift in Sources */,
+				9B6F8B1E304E4E3000F6148E /* PortalView.swift in Sources */,
+				9B6F8B1F304E4E3000F6148E /* SettingsView.swift in Sources */,
+				9B6F8B20304E4E3000F6148E /* TabInfoView.swift in Sources */,
+				9B6F8B21304E4E3000F6148E /* TopBar.swift in Sources */,
+				9B6F8B22304E4E3000F6148E /* WebView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
