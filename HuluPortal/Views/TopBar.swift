@@ -79,7 +79,7 @@ struct TopBar: View {
                     .foregroundStyle(.white.opacity(0.4))
             }
 
-            if let splitTab = tabManager.splitTab {
+            if tabManager.splitTab != nil {
                 Menu {
                     Picker("Search Preference", selection: $searchPreference) {
                         ForEach(SearchPreference.allCases, id: \.self) { pref in
@@ -87,8 +87,11 @@ struct TopBar: View {
                         }
                     }
                 } label: {
-                    Image(systemName: "ellipsis")
+                    Image(systemName: "rectangle.split.2x1")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.white.opacity(0.4))
                 }
+                .padding(.leading, 4)
             }
         }
         .padding(.horizontal, 12)
