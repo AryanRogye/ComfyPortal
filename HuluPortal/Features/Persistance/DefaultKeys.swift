@@ -24,4 +24,11 @@ extension Defaults.Keys {
         "retryDelay",
         default: 5
     )
+
+    #if DEBUG
+    static let showTopBarBorder = Key<Bool>(
+        "showTopBarBorder",
+        default: false
+    )
+    #endif
 }

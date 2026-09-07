@@ -9,10 +9,11 @@ import SwiftUI
 
 struct BrowserContentView: View {
     @Bindable var tab: WebViewModel
+    let showAdvancedVideo: Bool
 
     var body: some View {
         ZStack {
-            WebView(viewModel: tab)
+            WebView(viewModel: tab, showAdvancedVideo: showAdvancedVideo)
                 .id(tab.id)
                 .safeAreaInset(edge: .top) {
                     loadingProgress

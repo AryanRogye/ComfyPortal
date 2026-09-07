@@ -13,7 +13,10 @@ struct PortalView: View {
     @State private var passkeyService = PasskeyService()
     @State private var faviconService = FaviconService()
     @State private var tabManager = TabManager()
+    @State private var defaultsManager = DefaultsManager()
+
     @State private var showSidebar = false
+    @State private var showAdvancedVideo = false
     @AppStorage("ShowIntelligence") private var showIntelligence = false
 
     @Environment(\.scenePhase) private var scenePhase
@@ -30,18 +33,24 @@ struct PortalView: View {
                     /// Top Bar
                     TopBar(
                         tabManager: tabManager,
-                        showSidebar: $showSidebar
+                        showSidebar: $showSidebar,
+                        showAdvancedVideo: $showAdvancedVideo
                     )
+                    .environment(defaultsManager)
 
                     /// Web View
-                    if let activeTab = tabManager.activeTab {
-                        BrowserContentView(tab: activeTab)
-                        if let splitTab = tabManager.splitTab {
-                            Rectangle()
-                                .fill(Color(.separator))
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 3)
-                            BrowserContentView(tab: splitTab)
+                    BrowserSplitLayout {
+                        if let activeTab = tabManager.activeTab {
+                            BrowserContentView(
+                                tab: activeTab,
+                                showAdvancedVideo: showAdvancedVideo
+                            )
+                            if let splitTab = tabManager.splitTab {
+                                BrowserContentView(
+                                    tab: splitTab,
+                                    showAdvancedVideo: showAdvancedVideo
+                                )
+                            }
                         }
                     }
                 }
@@ -53,9 +62,16 @@ struct PortalView: View {
                     faviconService: faviconService
                 )
                 .environment(passkeyService)
+                .environment(defaultsManager)
             }
             if showIntelligence, let activeTab = tabManager.activeTab {
                 IntelligenceView(currentTab: activeTab)
+            }
+        }
+        .onChange(of: tabManager.splitTabID) { _, newValue in
+            /// if we dont have a split value set dont show a video player
+            if newValue == nil {
+                showAdvancedVideo = false
             }
         }
         .onChange(of: scenePhase) { _, phase in

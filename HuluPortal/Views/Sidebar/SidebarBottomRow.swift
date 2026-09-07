@@ -10,6 +10,7 @@ import SwiftUI
 struct SidebarBottomRow: View {
 
     @Environment(PasskeyService.self) var passkeyService
+    @Environment(DefaultsManager.self) var defaultsManager
 
     @Bindable var tabManager: TabManager
     @Binding var showSidebar: Bool
@@ -98,6 +99,7 @@ struct SidebarBottomRow: View {
             NavigationLink {
                 SettingsView(tabManager: tabManager)
                     .environment(passkeyService)
+                    .environment(defaultsManager)
             } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 14, weight: .semibold))

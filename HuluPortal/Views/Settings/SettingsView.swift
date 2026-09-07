@@ -13,6 +13,7 @@ import Defaults
 struct SettingsView: View {
 
     @Environment(PasskeyService.self) var passkeyService
+    @Environment(DefaultsManager.self) var defaultsManager
     @Bindable var tabManager: TabManager
     @Environment(\.dismiss) private var dismiss
 
@@ -33,6 +34,10 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                #if DEBUG
+                DebugSettingsView(defaultsManager: defaultsManager)
+                #endif
+
                 PasskeySettingsSection(passkeyService: passkeyService)
                 // MARK: – User Agent
                 Section {
