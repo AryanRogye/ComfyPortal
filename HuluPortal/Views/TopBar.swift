@@ -114,6 +114,7 @@ struct TopBar: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 14))
                 .foregroundStyle(.white.opacity(0.4))
+                .frame(height: 20)
                 .debugBorder(defaultsManager: defaultsManager)
 
             TextField("Search or enter URL", text: $addressBarText)
@@ -127,6 +128,7 @@ struct TopBar: View {
                     search()
                 }
                 .foregroundStyle(.white)
+                .frame(height: 20)
                 .debugBorder(defaultsManager: defaultsManager)
 
             Button {
@@ -135,27 +137,31 @@ struct TopBar: View {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 14))
                     .foregroundStyle(.white.opacity(0.4))
+                    .frame(height: 20)
+                    .contentShape(Rectangle())
             }
             .debugBorder(defaultsManager: defaultsManager)
 
-            if tabManager.splitTab != nil {
-                Menu {
+            Menu {
+                if tabManager.splitTab != nil {
                     Picker("Search Preference", selection: $searchPreference) {
                         ForEach(SearchPreference.allCases, id: \.self) { pref in
                             Text(pref.rawValue).tag(pref)
                         }
                     }
                     .pickerStyle(.menu)
-
-                    Toggle("Show Advanced Video", isOn: $showAdvancedVideo)
-                } label: {
-                    Image(systemName: "rectangle.split.2x1")
-                        .font(.system(size: 14))
-                        .foregroundStyle(.white.opacity(0.4))
-                        .debugBorder(defaultsManager: defaultsManager)
                 }
-                .padding(.leading, 4)
+
+                Toggle("Show Advanced Video", isOn: $showAdvancedVideo)
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.white.opacity(0.4))
+                    .frame(height: 20)
+                    .contentShape(Rectangle())
+                    .debugBorder(defaultsManager: defaultsManager)
             }
+            .padding(.leading, 4)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
