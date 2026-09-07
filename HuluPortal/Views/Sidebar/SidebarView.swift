@@ -10,7 +10,6 @@ import WebKit
 
 struct SidebarView: View {
 
-    @Environment(PasskeyService.self) var passkeyService
     @Binding var showSidebar: Bool
     @Binding var showIntelligence: Bool
     @Bindable var tabManager: TabManager
@@ -48,18 +47,14 @@ struct SidebarView: View {
                     }
                 }
 
-                HStack(spacing: 8) {
-                    addTabButton(proxy: proxy)
-
-                    reorderTabsButton
-
-                    privateTabButton(proxy: proxy)
-
-                    aiButton
-
-                    settingsButton
-                }
-                .padding(.horizontal)
+                SidebarBottomRow(
+                    tabManager: tabManager,
+                    showSidebar: $showSidebar,
+                    showIntelligence: $showIntelligence,
+                    isReorderingEnabled: $isReorderingEnabled,
+                    isWiggling: isWiggling,
+                    proxy: proxy
+                )
             }
         }
         .frame(width: sidebarWidth)
@@ -263,92 +258,6 @@ struct SidebarView: View {
             }
         }
     }
-
-    @ViewBuilder
-    private func addTabButton(proxy: ScrollViewProxy) -> some View {
-        if !isReorderingEnabled {
-            SidebarBottomButton {
-                tabManager.addTab()
-
-                if let last = tabManager.tabs.last {
-                    withAnimation {
-                        proxy.scrollTo(last.id)
-                    }
-                }
-
-                showSidebar = false
-            } label: {
-                Image(systemName: "plus")
-            }
-        }
-    }
-
-    private var reorderTabsButton: some View {
-        SidebarBottomButton {
-            isReorderingEnabled.toggle()
-        } label: {
-            Image(systemName: "arrow.up.arrow.down")
-                .rotationEffect(
-                    .degrees(!isReorderingEnabled ? 0 : isWiggling ? -5 : 5)
-                )
-                .modifier(WiggleModifier(
-                    isReorderingEnabled: isReorderingEnabled,
-                    isWiggling: isWiggling
-                ))
-        }
-    }
-
-    @ViewBuilder
-    private func privateTabButton(proxy: ScrollViewProxy) -> some View {
-        if !isReorderingEnabled {
-            SidebarBottomButton {
-                let tab = tabManager.addTab(isPrivate: true)
-                withAnimation { proxy.scrollTo(tab.id) }
-            } label: {
-                Image(systemName: "eye.slash")
-                    .accessibilityLabel("New private tab")
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var aiButton: some View {
-        if !isReorderingEnabled {
-            SidebarBottomButton {
-                showIntelligence.toggle()
-            } label: {
-                Image(systemName: "apple.intelligence")
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var settingsButton: some View {
-        if !isReorderingEnabled {
-            NavigationLink {
-                SettingsView(tabManager: tabManager)
-                    .environment(passkeyService)
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.7))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 44)
-                    .background(
-                        .white.opacity(0.08),
-                        in: RoundedRectangle(cornerRadius: 8)
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 8)
-                            .strokeBorder(
-                                .white.opacity(0.2),
-                                lineWidth: 1
-                            )
-                    }
-            }
-            .buttonStyle(.plain)
-        }
-    }
 }
 
 // MARK: - Tab Section
@@ -408,33 +317,5 @@ private struct TabSection<HeaderContent: View, ContextMenuUI: View>: View {
 
     private var collectionID: TabCollectionID {
         isPinned ? .pinned : .regular
-    }
-}
-
-// MARK: - Sidebar Bottom Button
-private struct SidebarBottomButton<Label: View>: View {
-    let action: () -> Void
-    @ViewBuilder let label: Label
-
-    var body: some View {
-        Button(action: action) {
-            label
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.7))
-                .frame(maxWidth: .infinity)
-                .frame(height: 44)
-                .background(
-                    .white.opacity(0.08),
-                    in: RoundedRectangle(cornerRadius: 8)
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(
-                            .white.opacity(0.2),
-                            lineWidth: 1
-                        )
-                }
-        }
-        .buttonStyle(.plain)
     }
 }
