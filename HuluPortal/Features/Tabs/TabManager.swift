@@ -193,15 +193,21 @@ final class TabManager {
     func close(tab: WebViewModel) {
         guard canCloseTab else { return }
 
-        let tabsBeforeClosing = allTabs
-        guard let closedIndex = tabsBeforeClosing.firstIndex(where: { $0.id == tab.id }) else {
+        guard let closedIndex = allTabs.firstIndex(where: { $0.id == tab.id }) else {
             return
         }
 
+        /// Remove from pinned
         pinnedTabs.removeAll { $0.id == tab.id }
+        /// Remove from regular tabs
         tabs.removeAll { $0.id == tab.id }
+        /// Remove from tab groups
         for index in tabGroups.indices {
             tabGroups[index].remove(tab.id)
+        }
+
+        if splitTabID == tab.id || activeTabID == tab.id {
+            splitTabID = nil
         }
 
         if activeTabID == tab.id {
