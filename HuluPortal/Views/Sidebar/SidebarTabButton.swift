@@ -12,6 +12,8 @@ struct SidebarTabButton: View {
     @Bindable var tab: WebViewModel
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
+    let isReorderingEnabled: Bool
+    let isWiggling: Bool
     let isPinned: Bool
     let isActive: Bool
     var horizontalPadding: CGFloat = 10
@@ -24,6 +26,10 @@ struct SidebarTabButton: View {
                 tab: tab,
                 faviconService: faviconService
             )
+            .modifier(SubtleWiggleModifier(
+                isReorderingEnabled: isReorderingEnabled,
+                isWiggling: isWiggling
+            ))
 
             Text(tab.pageTitle)
                 .font(.body)
@@ -31,6 +37,10 @@ struct SidebarTabButton: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .padding(.leading, 4)
+                .modifier(SubtleWiggleModifier(
+                    isReorderingEnabled: isReorderingEnabled,
+                    isWiggling: isWiggling
+                ))
 
 
             Spacer()
@@ -52,8 +62,10 @@ struct SidebarTabButton: View {
         )
         .contentShape(Rectangle())
         .onTapGesture {
-            withAnimation(.easeInOut(duration: 0.15)) {
-                tabManager.switchTo(tab)
+            if !isReorderingEnabled {
+                withAnimation(.easeInOut(duration: 0.15)) {
+                    tabManager.switchTo(tab)
+                }
             }
         }
         .padding(.horizontal, horizontalPadding)

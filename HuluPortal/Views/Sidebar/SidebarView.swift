@@ -11,12 +11,15 @@ import WebKit
 struct SidebarView: View {
 
     @Environment(PasskeyService.self) var passkeyService
+    @Binding var showSidebar: Bool
     @Binding var showIntelligence: Bool
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
 
     let sidebarWidth: CGFloat = 300
-    var isReorderingEnabled = true
+    @State var isReorderingEnabled = false
+    /// This is used for the UI to indicate if something is shaking or not
+    @State private var isWiggling = false
 
     @State private var showRenameGroupAlert = false
     @State private var groupName = ""
@@ -35,15 +38,20 @@ struct SidebarView: View {
                     .padding(.bottom, 8)
                     .if(isReorderingEnabled) {
                         $0.reorderContainer(
-                            for: PinnedTab.self,
+                            for: ReorderableTab.self,
                             in: TabCollectionID.self,
                             move: tabManager.reorderTabs
                         )
+                        .dragContainer(for: ReorderableTab.self) { (draggedIDs: [ReorderableTab.ID]) -> [ReorderableTab] in
+                            tabManager.reorderableTabs(ids: draggedIDs)
+                        }
                     }
                 }
 
-                HStack {
+                HStack(spacing: 8) {
                     addTabButton(proxy: proxy)
+
+                    reorderTabsButton
 
                     privateTabButton(proxy: proxy)
 
@@ -73,6 +81,13 @@ struct SidebarView: View {
             }
         } message: {
             Text("Enter a new name for the tab group.")
+        }
+        .onChange(of: isReorderingEnabled) { oldValue, newValue in
+            if newValue {
+                isWiggling = true
+            } else {
+                isWiggling = false
+            }
         }
     }
 
@@ -106,26 +121,39 @@ struct SidebarView: View {
                     .buttonStyle(.plain)
 
                     if group.isOpen {
-                        ForEach(group.tabs, id: \.id) { tab in
+                        if group.tabs.isEmpty && isReorderingEnabled {
+                            EmptyTabDropTarget(
+                                collectionID: .group(group.id),
+                                tabManager: tabManager
+                            )
+                        }
+
+                        ForEach(group.tabs.map(ReorderableTab.pinned)) { tab in
                             SidebarTabButton(
                                 tab: tab.webViewModel,
                                 tabManager: tabManager,
                                 faviconService: faviconService,
+                                isReorderingEnabled: isReorderingEnabled,
+                                isWiggling: isWiggling,
                                 isPinned: true,
                                 isActive: tabManager.activeTab?.id == tab.id,
                                 horizontalPadding: 0
                             )
                             .contextMenu {
-                                Button(action: { tabManager.unpinGroupedTab(tab.webViewModel, inGroup: group) }) {
-                                    Label("Unpin", systemImage: "pin.slash")
-                                }
-                                Button(action: { tabManager.removeFromGroup(group, tab) }) {
-                                    Label("Remove From Group", systemImage: "rectangle.stack.badge.minus")
-                                }
-                                NavigationLink {
-                                    TabInfoView(tab: tab.webViewModel)
-                                } label: {
-                                    Label("Info", systemImage: "info.circle")
+                                if !isReorderingEnabled {
+                                    Button(action: { tabManager.unpinGroupedTab(tab.webViewModel, inGroup: group) }) {
+                                        Label("Unpin", systemImage: "pin.slash")
+                                    }
+                                    if let pinnedTab = tab.pinnedTab {
+                                        Button(action: { tabManager.removeFromGroup(group, pinnedTab) }) {
+                                            Label("Remove From Group", systemImage: "rectangle.stack.badge.minus")
+                                        }
+                                    }
+                                    NavigationLink {
+                                        TabInfoView(tab: tab.webViewModel)
+                                    } label: {
+                                        Label("Info", systemImage: "info.circle")
+                                    }
                                 }
                             }
                         }
@@ -142,15 +170,17 @@ struct SidebarView: View {
                 }
                 .padding(.horizontal, 10)
                 .contextMenu {
-                    Button(action: {
-                        showRenameGroupAlert = true
-                        groupName = group.name
-                        self.groupRenaming = group
-                    }) {
-                        Label("Rename", systemImage: "pencil")
-                    }
-                    Button("Delete Group", role: .destructive) {
-                        tabManager.deleteTabGroup(group)
+                    if !isReorderingEnabled {
+                        Button(action: {
+                            showRenameGroupAlert = true
+                            groupName = group.name
+                            self.groupRenaming = group
+                        }) {
+                            Label("Rename", systemImage: "pencil")
+                        }
+                        Button("Delete Group", role: .destructive) {
+                            tabManager.deleteTabGroup(group)
+                        }
                     }
                 }
             }
@@ -162,14 +192,17 @@ struct SidebarView: View {
             TabSection(
                 sectionHeaderTitle: "Pinned",
                 sectionHeaderSystemImage: "pin.fill",
-                tabs: tabManager.pinnedTabs,
+                tabs: tabManager.pinnedTabs.map(ReorderableTab.pinned),
                 isPinned: true,
                 isReorderingEnabled: isReorderingEnabled,
+                isWiggling: isWiggling,
                 sectionHeaderCount: tabManager.pinnedTabs.count + tabManager.groupedTabs.count,
                 tabManager: tabManager,
                 faviconService: faviconService
             ) {
-                if tabManager.pinnedTabs.isEmpty && tabManager.groupedTabs.isEmpty {
+                if tabManager.pinnedTabs.isEmpty
+                    && tabManager.groupedTabs.isEmpty
+                    && !isReorderingEnabled {
                     Text("Pin a tab to keep it within easy reach.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -180,16 +213,18 @@ struct SidebarView: View {
                 }
                 tabGroups
             } contextMenuUI: { tab in
-                Button(action: { tabManager.unpinTab(tab) }) {
-                    Label("Unpin", systemImage: "pin.slash")
-                }
-                Button(action: { tabManager.createTabGroup(tab) }) {
-                    Label("Create Tab Group", systemImage: "rectangle.stack")
-                }
-                NavigationLink {
-                    TabInfoView(tab: tab)
-                } label: {
-                    Label("Info", systemImage: "info.circle")
+                if !isReorderingEnabled {
+                    Button(action: { tabManager.unpinTab(tab) }) {
+                        Label("Unpin", systemImage: "pin.slash")
+                    }
+                    Button(action: { tabManager.createTabGroup(tab) }) {
+                        Label("Create Tab Group", systemImage: "rectangle.stack")
+                    }
+                    NavigationLink {
+                        TabInfoView(tab: tab)
+                    } label: {
+                        Label("Info", systemImage: "info.circle")
+                    }
                 }
             }
         }
@@ -200,98 +235,131 @@ struct SidebarView: View {
             TabSection(
                 sectionHeaderTitle: "Tabs",
                 sectionHeaderSystemImage: "rectangle.stack",
-                tabs: tabManager.tabs,
+                tabs: tabManager.tabs.map(ReorderableTab.regular),
                 isPinned: false,
                 isReorderingEnabled: isReorderingEnabled,
+                isWiggling: isWiggling,
                 sectionHeaderCount: tabManager.tabs.count,
                 tabManager: tabManager,
                 faviconService: faviconService
             ) {
 
             } contextMenuUI: { tab in
-                if !tab.isPrivate {
-                    Button(action: { tabManager.pinTab(tab) }) {
-                        Label("Pin", systemImage: "pin")
+                if !isReorderingEnabled {
+                    if !tab.isPrivate {
+                        Button(action: { tabManager.pinTab(tab) }) {
+                            Label("Pin", systemImage: "pin")
+                        }
+                        Button(action: { tabManager.createTabGroup(tab) }) {
+                            Label("Create Tab Group", systemImage: "rectangle.stack")
+                        }
                     }
-                    Button(action: { tabManager.createTabGroup(tab) }) {
-                        Label("Create Tab Group", systemImage: "rectangle.stack")
+                    NavigationLink {
+                        TabInfoView(tab: tab)
+                    } label: {
+                        Label("Info", systemImage: "info.circle")
                     }
-                }
-                NavigationLink {
-                    TabInfoView(tab: tab)
-                } label: {
-                    Label("Info", systemImage: "info.circle")
                 }
             }
         }
     }
 
+    @ViewBuilder
     private func addTabButton(proxy: ScrollViewProxy) -> some View {
-        SidebarBottomButton {
-            tabManager.addTab()
+        if !isReorderingEnabled {
+            SidebarBottomButton {
+                tabManager.addTab()
 
-            if let last = tabManager.tabs.last {
-                withAnimation {
-                    proxy.scrollTo(last.id)
+                if let last = tabManager.tabs.last {
+                    withAnimation {
+                        proxy.scrollTo(last.id)
+                    }
                 }
+
+                showSidebar = false
+            } label: {
+                Image(systemName: "plus")
             }
-        } label: {
-            Image(systemName: "plus")
         }
     }
 
-    private func privateTabButton(proxy: ScrollViewProxy) -> some View {
+    private var reorderTabsButton: some View {
         SidebarBottomButton {
-            let tab = tabManager.addTab(isPrivate: true)
-            withAnimation { proxy.scrollTo(tab.id) }
+            isReorderingEnabled.toggle()
         } label: {
-            Image(systemName: "eye.slash")
-                .accessibilityLabel("New private tab")
-        }
-    }
-
-    private var aiButton: some View {
-        SidebarBottomButton {
-            showIntelligence.toggle()
-        } label: {
-            Image(systemName: "apple.intelligence")
-        }
-    }
-
-    private var settingsButton: some View {
-        NavigationLink {
-            SettingsView(tabManager: tabManager)
-                .environment(passkeyService)
-        } label: {
-            Image(systemName: "gearshape")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.7))
-                .frame(maxWidth: .infinity)
-                .frame(height: 44)
-                .background(
-                    .white.opacity(0.08),
-                    in: RoundedRectangle(cornerRadius: 8)
+            Image(systemName: "arrow.up.arrow.down")
+                .rotationEffect(
+                    .degrees(!isReorderingEnabled ? 0 : isWiggling ? -5 : 5)
                 )
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(
-                            .white.opacity(0.2),
-                            lineWidth: 1
-                        )
-                }
+                .modifier(WiggleModifier(
+                    isReorderingEnabled: isReorderingEnabled,
+                    isWiggling: isWiggling
+                ))
         }
-        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private func privateTabButton(proxy: ScrollViewProxy) -> some View {
+        if !isReorderingEnabled {
+            SidebarBottomButton {
+                let tab = tabManager.addTab(isPrivate: true)
+                withAnimation { proxy.scrollTo(tab.id) }
+            } label: {
+                Image(systemName: "eye.slash")
+                    .accessibilityLabel("New private tab")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var aiButton: some View {
+        if !isReorderingEnabled {
+            SidebarBottomButton {
+                showIntelligence.toggle()
+            } label: {
+                Image(systemName: "apple.intelligence")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var settingsButton: some View {
+        if !isReorderingEnabled {
+            NavigationLink {
+                SettingsView(tabManager: tabManager)
+                    .environment(passkeyService)
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .background(
+                        .white.opacity(0.08),
+                        in: RoundedRectangle(cornerRadius: 8)
+                    )
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(
+                                .white.opacity(0.2),
+                                lineWidth: 1
+                            )
+                    }
+            }
+            .buttonStyle(.plain)
+        }
     }
 }
 
 // MARK: - Tab Section
-private struct TabSection<TabItem: Tab, HeaderContent: View, ContextMenuUI: View>: View {
+private struct TabSection<HeaderContent: View, ContextMenuUI: View>: View {
 
     let sectionHeaderTitle: LocalizedStringKey
     let sectionHeaderSystemImage: String
-    let tabs: [TabItem]
+    let tabs: [ReorderableTab]
     let isPinned: Bool
     let isReorderingEnabled: Bool
+    let isWiggling: Bool
     var sectionHeaderCount: Int
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
@@ -312,11 +380,20 @@ private struct TabSection<TabItem: Tab, HeaderContent: View, ContextMenuUI: View
 
         headerContent
 
+        if tabs.isEmpty && isReorderingEnabled {
+            EmptyTabDropTarget(
+                collectionID: collectionID,
+                tabManager: tabManager
+            )
+        }
+
         ForEach(tabs, id: \.id) { tab in
             SidebarTabButton(
                 tab: tab.webViewModel,
                 tabManager: tabManager,
                 faviconService: faviconService,
+                isReorderingEnabled: isReorderingEnabled,
+                isWiggling: isWiggling,
                 isPinned: isPinned,
                 isActive: tabManager.activeTab?.id == tab.id
             )
@@ -324,9 +401,13 @@ private struct TabSection<TabItem: Tab, HeaderContent: View, ContextMenuUI: View
                 contextMenuUI(tab.webViewModel)
             }
         }
-        .if(isPinned && isReorderingEnabled) {
-            $0.reorderable(collectionID: TabCollectionID.pinned)
+        .if(isReorderingEnabled) {
+            $0.reorderable(collectionID: collectionID)
         }
+    }
+
+    private var collectionID: TabCollectionID {
+        isPinned ? .pinned : .regular
     }
 }
 

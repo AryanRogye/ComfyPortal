@@ -201,47 +201,111 @@ final class TabManager {
 
 // MARK: - Reordering
 extension TabManager {
-    func reorderTabs(difference: ReorderDifference<PinnedTab.ID, TabCollectionID>) {
-        guard !difference.sources.isEmpty else { return }
+    func reorderTabs(difference: ReorderDifference<ReorderableTab.ID, TabCollectionID>) {
+        moveTabs(
+            ids: difference.sources,
+            to: difference.destination.collectionID,
+            at: difference.destination.position
+        )
+    }
+
+    func moveTabs(_ tabs: [ReorderableTab], to collectionID: TabCollectionID) {
+        moveTabs(ids: tabs.map(\.id), to: collectionID, at: .end)
+    }
+
+    func reorderableTabs(ids: [ReorderableTab.ID]) -> [ReorderableTab] {
+        ids.compactMap { id in
+            if let tab = tabs.first(where: { $0.id == id }) {
+                return .regular(tab)
+            }
+            if let tab = pinnedTabs.first(where: { $0.id == id }) {
+                return .pinned(tab)
+            }
+            if let tab = tabGroups.lazy.flatMap(\.tabs).first(where: { $0.id == id }) {
+                return .pinned(tab)
+            }
+            return nil
+        }
+    }
+
+    private func moveTabs(
+        ids: [ReorderableTab.ID],
+        to collectionID: TabCollectionID,
+        at position: ReorderDifference<ReorderableTab.ID, TabCollectionID>.Destination.Position
+    ) {
+        guard !ids.isEmpty else { return }
 
         let originalPinnedTabs = pinnedTabs
+        let originalTabs = tabs
         let originalTabGroups = tabGroups
 
-        var movedTabs: [PinnedTab] = []
-        for sourceID in difference.sources {
+        var movedTabs: [ReorderableTab] = []
+        for sourceID in ids {
             guard let tab = removeTabForReordering(id: sourceID) else {
-                pinnedTabs = originalPinnedTabs
-                tabGroups = originalTabGroups
+                restoreCollections(
+                    pinnedTabs: originalPinnedTabs,
+                    tabs: originalTabs,
+                    tabGroups: originalTabGroups
+                )
                 return
             }
             movedTabs.append(tab)
         }
 
         let didInsert: Bool
-        switch difference.destination.collectionID {
-        case .pinned:
+        switch collectionID {
+        case .regular:
             didInsert = insert(
-                movedTabs,
-                into: &pinnedTabs,
-                at: difference.destination.position
+                movedTabs.map(\.regularTab),
+                into: &tabs,
+                at: position
             )
 
-        case .group(let groupID):
-            guard let groupIndex = tabGroups.index(groupID: groupID) else {
-                pinnedTabs = originalPinnedTabs
-                tabGroups = originalTabGroups
+        case .pinned:
+            guard let movedPinnedTabs = pinnedTabs(from: movedTabs) else {
+                restoreCollections(
+                    pinnedTabs: originalPinnedTabs,
+                    tabs: originalTabs,
+                    tabGroups: originalTabGroups
+                )
                 return
             }
             didInsert = insert(
-                movedTabs,
+                movedPinnedTabs,
+                into: &pinnedTabs,
+                at: position
+            )
+
+        case .group(let groupID):
+            guard let movedPinnedTabs = pinnedTabs(from: movedTabs) else {
+                restoreCollections(
+                    pinnedTabs: originalPinnedTabs,
+                    tabs: originalTabs,
+                    tabGroups: originalTabGroups
+                )
+                return
+            }
+            guard let groupIndex = tabGroups.index(groupID: groupID) else {
+                restoreCollections(
+                    pinnedTabs: originalPinnedTabs,
+                    tabs: originalTabs,
+                    tabGroups: originalTabGroups
+                )
+                return
+            }
+            didInsert = insert(
+                movedPinnedTabs,
                 into: &tabGroups[groupIndex].tabs,
-                at: difference.destination.position
+                at: position
             )
         }
 
         guard didInsert else {
-            pinnedTabs = originalPinnedTabs
-            tabGroups = originalTabGroups
+            restoreCollections(
+                pinnedTabs: originalPinnedTabs,
+                tabs: originalTabs,
+                tabGroups: originalTabGroups
+            )
             return
         }
 
@@ -249,23 +313,35 @@ extension TabManager {
         saveTabs()
     }
 
-    private func removeTabForReordering(id: PinnedTab.ID) -> PinnedTab? {
-        if let index = pinnedTabs.index(tabID: id) {
-            return pinnedTabs.remove(at: index)
+    private func removeTabForReordering(id: ReorderableTab.ID) -> ReorderableTab? {
+        if let index = tabs.firstIndex(where: { $0.id == id }) {
+            return .regular(tabs.remove(at: index))
         }
 
-        guard let groupIndex = tabGroups.index(tabID: id) else { return nil }
-        return tabGroups[groupIndex].remove(id)
+        if let index = pinnedTabs.index(tabID: id) {
+            return .pinned(pinnedTabs.remove(at: index))
+        }
+
+        guard let groupIndex = tabGroups.index(tabID: id),
+              let tab = tabGroups[groupIndex].remove(id) else {
+            return nil
+        }
+        return .pinned(tab)
     }
 
-    private func insert(
-        _ tabs: [PinnedTab],
-        into destination: inout [PinnedTab],
-        at position: ReorderDifference<PinnedTab.ID, TabCollectionID>.Destination.Position
+    private func pinnedTabs(from tabs: [ReorderableTab]) -> [PinnedTab]? {
+        let convertedTabs = tabs.compactMap(\.pinnedTab)
+        return convertedTabs.count == tabs.count ? convertedTabs : nil
+    }
+
+    private func insert<TabItem: Tab>(
+        _ tabs: [TabItem],
+        into destination: inout [TabItem],
+        at position: ReorderDifference<ReorderableTab.ID, TabCollectionID>.Destination.Position
     ) -> Bool {
         switch position {
         case .before(let destinationID):
-            guard let destinationIndex = destination.index(tabID: destinationID) else {
+            guard let destinationIndex = destination.firstIndex(where: { $0.id == destinationID }) else {
                 return false
             }
             destination.insert(contentsOf: tabs, at: destinationIndex)
@@ -275,6 +351,16 @@ extension TabManager {
         }
 
         return true
+    }
+
+    private func restoreCollections(
+        pinnedTabs: [PinnedTab],
+        tabs: [RegularTab],
+        tabGroups: [TabGroup]
+    ) {
+        self.pinnedTabs = pinnedTabs
+        self.tabs = tabs
+        self.tabGroups = tabGroups
     }
 
 }

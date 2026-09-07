@@ -40,6 +40,7 @@ struct PortalView: View {
                 }
             } sidebar: {
                 SidebarView(
+                    showSidebar: $showSidebar,
                     showIntelligence: $showIntelligence,
                     tabManager: tabManager,
                     faviconService: faviconService

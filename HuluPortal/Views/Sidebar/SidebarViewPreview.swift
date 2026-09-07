@@ -5,12 +5,14 @@ import SwiftUI
 @MainActor
 private struct SidebarViewPreview: View {
     @State private var showIntelligence = false
+    @State private var showSidebar = false
     @State private var tabManager = SidebarPreviewData.makeTabManager()
     @State private var faviconService = FaviconService()
     @State private var passkeyService = PasskeyService()
 
     var body: some View {
         SidebarView(
+            showSidebar: $showSidebar,
             showIntelligence: $showIntelligence,
             tabManager: tabManager,
             faviconService: faviconService,
