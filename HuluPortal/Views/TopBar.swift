@@ -7,11 +7,21 @@
 
 import SwiftUI
 
+enum SearchPreference: String, CaseIterable {
+    case activeTab = "Regular Tab"
+    case splitTab = "Split Tab"
+}
+
 struct TopBar: View {
 
     @Bindable var tabManager: TabManager
     @Binding var showSidebar: Bool
     @State private var addressBarText: String = ""
+    @State private var searchPreference: SearchPreference = .activeTab
+
+    var target: WebViewModel? {
+        (searchPreference == .splitTab ? tabManager.splitTab : nil) ?? tabManager.activeTab
+    }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -19,16 +29,16 @@ struct TopBar: View {
                 showSidebar = true
             }
             ToolbarButton("chevron.left") {
-                tabManager.activeTab?.goBack()
+                target?.goBack()
             }
-            .disabled(tabManager.activeTab?.canGoBack != true)
+            .disabled(target?.canGoBack != true)
 
             ToolbarButton("chevron.right") {
-                tabManager.activeTab?.goForward()
+                target?.goForward()
             }
-            .disabled(tabManager.activeTab?.canGoForward != true)
+            .disabled(target?.canGoForward != true)
 
-            if tabManager.activeTab?.isPrivate == true {
+            if target?.isPrivate == true {
                 Label("Private", systemImage: "eye.slash.fill")
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
@@ -57,17 +67,28 @@ struct TopBar: View {
                 .keyboardType(.webSearch)
                 .submitLabel(.go)
                 .onSubmit {
-                    tabManager.activeTab?.loadURL(addressBarText)
-                    addressBarText = ""
+                    search()
                 }
                 .foregroundStyle(.white)
 
             Button {
-                tabManager.activeTab?.reload()
+                target?.reload()
             } label: {
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 14))
                     .foregroundStyle(.white.opacity(0.4))
+            }
+
+            if let splitTab = tabManager.splitTab {
+                Menu {
+                    Picker("Search Preference", selection: $searchPreference) {
+                        ForEach(SearchPreference.allCases, id: \.self) { pref in
+                            Text(pref.rawValue).tag(pref)
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                }
             }
         }
         .padding(.horizontal, 12)
@@ -75,5 +96,10 @@ struct TopBar: View {
         .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
         .padding(.trailing, 8)
         .padding(.vertical, 6)
+    }
+
+    private func search() {
+        target?.loadURL(addressBarText)
+        addressBarText = ""
     }
 }

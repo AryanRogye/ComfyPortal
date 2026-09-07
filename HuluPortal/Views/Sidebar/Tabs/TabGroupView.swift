@@ -67,6 +67,15 @@ struct TabGroupView: View {
                             )
                             .contextMenu {
                                 if !isReorderingEnabled {
+                                    if tabManager.splitTabID == tab.id {
+                                        Button(action: { tabManager.exitSplit() }) {
+                                            Label("UnSplit", systemImage: "rectangle.split.2x1.slash")
+                                        }
+                                    } else if tabManager.activeTabID != tab.webViewModel.id {
+                                        Button(action: { tabManager.enterSplit(with: tab.webViewModel) }) {
+                                            Label("Split", systemImage: "rectangle.split.2x1")
+                                        }
+                                    }
                                     Button(action: { tabManager.unpinGroupedTab(tab.webViewModel, inGroup: group) }) {
                                         Label("Unpin", systemImage: "pin.slash")
                                     }

@@ -36,6 +36,13 @@ struct PortalView: View {
                     /// Web View
                     if let activeTab = tabManager.activeTab {
                         BrowserContentView(tab: activeTab)
+                        if let splitTab = tabManager.splitTab {
+                            Rectangle()
+                                .fill(Color(.separator))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 3)
+                            BrowserContentView(tab: splitTab)
+                        }
                     }
                 }
             } sidebar: {

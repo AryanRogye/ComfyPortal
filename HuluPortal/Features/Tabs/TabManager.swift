@@ -18,6 +18,9 @@ final class TabManager {
     private(set) var pinnedTabs: [PinnedTab] = []
     private(set) var tabs: [RegularTab] = []
     private(set) var activeTabID: WebViewModel.ID?
+
+    private(set) var splitTabID: WebViewModel.ID?
+
     let networkFilteringService = NetworkFilteringService()
     let popupFilteringService = PopupFilteringService()
 
@@ -27,6 +30,11 @@ final class TabManager {
     var activeTab: WebViewModel? {
         guard let activeTabID else { return nil }
         return allTabs.first { $0.id == activeTabID }
+    }
+
+    var splitTab: WebViewModel? {
+        guard let splitTabID else { return nil }
+        return allTabs.first { $0.id == splitTabID }
     }
 
     var groupedTabs: [WebViewModel] {
@@ -70,6 +78,17 @@ final class TabManager {
         self.activeTabID = activeTabID ?? allTabs.first?.id
     }
 #endif
+
+    /// Enter Split on a tab
+    func enterSplit(with tab: WebViewModel) {
+        guard allTabs.contains(where: { $0.id == tab.id }), tab.id != activeTabID else { return }
+        splitTabID = tab.id
+    }
+
+    /// Exit Split View
+    func exitSplit() {
+        splitTabID = nil
+    }
 
     /// Function Unpins a tab and ads it to the regular tabs
     func unpinTab(_ tab: WebViewModel) {
@@ -196,6 +215,9 @@ final class TabManager {
 
     func switchTo(_ tab: WebViewModel) {
         guard allTabs.contains(where: { $0.id == tab.id }) else { return }
+        /// re-tapping the active tab is a no-op
+        guard tab.id != activeTabID else { return }
+        splitTabID = nil
         activeTabID = tab.id
     }
 }

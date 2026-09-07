@@ -153,12 +153,11 @@
 		9B6F8AD3304E4E3000F6148E /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				9B6F8B3C304E6A2900F6148E /* Reordering */,
 				9B6F8ACC304E4E3000F6148E /* PinnedTab.swift */,
 				9B6F8ACD304E4E3000F6148E /* RegularTab.swift */,
-				9B6F8ACE304E4E3000F6148E /* ReorderableTab.swift */,
 				9B6F8ACF304E4E3000F6148E /* Tab.swift */,
 				9B6F8AD0304E4E3000F6148E /* Tab+removeAndGet.swift */,
-				9B6F8AD1304E4E3000F6148E /* TabCollectionID.swift */,
 				9B6F8AD2304E4E3000F6148E /* TabGroup.swift */,
 			);
 			path = Models;
@@ -303,6 +302,15 @@
 				9B6F8B3A304E54DA00F6148E /* PopupFilteringService.swift */,
 			);
 			path = PopupFiltering;
+			sourceTree = "<group>";
+		};
+		9B6F8B3C304E6A2900F6148E /* Reordering */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8ACE304E4E3000F6148E /* ReorderableTab.swift */,
+				9B6F8AD1304E4E3000F6148E /* TabCollectionID.swift */,
+			);
+			path = Reordering;
 			sourceTree = "<group>";
 		};
 		9BC8E5AA2F5E2B58004C4DCD = {

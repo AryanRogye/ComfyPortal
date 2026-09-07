@@ -72,6 +72,15 @@ struct SidebarTabs: View {
                 )
             } contextMenuUI: { tab in
                 if !isReorderingEnabled {
+                    if tabManager.splitTabID == tab.id {
+                        Button(action: { tabManager.exitSplit() }) {
+                            Label("UnSplit", systemImage: "rectangle.split.2x1.slash")
+                        }
+                    } else if tabManager.activeTabID != tab.id {
+                        Button(action: { tabManager.enterSplit(with: tab) }) {
+                            Label("Split", systemImage: "rectangle.split.2x1")
+                        }
+                    }
                     Button(action: { tabManager.unpinTab(tab) }) {
                         Label("Unpin", systemImage: "pin.slash")
                     }
@@ -103,6 +112,15 @@ struct SidebarTabs: View {
                 headerContent: { },
                 contextMenuUI: { tab in
                     if !isReorderingEnabled {
+                        if tabManager.splitTabID == tab.id {
+                            Button(action: { tabManager.exitSplit() }) {
+                                Label("UnSplit", systemImage: "rectangle.split.2x1.slash")
+                            }
+                        } else if tabManager.activeTabID != tab.id {
+                            Button(action: { tabManager.enterSplit(with: tab) }) {
+                                Label("Split", systemImage: "rectangle.split.2x1")
+                            }
+                        }
                         if !tab.isPrivate {
                             Button(action: { tabManager.pinTab(tab) }) {
                                 Label("Pin", systemImage: "pin")
