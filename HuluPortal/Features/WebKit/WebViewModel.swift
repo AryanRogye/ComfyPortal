@@ -21,6 +21,7 @@ final class WebViewModel: Identifiable {
     let isPrivate: Bool
 
     let networkFilteringService: NetworkFilteringService
+    let popupFilteringService: PopupFilteringService
 
     var canGoBack = false
     var canGoForward = false
@@ -36,6 +37,9 @@ final class WebViewModel: Identifiable {
     var hasAttemptedNetworkFiltering = false
     var networkFilterError: String? = nil
     var networkFilterTask: Task<Void, Never>?
+
+    var appliedPopupBlocking = false
+    var popupBlockingError: String? = nil
 
     var errorMessage: String = ""
 
@@ -78,11 +82,12 @@ final class WebViewModel: Identifiable {
 
     // MARK: – Init
 
-    init(id: UUID = UUID(), pageTitle: String = "Hulu", isPrivate: Bool = false, networkFilteringService: NetworkFilteringService) {
+    init(id: UUID = UUID(), pageTitle: String = "Hulu", isPrivate: Bool = false, networkFilteringService: NetworkFilteringService, popupFilteringService: PopupFilteringService) {
         self.id = id
         self.isPrivate = isPrivate
         self.pageTitle = pageTitle
         self.networkFilteringService = networkFilteringService
+        self.popupFilteringService = popupFilteringService
 
         let config = WKWebViewConfiguration()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
@@ -90,6 +95,22 @@ final class WebViewModel: Identifiable {
         config.allowsPictureInPictureMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.websiteDataStore = isPrivate ? Self.privateDataStore : .default()
+
+        /// Load Popup Blocking
+        do {
+            let javascript = try popupFilteringService.getJavascript()
+            let script = WKUserScript(
+                source: javascript,
+                injectionTime: .atDocumentEnd,
+                forMainFrameOnly: false,
+                in: .defaultClient
+            )
+            config.userContentController.addUserScript(script)
+            appliedPopupBlocking = true
+        } catch {
+            self.popupBlockingError = error.localizedDescription
+            appliedPopupBlocking = false
+        }
 
         let wv = WKWebView(frame: .zero, configuration: config)
         wv.allowsBackForwardNavigationGestures = true
@@ -99,6 +120,9 @@ final class WebViewModel: Identifiable {
         wv.layer.drawsAsynchronously = true
         wv.layer.shouldRasterize = false          // let the GPU composite live
         wv.scrollView.decelerationRate = .normal
+#if DEBUG
+        wv.isInspectable = true
+#endif
 
         self.webView = wv
 

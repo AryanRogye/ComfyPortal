@@ -90,6 +90,15 @@ struct TabInfoView: View {
                 }
                 .disabled(tab.isCompilingNetworkFiltering)
             }
+
+            LabeledContent("Popup Blocking") {
+                popupFilteringStatusLabel
+            }
+            if let error = tab.popupBlockingError {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
         .environment(\.defaultMinListRowHeight, 44)
     }
@@ -126,6 +135,23 @@ struct TabInfoView: View {
     }
 
     // MARK: – Filtering Status
+
+    @ViewBuilder
+    private var popupFilteringStatusLabel: some View {
+        if tab.appliedPopupBlocking {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill")
+                Text("Enabled")
+            }
+            .foregroundStyle(.green)
+        } else {
+            HStack(spacing: 8) {
+                Image(systemName: "xmark.circle")
+                Text("Disabled")
+            }
+            .foregroundStyle(.secondary)
+        }
+    }
 
     @ViewBuilder
     private var filteringStatusLabel: some View {

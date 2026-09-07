@@ -54,6 +54,8 @@
 		9B6F8B28304E4E3D00F6148E /* TabGroupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B27304E4E3D00F6148E /* TabGroupView.swift */; };
 		9B6F8B2A304E4E5A00F6148E /* TabSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B29304E4E5A00F6148E /* TabSection.swift */; };
 		9B6F8B2C304E4E7E00F6148E /* EmptyTabDropTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B2B304E4E7E00F6148E /* EmptyTabDropTarget.swift */; };
+		9B6F8B39304E54C000F6148E /* PopupFilters.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B6F8B38304E54BA00F6148E /* PopupFilters.json */; };
+		9B6F8B3B304E54DF00F6148E /* PopupFilteringService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B3A304E54DA00F6148E /* PopupFilteringService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -103,6 +105,8 @@
 		9B6F8B27304E4E3D00F6148E /* TabGroupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupView.swift; sourceTree = "<group>"; };
 		9B6F8B29304E4E5A00F6148E /* TabSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSection.swift; sourceTree = "<group>"; };
 		9B6F8B2B304E4E7E00F6148E /* EmptyTabDropTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyTabDropTarget.swift; sourceTree = "<group>"; };
+		9B6F8B38304E54BA00F6148E /* PopupFilters.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = PopupFilters.json; sourceTree = "<group>"; };
+		9B6F8B3A304E54DA00F6148E /* PopupFilteringService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupFilteringService.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* HuluPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HuluPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -198,6 +202,7 @@
 		9B6F8AE0304E4E3000F6148E /* WebKit */ = {
 			isa = PBXGroup;
 			children = (
+				9B6F8B37304E54B200F6148E /* PopupFiltering */,
 				9B6F8AD8304E4E3000F6148E /* Javascript */,
 				9B6F8ADB304E4E3000F6148E /* NetworkFiltering */,
 				9B6F8ADD304E4E3000F6148E /* Passkey */,
@@ -291,6 +296,15 @@
 			path = HuluPortal;
 			sourceTree = "<group>";
 		};
+		9B6F8B37304E54B200F6148E /* PopupFiltering */ = {
+			isa = PBXGroup;
+			children = (
+				9B6F8B38304E54BA00F6148E /* PopupFilters.json */,
+				9B6F8B3A304E54DA00F6148E /* PopupFilteringService.swift */,
+			);
+			path = PopupFiltering;
+			sourceTree = "<group>";
+		};
 		9BC8E5AA2F5E2B58004C4DCD = {
 			isa = PBXGroup;
 			children = (
@@ -375,6 +389,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B6F8B39304E54C000F6148E /* PopupFilters.json in Resources */,
 				9B6F8B23304E4E3000F6148E /* push-notification.js in Resources */,
 				9B6F8B24304E4E3000F6148E /* NetworkBlockingRules.json in Resources */,
 				9B6F8B25304E4E3000F6148E /* Assets.xcassets in Resources */,
@@ -408,6 +423,7 @@
 				9B6F8B0B304E4E3000F6148E /* TabManager.swift in Sources */,
 				9B6F8B0C304E4E3000F6148E /* NetworkFilteringService.swift in Sources */,
 				9B6F8B2C304E4E7E00F6148E /* EmptyTabDropTarget.swift in Sources */,
+				9B6F8B3B304E54DF00F6148E /* PopupFilteringService.swift in Sources */,
 				9B6F8B0D304E4E3000F6148E /* PasskeyService.swift in Sources */,
 				9B6F8B0E304E4E3000F6148E /* PageSnapshotService.swift in Sources */,
 				9B6F8B0F304E4E3000F6148E /* WebViewModel.swift in Sources */,

@@ -17,6 +17,22 @@
   },
   {
     "trigger": {
+      "url-filter": "redirectthisclick\\.com"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "linkclick\\.buzz"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/push-notification\\.min\\.js"
     },
     "action": {

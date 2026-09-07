@@ -28,16 +28,16 @@ final class TabRestoration {
         UserDefaults.standard.set(activeTabID?.uuidString, forKey: activeTabIDKey)
     }
 
-    func restorePinnedTabs(with networkFilteringService: NetworkFilteringService) -> [PinnedTab]? {
-        restorePinnedTabsFromDefaults(with: networkFilteringService)
+    func restorePinnedTabs(networkFilteringService: NetworkFilteringService, popupFilteringService: PopupFilteringService) -> [PinnedTab]? {
+        restorePinnedTabsFromDefaults(networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService)
     }
 
-    func restoreRegularTabs(with networkFilteringService: NetworkFilteringService) -> [RegularTab]? {
-        restoreRegularTabsFromDefaults(with: networkFilteringService)
+    func restoreRegularTabs(networkFilteringService: NetworkFilteringService, popupFilteringService: PopupFilteringService) -> [RegularTab]? {
+        restoreRegularTabsFromDefaults(networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService)
     }
 
-    func restoreTabGroups(with networkFilteringService: NetworkFilteringService) -> [TabGroup]? {
-        restoreTabGroupsFromDefaults(with: networkFilteringService)
+    func restoreTabGroups(networkFilteringService: NetworkFilteringService, popupFilteringService: PopupFilteringService) -> [TabGroup]? {
+        restoreTabGroupsFromDefaults(networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService)
     }
 
     func restoreActiveTabID(
@@ -93,7 +93,10 @@ extension TabRestoration {
 // MARK: - Restoring
 extension TabRestoration {
 
-    private func restoreTabGroupsFromDefaults(with networkFilteringService: NetworkFilteringService) -> [TabGroup]? {
+    private func restoreTabGroupsFromDefaults(
+        networkFilteringService: NetworkFilteringService,
+        popupFilteringService: PopupFilteringService
+    ) -> [TabGroup]? {
         guard let data = UserDefaults.standard.data(forKey: tabGroupsKey),
               let tabGroups = try? JSONDecoder().decode([SavedTabGroups].self, from: data)
         else {
@@ -109,7 +112,8 @@ extension TabRestoration {
                     let vm = WebViewModel(
                         id: pinned.id,
                         pageTitle: pinned.title,
-                        networkFilteringService: networkFilteringService
+                        networkFilteringService: networkFilteringService,
+                        popupFilteringService: popupFilteringService
                     )
                     vm.loadURL(pinned.intialUrl.absoluteString)
                     return PinnedTab(vm: vm)
@@ -119,7 +123,10 @@ extension TabRestoration {
         }
     }
 
-    private func restorePinnedTabsFromDefaults(with networkFilteringService: NetworkFilteringService) -> [PinnedTab]? {
+    private func restorePinnedTabsFromDefaults(
+        networkFilteringService: NetworkFilteringService,
+        popupFilteringService: PopupFilteringService
+    ) -> [PinnedTab]? {
         guard let data = UserDefaults.standard.data(forKey: pinnedTabsKey),
               let pinnedTabs = try? JSONDecoder().decode([SavedPinnedTab].self, from: data)
         else {
@@ -130,14 +137,18 @@ extension TabRestoration {
             let vm = WebViewModel(
                 id: pinned.id,
                 pageTitle: pinned.title,
-                networkFilteringService: networkFilteringService
+                networkFilteringService: networkFilteringService,
+                popupFilteringService: popupFilteringService
             )
             vm.loadURL(pinned.intialUrl.absoluteString)
             return PinnedTab(vm: vm)
         }
     }
 
-    private func restoreRegularTabsFromDefaults(with networkFilteringService: NetworkFilteringService) -> [RegularTab]? {
+    private func restoreRegularTabsFromDefaults(
+        networkFilteringService: NetworkFilteringService,
+        popupFilteringService: PopupFilteringService
+    ) -> [RegularTab]? {
         guard let data = UserDefaults.standard.data(forKey: tabsKey),
               let savedTabs = try? JSONDecoder().decode([SavedTab].self, from: data)
         else {
@@ -145,7 +156,7 @@ extension TabRestoration {
         }
 
         return savedTabs.map { saved in
-            let vm = WebViewModel(id: saved.id, pageTitle: saved.title, networkFilteringService: networkFilteringService)
+            let vm = WebViewModel(id: saved.id, pageTitle: saved.title, networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService)
             if let url = saved.url {
                 vm.loadURL(url.absoluteString)
             } else {

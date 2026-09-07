@@ -19,6 +19,7 @@ final class TabManager {
     private(set) var tabs: [RegularTab] = []
     private(set) var activeTabID: WebViewModel.ID?
     let networkFilteringService = NetworkFilteringService()
+    let popupFilteringService = PopupFilteringService()
 
     private let tabRestoration = TabRestoration()
 
@@ -41,9 +42,9 @@ final class TabManager {
     }
 
     init() {
-        pinnedTabs = tabRestoration.restorePinnedTabs(with: networkFilteringService) ?? []
-        tabs = tabRestoration.restoreRegularTabs(with: networkFilteringService) ?? []
-        tabGroups = tabRestoration.restoreTabGroups(with: networkFilteringService) ?? []
+        pinnedTabs = tabRestoration.restorePinnedTabs(networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService) ?? []
+        tabs = tabRestoration.restoreRegularTabs(networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService) ?? []
+        tabGroups = tabRestoration.restoreTabGroups(networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService) ?? []
 
         if allTabs.isEmpty {
             addTab(switchTo: true)
@@ -161,7 +162,7 @@ final class TabManager {
     /// Creates a new tab and optionally switches to it.
     @discardableResult
     func addTab(isPrivate: Bool = false, switchTo: Bool = true) -> WebViewModel {
-        let vm = WebViewModel(isPrivate: isPrivate, networkFilteringService: networkFilteringService)
+        let vm = WebViewModel(isPrivate: isPrivate, networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService)
         tabs.append(.init(vm: vm))
         if switchTo {
             activeTabID = vm.id
