@@ -55,6 +55,9 @@ struct TabGroupView: View {
                         }
 
                         ForEach(group.tabs.map(ReorderableTab.pinned)) { tab in
+
+                            let isActive = tabManager.activeTab?.id == tab.id || tabManager.splitTab?.id == tab.id
+
                             SidebarTabButton(
                                 tab: tab.webViewModel,
                                 tabManager: tabManager,
@@ -62,7 +65,7 @@ struct TabGroupView: View {
                                 isReorderingEnabled: isReorderingEnabled,
                                 isWiggling: isWiggling,
                                 isPinned: true,
-                                isActive: tabManager.activeTab?.id == tab.id,
+                                isActive: isActive,
                                 horizontalPadding: 0
                             )
                             .contextMenu {

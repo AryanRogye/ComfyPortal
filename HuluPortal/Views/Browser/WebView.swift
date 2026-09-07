@@ -16,8 +16,7 @@ struct WebView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let wv = viewModel.webView
-        wv.navigationDelegate = context.coordinator
-        wv.uiDelegate = context.coordinator
+        context.coordinator.attach(to: wv)
         return wv
     }
 
@@ -43,6 +42,10 @@ struct WebView: UIViewRepresentable {
     }
 
     static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
+        // Split changes can mount a new wrapper around the same WKWebView
+        // before SwiftUI dismantles the old one. Only its current owner may
+        // remove delegates, message handlers, or the active video styling.
+        guard uiView.navigationDelegate === coordinator else { return }
         coordinator.resetVideoPlayerStyle()
         uiView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoPlay")
         uiView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoStop")
@@ -83,21 +86,26 @@ struct WebView: UIViewRepresentable {
             self.viewModel = viewModel
             self.showAdvancedVideo = showAdvancedVideo
             super.init()
+        }
+
+        func attach(to webView: WKWebView) {
+            webView.navigationDelegate = self
+            webView.uiDelegate = self
             let didVideoPlayScript = WKUserScript(
                 source: Self.didVideoPlayJavascript,
                 injectionTime: .atDocumentEnd,
                 forMainFrameOnly: false
             )
-            if !viewModel.webView.configuration.userContentController.userScripts.contains(where: {
+            if !webView.configuration.userContentController.userScripts.contains(where: {
                 $0.source == Self.didVideoPlayJavascript
             }) {
-                viewModel.webView.configuration.userContentController.addUserScript(didVideoPlayScript)
+                webView.configuration.userContentController.addUserScript(didVideoPlayScript)
             }
-            viewModel.webView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoPlay")
-            viewModel.webView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoStop")
-            viewModel.webView.configuration.userContentController.add(self, name: "didVideoPlay")
-            viewModel.webView.configuration.userContentController.add(self, name: "didVideoStop")
-            viewModel.webView.evaluateJavaScript(Self.didVideoPlayJavascript)
+            webView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoPlay")
+            webView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoStop")
+            webView.configuration.userContentController.add(self, name: "didVideoPlay")
+            webView.configuration.userContentController.add(self, name: "didVideoStop")
+            webView.evaluateJavaScript(Self.didVideoPlayJavascript)
         }
 
         public func showVideoPlayerStyle() {

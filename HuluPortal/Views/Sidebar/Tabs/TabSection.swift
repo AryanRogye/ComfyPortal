@@ -21,7 +21,6 @@ struct TabSection<HeaderContent: View, ContextMenuUI: View>: View {
     @ViewBuilder var headerContent: HeaderContent
     @ViewBuilder var contextMenuUI: (WebViewModel) -> ContextMenuUI
 
-
     var body: some View {
         SidebarSectionHeader(
             title: sectionHeaderTitle,
@@ -43,6 +42,9 @@ struct TabSection<HeaderContent: View, ContextMenuUI: View>: View {
         }
 
         ForEach(tabs, id: \.id) { tab in
+
+            let isActive = tabManager.activeTab?.id == tab.id || tabManager.splitTab?.id == tab.id
+
             SidebarTabButton(
                 tab: tab.webViewModel,
                 tabManager: tabManager,
@@ -50,7 +52,7 @@ struct TabSection<HeaderContent: View, ContextMenuUI: View>: View {
                 isReorderingEnabled: isReorderingEnabled,
                 isWiggling: isWiggling,
                 isPinned: isPinned,
-                isActive: tabManager.activeTab?.id == tab.id
+                isActive: isActive
             )
             .contextMenu {
                 contextMenuUI(tab.webViewModel)
