@@ -59,6 +59,7 @@
 		9B6F8B3E304E983100F6148E /* DefaultsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B3D304E982D00F6148E /* DefaultsManager.swift */; };
 		9B6F8B41304E98DE00F6148E /* DebugSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B40304E98D700F6148E /* DebugSettingsView.swift */; };
 		9B6F8B4D304F3D3F00F6148E /* BrowserSplitLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B4C304F3D3F00F6148E /* BrowserSplitLayout.swift */; };
+		9B6F8B52304F4EB600F6148E /* SavePhotosUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B51304F4EB500F6148E /* SavePhotosUI.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -113,6 +114,7 @@
 		9B6F8B3D304E982D00F6148E /* DefaultsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultsManager.swift; sourceTree = "<group>"; };
 		9B6F8B40304E98D700F6148E /* DebugSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugSettingsView.swift; sourceTree = "<group>"; };
 		9B6F8B4C304F3D3F00F6148E /* BrowserSplitLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserSplitLayout.swift; sourceTree = "<group>"; };
+		9B6F8B51304F4EB500F6148E /* SavePhotosUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavePhotosUI.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* HuluPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HuluPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -266,6 +268,7 @@
 				9B6F8AEC304E4E3000F6148E /* Tabs */,
 				9B6F8AED304E4E3000F6148E /* SidebarBottomRow.swift */,
 				9B6F8AEE304E4E3000F6148E /* SidebarView.swift */,
+				9B6F8AF6304E4E3000F6148E /* TabInfoView.swift */,
 				9B6F8AEF304E4E3000F6148E /* SidebarViewPreview.swift */,
 				9B6F8AF0304E4E3000F6148E /* WiggleModifier.swift */,
 			);
@@ -281,7 +284,7 @@
 				9B6F8AE9304E4E3000F6148E /* Intelligence */,
 				9B6F8AF1304E4E3000F6148E /* Sidebar */,
 				9B6F8AF4304E4E3000F6148E /* PortalView.swift */,
-				9B6F8AF6304E4E3000F6148E /* TabInfoView.swift */,
+				9B6F8B51304F4EB500F6148E /* SavePhotosUI.swift */,
 				9B6F8AF7304E4E3000F6148E /* TopBar.swift */,
 			);
 			path = Views;
@@ -456,6 +459,7 @@
 				9B6F8B0B304E4E3000F6148E /* TabManager.swift in Sources */,
 				9B6F8B0C304E4E3000F6148E /* NetworkFilteringService.swift in Sources */,
 				9B6F8B3E304E983100F6148E /* DefaultsManager.swift in Sources */,
+				9B6F8B52304F4EB600F6148E /* SavePhotosUI.swift in Sources */,
 				9B6F8B2C304E4E7E00F6148E /* EmptyTabDropTarget.swift in Sources */,
 				9B6F8B3B304E54DF00F6148E /* PopupFilteringService.swift in Sources */,
 				9B6F8B0D304E4E3000F6148E /* PasskeyService.swift in Sources */,

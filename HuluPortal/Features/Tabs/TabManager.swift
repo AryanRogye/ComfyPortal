@@ -206,14 +206,21 @@ final class TabManager {
             tabGroups[index].remove(tab.id)
         }
 
-        if splitTabID == tab.id || activeTabID == tab.id {
-            splitTabID = nil
-        }
-
         if activeTabID == tab.id {
-            let remainingTabs = allTabs
-            let nextIndex = min(closedIndex, remainingTabs.count - 1)
-            activeTabID = remainingTabs[nextIndex].id
+            // Closing the primary tab: promote the split partner if there is one,
+            // otherwise fall back to picking the next available tab.
+            if let splitTabID {
+                activeTabID = splitTabID
+                self.splitTabID = nil
+            } else {
+                let remainingTabs = allTabs
+                let nextIndex = min(closedIndex, remainingTabs.count - 1)
+                activeTabID = remainingTabs[nextIndex].id
+            }
+        } else if splitTabID == tab.id {
+            // Closing the split partner while it's not the active tab:
+            // just end split, active tab is untouched.
+            splitTabID = nil
         }
 
         saveTabs()

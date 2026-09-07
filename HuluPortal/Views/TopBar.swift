@@ -18,12 +18,18 @@ struct TopBar: View {
     @Bindable var tabManager: TabManager
     @Binding var showSidebar: Bool
     @Binding var showAdvancedVideo: Bool
+    let onScreenshot: (SearchPreference) -> Void
     @State private var addressBarText: String = ""
     @State private var isTopBarCollapsed: Bool = false
     @State private var searchPreference: SearchPreference = .activeTab
 
     @FocusState private var isAddressBarFocused: Bool
 
+    private var searchPreferenceTarget: SearchPreference {
+        /// if tabManager splitTab is not set then we return activeTab no matter what
+        /// or we send back the searchPreference
+        (tabManager.splitTab == nil ? .activeTab : searchPreference)
+    }
     private var target: WebViewModel? {
         (searchPreference == .splitTab ? tabManager.splitTab : nil) ?? tabManager.activeTab
     }
@@ -153,6 +159,7 @@ struct TopBar: View {
                 }
 
                 Toggle("Show Advanced Video", isOn: $showAdvancedVideo)
+                Button("Screenshot") { onScreenshot(searchPreferenceTarget) }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 14))
