@@ -53,31 +53,33 @@ struct TopBar: View {
                     }
             } else {
                 HStack(alignment: .center, spacing: 0) {
-                    ToolbarButton("sidebar.left") {
-                        showSidebar = true
-                    }
-                    .debugBorder(defaultsManager: defaultsManager)
+                    if !isAddressBarFocused {
+                        ToolbarButton("sidebar.left") {
+                            showSidebar = true
+                        }
+                        .debugBorder(defaultsManager: defaultsManager)
 
-                    ToolbarButton("chevron.left") {
-                        target?.goBack()
-                    }
-                    .disabled(target?.canGoBack != true)
-                    .debugBorder(defaultsManager: defaultsManager)
+                        ToolbarButton("chevron.left") {
+                            target?.goBack()
+                        }
+                        .disabled(target?.canGoBack != true)
+                        .debugBorder(defaultsManager: defaultsManager)
 
-                    ToolbarButton("chevron.right") {
-                        target?.goForward()
-                    }
-                    .disabled(target?.canGoForward != true)
-                    .debugBorder(defaultsManager: defaultsManager)
+                        ToolbarButton("chevron.right") {
+                            target?.goForward()
+                        }
+                        .disabled(target?.canGoForward != true)
+                        .debugBorder(defaultsManager: defaultsManager)
 
-                    if target?.isPrivate == true {
-                        Label("Private", systemImage: "eye.slash.fill")
-                            .font(.caption.bold())
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .padding(.horizontal, 8)
-                            .debugBorder(defaultsManager: defaultsManager)
+                        if target?.isPrivate == true {
+                            Label("Private", systemImage: "eye.slash.fill")
+                                .font(.caption.bold())
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .padding(.horizontal, 8)
+                                .debugBorder(defaultsManager: defaultsManager)
+                        }
                     }
 
                     addressBar
@@ -89,6 +91,10 @@ struct TopBar: View {
         .animation(
             .bouncy(duration: 0.4, extraBounce: 0.15),
             value: isTopBarCollapsed
+        )
+        .animation(
+            .bouncy(duration: 0.4, extraBounce: 0.15),
+            value: isAddressBarFocused
         )
         .frame(maxWidth: .infinity)
         .frame(height: height)
@@ -173,7 +179,7 @@ struct TopBar: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-        .padding(.trailing, 8)
+        .padding(.horizontal, 8)
     }
 
     private func search() {
