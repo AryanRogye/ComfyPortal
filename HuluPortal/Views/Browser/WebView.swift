@@ -81,7 +81,6 @@ struct WebView: UIViewRepresentable {
         })();
         """
 
-
         init(viewModel: WebViewModel, showAdvancedVideo: Bool) {
             self.viewModel = viewModel
             self.showAdvancedVideo = showAdvancedVideo
@@ -316,10 +315,16 @@ struct WebView: UIViewRepresentable {
         }
 
         /// Navigation Did Finish
+        /// - Tag: WKNavigationDelegate_didFinishNavigation
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             Task { @MainActor in
                 viewModel.showError = false
                 viewModel.refreshFaviconURL()
+
+                guard let url = webView.url else { return }
+                let title = webView.title ?? url.host() ?? url.absoluteString
+
+                viewModel.recordHistory(url: url, title: title)
             }
         }
     }

@@ -45,6 +45,10 @@ final class TabManager {
         pinnedTabs.map(\.webViewModel) + tabs.map(\.webViewModel) + groupedTabs
     }
 
+    var rawTabs: [any Tab] {
+        tabs + pinnedTabs + tabGroups.flatMap(\.tabs)
+    }
+
     var canCloseTab: Bool {
         allTabs.count > 1
     }

@@ -213,31 +213,32 @@ final class WebViewModel: Identifiable {
         webView.load(URLRequest(url: Self.huluHome))
     }
 
+    /// Records History called by:
+    /// [WebView](x-source-tag://WKNavigationDelegate_didFinishNavigation)
+    func recordHistory(url: URL, title: String) {
+        services.searchCoordinator.recordHistoryVisit(
+            url: url,
+            title: title,
+            isPrivate: isPrivate
+        )
+    }
+
     /// Navigates to a URL string or performs a Google search.
     func loadURL(_ input: String) {
         retryCount = 0
         showError = false
 
-        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch services.searchCoordinator.resolve(
+            input,
+            with: searchEngine
+        ) {
+        case .empty:
+            return
 
-        guard !trimmed.isEmpty else { return }
-
-        // Already a complete URL.
-        if let url = URL(string: trimmed),
-           url.scheme != nil,
-           url.host != nil {
+        case .url(let url):
             webView.load(URLRequest(url: url))
-        }
 
-        // Looks like a domain without a scheme.
-        else if trimmed.contains("."),
-                !trimmed.contains(" "),
-                let url = URL(string: "https://\(trimmed)") {
-            webView.load(URLRequest(url: url))
-        }
-
-        // Otherwise, treat it as a search query.
-        else if let url = searchEngine.search(for: trimmed) {
+        case .search(_, let url):
             webView.load(URLRequest(url: url))
         }
     }

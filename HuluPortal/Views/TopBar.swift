@@ -38,6 +38,19 @@ struct TopBar: View {
         isTopBarCollapsed ? 20 : 50
     }
 
+    /// While Searching we can call this to get a list
+    /// of searchSuggestions (uses users history)
+    public func searching(
+        _ value: String
+    ) -> [SearchSuggestion] {
+        guard let target else { return [] }
+        return tabManager.services.searchCoordinator.suggestions(
+            for: value,
+            with: target.searchEngine,
+            tabs: tabManager.rawTabs
+        )
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             if isTopBarCollapsed {
