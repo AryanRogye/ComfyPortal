@@ -1,0 +1,38 @@
+//
+//  DefaultKeys.swift
+//  ComfyPortal
+//
+//  Created by Aryan Rogye on 9/4/26.
+//
+
+import Defaults
+
+extension Defaults.Keys {
+    static let searchEngine = Key<SearchEngine>(
+        "searchEngine",
+        default: .google
+    )
+    static let desktopMode = Key<Bool>(
+        "desktopMode",
+        default: true
+    )
+    static let customUserAgent = Key<String>(
+        "customUserAgent",
+        default: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
+    )
+    static let autoRetryEnabled = Key<Bool>(
+        "autoRetryEnabled",
+        default: true
+    )
+    static let retryDelay = Key<Int>(
+        "retryDelay",
+        default: 5
+    )
+
+    #if DEBUG
+    static let showTopBarBorder = Key<Bool>(
+        "showTopBarBorder",
+        default: false
+    )
+    #endif
+}

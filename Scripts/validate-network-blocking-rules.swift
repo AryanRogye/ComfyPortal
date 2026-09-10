@@ -14,7 +14,7 @@ let semaphore = DispatchSemaphore(value: 0)
 var exitCode: Int32 = 1
 
 WKContentRuleListStore.default().compileContentRuleList(
-    forIdentifier: "HuluPortalNetworkBlockingRulesValidation",
+    forIdentifier: "ComfyPortalNetworkBlockingRulesValidation",
     encodedContentRuleList: rules
 ) { ruleList, error in
     if let error {

@@ -6,7 +6,7 @@ const { spawnSync } = require("child_process");
 
 const projectRoot = path.resolve(__dirname, "..");
 const sourceRoot = path.resolve(process.argv[2] ?? path.join(projectRoot, "references", "uBOL-home"));
-const destination = path.join(projectRoot, "HuluPortal", "Features", "WebKit", "NetworkBlockingRules.json");
+const destination = path.join(projectRoot, "ComfyPortal", "Features", "WebKit", "NetworkBlockingRules.json");
 const manifestPath = path.join(sourceRoot, "chromium", "manifest.json");
 const rulesetsRoot = path.join(sourceRoot, "chromium", "rulesets", "main");
 
