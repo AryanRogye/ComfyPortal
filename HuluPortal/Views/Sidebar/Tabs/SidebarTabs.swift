@@ -71,28 +71,11 @@ struct SidebarTabs: View {
                     isWiggling: isWiggling
                 )
             } contextMenuUI: { tab in
-                if !isReorderingEnabled {
-                    if tabManager.splitTabID == tab.id {
-                        Button(action: { tabManager.exitSplit() }) {
-                            Label("UnSplit", systemImage: "rectangle.split.2x1.slash")
-                        }
-                    } else if tabManager.activeTabID != tab.id {
-                        Button(action: { tabManager.enterSplit(with: tab) }) {
-                            Label("Split", systemImage: "rectangle.split.2x1")
-                        }
-                    }
-                    Button(action: { tabManager.unpinTab(tab) }) {
-                        Label("Unpin", systemImage: "pin.slash")
-                    }
-                    Button(action: { tabManager.createTabGroup(tab) }) {
-                        Label("Create Tab Group", systemImage: "rectangle.stack")
-                    }
-                    NavigationLink {
-                        TabInfoView(tab: tab)
-                    } label: {
-                        Label("Info", systemImage: "info.circle")
-                    }
-                }
+                SidebarContextMenu.PinnedContextMenu(
+                    tab: tab,
+                    isReorderingEnabled: isReorderingEnabled,
+                    tabManager: tabManager
+                )
             }
         }
     }
@@ -111,30 +94,11 @@ struct SidebarTabs: View {
                 faviconService: faviconService,
                 headerContent: { },
                 contextMenuUI: { tab in
-                    if !isReorderingEnabled {
-                        if tabManager.splitTabID == tab.id {
-                            Button(action: { tabManager.exitSplit() }) {
-                                Label("UnSplit", systemImage: "rectangle.split.2x1.slash")
-                            }
-                        } else if tabManager.activeTabID != tab.id {
-                            Button(action: { tabManager.enterSplit(with: tab) }) {
-                                Label("Split", systemImage: "rectangle.split.2x1")
-                            }
-                        }
-                        if !tab.isPrivate {
-                            Button(action: { tabManager.pinTab(tab) }) {
-                                Label("Pin", systemImage: "pin")
-                            }
-                            Button(action: { tabManager.createTabGroup(tab) }) {
-                                Label("Create Tab Group", systemImage: "rectangle.stack")
-                            }
-                        }
-                        NavigationLink {
-                            TabInfoView(tab: tab)
-                        } label: {
-                            Label("Info", systemImage: "info.circle")
-                        }
-                    }
+                    SidebarContextMenu.RegularContextMenu(
+                        tab: tab,
+                        isReorderingEnabled: isReorderingEnabled,
+                        tabManager: tabManager
+                    )
                 }
             )
         }

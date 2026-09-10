@@ -25,6 +25,15 @@ struct TabGroup: Identifiable {
         self.tabs = tabs
     }
 
+    public func duplicate() -> TabGroup {
+        let newTabs = tabs.map { $0.duplicate() }
+        return .init(
+            name: name,
+            isOpen: isOpen,
+            tabs: newTabs
+        )
+    }
+
     public mutating func toggleIsOpen() {
         self.isOpen.toggle()
     }

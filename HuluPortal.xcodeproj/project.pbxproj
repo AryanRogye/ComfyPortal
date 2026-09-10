@@ -60,6 +60,7 @@
 		9B6F8B41304E98DE00F6148E /* DebugSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B40304E98D700F6148E /* DebugSettingsView.swift */; };
 		9B6F8B4D304F3D3F00F6148E /* BrowserSplitLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B4C304F3D3F00F6148E /* BrowserSplitLayout.swift */; };
 		9B6F8B52304F4EB600F6148E /* SavePhotosUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B51304F4EB500F6148E /* SavePhotosUI.swift */; };
+		9B922970305227BE006D97F5 /* SidebarContextMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B92296F305227BA006D97F5 /* SidebarContextMenus.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -115,6 +116,7 @@
 		9B6F8B40304E98D700F6148E /* DebugSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugSettingsView.swift; sourceTree = "<group>"; };
 		9B6F8B4C304F3D3F00F6148E /* BrowserSplitLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserSplitLayout.swift; sourceTree = "<group>"; };
 		9B6F8B51304F4EB500F6148E /* SavePhotosUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavePhotosUI.swift; sourceTree = "<group>"; };
+		9B92296F305227BA006D97F5 /* SidebarContextMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarContextMenus.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* HuluPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HuluPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -257,6 +259,7 @@
 				9B6F8B27304E4E3D00F6148E /* TabGroupView.swift */,
 				9B6F8B29304E4E5A00F6148E /* TabSection.swift */,
 				9B6F8B2B304E4E7E00F6148E /* EmptyTabDropTarget.swift */,
+				9B92296F305227BA006D97F5 /* SidebarContextMenus.swift */,
 				9B6F8AEA304E4E3000F6148E /* SidebarTabButton.swift */,
 			);
 			path = Tabs;
@@ -466,6 +469,7 @@
 				9B6F8B0E304E4E3000F6148E /* PageSnapshotService.swift in Sources */,
 				9B6F8B0F304E4E3000F6148E /* WebViewModel.swift in Sources */,
 				9B6F8B10304E4E3000F6148E /* PortalContainer.swift in Sources */,
+				9B922970305227BE006D97F5 /* SidebarContextMenus.swift in Sources */,
 				9B6F8B41304E98DE00F6148E /* DebugSettingsView.swift in Sources */,
 				9B6F8B11304E4E3000F6148E /* ToolbarButton.swift in Sources */,
 				9B6F8B12304E4E3000F6148E /* CustomHtmlPage.swift in Sources */,

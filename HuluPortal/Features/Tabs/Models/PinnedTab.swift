@@ -19,6 +19,35 @@ struct PinnedTab: Tab {
         self.initialPageTitle = vm.pageTitle
         self.webViewModel = vm
     }
+
+    private init(
+        vm: WebViewModel,
+        initialUrl: URL,
+        initialPageTitle: String
+    ) {
+        self.initialUrl = initialUrl
+        self.initialPageTitle = initialPageTitle
+        self.webViewModel = vm
+    }
+
+    public func duplicate() -> PinnedTab {
+
+        let vm = WebViewModel(
+            pageTitle: self.initialPageTitle,
+            isPrivate: self.webViewModel.isPrivate,
+            networkFilteringService: self.webViewModel.networkFilteringService,
+            popupFilteringService: self.webViewModel.popupFilteringService
+        )
+        vm.loadURL(initialUrl.absoluteString)
+
+        let duplicate = PinnedTab(
+            vm: vm,
+            initialUrl: initialUrl,
+            initialPageTitle: initialPageTitle
+        )
+
+        return duplicate
+    }
 }
 
 /// This is used for reordering

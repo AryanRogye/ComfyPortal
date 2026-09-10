@@ -69,30 +69,12 @@ struct TabGroupView: View {
                                 horizontalPadding: 0
                             )
                             .contextMenu {
-                                if !isReorderingEnabled {
-                                    if tabManager.splitTabID == tab.id {
-                                        Button(action: { tabManager.exitSplit() }) {
-                                            Label("UnSplit", systemImage: "rectangle.split.2x1.slash")
-                                        }
-                                    } else if tabManager.activeTabID != tab.webViewModel.id {
-                                        Button(action: { tabManager.enterSplit(with: tab.webViewModel) }) {
-                                            Label("Split", systemImage: "rectangle.split.2x1")
-                                        }
-                                    }
-                                    Button(action: { tabManager.unpinGroupedTab(tab.webViewModel, inGroup: group) }) {
-                                        Label("Unpin", systemImage: "pin.slash")
-                                    }
-                                    if let pinnedTab = tab.pinnedTab {
-                                        Button(action: { tabManager.removeFromGroup(group, pinnedTab) }) {
-                                            Label("Remove From Group", systemImage: "rectangle.stack.badge.minus")
-                                        }
-                                    }
-                                    NavigationLink {
-                                        TabInfoView(tab: tab.webViewModel)
-                                    } label: {
-                                        Label("Info", systemImage: "info.circle")
-                                    }
-                                }
+                                SidebarContextMenu.TabGroupTabsContextMenu(
+                                    tab: tab,
+                                    group: group,
+                                    isReorderingEnabled: isReorderingEnabled,
+                                    tabManager: tabManager
+                                )
                             }
                         }
                         .if(isReorderingEnabled) {
@@ -108,18 +90,14 @@ struct TabGroupView: View {
                 }
                 .padding(.horizontal, 10)
                 .contextMenu {
-                    if !isReorderingEnabled {
-                        Button(action: {
-                            showRenameGroupAlert = true
-                            groupName = group.name
-                            self.groupRenaming = group
-                        }) {
-                            Label("Rename", systemImage: "pencil")
-                        }
-                        Button("Delete Group", role: .destructive) {
-                            tabManager.deleteTabGroup(group)
-                        }
-                    }
+                    SidebarContextMenu.TabGroupContextMenu(
+                        isReorderingEnabled: isReorderingEnabled,
+                        group: group,
+                        tabManager: tabManager,
+                        showRenameGroupAlert: $showRenameGroupAlert,
+                        groupName: $groupName,
+                        groupRenaming: $groupRenaming
+                    )
                 }
             }
         }

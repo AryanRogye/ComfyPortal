@@ -79,66 +79,9 @@ final class TabManager {
     }
 #endif
 
-    /// Enter Split on a tab
-    func enterSplit(with tab: WebViewModel) {
-        guard allTabs.contains(where: { $0.id == tab.id }), tab.id != activeTabID else { return }
-        splitTabID = tab.id
-    }
-
-    /// Exit Split View
-    func exitSplit() {
-        splitTabID = nil
-    }
-
-    /// Function Unpins a tab and ads it to the regular tabs
-    func unpinTab(_ tab: WebViewModel) {
-        guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else { return }
-        tabs.append(pinnedTabs.removeAndGetRegular(at: index))
-        saveTabs()
-    }
-
     func toggleGroupOpening(_ group: TabGroup) {
         guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
         tabGroups[index].toggleIsOpen()
-        saveTabs()
-    }
-
-    /// Unpin Tab if is in Group and adds it to the regular tabs
-    func unpinGroupedTab(_ tab: WebViewModel, inGroup group: TabGroup) {
-        guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
-        if let pinned = tabGroups[index].remove(tab.id) {
-            tabs.append(.init(vm: pinned.webViewModel))
-        }
-        if tabGroups[index].tabs.isEmpty {
-            tabGroups.remove(at: index)
-        }
-        saveTabs()
-    }
-
-    /// Function removes a tab group and adds all its tabs to the pinned list
-    func deleteTabGroup(_ group: TabGroup) {
-        guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
-        let tabs = tabGroups[index].tabs
-        tabGroups.remove(at: index)
-        pinnedTabs.append(contentsOf: tabs)
-        saveTabs()
-    }
-
-    /// Function Creates a TabGroup with default params
-    func createTabGroup(_ tab: WebViewModel) {
-        let pinned: PinnedTab?
-
-        if let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) {
-            pinned = pinnedTabs.remove(at: index)
-        } else if let index = tabs.firstIndex(where: { $0.id == tab.id }) {
-            pinned = tabs.removeAndGetPinned(at: index)
-        } else {
-            return
-        }
-
-        guard let pinned else { return }
-
-        tabGroups.append(.init(tabs: [pinned]))
         saveTabs()
     }
 
@@ -146,26 +89,6 @@ final class TabManager {
     func renameGroup(_ group: TabGroup, to name: String) {
         guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
         tabGroups[index].changeName(name)
-        saveTabs()
-    }
-
-    /// Function Removes Tab From Group and adds back to the pinned list
-    func removeFromGroup(_ group: TabGroup, _ tab: PinnedTab) {
-        guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
-        if let pinned = tabGroups[index].remove(tab.id) {
-            pinnedTabs.append(pinned)
-        }
-        if tabGroups[index].tabs.isEmpty {
-            tabGroups.remove(at: index)
-        }
-        saveTabs()
-    }
-
-    func pinTab(_ tab: WebViewModel) {
-        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
-        if let pinned = tabs.removeAndGetPinned(at: index) {
-            pinnedTabs.append(pinned)
-        }
         saveTabs()
     }
 
@@ -232,6 +155,129 @@ final class TabManager {
         guard tab.id != activeTabID else { return }
         splitTabID = nil
         activeTabID = tab.id
+    }
+}
+
+// MARK: - Context Menu Actions
+extension TabManager {
+    /// Enter Split on a tab
+    func enterSplit(with tab: WebViewModel) {
+        guard allTabs.contains(where: { $0.id == tab.id }), tab.id != activeTabID else { return }
+        splitTabID = tab.id
+    }
+
+    /// Exit Split View
+    func exitSplit() {
+        splitTabID = nil
+    }
+
+    /// Function Creates a TabGroup with default params
+    func createTabGroup(_ tab: WebViewModel) {
+        let pinned: PinnedTab?
+
+        if let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) {
+            pinned = pinnedTabs.remove(at: index)
+        } else if let index = tabs.firstIndex(where: { $0.id == tab.id }) {
+            pinned = tabs.removeAndGetPinned(at: index)
+        } else {
+            return
+        }
+
+        guard let pinned else { return }
+
+        tabGroups.append(.init(tabs: [pinned]))
+        saveTabs()
+    }
+
+    /// Function Removes Tab From Group and adds back to the pinned list
+    func removeFromGroup(_ group: TabGroup, _ tab: PinnedTab) {
+        guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
+        if let pinned = tabGroups[index].remove(tab.id) {
+            pinnedTabs.append(pinned)
+        }
+        if tabGroups[index].tabs.isEmpty {
+            tabGroups.remove(at: index)
+        }
+        saveTabs()
+    }
+
+    /// Function Unpins a tab and ads it to the regular tabs
+    func unpinTab(_ tab: WebViewModel) {
+        guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else { return }
+        tabs.append(pinnedTabs.removeAndGetRegular(at: index))
+        saveTabs()
+    }
+
+    /// Function pins a regular tab to the pinned section
+    func pinTab(_ tab: WebViewModel) {
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+        if let pinned = tabs.removeAndGetPinned(at: index) {
+            pinnedTabs.append(pinned)
+        }
+        saveTabs()
+    }
+
+    /// Unpin Tab if is in Group and adds it to the regular tabs
+    func unpinGroupedTab(_ tab: WebViewModel, inGroup group: TabGroup) {
+        guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
+        if let pinned = tabGroups[index].remove(tab.id) {
+            tabs.append(.init(vm: pinned.webViewModel))
+        }
+        if tabGroups[index].tabs.isEmpty {
+            tabGroups.remove(at: index)
+        }
+        saveTabs()
+    }
+
+    /// Function removes a tab group and adds all its tabs to the pinned list
+    func deleteTabGroup(_ group: TabGroup) {
+        guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
+        let tabs = tabGroups[index].tabs
+        tabGroups.remove(at: index)
+        pinnedTabs.append(contentsOf: tabs)
+        saveTabs()
+    }
+
+    /// Function Returns a Pinned Tab in either a Pinned or TabGroup View back to its initial Url
+    func returnToPinnedPage(_ tab: WebViewModel) {
+        if let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) {
+            let pinned = pinnedTabs[index]
+            pinned.webViewModel.loadURL(pinned.initialUrl.absoluteString)
+        }
+        else if let pinned = tabGroups
+            .lazy
+            .flatMap(\.tabs)
+            .first(where: { $0.id == tab.id }) {
+            pinned.webViewModel.loadURL(pinned.initialUrl.absoluteString)
+        }
+    }
+
+    /// Duplicates a regular or pinned tab and inserts the duplicate immediately after the original.
+    func duplicateTab(_ tab: WebViewModel) {
+        if let index = tabs.firstIndex(where: { $0.id == tab.id }) {
+            tabs.insert(tabs[index].duplicate(), at: index + 1)
+        } else if let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) {
+            pinnedTabs.insert(pinnedTabs[index].duplicate(), at: index + 1)
+        } else {
+            return
+        }
+        saveTabs()
+    }
+
+    /// Duplicates a tab in the tabGroup and inserts the duplicate immediately after the original.
+    func duplicateTab(_ tab: WebViewModel, inGroup group: TabGroup) {
+        guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
+        guard let pinnedIndex = tabGroups[index].tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+
+        tabGroups[index].tabs.insert(tabGroups[index].tabs[pinnedIndex].duplicate(), at: pinnedIndex + 1)
+        saveTabs()
+    }
+
+    /// Duplicates a TabGroup and inserts the duplicate immediately after the original.
+    func duplicateTabGroup(_ group: TabGroup) {
+        guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
+        tabGroups.insert(tabGroups[index].duplicate(), at: index + 1)
+        saveTabs()
     }
 }
 
