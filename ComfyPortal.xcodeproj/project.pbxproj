@@ -72,6 +72,7 @@
 		9B9229B930524ACC006D97F5 /* SuggestionIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229AC30524ACC006D97F5 /* SuggestionIndex.swift */; };
 		9B9229BB30524B12006D97F5 /* SearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229BA30524B12006D97F5 /* SearchEngine.swift */; };
 		9B922A5730527C85006D97F5 /* SearchSuggestionsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */; };
+		9BDB327D30534D7D00E43083 /* ExtractedMail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDB327C30534D7D00E43083 /* ExtractedMail.swift */; };
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
 		CA2000000000000000000001 /* MicrosoftSessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */; };
 		CA2000000000000000000002 /* MicrosoftSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000002 /* MicrosoftSessionStore.swift */; };
@@ -143,6 +144,7 @@
 		9B9229BA30524B12006D97F5 /* SearchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchEngine.swift; sourceTree = "<group>"; };
 		9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionsList.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9BDB327C30534D7D00E43083 /* ExtractedMail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtractedMail.swift; sourceTree = "<group>"; };
 		CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionSnapshot.swift; sourceTree = "<group>"; };
 		CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionKeychain.swift; sourceTree = "<group>"; };
 		CA1000000000000000000002 /* MicrosoftSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionStore.swift; sourceTree = "<group>"; };
@@ -274,6 +276,7 @@
 		9B6F8AE9304E4E3000F6148E /* Intelligence */ = {
 			isa = PBXGroup;
 			children = (
+				9BDB327C30534D7D00E43083 /* ExtractedMail.swift */,
 				9B6F8AE5304E4E3000F6148E /* CustomHtmlPage.swift */,
 				9B6F8AE6304E4E3000F6148E /* IntelligenceTabView.swift */,
 				9B6F8AE7304E4E3000F6148E /* IntelligenceView.swift */,
@@ -568,6 +571,7 @@
 				9B9229B230524ACC006D97F5 /* SearchSuggestionKind.swift in Sources */,
 				9B9229B330524ACC006D97F5 /* SearchSuggestion.swift in Sources */,
 				9B9229B430524ACC006D97F5 /* HistoryStore.swift in Sources */,
+				9BDB327D30534D7D00E43083 /* ExtractedMail.swift in Sources */,
 				9B9229B530524ACC006D97F5 /* HistoryRecord.swift in Sources */,
 				9B9229B630524ACC006D97F5 /* UserSearchResolver.swift in Sources */,
 				9B9229B730524ACC006D97F5 /* SearchCoordinator.swift in Sources */,

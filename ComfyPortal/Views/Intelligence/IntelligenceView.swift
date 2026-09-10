@@ -6,10 +6,12 @@
 //
 
 import SwiftUI
+import WebKit
 
 
 enum LabTool: String, CaseIterable, Identifiable {
     case snapshot = "Snapshot"
+    case mailExtractor = "Mail Extractor"
     case customHtml = "Custom Html"
     case console = "Console"
 
@@ -18,6 +20,7 @@ enum LabTool: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .snapshot: return "camera.viewfinder"
+        case .mailExtractor: return "envelope.open"
         case .customHtml: return "book.pages"
         case .console: return "terminal"
         }
@@ -44,6 +47,8 @@ struct IntelligenceView: View {
                     switch selectedTool {
                     case .snapshot:
                         SnapshotPanel(currentTab: currentTab)
+                    case .mailExtractor:
+                        MailExtractorPanel(currentTab: currentTab)
                     case .customHtml:
                         CustomHtmlPage(
                             currentTab: currentTab,
