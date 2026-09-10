@@ -6,8 +6,9 @@
 //
 
 import Foundation
+import Defaults
 
-enum SearchEngine: String, CaseIterable {
+enum SearchEngine: String, CaseIterable, Defaults.Serializable {
     case google = "Google"
     case duckDuckGo = "DuckDuckGo"
     case braveSearch = "Brave Search"

@@ -52,20 +52,24 @@ final class WebViewModel: Identifiable {
     /// [customUserAgentDidChange](x-source-tag://settingsView_customUserAgentDidChange)
     /// [autoRetryEnabledDidChange](x-source-tag://settingsView_autoRetryEnabledDidChange)
     /// [retryDelayDidChange](x-source-tag://settingsView_retryDelayDidChange)
+    /// [searchEngineDidChange](x-source-tag://settingsView_searchEngineDidChange)
     public static let desktopModeDidChange = Notification.Name("WebViewModel.desktopModeDidChange")
     public static let customUserAgentDidChange = Notification.Name("WebViewModel.customUserAgentDidChange")
     public static let autoRetryEnabledDidChange = Notification.Name("WebViewModel.autoRetryEnabledDidChange")
     public static let retryDelayDidChange = Notification.Name("WebViewModel.retryDelayDidChange")
+    public static let searchEngineDidChange = Notification.Name("WebViewModel.searchEngineDidChange")
 
     private var desktopModeObserver: NSObjectProtocol?
     private var customUserAgentObserver: NSObjectProtocol?
     private var autoRetryObserver: NSObjectProtocol?
     private var retryDelayObserver: NSObjectProtocol?
+    private var searchEngineObserver: NSObjectProtocol?
 
     var desktopMode: Bool = Defaults[.desktopMode]
     var customUserAgent: String = Defaults[.customUserAgent]
     var autoRetryEnabled: Bool = Defaults[.autoRetryEnabled]
     var retryDelay: Int = Defaults[.retryDelay]
+    var searchEngine: SearchEngine = Defaults[.searchEngine]
 
     // MARK: – Internal
 
@@ -141,6 +145,7 @@ final class WebViewModel: Identifiable {
         observeCustomUserAgent()
         observeAutoRetryEnabled()
         observeRetryDelay()
+        observeSearchEngine()
     }
 
     func retryNetworkFilters() {
@@ -187,6 +192,7 @@ final class WebViewModel: Identifiable {
         if let customUserAgentObserver { remove(customUserAgentObserver) }
         if let autoRetryObserver { remove(autoRetryObserver) }
         if let retryDelayObserver { remove(retryDelayObserver) }
+        if let searchEngineObserver { remove(searchEngineObserver) }
     }
 
     // MARK: – Public API
@@ -203,20 +209,26 @@ final class WebViewModel: Identifiable {
         showError = false
 
         let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+
         guard !trimmed.isEmpty else { return }
 
-        // If it looks like a URL, navigate directly
-        if let url = URL(string: trimmed), url.scheme != nil, url.host != nil {
+        // Already a complete URL.
+        if let url = URL(string: trimmed),
+           url.scheme != nil,
+           url.host != nil {
             webView.load(URLRequest(url: url))
-        } else if trimmed.contains(".") && !trimmed.contains(" "),
-                  let url = URL(string: "https://\(trimmed)") {
+        }
+
+        // Looks like a domain without a scheme.
+        else if trimmed.contains("."),
+                !trimmed.contains(" "),
+                let url = URL(string: "https://\(trimmed)") {
             webView.load(URLRequest(url: url))
-        } else {
-            // Search Google
-            let query = trimmed.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? trimmed
-            if let url = URL(string: "https://www.google.com/search?q=\(query)") {
-                webView.load(URLRequest(url: url))
-            }
+        }
+
+        // Otherwise, treat it as a search query.
+        else if let url = searchEngine.search(for: trimmed) {
+            webView.load(URLRequest(url: url))
         }
     }
 
@@ -348,6 +360,18 @@ extension WebViewModel {
             guard let self else { return }
             Task { @MainActor in
                 self.retryDelay = Defaults[.retryDelay]
+            }
+        }
+    }
+    public func observeSearchEngine() {
+        searchEngineObserver = NotificationCenter.default.addObserver(
+            forName: Self.searchEngineDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.searchEngine = Defaults[.searchEngine]
             }
         }
     }

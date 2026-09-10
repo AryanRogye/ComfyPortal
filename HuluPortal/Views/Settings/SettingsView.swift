@@ -29,6 +29,9 @@ struct SettingsView: View {
     @Default(.retryDelay)
     private var retryDelay
 
+    @Default(.searchEngine)
+    private var searchEngine
+
     @State private var showClearCookiesConfirmation = false
 
     var body: some View {
@@ -37,6 +40,12 @@ struct SettingsView: View {
                 #if DEBUG
                 DebugSettingsView(defaultsManager: defaultsManager)
                 #endif
+
+                Picker("Search Engine", selection: $searchEngine) {
+                    ForEach(SearchEngine.allCases, id: \.self) { engine in
+                        Text(engine.rawValue).tag(engine)
+                    }
+                }
 
                 PasskeySettingsSection(passkeyService: passkeyService)
                 // MARK: – User Agent
@@ -136,6 +145,9 @@ struct SettingsView: View {
         .onChange(of: retryDelay) {
             postRetryDelayDidChange()
         }
+        .onChange(of: searchEngine) {
+            postSearchEngineDidChange()
+        }
     }
 
     /// - Tag: settingsView_desktopModeDidChange
@@ -166,6 +178,14 @@ struct SettingsView: View {
     private func postRetryDelayDidChange() {
         NotificationCenter.default.post(
             name: WebViewModel.retryDelayDidChange,
+            object: self
+        )
+    }
+
+    /// - Tag: settingsView_searchEngineDidChange
+    private func postSearchEngineDidChange() {
+        NotificationCenter.default.post(
+            name: WebViewModel.searchEngineDidChange,
             object: self
         )
     }

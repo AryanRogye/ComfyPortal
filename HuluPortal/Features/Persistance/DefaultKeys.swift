@@ -8,6 +8,10 @@
 import Defaults
 
 extension Defaults.Keys {
+    static let searchEngine = Key<SearchEngine>(
+        "searchEngine",
+        default: .google
+    )
     static let desktopMode = Key<Bool>(
         "desktopMode",
         default: true
