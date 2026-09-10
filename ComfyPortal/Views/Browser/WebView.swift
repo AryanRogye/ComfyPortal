@@ -254,20 +254,12 @@ struct WebView: UIViewRepresentable {
             decidePolicyFor navigationAction: WKNavigationAction,
             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
         ) {
-            // Authentication flows commonly use form submissions and server
-            // redirects, so update filtering for every main-frame navigation,
-            // not only links that ComfyPortal loads manually.
-            if navigationAction.targetFrame?.isMainFrame == true {
-                viewModel.updateNetworkFiltering(for: navigationAction.request.url)
-            }
-
             // A missing target is a new-window request. Only promote actual
             // links from the page; window.open() and embedded ad pop-ups must
             // never replace the current tab, even when triggered by a tap.
             if navigationAction.targetFrame == nil {
                 decisionHandler(.cancel)
                 if Self.canOpenInCurrentTab(navigationAction) {
-                    viewModel.updateNetworkFiltering(for: navigationAction.request.url)
                     webView.load(navigationAction.request)
                 }
                 return
