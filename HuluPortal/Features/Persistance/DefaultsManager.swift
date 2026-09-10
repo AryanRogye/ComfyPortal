@@ -11,9 +11,11 @@ import Foundation
 @Observable
 @MainActor
 final class DefaultsManager {
+    #if DEBUG
     var showTopBarBorder: Bool = Defaults[.showTopBarBorder] {
         didSet {
             Defaults[.showTopBarBorder] = showTopBarBorder
         }
     }
+    #endif
 }

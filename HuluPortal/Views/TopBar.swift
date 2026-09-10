@@ -12,24 +12,22 @@ enum SearchPreference: String, CaseIterable {
     case splitTab = "Split Tab"
 }
 
+/// When Address Bar is focused or there is text in the address bar, show the xmark
+/// When we type in text, the searchSuggestions should be populated
+/// When we press the xmark this is the cancel all
 struct TopBar: View {
 
     @Environment(DefaultsManager.self) var defaultsManager
     @Bindable var tabManager: TabManager
     @Binding var showSidebar: Bool
     @Binding var showAdvancedVideo: Bool
-    let onScreenshot: (SearchPreference) -> Void
-    @State private var addressBarText: String = ""
+    @Binding var searchPreference: SearchPreference
+    @Binding var searchSuggestions: [SearchSuggestion]
+    @Binding var addressBarText: String
+    @FocusState.Binding var isAddressBarFocused: Bool
+    let onScreenshot: () -> Void
     @State private var isTopBarCollapsed: Bool = false
-    @State private var searchPreference: SearchPreference = .activeTab
 
-    @FocusState private var isAddressBarFocused: Bool
-
-    private var searchPreferenceTarget: SearchPreference {
-        /// if tabManager splitTab is not set then we return activeTab no matter what
-        /// or we send back the searchPreference
-        (tabManager.splitTab == nil ? .activeTab : searchPreference)
-    }
     private var target: WebViewModel? {
         (searchPreference == .splitTab ? tabManager.splitTab : nil) ?? tabManager.activeTab
     }
@@ -66,7 +64,7 @@ struct TopBar: View {
                     }
             } else {
                 HStack(alignment: .center, spacing: 0) {
-                    if !isAddressBarFocused {
+                    if !isAddressBarFocused && addressBarText.isEmpty {
                         ToolbarButton("sidebar.left") {
                             showSidebar = true
                         }
@@ -97,6 +95,10 @@ struct TopBar: View {
 
                     addressBar
                         .debugBorder(defaultsManager: defaultsManager)
+
+                    if isAddressBarFocused || !addressBarText.isEmpty {
+                        xmark
+                    }
                 }
                 .transition(.move(edge: .top))
             }
@@ -131,6 +133,13 @@ struct TopBar: View {
             if newValue && isTopBarCollapsed {
                 isTopBarCollapsed = false
             }
+        }
+        .onChange(of: addressBarText) { _, newValue in
+            guard !newValue.isEmpty else {
+                searchSuggestions = []
+                return
+            }
+            self.searchSuggestions = self.searching(newValue)
         }
     }
 
@@ -178,7 +187,7 @@ struct TopBar: View {
                 }
 
                 Toggle("Show Advanced Video", isOn: $showAdvancedVideo)
-                Button("Screenshot") { onScreenshot(searchPreferenceTarget) }
+                Button("Screenshot") { onScreenshot() }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 14))
@@ -197,7 +206,28 @@ struct TopBar: View {
 
     private func search() {
         target?.loadURL(addressBarText)
+
+        isAddressBarFocused = false
         addressBarText = ""
+        searchSuggestions = []
+    }
+
+    private var xmark: some View {
+        Button {
+            withAnimation(.bouncy(duration: 0.4, extraBounce: 0.15)) {
+                isAddressBarFocused = false
+                searchSuggestions = []
+                addressBarText = ""
+            }
+        } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.4))
+                .frame(maxWidth: 30, maxHeight: .infinity)
+                .background(Color.white.opacity(0.08), in: .circle)
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, 8)
     }
 }
 

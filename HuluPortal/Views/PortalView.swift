@@ -27,6 +27,11 @@ struct PortalView: View {
     @State private var error: String?
     @State private var showError: Bool = false
 
+    @State private var addressBarText: String = ""
+    @State private var searchPreference: SearchPreference = .activeTab
+    @State private var searchSuggestions: [SearchSuggestion] = []
+    @FocusState private var isAddressBarFocused: Bool
+
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
@@ -42,25 +47,37 @@ struct PortalView: View {
                             tabManager: tabManager,
                             showSidebar: $showSidebar,
                             showAdvancedVideo: $showAdvancedVideo,
-                            onScreenshot: onScreenshot
+                            searchPreference: $searchPreference,
+                            searchSuggestions: $searchSuggestions,
+                            addressBarText: $addressBarText,
+                            isAddressBarFocused: $isAddressBarFocused,
+                            onScreenshot: onScreenshot,
                         )
                         .environment(defaultsManager)
 
-                        /// Web View
-                        BrowserSplitLayout {
-                            if let activeTab = tabManager.activeTab {
-                                BrowserContentView(
-                                    tab: activeTab,
-                                    showAdvancedVideo: showAdvancedVideo
-                                )
-
-                                if let splitTab = tabManager.splitTab {
+                        if searchSuggestions.isEmpty {
+                            /// Web View
+                            BrowserSplitLayout {
+                                if let activeTab = tabManager.activeTab {
                                     BrowserContentView(
-                                        tab: splitTab,
+                                        tab: activeTab,
                                         showAdvancedVideo: showAdvancedVideo
                                     )
+
+                                    if let splitTab = tabManager.splitTab {
+                                        BrowserContentView(
+                                            tab: splitTab,
+                                            showAdvancedVideo: showAdvancedVideo
+                                        )
+                                    }
                                 }
                             }
+                        } else {
+                            SearchSuggestionsList(
+                                searchSuggestions: searchSuggestions,
+                                faviconService: faviconService,
+                                onSearch: searchSuggestion
+                            )
                         }
                     }
                 } sidebar: {
@@ -111,8 +128,21 @@ struct PortalView: View {
         }
     }
 
-    private func onScreenshot(_ preference: SearchPreference) {
-        switch preference {
+    private func searchSuggestion(_ suggestion: SearchSuggestion) {
+        if let target = (searchPreference == .splitTab ? tabManager.splitTab : nil) ?? tabManager.activeTab {
+            if let url = suggestion.url {
+                target.loadURL(url.absoluteString)
+                searchSuggestions.removeAll()
+                withAnimation(.bouncy(duration: 0.4, extraBounce: 0.15)) {
+                    isAddressBarFocused = false
+                    addressBarText = ""
+                }
+            }
+        }
+    }
+
+    private func onScreenshot() {
+        switch searchPreference {
         case .activeTab:
             tabManager.activeTab?.webView.takeSnapshot(with: .none, completionHandler: save)
         case .splitTab:

@@ -71,6 +71,7 @@
 		9B9229B830524ACC006D97F5 /* SearchSuggestionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229AB30524ACC006D97F5 /* SearchSuggestionProvider.swift */; };
 		9B9229B930524ACC006D97F5 /* SuggestionIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229AC30524ACC006D97F5 /* SuggestionIndex.swift */; };
 		9B9229BB30524B12006D97F5 /* SearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229BA30524B12006D97F5 /* SearchEngine.swift */; };
+		9B922A5730527C85006D97F5 /* SearchSuggestionsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -137,6 +138,7 @@
 		9B9229AD30524ACC006D97F5 /* UserSearchResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSearchResolver.swift; sourceTree = "<group>"; };
 		9B9229AF30524ACC006D97F5 /* SearchCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchCoordinator.swift; sourceTree = "<group>"; };
 		9B9229BA30524B12006D97F5 /* SearchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchEngine.swift; sourceTree = "<group>"; };
+		9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionsList.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* HuluPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HuluPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -307,6 +309,7 @@
 				9B6F8B4E304F3D4200F6148E /* Browser */,
 				9B6F8AE9304E4E3000F6148E /* Intelligence */,
 				9B6F8AF1304E4E3000F6148E /* Sidebar */,
+				9B922A2230527C5A006D97F5 /* Search */,
 				9B6F8AF4304E4E3000F6148E /* PortalView.swift */,
 				9B6F8B51304F4EB500F6148E /* SavePhotosUI.swift */,
 				9B6F8AF7304E4E3000F6148E /* TopBar.swift */,
@@ -402,6 +405,14 @@
 				9B9229AA30524ACC006D97F5 /* Stores */,
 				9B9229AE30524ACC006D97F5 /* Services */,
 				9B9229AF30524ACC006D97F5 /* SearchCoordinator.swift */,
+			);
+			path = Search;
+			sourceTree = "<group>";
+		};
+		9B922A2230527C5A006D97F5 /* Search */ = {
+			isa = PBXGroup;
+			children = (
+				9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */,
 			);
 			path = Search;
 			sourceTree = "<group>";
@@ -532,6 +543,7 @@
 				9B6F8B0F304E4E3000F6148E /* WebViewModel.swift in Sources */,
 				9B6F8B10304E4E3000F6148E /* PortalContainer.swift in Sources */,
 				9B922970305227BE006D97F5 /* SidebarContextMenus.swift in Sources */,
+				9B922A5730527C85006D97F5 /* SearchSuggestionsList.swift in Sources */,
 				9B9229B130524ACC006D97F5 /* SearchQueryIntent.swift in Sources */,
 				9B9229B230524ACC006D97F5 /* SearchSuggestionKind.swift in Sources */,
 				9B9229B330524ACC006D97F5 /* SearchSuggestion.swift in Sources */,
