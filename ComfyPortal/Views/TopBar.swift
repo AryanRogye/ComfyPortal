@@ -227,6 +227,7 @@ struct TopBar: View {
                 .background(Color.white.opacity(0.08), in: .circle)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Clear search")
         .padding(.trailing, 8)
     }
 }

@@ -131,6 +131,10 @@ struct PortalView: View {
     private func searchSuggestion(_ suggestion: SearchSuggestion) {
         if let target = (searchPreference == .splitTab ? tabManager.splitTab : nil) ?? tabManager.activeTab {
             if let url = suggestion.url {
+                // This search flow was ported from macOS, where open-tab suggestions
+                // switch to the existing tab. On iOS, selecting a suggestion should
+                // continue navigation in the current/new tab, so we intentionally
+                // load the URL instead of calling tabManager.switchTo(_:).
                 target.loadURL(url.absoluteString)
                 searchSuggestions.removeAll()
                 withAnimation(.bouncy(duration: 0.4, extraBounce: 0.15)) {
