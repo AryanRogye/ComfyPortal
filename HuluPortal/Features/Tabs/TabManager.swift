@@ -171,6 +171,42 @@ extension TabManager {
         splitTabID = nil
     }
 
+    func move(_ tab: PinnedTab, fromGroup group: TabGroup, intoGroup: TabGroup) {
+        guard group.id != intoGroup.id else { return }
+        guard let fromIndex = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
+        guard let toIndex = tabGroups.firstIndex(where: { $0.id == intoGroup.id }) else { return }
+
+        /// Remove the pinned tab from the source group.
+        tabGroups[fromIndex].tabs.removeAll(where: { $0.id == tab.id })
+
+        /// Add the pinned tab to the destination group.
+        tabGroups[toIndex].tabs.append(tab)
+
+        if tabGroups[fromIndex].tabs.isEmpty {
+            tabGroups.remove(at: fromIndex)
+        }
+        saveTabs()
+    }
+
+    func move(_ tab: WebViewModel, intoGroup group: TabGroup) {
+        guard let groupIndex = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
+
+        let pinned: PinnedTab?
+
+        if let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) {
+            pinned = pinnedTabs.remove(at: index)
+        } else if let index = tabs.firstIndex(where: { $0.id == tab.id }) {
+            pinned = tabs.removeAndGetPinned(at: index)
+        } else {
+            return
+        }
+
+        guard let pinned else { return }
+
+        tabGroups[groupIndex].tabs.append(pinned)
+        saveTabs()
+    }
+
     /// Function Creates a TabGroup with default params
     func createTabGroup(_ tab: WebViewModel) {
         let pinned: PinnedTab?
