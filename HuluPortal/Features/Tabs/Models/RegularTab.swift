@@ -19,8 +19,7 @@ struct RegularTab: Tab {
             vm: WebViewModel(
                 pageTitle: self.webViewModel.pageTitle,
                 isPrivate: self.webViewModel.isPrivate,
-                networkFilteringService: self.webViewModel.networkFilteringService,
-                popupFilteringService: self.webViewModel.popupFilteringService
+                services: self.webViewModel.services
             )
         )
 

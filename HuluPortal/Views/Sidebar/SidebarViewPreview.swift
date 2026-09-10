@@ -27,49 +27,46 @@ private struct SidebarViewPreview: View {
 @MainActor
 private enum SidebarPreviewData {
     static func makeTabManager() -> TabManager {
-        let networkFilteringService = NetworkFilteringService()
-        let popupFilteringService = PopupFilteringService()
+
+        let services: WebViewModelServices = .init(
+            networkFilteringService: NetworkFilteringService(),
+            popupFilteringService: PopupFilteringService(),
+            searchCoordinator: SearchCoordinator()
+        )
 
         let hulu = makePinnedTab(
             title: "Hulu — Continue Watching",
             url: "https://www.hulu.com",
-            networkFilteringService: networkFilteringService,
-            popupFilteringService: popupFilteringService
+            services: services
         )
         let youtube = makePinnedTab(
             title: "YouTube",
             url: "https://www.youtube.com",
-            networkFilteringService: networkFilteringService,
-            popupFilteringService: popupFilteringService
+            services: services
         )
         let appleDeveloper = makePinnedTab(
             title: "Apple Developer Documentation",
             url: "https://developer.apple.com/documentation",
-            networkFilteringService: networkFilteringService,
-            popupFilteringService: popupFilteringService
+            services: services
         )
         let swiftForums = makePinnedTab(
             title: "Swift Forums",
             url: "https://forums.swift.org",
-            networkFilteringService: networkFilteringService,
-            popupFilteringService: popupFilteringService
+            services: services
         )
         let github = makePinnedTab(
             title: "GitHub",
             url: "https://github.com",
-            networkFilteringService: networkFilteringService,
-            popupFilteringService: popupFilteringService
+            services: services
         )
         let privateTab = makeRegularTab(
             title: "Private Browsing",
             isPrivate: true,
-            networkFilteringService: networkFilteringService,
-            popupFilteringService: popupFilteringService
+            services: services
         )
         let searchTab = makeRegularTab(
             title: "Search the web",
-            networkFilteringService: networkFilteringService,
-            popupFilteringService: popupFilteringService
+            services: services
         )
 
         return TabManager(
@@ -86,8 +83,7 @@ private enum SidebarPreviewData {
     private static func makePinnedTab(
         title: String,
         url urlString: String,
-        networkFilteringService: NetworkFilteringService,
-        popupFilteringService: PopupFilteringService
+        services: WebViewModelServices
     ) -> PinnedTab {
         guard let url = URL(string: urlString) else {
             preconditionFailure("Invalid preview URL: \(urlString)")
@@ -95,8 +91,7 @@ private enum SidebarPreviewData {
 
         let viewModel = WebViewModel(
             pageTitle: title,
-            networkFilteringService: networkFilteringService,
-            popupFilteringService: popupFilteringService
+            services: services
         )
         return PinnedTab(
             previewURL: url,
@@ -107,15 +102,13 @@ private enum SidebarPreviewData {
     private static func makeRegularTab(
         title: String,
         isPrivate: Bool = false,
-        networkFilteringService: NetworkFilteringService,
-        popupFilteringService: PopupFilteringService
+        services: WebViewModelServices
     ) -> RegularTab {
         RegularTab(
             vm: WebViewModel(
                 pageTitle: title,
                 isPrivate: isPrivate,
-                networkFilteringService: networkFilteringService,
-                popupFilteringService: popupFilteringService
+                services: services
             )
         )
     }

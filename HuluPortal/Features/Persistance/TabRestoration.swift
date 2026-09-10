@@ -28,16 +28,16 @@ final class TabRestoration {
         UserDefaults.standard.set(activeTabID?.uuidString, forKey: activeTabIDKey)
     }
 
-    func restorePinnedTabs(networkFilteringService: NetworkFilteringService, popupFilteringService: PopupFilteringService) -> [PinnedTab]? {
-        restorePinnedTabsFromDefaults(networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService)
+    func restorePinnedTabs(services: WebViewModelServices) -> [PinnedTab]? {
+        restorePinnedTabsFromDefaults(services: services)
     }
 
-    func restoreRegularTabs(networkFilteringService: NetworkFilteringService, popupFilteringService: PopupFilteringService) -> [RegularTab]? {
-        restoreRegularTabsFromDefaults(networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService)
+    func restoreRegularTabs(services: WebViewModelServices) -> [RegularTab]? {
+        restoreRegularTabsFromDefaults(services: services)
     }
 
-    func restoreTabGroups(networkFilteringService: NetworkFilteringService, popupFilteringService: PopupFilteringService) -> [TabGroup]? {
-        restoreTabGroupsFromDefaults(networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService)
+    func restoreTabGroups(services: WebViewModelServices) -> [TabGroup]? {
+        restoreTabGroupsFromDefaults(services: services)
     }
 
     func restoreActiveTabID(
@@ -94,8 +94,7 @@ extension TabRestoration {
 extension TabRestoration {
 
     private func restoreTabGroupsFromDefaults(
-        networkFilteringService: NetworkFilteringService,
-        popupFilteringService: PopupFilteringService
+        services: WebViewModelServices
     ) -> [TabGroup]? {
         guard let data = UserDefaults.standard.data(forKey: tabGroupsKey),
               let tabGroups = try? JSONDecoder().decode([SavedTabGroups].self, from: data)
@@ -112,8 +111,7 @@ extension TabRestoration {
                     let vm = WebViewModel(
                         id: pinned.id,
                         pageTitle: pinned.title,
-                        networkFilteringService: networkFilteringService,
-                        popupFilteringService: popupFilteringService
+                        services: services
                     )
                     vm.loadURL(pinned.intialUrl.absoluteString)
                     return PinnedTab(vm: vm)
@@ -124,8 +122,7 @@ extension TabRestoration {
     }
 
     private func restorePinnedTabsFromDefaults(
-        networkFilteringService: NetworkFilteringService,
-        popupFilteringService: PopupFilteringService
+        services: WebViewModelServices
     ) -> [PinnedTab]? {
         guard let data = UserDefaults.standard.data(forKey: pinnedTabsKey),
               let pinnedTabs = try? JSONDecoder().decode([SavedPinnedTab].self, from: data)
@@ -137,8 +134,7 @@ extension TabRestoration {
             let vm = WebViewModel(
                 id: pinned.id,
                 pageTitle: pinned.title,
-                networkFilteringService: networkFilteringService,
-                popupFilteringService: popupFilteringService
+                services: services
             )
             vm.loadURL(pinned.intialUrl.absoluteString)
             return PinnedTab(vm: vm)
@@ -146,8 +142,7 @@ extension TabRestoration {
     }
 
     private func restoreRegularTabsFromDefaults(
-        networkFilteringService: NetworkFilteringService,
-        popupFilteringService: PopupFilteringService
+        services: WebViewModelServices
     ) -> [RegularTab]? {
         guard let data = UserDefaults.standard.data(forKey: tabsKey),
               let savedTabs = try? JSONDecoder().decode([SavedTab].self, from: data)
@@ -156,7 +151,7 @@ extension TabRestoration {
         }
 
         return savedTabs.map { saved in
-            let vm = WebViewModel(id: saved.id, pageTitle: saved.title, networkFilteringService: networkFilteringService, popupFilteringService: popupFilteringService)
+            let vm = WebViewModel(id: saved.id, pageTitle: saved.title, services: services)
             if let url = saved.url {
                 vm.loadURL(url.absoluteString)
             } else {

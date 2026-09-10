@@ -10,6 +10,18 @@ import WebKit
 import Combine
 import Defaults
 
+final class WebViewModelServices {
+    let networkFilteringService: NetworkFilteringService
+    let popupFilteringService: PopupFilteringService
+    let searchCoordinator: SearchCoordinator
+
+    init(networkFilteringService: NetworkFilteringService, popupFilteringService: PopupFilteringService, searchCoordinator: SearchCoordinator) {
+        self.networkFilteringService = networkFilteringService
+        self.popupFilteringService = popupFilteringService
+        self.searchCoordinator = searchCoordinator
+    }
+}
+
 /// Owns a WKWebView and publishes navigation state for the UI.
 @MainActor
 @Observable
@@ -20,8 +32,7 @@ final class WebViewModel: Identifiable {
     let id: UUID
     let isPrivate: Bool
 
-    let networkFilteringService: NetworkFilteringService
-    let popupFilteringService: PopupFilteringService
+    let services: WebViewModelServices
 
     var canGoBack = false
     var canGoForward = false
@@ -86,12 +97,11 @@ final class WebViewModel: Identifiable {
 
     // MARK: – Init
 
-    init(id: UUID = UUID(), pageTitle: String = "Hulu", isPrivate: Bool = false, networkFilteringService: NetworkFilteringService, popupFilteringService: PopupFilteringService) {
+    init(id: UUID = UUID(), pageTitle: String = "Hulu", isPrivate: Bool = false, services: WebViewModelServices) {
         self.id = id
         self.isPrivate = isPrivate
         self.pageTitle = pageTitle
-        self.networkFilteringService = networkFilteringService
-        self.popupFilteringService = popupFilteringService
+        self.services = services
 
         let config = WKWebViewConfiguration()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
@@ -102,7 +112,7 @@ final class WebViewModel: Identifiable {
 
         /// Load Popup Blocking
         do {
-            let javascript = try popupFilteringService.getJavascript()
+            let javascript = try services.popupFilteringService.getJavascript()
             let script = WKUserScript(
                 source: javascript,
                 injectionTime: .atDocumentEnd,
@@ -130,7 +140,7 @@ final class WebViewModel: Identifiable {
 
         self.webView = wv
 
-        if let cachedRuleList = networkFilteringService.ruleList {
+        if let cachedRuleList = services.networkFilteringService.ruleList {
             self.webView.configuration.userContentController.add(cachedRuleList)
             appliedNetworkFiltering = true
             hasAttemptedNetworkFiltering = true
@@ -169,7 +179,7 @@ final class WebViewModel: Identifiable {
                 self.hasAttemptedNetworkFiltering = true
             }
             do {
-                let ruleList = try await networkFilteringService.compileNetworkRules()
+                let ruleList = try await services.networkFilteringService.compileNetworkRules()
                 try Task.checkCancellation()
                 self.webView.configuration.userContentController.add(ruleList)
                 self.appliedNetworkFiltering = true
