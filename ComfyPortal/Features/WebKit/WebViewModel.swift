@@ -54,6 +54,13 @@ final class WebViewModel: Identifiable {
 
     var errorMessage: String = ""
 
+    private static let networkFilteringExemptDomains: [String] = [
+        "microsoftonline.com",
+        "office.com",
+        "office365.com",
+        "live.com"
+    ]
+
     // MARK: – Settings (read Defaults Framework)
 
     /// `desktopMode`, `customUserAgent`, `autoRetryEnabled`, and `retryDelay`
@@ -89,6 +96,8 @@ final class WebViewModel: Identifiable {
     @ObservationIgnored private var observations: Set<AnyCancellable> = []
     @ObservationIgnored private var kvoTokens: [NSKeyValueObservation] = []
     @ObservationIgnored private var retryCount = 0
+    @ObservationIgnored private var networkFilterGeneration = 0
+    @ObservationIgnored private var networkFilteringShouldBeApplied = true
 
     private let maxRetries = 3
 
@@ -139,14 +148,7 @@ final class WebViewModel: Identifiable {
 
         self.webView = wv
 
-        if let cachedRuleList = services.networkFilteringService.ruleList {
-            self.webView.configuration.userContentController.add(cachedRuleList)
-            appliedNetworkFiltering = true
-            hasAttemptedNetworkFiltering = true
-            networkFilterError = nil
-        } else {
-            attachNetworkFilters()
-        }
+        attachNetworkFilters()
 
         applyUserAgent()
         startObserving()
@@ -155,41 +157,6 @@ final class WebViewModel: Identifiable {
         observeAutoRetryEnabled()
         observeRetryDelay()
         observeSearchEngine()
-    }
-
-    func retryNetworkFilters() {
-        networkFilterError = nil
-        hasAttemptedNetworkFiltering = false
-        attachNetworkFilters()
-    }
-
-    private func attachNetworkFilters() {
-        if appliedNetworkFiltering || hasAttemptedNetworkFiltering {
-            return
-        }
-
-        isCompilingNetworkFiltering = true
-        networkFilterError = nil
-
-        networkFilterTask?.cancel()
-        networkFilterTask = Task {
-            defer {
-                self.isCompilingNetworkFiltering = false
-                self.hasAttemptedNetworkFiltering = true
-            }
-            do {
-                let ruleList = try await services.networkFilteringService.compileNetworkRules()
-                try Task.checkCancellation()
-                self.webView.configuration.userContentController.add(ruleList)
-                self.appliedNetworkFiltering = true
-            } catch is CancellationError {
-                /// Ignore
-            } catch {
-                /// Ignore Error
-                /// we dont want to block the users flow
-                self.networkFilterError = error.localizedDescription
-            }
-        }
     }
 
     @MainActor
@@ -209,7 +176,7 @@ final class WebViewModel: Identifiable {
     func loadHome() {
         retryCount = 0
         showError = false
-        webView.load(URLRequest(url: searchEngine.homeURL))
+        load(searchEngine.homeURL)
     }
 
     /// Records History called by:
@@ -235,11 +202,16 @@ final class WebViewModel: Identifiable {
             return
 
         case .url(let url):
-            webView.load(URLRequest(url: url))
+            load(url)
 
         case .search(_, let url):
-            webView.load(URLRequest(url: url))
+            load(url)
         }
+    }
+
+    private func load(_ url: URL) {
+        updateNetworkFiltering(for: url)
+        webView.load(URLRequest(url: url))
     }
 
     func goBack() { webView.goBack() }
@@ -383,6 +355,122 @@ extension WebViewModel {
             Task { @MainActor in
                 self.searchEngine = Defaults[.searchEngine]
             }
+        }
+    }
+}
+
+// MARK: - Network Filtering
+extension WebViewModel {
+    func retryNetworkFilters() {
+        networkFilterError = nil
+        hasAttemptedNetworkFiltering = false
+        attachNetworkFilters()
+    }
+
+    /// Function Checks if we should apply network filtering rules to the URL or not
+    /// Keeps filtering in sync with the next main-frame destination.
+    func updateNetworkFiltering(for url: URL?) {
+        guard let url else { return }
+
+        let shouldApply = shouldApplyNetworkFiltering(to: url)
+        networkFilteringShouldBeApplied = shouldApply
+
+        if shouldApply {
+            print("Applying Network Filters")
+            attachNetworkFilters()
+        } else {
+            print("Removing Network Filters")
+            removeNetworkFilters()
+        }
+    }
+
+    /// Removes Network Filters for the webview
+    private func removeNetworkFilters() {
+        networkFilteringShouldBeApplied = false
+
+        /// Invalidate any older attachment task so it cannot add the filters
+        /// after navigation has entered an exempt website.
+        networkFilterGeneration += 1
+
+        /// Cancel if we're attaching
+        networkFilterTask?.cancel()
+        networkFilterTask = nil
+        isCompilingNetworkFiltering = false
+        hasAttemptedNetworkFiltering = false
+        networkFilterError = nil
+
+        /// Check Cache First
+        if let cachedRuleList = services.networkFilteringService.ruleList {
+            webView.configuration.userContentController.remove(cachedRuleList)
+        }
+        appliedNetworkFiltering = false
+    }
+
+    /// Function Attaches Network Filtering Rules to the webview
+    private func attachNetworkFilters() {
+        networkFilteringShouldBeApplied = true
+
+        if appliedNetworkFiltering || hasAttemptedNetworkFiltering {
+            return
+        }
+
+        /// Check Cache first
+        if let cachedRuleList = services.networkFilteringService.ruleList {
+            self.webView.configuration.userContentController.add(cachedRuleList)
+            appliedNetworkFiltering = true
+            hasAttemptedNetworkFiltering = true
+            networkFilterError = nil
+            return
+        }
+
+        isCompilingNetworkFiltering = true
+        networkFilterError = nil
+
+        networkFilterGeneration += 1
+        let generation = networkFilterGeneration
+
+        /// Cancel an older attachment attempt before starting a new one.
+        networkFilterTask?.cancel()
+        networkFilterTask = Task {
+            defer {
+                if generation == self.networkFilterGeneration {
+                    self.isCompilingNetworkFiltering = false
+                    self.networkFilterTask = nil
+                }
+            }
+            do {
+                let ruleList = try await services.networkFilteringService.compileNetworkRules()
+                try Task.checkCancellation()
+                guard generation == networkFilterGeneration,
+                      networkFilteringShouldBeApplied else { return }
+
+                webView.configuration.userContentController.add(ruleList)
+                appliedNetworkFiltering = true
+                hasAttemptedNetworkFiltering = true
+            } catch is CancellationError {
+                /// Ignore
+                return
+            } catch {
+                guard generation == networkFilterGeneration else { return }
+
+                /// Ignore Error
+                /// we dont want to block the users flow
+                networkFilterError = error.localizedDescription
+                hasAttemptedNetworkFiltering = true
+            }
+        }
+    }
+
+    /// Function checks the url against a list of websites that we dont want network filtering on
+    /// returns true if we should apply network filtering rules
+    /// returns false if we shouldnt apply network filtering rules
+    private func shouldApplyNetworkFiltering(to url: URL) -> Bool {
+        guard let host = url.host?.lowercased() else {
+            return true
+        }
+
+        return !Self.networkFilteringExemptDomains.contains { domain in
+            host == domain || host.hasSuffix(".\(domain)")
         }
     }
 }
