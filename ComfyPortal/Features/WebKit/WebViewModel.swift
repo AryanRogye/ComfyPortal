@@ -98,6 +98,8 @@ final class WebViewModel: Identifiable {
     @ObservationIgnored private var retryCount = 0
     @ObservationIgnored private var networkFilterGeneration = 0
     @ObservationIgnored private var networkFilteringShouldBeApplied = true
+    @ObservationIgnored private var pendingLoadTask: Task<Void, Never>?
+    private(set) var requestedURL: URL?
 
     private let maxRetries = 3
 
@@ -210,8 +212,21 @@ final class WebViewModel: Identifiable {
     }
 
     private func load(_ url: URL) {
-        updateNetworkFiltering(for: url)
-        webView.load(URLRequest(url: url))
+        pendingLoadTask?.cancel()
+        pendingLoadTask = nil
+        requestedURL = url
+        if isPrivate || MicrosoftSessionStore.shared.isReady {
+            updateNetworkFiltering(for: url)
+            webView.load(URLRequest(url: url))
+            return
+        }
+        pendingLoadTask = Task { [weak self] in
+            await MicrosoftSessionStore.shared.prepareForNavigation()
+            guard !Task.isCancelled, let self else { return }
+            self.updateNetworkFiltering(for: url)
+            self.webView.load(URLRequest(url: url))
+            self.pendingLoadTask = nil
+        }
     }
 
     func goBack() { webView.goBack() }
@@ -220,7 +235,17 @@ final class WebViewModel: Identifiable {
     func reload() {
         retryCount = 0
         showError = false
+        if pendingLoadTask != nil, let requestedURL {
+            load(requestedURL)
+            return
+        }
         webView.reload()
+    }
+
+    func stopLoading() {
+        pendingLoadTask?.cancel()
+        pendingLoadTask = nil
+        webView.stopLoading()
     }
 
     func applyUserAgent() {

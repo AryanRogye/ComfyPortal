@@ -116,6 +116,7 @@ struct PortalView: View {
                 passkeyService.refreshAuthorizationState()
             case .background:
                 tabManager.saveTabs()
+                Task { await MicrosoftSessionStore.shared.saveSnapshot() }
             default:
                 break
             }

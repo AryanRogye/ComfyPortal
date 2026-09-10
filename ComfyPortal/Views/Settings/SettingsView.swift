@@ -33,6 +33,9 @@ struct SettingsView: View {
     private var searchEngine
 
     @State private var showClearCookiesConfirmation = false
+    @State private var isClearingSiteData = false
+    @State private var siteDataError: String?
+    @State private var showSiteDataError = false
 
     var body: some View {
         NavigationStack {
@@ -93,6 +96,7 @@ struct SettingsView: View {
                     } label: {
                         Label("Clear All Cookies & Data", systemImage: "trash")
                     }
+                    .disabled(isClearingSiteData)
                 } header: {
                     Label("Data", systemImage: "cylinder.split.1x2")
                 }
@@ -131,7 +135,12 @@ struct SettingsView: View {
                     clearSiteData()
                 }
             } message: {
-                Text("You will be logged out of Hulu. This cannot be undone.")
+                Text("You will be logged out of websites, including Outlook. This cannot be undone.")
+            }
+            .alert("Couldn’t Clear Website Data", isPresented: $showSiteDataError) {
+                Button("OK", role: .cancel) { siteDataError = nil }
+            } message: {
+                Text(siteDataError ?? "Please try again.")
             }
         }
         .presentationDetents([.medium, .large])
@@ -192,15 +201,19 @@ struct SettingsView: View {
 
     // MARK: – Helpers
     private func clearSiteData() {
-        let dataStore = WKWebsiteDataStore.default()
-        let types = WKWebsiteDataStore.allWebsiteDataTypes()
-        dataStore.fetchDataRecords(ofTypes: types) { records in
-            dataStore.removeData(ofTypes: types, for: records) {
-                Task { @MainActor in
-                    for tab in tabManager.allTabs {
-                        tab.loadHome()
-                    }
+        guard !isClearingSiteData else { return }
+        isClearingSiteData = true
+        for tab in tabManager.allTabs { tab.stopLoading() }
+        Task {
+            defer { isClearingSiteData = false }
+            do {
+                try await MicrosoftSessionStore.shared.clearAllSiteData()
+                for tab in tabManager.allTabs {
+                    tab.loadHome()
                 }
+            } catch {
+                siteDataError = "The saved sign-in could not be removed. Please try again."
+                showSiteDataError = true
             }
         }
     }
