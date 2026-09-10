@@ -56,8 +56,9 @@ enum SidebarContextMenu {
                     SplitButton(tab: tab.webViewModel, tabManager: tabManager)
                 }
                 ReturnToPinnedTabButton(tab: tab.webViewModel, tabManager: tabManager)
+                OpenTabGroupTabInNewWindowButton(tab: tab.webViewModel, group: group, tabManager: tabManager)
                 DuplicateTabGroupTabButton(tab: tab.webViewModel, group: group, tabManager: tabManager)
-                UnPinGrouppedTab(tab: tab.webViewModel, group: group, tabManager: tabManager)
+                UnpinGroupedTabButton(tab: tab.webViewModel, group: group, tabManager: tabManager)
                 if let pinnedTab = tab.pinnedTab {
                     RemoveTabGroupButton(tab: pinnedTab, group: group, tabManager: tabManager)
                 }
@@ -80,6 +81,7 @@ enum SidebarContextMenu {
                     SplitButton(tab: tab, tabManager: tabManager)
                 }
                 ReturnToPinnedTabButton(tab: tab, tabManager: tabManager)
+                OpenInNewWindowButton(tab: tab, tabManager: tabManager)
                 DuplicateButton(tab: tab, tabManager: tabManager)
                 UnPinTabButton(tab: tab, tabManager: tabManager)
                 CreateTabGroupButton(tab: tab, tabManager: tabManager)
@@ -101,6 +103,7 @@ enum SidebarContextMenu {
                 } else if tabManager.activeTabID != tab.id {
                     SplitButton(tab: tab, tabManager: tabManager)
                 }
+                OpenInNewWindowButton(tab: tab, tabManager: tabManager)
                 DuplicateButton(tab: tab, tabManager: tabManager)
                 if !tab.isPrivate {
                     PinTabButton(tab: tab, tabManager: tabManager)
@@ -205,7 +208,7 @@ enum SidebarContextMenu {
     }
 
     // MARK: - UnPin Groupped Tab Button
-    struct UnPinGrouppedTab: View {
+    struct UnpinGroupedTabButton: View {
 
         let tab: WebViewModel
         let group: TabGroup
@@ -258,6 +261,35 @@ enum SidebarContextMenu {
                 tabManager.returnToPinnedPage(tab)
             } label: {
                 Label("Return to Pinned Page", systemImage: "arrow.uturn.backward")
+            }
+        }
+    }
+
+    // MARK: - Open In New Window Button
+    struct OpenInNewWindowButton: View {
+        let tab: WebViewModel
+        let tabManager: TabManager
+
+        var body: some View {
+            Button {
+                tabManager.openInNewWindow(tab)
+            } label: {
+                Label("Open in New Window", systemImage: "macwindow.badge.plus")
+            }
+        }
+    }
+
+    // MARK: - Open TabGroup Tab In New Window Button
+    struct OpenTabGroupTabInNewWindowButton: View {
+        let tab: WebViewModel
+        let group: TabGroup
+        let tabManager: TabManager
+
+        var body: some View {
+            Button {
+                tabManager.openInNewWindow(tab, inGroup: group)
+            } label: {
+                Label("Open in New Window", systemImage: "macwindow.badge.plus")
             }
         }
     }

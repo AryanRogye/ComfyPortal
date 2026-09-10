@@ -252,6 +252,39 @@ extension TabManager {
         }
     }
 
+    /// Creates a copy of the tab for opening in a new window.
+    /// Regular tabs duplicate their current page normally.
+    /// Pinned tabs duplicate the page they are currently viewing rather than their original pinned page.
+    func openInNewWindow(_ tab: WebViewModel) {
+        if let index = tabs.firstIndex(where: { $0.id == tab.id }) {
+            tabs.insert(tabs[index].duplicate(), at: index + 1)
+        } else if let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) {
+            /// Duplicate In Place
+            if let duplicate = pinnedTabs[index].duplicateInPlace() {
+                pinnedTabs.insert(duplicate, at: index + 1)
+            } else {
+                return
+            }
+        } else {
+            return
+        }
+        saveTabs()
+    }
+
+    /// Creates a copy of the grouped tab for opening in a new window,
+    /// duplicating the page it is currently viewing rather than its original pinned page.
+    func openInNewWindow(_ tab: WebViewModel, inGroup group: TabGroup) {
+        guard let index = tabGroups.firstIndex(where: { $0.id == group.id }) else { return }
+        guard let pinnedIndex = tabGroups[index].tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+
+        if let pinned = tabGroups[index].tabs[pinnedIndex].duplicateInPlace() {
+            tabGroups[index].tabs.insert(pinned, at: pinnedIndex + 1)
+        } else {
+            return
+        }
+        saveTabs()
+    }
+
     /// Duplicates a regular or pinned tab and inserts the duplicate immediately after the original.
     func duplicateTab(_ tab: WebViewModel) {
         if let index = tabs.firstIndex(where: { $0.id == tab.id }) {

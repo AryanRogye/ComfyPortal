@@ -30,6 +30,25 @@ struct PinnedTab: Tab {
         self.webViewModel = vm
     }
 
+    public func duplicateInPlace() -> PinnedTab? {
+        guard let url = webViewModel.currentURL else { return nil }
+
+        let vm = WebViewModel(
+            pageTitle: webViewModel.pageTitle,
+            isPrivate: webViewModel.isPrivate,
+            networkFilteringService: webViewModel.networkFilteringService,
+            popupFilteringService: webViewModel.popupFilteringService
+        )
+
+        vm.loadURL(url.absoluteString)
+
+        return PinnedTab(
+            vm: vm,
+            initialUrl: url,
+            initialPageTitle: webViewModel.pageTitle
+        )
+    }
+
     public func duplicate() -> PinnedTab {
 
         let vm = WebViewModel(
