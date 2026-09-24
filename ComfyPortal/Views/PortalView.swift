@@ -16,6 +16,7 @@ struct PortalView: View {
     @State private var faviconService = FaviconService()
     @State private var tabManager = TabManager()
     @State private var defaultsManager = DefaultsManager()
+    @State private var eventManager = EventManager()
 
     @State private var showSidebar = false
     @State private var showAdvancedVideo = false
@@ -54,6 +55,7 @@ struct PortalView: View {
                             onScreenshot: onScreenshot,
                         )
                         .environment(defaultsManager)
+                        .environment(eventManager)
 
                         if searchSuggestions.isEmpty {
                             /// Web View

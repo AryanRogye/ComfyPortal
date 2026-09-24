@@ -12,6 +12,9 @@
     <key>NSPhotoLibraryAddUsageDescription</key>
     <string>Save images to your photo library.</string>
 
+    <key>NSRemindersFullAccessUsageDescription</key>
+    <string>we need access to your reminders for easier management</string>
+
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

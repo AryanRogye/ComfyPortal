@@ -18,6 +18,7 @@ enum SearchPreference: String, CaseIterable {
 struct TopBar: View {
 
     @Environment(DefaultsManager.self) var defaultsManager
+    @Environment(EventManager.self) var eventManager
     @Bindable var tabManager: TabManager
     @Binding var showSidebar: Bool
     @Binding var showAdvancedVideo: Bool
@@ -185,7 +186,14 @@ struct TopBar: View {
                     }
                     .pickerStyle(.menu)
                 }
-
+                if let target {
+                    NavigationLink {
+                        RemindMeView(tab: target)
+                            .environment(eventManager)
+                    } label: {
+                        Label("Remind Me", systemImage: "bell")
+                    }
+                }
                 Toggle("Show Advanced Video", isOn: $showAdvancedVideo)
                 Button("Screenshot") { onScreenshot() }
             } label: {

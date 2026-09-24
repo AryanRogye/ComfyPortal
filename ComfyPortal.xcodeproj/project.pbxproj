@@ -72,6 +72,11 @@
 		9B9229B930524ACC006D97F5 /* SuggestionIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229AC30524ACC006D97F5 /* SuggestionIndex.swift */; };
 		9B9229BB30524B12006D97F5 /* SearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229BA30524B12006D97F5 /* SearchEngine.swift */; };
 		9B922A5730527C85006D97F5 /* SearchSuggestionsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */; };
+		9BDB33D73053549800E43083 /* EventManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDB33D33053549800E43083 /* EventManager.swift */; };
+		9BDB33D83053549800E43083 /* EventManager+Permissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDB33D53053549800E43083 /* EventManager+Permissions.swift */; };
+		9BDB33D93053549800E43083 /* EventManager+Events.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDB33D43053549800E43083 /* EventManager+Events.swift */; };
+		9BDB33DA3053549800E43083 /* EventManager+Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDB33D63053549800E43083 /* EventManager+Reminders.swift */; };
+		9BDB33DC305356B100E43083 /* RemindMeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDB33DB305356B000E43083 /* RemindMeView.swift */; };
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
 		CA2000000000000000000001 /* MicrosoftSessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */; };
 		CA2000000000000000000002 /* MicrosoftSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000002 /* MicrosoftSessionStore.swift */; };
@@ -143,6 +148,11 @@
 		9B9229BA30524B12006D97F5 /* SearchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchEngine.swift; sourceTree = "<group>"; };
 		9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionsList.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9BDB33D33053549800E43083 /* EventManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventManager.swift; sourceTree = "<group>"; };
+		9BDB33D43053549800E43083 /* EventManager+Events.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EventManager+Events.swift"; sourceTree = "<group>"; };
+		9BDB33D53053549800E43083 /* EventManager+Permissions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EventManager+Permissions.swift"; sourceTree = "<group>"; };
+		9BDB33D63053549800E43083 /* EventManager+Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EventManager+Reminders.swift"; sourceTree = "<group>"; };
+		9BDB33DB305356B000E43083 /* RemindMeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindMeView.swift; sourceTree = "<group>"; };
 		CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionSnapshot.swift; sourceTree = "<group>"; };
 		CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionKeychain.swift; sourceTree = "<group>"; };
 		CA1000000000000000000002 /* MicrosoftSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionStore.swift; sourceTree = "<group>"; };
@@ -255,6 +265,7 @@
 		9B6F8AE1304E4E3000F6148E /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				9BDB33D23053548E00E43083 /* Events */,
 				9B6F8ACB304E4E3000F6148E /* Persistance */,
 				9B6F8AD6304E4E3000F6148E /* Tabs */,
 				9B6F8AE0304E4E3000F6148E /* WebKit */,
@@ -320,6 +331,7 @@
 				9B6F8AF4304E4E3000F6148E /* PortalView.swift */,
 				9B6F8B51304F4EB500F6148E /* SavePhotosUI.swift */,
 				9B6F8AF7304E4E3000F6148E /* TopBar.swift */,
+				9BDB33DB305356B000E43083 /* RemindMeView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -451,6 +463,17 @@
 			path = Microsoft;
 			sourceTree = "<group>";
 		};
+		9BDB33D23053548E00E43083 /* Events */ = {
+			isa = PBXGroup;
+			children = (
+				9BDB33D33053549800E43083 /* EventManager.swift */,
+				9BDB33D43053549800E43083 /* EventManager+Events.swift */,
+				9BDB33D53053549800E43083 /* EventManager+Permissions.swift */,
+				9BDB33D63053549800E43083 /* EventManager+Reminders.swift */,
+			);
+			path = Events;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -533,6 +556,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9BDB33D73053549800E43083 /* EventManager.swift in Sources */,
+				9BDB33D83053549800E43083 /* EventManager+Permissions.swift in Sources */,
+				9BDB33D93053549800E43083 /* EventManager+Events.swift in Sources */,
+				9BDB33DA3053549800E43083 /* EventManager+Reminders.swift in Sources */,
 				9B6F8AFD304E4E3000F6148E /* ComfyPortalApp.swift in Sources */,
 				9B6F8AFE304E4E3000F6148E /* Root.swift in Sources */,
 				9B6F8AFF304E4E3000F6148E /* View+if.swift in Sources */,
@@ -580,6 +607,7 @@
 				9B6F8B14304E4E3000F6148E /* IntelligenceView.swift in Sources */,
 				9B6F8B15304E4E3000F6148E /* SnapshotPanel.swift in Sources */,
 				9B6F8B16304E4E3000F6148E /* SidebarTabButton.swift in Sources */,
+				9BDB33DC305356B100E43083 /* RemindMeView.swift in Sources */,
 				9B6F8B17304E4E3000F6148E /* SidebarTabs.swift in Sources */,
 				9B6F8B18304E4E3000F6148E /* SidebarBottomRow.swift in Sources */,
 				9B9229BB30524B12006D97F5 /* SearchEngine.swift in Sources */,
@@ -732,6 +760,10 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ComfyPortal/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ComfyPortal;
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "we need this to show your events in ComfyPortal";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save images to your photo library.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "we need access to your reminders for easier management";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -766,6 +798,10 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ComfyPortal/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ComfyPortal;
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "we need this to show your events in ComfyPortal";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save images to your photo library.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "we need access to your reminders for easier management";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
