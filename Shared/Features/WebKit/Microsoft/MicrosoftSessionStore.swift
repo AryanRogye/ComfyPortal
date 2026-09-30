@@ -9,6 +9,8 @@ final class MicrosoftSessionStore: NSObject {
     static let shared = MicrosoftSessionStore(dataStore: .default())
 
     private let dataStore: WKWebsiteDataStore
+    private let readArchive: () throws -> Data?
+    private let writeArchive: (Data?) throws -> Void
     private var restorationTask: Task<Void, Never>?
     private var clearingTask: Task<Void, Error>?
     private var restorationComplete = false
@@ -16,8 +18,14 @@ final class MicrosoftSessionStore: NSObject {
 
     var isReady: Bool { restorationComplete && clearingTask == nil }
 
-    init(dataStore: WKWebsiteDataStore) {
+    init(
+        dataStore: WKWebsiteDataStore,
+        readArchive: @escaping () throws -> Data? = MicrosoftSessionKeychain.read,
+        writeArchive: @escaping (Data?) throws -> Void = MicrosoftSessionKeychain.write
+    ) {
         self.dataStore = dataStore
+        self.readArchive = readArchive
+        self.writeArchive = writeArchive
         super.init()
     }
 
@@ -55,7 +63,7 @@ extension MicrosoftSessionStore {
         /// save into keychain the current snapshot of cookies, or if no cookies, this means we cleared it
         /// so we write nil
         let data = try? snapshot.cookies.isEmpty ? nil : JSONEncoder().encode(snapshot)
-        try? MicrosoftSessionKeychain.write(data)
+        try? writeArchive(data)
     }
 }
 
@@ -74,7 +82,7 @@ extension MicrosoftSessionStore {
 
         let task = Task {
             snapshotGeneration += 1
-            try MicrosoftSessionKeychain.write(nil)
+            try writeArchive(nil)
             await dataStore.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast)
         }
         clearingTask = task
@@ -91,7 +99,7 @@ extension MicrosoftSessionStore {
 
     private func getCookiesFromKeychain() throws -> [HTTPCookie]? {
         /// Read the saved cookie snapshot from Keychain.
-        guard let data = try MicrosoftSessionKeychain.read() else { return nil }
+        guard let data = try readArchive() else { return nil }
         /// Decode and validate the snapshot.
         let snapshot = try JSONDecoder().decode(MicrosoftSessionSnapshot.self, from: data)
         return try snapshot.restoredCookies()

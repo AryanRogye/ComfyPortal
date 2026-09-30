@@ -8,16 +8,22 @@
 import SwiftUI
 import FaviconFinder
 
+#if os(iOS)
+typealias FaviconImage = UIImage
+#elseif os(macOS)
+typealias FaviconImage = NSImage
+#endif
+
 @MainActor
 @Observable
 final class FaviconService {
     
-    var favicons: [String: UIImage] = [:]
+    var favicons: [String: FaviconImage] = [:]
 
     private var inFlight: Set<String> = []
     private var failedKeys: Set<String> = []
     
-    func favicon(for pageURL: URL?, declaredAt faviconURL: URL?) -> UIImage? {
+    func favicon(for pageURL: URL?, declaredAt faviconURL: URL?) -> FaviconImage? {
         guard let key = cacheKey(for: pageURL, faviconURL: faviconURL) else {
             return nil
         }
@@ -51,7 +57,7 @@ final class FaviconService {
         }
     }
 
-    private func loadImage(pageURL: URL?, faviconURL: URL?) async throws -> UIImage {
+    private func loadImage(pageURL: URL?, faviconURL: URL?) async throws -> FaviconImage {
         if let faviconURL {
             var urlRequest = URLRequest(url: faviconURL)
             if let pageURL {
@@ -63,7 +69,7 @@ final class FaviconService {
                !(200..<300).contains(response.statusCode) {
                 throw URLError(.badServerResponse)
             }
-            guard let image = UIImage(data: data) else {
+            guard let image = FaviconImage(data: data) else {
                 throw URLError(.cannotDecodeContentData)
             }
             return image

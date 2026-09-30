@@ -14,7 +14,7 @@ let projectRoot = scriptURL
     .deletingLastPathComponent()
     .deletingLastPathComponent()
 let defaultRulesURL = projectRoot
-    .appending(path: "ComfyPortal/Features/WebKit/NetworkFiltering/NetworkBlockingRules.json")
+    .appending(path: "Shared/Features/WebKit/NetworkFiltering/NetworkBlockingRules.json")
 let rulesURL = arguments.first.map { URL(fileURLWithPath: $0) } ?? defaultRulesURL
 
 do {
