@@ -35,6 +35,7 @@ final class WebViewModel: Identifiable {
 
     let services: WebViewModelServices
 
+    var showAISidebar: Bool = false
     var canGoBack = false
     var canGoForward = false
     var isLoading = false

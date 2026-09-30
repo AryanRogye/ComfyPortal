@@ -19,6 +19,7 @@ final class OutlookController {
 
     var mailList: [Int: ResultResponse] = [:]
     var isLoadingMailList = false
+    var maxCount = 20
 
     private enum OutlookControllerError: LocalizedError {
         case cantGetNumberOfMailsToday
@@ -43,7 +44,7 @@ final class OutlookController {
         var currentCount = 1
         var emptyPasses = 0
 
-        while (currentCount <= 100) {
+        while (currentCount <= maxCount) {
             do {
                 let result = try await tab.webView.evaluateJavaScript(
                     "openNextMail()"

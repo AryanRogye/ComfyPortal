@@ -14,6 +14,10 @@ final class TabManager {
     private(set) var tabs: [RegularTab] = []
     private(set) var activeTabID: WebViewModel.ID?
 
+    var activeRawTab: any Tab? {
+        tabs.first(where: { $0.id == activeTab?.id })
+    }
+
     /// The currently visible tab's view model.
     var activeTab: WebViewModel? {
         guard let activeTabID else { return nil }

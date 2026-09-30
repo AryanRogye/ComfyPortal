@@ -67,11 +67,7 @@ struct TabView: View {
 
             if let activeTab = tabManager.activeTab, let url = activeTab.currentURL, let host = url.host, host.contains("outlook") {
                 Button {
-                    windowCoordinator.showWindow(
-                        id: UUID().uuidString,
-                        title: "Outlook Controller",
-                        content: OutlookControllerView(tab: activeTab)
-                    )
+                    activeTab.showAISidebar = true
                 } label: {
                     Image("ai")
                         .resizable()
