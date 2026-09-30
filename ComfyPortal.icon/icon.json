@@ -1,41 +1,48 @@
 {
+  "features" : [
+    "specular-location"
+  ],
   "fill" : {
-    "automatic-gradient" : "display-p3:0.00000,0.00000,0.00000,1.00000"
+    "linear-gradient" : [
+      "display-p3:0.00000,0.00000,0.00000,1.00000",
+      "srgb:0.00824,0.07296,0.04053,1.00000"
+    ]
   },
   "groups" : [
     {
+      "blend-mode" : "normal",
       "blur-material" : 0.5,
       "layers" : [
         {
-          "image-name" : "Search.svg",
-          "name" : "Search",
+          "image-name" : "Group 11.svg",
+          "name" : "Group 11",
           "position" : {
-            "scale" : 1,
+            "scale" : 0.96,
             "translation-in-points" : [
-              -221,
-              1
+              25,
+              63.40042837429655
             ]
           }
         },
         {
-          "image-name" : "Group 4.svg",
-          "name" : "Group 4",
+          "image-name" : "Group 6.svg",
+          "name" : "Group 6",
           "position" : {
-            "scale" : 0.6,
+            "scale" : 0.57,
             "translation-in-points" : [
-              -294,
-              0
+              299,
+              63
             ]
           }
         },
         {
-          "image-name" : "Group 3.svg",
-          "name" : "Group 3",
+          "image-name" : "Portal.svg",
+          "name" : "Portal",
           "position" : {
-            "scale" : 1.08,
+            "scale" : 1.1699999999999997,
             "translation-in-points" : [
-              22,
-              0
+              25.379030040749967,
+              -45.59957162570345
             ]
           }
         }
@@ -48,9 +55,14 @@
           166
         ]
       },
+      "refractivity" : {
+        "depth" : 1,
+        "enabled" : false,
+        "strength" : -0.333125
+      },
       "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
+        "kind" : "layer-color",
+        "opacity" : 0.6
       },
       "specular" : false,
       "translucency" : {
@@ -59,19 +71,36 @@
       }
     },
     {
+      "blur-material" : null,
+      "hidden" : false,
       "layers" : [
         {
-          "image-name" : "image 1.svg",
-          "name" : "image 1"
+          "glass" : true,
+          "image-name" : "Group 10.svg",
+          "name" : "Group 10",
+          "position" : {
+            "scale" : 1.1699999999999997,
+            "translation-in-points" : [
+              -0.00010889101872635365,
+              -112
+            ]
+          }
         }
       ],
+      "lighting" : "individual",
+      "refractivity" : {
+        "depth" : 0,
+        "enabled" : false,
+        "strength" : 1
+      },
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
       },
+      "specular" : "outside",
       "translucency" : {
         "enabled" : true,
-        "value" : 0.5
+        "value" : 0.47
       }
     }
   ],

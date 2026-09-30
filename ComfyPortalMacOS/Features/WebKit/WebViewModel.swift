@@ -141,6 +141,7 @@ final class WebViewModel: Identifiable {
         self.webView = wv
 
         attachNetworkFilters()
+        attachOutlookScripts()
 
         applyUserAgent()
         startObserving()
@@ -420,6 +421,19 @@ extension WebViewModel {
                 networkFilterError = error.localizedDescription
                 hasAttemptedNetworkFiltering = true
             }
+        }
+    }
+
+    public func attachOutlookScripts() {
+        guard let url = Bundle.main.url(
+            forResource: "outlook-notification",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing outlook.js")
+        }
+
+        if let outlookJS = try? String(contentsOf: url, encoding: .utf8) {
+            webView.evaluateJavaScript(outlookJS)
         }
     }
 }

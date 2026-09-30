@@ -11,6 +11,7 @@ struct TabView: View {
 
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
+    @Environment(WindowCoordinator.self) var windowCoordinator
 
     var body: some View {
         HStack {
@@ -62,6 +63,26 @@ struct TabView: View {
                     }
                     .buttonStyle(.plain)
                 }
+            }
+
+            if let activeTab = tabManager.activeTab, let url = activeTab.currentURL, let host = url.host, host.contains("outlook") {
+                Button {
+                    windowCoordinator.showWindow(
+                        id: UUID().uuidString,
+                        title: "Outlook Controller",
+                        content: OutlookControllerView(tab: activeTab)
+                    )
+                } label: {
+                    Image("ai")
+                        .resizable()
+                        .renderingMode(.template)
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
+                        .foregroundStyle(.black)
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing)
+                .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

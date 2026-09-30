@@ -7,6 +7,7 @@
 
 import AppKit
 import Foundation
+import SwiftUI
 
 @MainActor
 class AppCoordinator {
@@ -35,7 +36,7 @@ class AppCoordinator {
             content: ContentView(
                 tabManager: tabManager,
                 faviconService: faviconService
-            ),
+            ).environment(windowCoordinator),
             size: size,
             isMiniaturizable: true,
             alwaysActiveFocusedLook: true,

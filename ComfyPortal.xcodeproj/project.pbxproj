@@ -107,6 +107,14 @@
 		9B8E291E306C865900190F1C /* View+if.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E291B306C865900190F1C /* View+if.swift */; };
 		9B8E291F306C865900190F1C /* Color+hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2918306C865900190F1C /* Color+hex.swift */; };
 		9B8E2921306C866900190F1C /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2920306C866900190F1C /* AppCoordinator.swift */; };
+		9B8E2922306C8A7A00190F1C /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
+		9B8E2924306CA26A00190F1C /* OutlookControllerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2923306CA26900190F1C /* OutlookControllerView.swift */; };
+		9B8E2927306CA2FA00190F1C /* outlook-notification.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B8E2926306CA2F200190F1C /* outlook-notification.js */; };
+		9B8E2928306CA2FA00190F1C /* outlook-notification.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B8E2926306CA2F200190F1C /* outlook-notification.js */; };
+		9B8E2935306DAF9200190F1C /* OutlookController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2934306DAF9000190F1C /* OutlookController.swift */; };
+		9B8E2936306DAF9200190F1C /* OutlookController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2934306DAF9000190F1C /* OutlookController.swift */; };
+		9B8E294E306DB05500190F1C /* AsyncButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E294D306DB05500190F1C /* AsyncButton.swift */; };
+		9B8E2952306DBDF600190F1C /* EmailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2951306DBDF600190F1C /* EmailView.swift */; };
 		9B922970305227BE006D97F5 /* SidebarContextMenus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B92296F305227BA006D97F5 /* SidebarContextMenus.swift */; };
 		9B9229B130524ACC006D97F5 /* SearchQueryIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229A630524ACC006D97F5 /* SearchQueryIntent.swift */; };
 		9B9229B230524ACC006D97F5 /* SearchSuggestionKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229A530524ACC006D97F5 /* SearchSuggestionKind.swift */; };
@@ -122,6 +130,8 @@
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
 		CA2000000000000000000001 /* MicrosoftSessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */; };
 		CA2000000000000000000002 /* MicrosoftSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000002 /* MicrosoftSessionStore.swift */; };
+		EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000000 /* EmailRevealLayout.swift */; };
+		EAA200000000000000000001 /* EmailRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000001 /* EmailRow.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -202,6 +212,11 @@
 		9B8E291A306C865900190F1C /* View+destroyViewWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+destroyViewWindow.swift"; sourceTree = "<group>"; };
 		9B8E291B306C865900190F1C /* View+if.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+if.swift"; sourceTree = "<group>"; };
 		9B8E2920306C866900190F1C /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
+		9B8E2923306CA26900190F1C /* OutlookControllerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlookControllerView.swift; sourceTree = "<group>"; };
+		9B8E2926306CA2F200190F1C /* outlook-notification.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "outlook-notification.js"; sourceTree = "<group>"; };
+		9B8E2934306DAF9000190F1C /* OutlookController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlookController.swift; sourceTree = "<group>"; };
+		9B8E294D306DB05500190F1C /* AsyncButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncButton.swift; sourceTree = "<group>"; };
+		9B8E2951306DBDF600190F1C /* EmailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailView.swift; sourceTree = "<group>"; };
 		9B92296F305227BA006D97F5 /* SidebarContextMenus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarContextMenus.swift; sourceTree = "<group>"; };
 		9B9229A430524ACC006D97F5 /* SearchSuggestion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestion.swift; sourceTree = "<group>"; };
 		9B9229A530524ACC006D97F5 /* SearchSuggestionKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionKind.swift; sourceTree = "<group>"; };
@@ -218,6 +233,8 @@
 		CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionSnapshot.swift; sourceTree = "<group>"; };
 		CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionKeychain.swift; sourceTree = "<group>"; };
 		CA1000000000000000000002 /* MicrosoftSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionStore.swift; sourceTree = "<group>"; };
+		EAA100000000000000000000 /* EmailRevealLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailRevealLayout.swift; sourceTree = "<group>"; };
+		EAA100000000000000000001 /* EmailRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailRow.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -293,6 +310,7 @@
 		9B6F8AD8304E4E3000F6148E /* Javascript */ = {
 			isa = PBXGroup;
 			children = (
+				9B8E2926306CA2F200190F1C /* outlook-notification.js */,
 				9B6F8AD7304E4E3000F6148E /* push-notification.js */,
 			);
 			path = Javascript;
@@ -498,6 +516,7 @@
 		9B8E2853306C6BE400190F1C /* WebKit */ = {
 			isa = PBXGroup;
 			children = (
+				9B8E2933306DAF8A00190F1C /* Outlook */,
 				9BDB327B3053376800E43083 /* Microsoft */,
 				9B9229B030524ACC006D97F5 /* Search */,
 				9B6F8B37304E54B200F6148E /* PopupFiltering */,
@@ -546,6 +565,7 @@
 		9B8E286D306C6D1500190F1C /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				9B8E294C306DB05300190F1C /* Components */,
 				9B8E2902306C7D4A00190F1C /* Search */,
 				9B8E286E306C6D2200190F1C /* Browser */,
 				9B8E280D306C674B00190F1C /* ContentView.swift */,
@@ -558,8 +578,10 @@
 		9B8E286E306C6D2200190F1C /* Browser */ = {
 			isa = PBXGroup;
 			children = (
+				9B8E2950306DBDE600190F1C /* Mail */,
 				9B8E284B306C693700190F1C /* BrowserContentView.swift */,
 				9B8E2849306C690F00190F1C /* WebView.swift */,
+				9B8E2923306CA26900190F1C /* OutlookControllerView.swift */,
 			);
 			path = Browser;
 			sourceTree = "<group>";
@@ -619,6 +641,32 @@
 				9B8E28A3306C6E6300190F1C /* View+windowTitlebarArea.swift */,
 			);
 			path = Extensions;
+			sourceTree = "<group>";
+		};
+		9B8E2933306DAF8A00190F1C /* Outlook */ = {
+			isa = PBXGroup;
+			children = (
+				9B8E2934306DAF9000190F1C /* OutlookController.swift */,
+			);
+			path = Outlook;
+			sourceTree = "<group>";
+		};
+		9B8E294C306DB05300190F1C /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				9B8E294D306DB05500190F1C /* AsyncButton.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		9B8E2950306DBDE600190F1C /* Mail */ = {
+			isa = PBXGroup;
+			children = (
+				9B8E2951306DBDF600190F1C /* EmailView.swift */,
+				EAA100000000000000000001 /* EmailRow.swift */,
+				EAA100000000000000000000 /* EmailRevealLayout.swift */,
+			);
+			path = Mail;
 			sourceTree = "<group>";
 		};
 		9B9229A830524ACC006D97F5 /* Models */ = {
@@ -794,9 +842,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B8E2854306C6C2300190F1C /* PopupFilters.json in Resources */,
+				9B8E2927306CA2FA00190F1C /* outlook-notification.js in Resources */,
 				9B8E2855306C6C2300190F1C /* NetworkBlockingRules.json in Resources */,
 				9B8E2856306C6C2300190F1C /* push-notification.js in Resources */,
 				9B8E2811306C674B00190F1C /* Assets.xcassets in Resources */,
+				9B8E2922306C8A7A00190F1C /* ComfyPortal.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -805,6 +855,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B6F8B39304E54C000F6148E /* PopupFilters.json in Resources */,
+				9B8E2928306CA2FA00190F1C /* outlook-notification.js in Resources */,
 				9B6F8B23304E4E3000F6148E /* push-notification.js in Resources */,
 				9B6F8B24304E4E3000F6148E /* NetworkBlockingRules.json in Resources */,
 				9B6F8B25304E4E3000F6148E /* Assets.xcassets in Resources */,
@@ -822,6 +873,7 @@
 				9B8E284A306C690F00190F1C /* WebView.swift in Sources */,
 				9B8E280F306C674B00190F1C /* ComfyPortalMacOSApp.swift in Sources */,
 				9B8E2914306C862300190F1C /* WindowCoordinator.swift in Sources */,
+				9B8E2936306DAF9200190F1C /* OutlookController.swift in Sources */,
 				9B8E2810306C674B00190F1C /* ContentView.swift in Sources */,
 				9B8E2813306C678700190F1C /* WebViewModel.swift in Sources */,
 				9B8E2867306C6CBE00190F1C /* DefaultsManager.swift in Sources */,
@@ -829,8 +881,12 @@
 				9B8E2868306C6CBE00190F1C /* DefaultKeys.swift in Sources */,
 				9B8E2844306C688400190F1C /* RegularTab.swift in Sources */,
 				9B8E2901306C7CF100190F1C /* SearchView.swift in Sources */,
+				9B8E2952306DBDF600190F1C /* EmailView.swift in Sources */,
 				9B8E284C306C693700190F1C /* BrowserContentView.swift in Sources */,
 				9B8E28B3306C75BD00190F1C /* TabView.swift in Sources */,
+				9B8E2924306CA26A00190F1C /* OutlookControllerView.swift in Sources */,
+				EAA200000000000000000001 /* EmailRow.swift in Sources */,
+				EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */,
 				9B8E2917306C863900190F1C /* AppDelegate.swift in Sources */,
 				9B8E2846306C688400190F1C /* Tab.swift in Sources */,
 				9B8E2848306C689C00190F1C /* TabManager.swift in Sources */,
@@ -839,6 +895,7 @@
 				9B8E2858306C6C2300190F1C /* SearchCoordinator.swift in Sources */,
 				9B8E2859306C6C2300190F1C /* HistoryStore.swift in Sources */,
 				9B8E28FD306C772B00190F1C /* ComfyTextField.swift in Sources */,
+				9B8E294E306DB05500190F1C /* AsyncButton.swift in Sources */,
 				9B8E28B1306C72A000190F1C /* FaviconService.swift in Sources */,
 				9B8E285A306C6C2300190F1C /* SearchSuggestionKind.swift in Sources */,
 				9B8E285B306C6C2300190F1C /* SearchSuggestion.swift in Sources */,
@@ -904,6 +961,7 @@
 				9B9229B430524ACC006D97F5 /* HistoryStore.swift in Sources */,
 				9B9229B530524ACC006D97F5 /* HistoryRecord.swift in Sources */,
 				9B9229B630524ACC006D97F5 /* UserSearchResolver.swift in Sources */,
+				9B8E2935306DAF9200190F1C /* OutlookController.swift in Sources */,
 				9B9229B730524ACC006D97F5 /* SearchCoordinator.swift in Sources */,
 				9B9229B830524ACC006D97F5 /* SearchSuggestionProvider.swift in Sources */,
 				9B9229B930524ACC006D97F5 /* SuggestionIndex.swift in Sources */,

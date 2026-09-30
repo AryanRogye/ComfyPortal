@@ -8,6 +8,7 @@
 import AppKit
 import SwiftUI
 
+@Observable
 /// Window Coordinator manages the lifecycle of multiple windows in the application.
 /// - Parameters:
 ///   - windows: windowID -> NSWindow, each ids NSWindow

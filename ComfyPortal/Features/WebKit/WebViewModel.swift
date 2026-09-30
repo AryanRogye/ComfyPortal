@@ -423,7 +423,6 @@ extension WebViewModel {
             }
         }
     }
-
 }
 
 // MARK: - Favicon
