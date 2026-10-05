@@ -14,6 +14,8 @@ final class TabManager {
     private(set) var tabs: [RegularTab] = []
     private(set) var activeTabID: WebViewModel.ID?
 
+    private var lastAddedTab: Date? = nil
+
     var activeRawTab: any Tab? {
         tabs.first(where: { $0.id == activeTab?.id })
     }
@@ -40,7 +42,6 @@ final class TabManager {
 
         tabs = tabRestoration.restoreRegularTabs(services: services) ?? []
 
-
         if allTabs.isEmpty {
             addTab(switchTo: true)
         } else {
@@ -62,6 +63,12 @@ final class TabManager {
         self.activeTab?.loadPageColor()
     }
 
+    func closeActiveTab() {
+        guard let activeTabID else { return }
+        guard let tab = tabs.first(where: { $0.id == activeTabID }) else { return }
+        closeTab(tab: tab)
+    }
+
     func closeTab(tab: any Tab) {
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else {
             return
@@ -77,13 +84,22 @@ final class TabManager {
     }
 
     @discardableResult
-    func addTab(isPrivate: Bool = false, switchTo: Bool = true) -> WebViewModel {
+    func addTab(isPrivate: Bool = false, switchTo: Bool = true) -> WebViewModel? {
+
+        if let lastAddedTab {
+            let now = Date.now
+            if now.timeIntervalSince(lastAddedTab) <= 0.1 {
+                return nil
+            }
+        }
+
         let vm = WebViewModel(isPrivate: isPrivate, services: services)
         tabs.append(.init(vm: vm))
         if switchTo {
             activeTabID = vm.id
         }
         vm.loadHome()
+        lastAddedTab = .now
         return vm
     }
 }

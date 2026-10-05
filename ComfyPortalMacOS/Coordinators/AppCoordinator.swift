@@ -12,6 +12,7 @@ import SwiftUI
 @MainActor
 class AppCoordinator {
 
+    let shortcuts = Shortcuts()
     let tabManager = TabManager()
     let faviconService = FaviconService()
 
@@ -49,6 +50,18 @@ class AppCoordinator {
                 y: frame.midY - window.frame.height / 2
             ))
         }
+
+        shortcuts.register(
+            onNewTab: { [weak self] in
+                guard let self else { return }
+                tabManager.addTab(switchTo: true)
+            },
+            onCloseTab: { [weak self] in
+                guard let self else { return }
+                if tabManager.tabs.count == 1 { return }
+                tabManager.closeActiveTab()
+            }
+        )
     }
 
     public func saveTabs() {
