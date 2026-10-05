@@ -12,13 +12,17 @@ final class Shortcuts {
 
     func register(
         onNewTab: @escaping () -> Void,
-        onCloseTab: @escaping () -> Void
+        onCloseTab: @escaping () -> Void,
+        onToggleTabs: @escaping () -> Void
     ) {
         LocalShortcuts.Name.onKeyDown(for: .newTab) {
             onNewTab()
         }
         LocalShortcuts.Name.onKeyDown(for: .closeTab, consumesEvent: true) {
             onCloseTab()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .toggleTabs, consumesEvent: true) {
+            onToggleTabs()
         }
     }
 }

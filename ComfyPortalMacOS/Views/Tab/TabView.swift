@@ -33,6 +33,7 @@ struct TabView: View {
             Spacer()
             HStack {
                 addButton
+                aiButton
                 ForEach(tabManager.tabs) { tab in
                     Button {
                         withAnimation(.snappy(duration: 0.3)) {
@@ -50,6 +51,18 @@ struct TabView: View {
                                     TabShape()
                                         .fill(selectedTabBackgroundColor)
                                         .matchedGeometryEffect(id: "active-tab", in: nm)
+                                        .shadow(
+                                            color: .black.opacity(0.2),
+                                            radius: 6,
+                                            x: -3,
+                                            y: 3
+                                        )
+                                        .shadow(
+                                            color: .black.opacity(0.2),
+                                            radius: 6,
+                                            x: 3,
+                                            y: 3
+                                        )
                                 }
                             }
                             .contentShape(.rect)
@@ -58,15 +71,22 @@ struct TabView: View {
                     }
                     .buttonStyle(.plain)
                 }
-
-                aiButton
             }
             .padding(.trailing)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: 50)
-        .background {
-            VisualEffectView()
+        .background(Color(hex: "#E0E0E0")!)
+    }
+
+    // MARK: - Tab Seperator
+    @ViewBuilder
+    private func tabSeperator(tab: any Tab) -> some View {
+        if tab.id != tabManager.tabs.last?.id {
+            Rectangle()
+                .foregroundStyle(.secondary.opacity(0.5))
+                .frame(width: 1, height: 15)
+                .padding(.horizontal, 4)
         }
     }
 
@@ -86,17 +106,6 @@ struct TabView: View {
         .padding(.leading, 90)
     }
 
-    // MARK: - Tab Seperator
-    @ViewBuilder
-    private func tabSeperator(tab: any Tab) -> some View {
-        if tab.id != tabManager.tabs.last?.id {
-            Rectangle()
-                .foregroundStyle(.secondary.opacity(0.5))
-                .frame(width: 1, height: 15)
-                .padding(.horizontal, 4)
-        }
-    }
-
     // MARK: - AI Button
     @ViewBuilder
     private var aiButton: some View {
@@ -110,6 +119,7 @@ struct TabView: View {
                     .scaledToFit()
                     .frame(width: 20, height: 20)
                     .foregroundStyle(.primary)
+                    .fontWeight(.medium)
             }
             .buttonStyle(.plain)
             .transition(.opacity)

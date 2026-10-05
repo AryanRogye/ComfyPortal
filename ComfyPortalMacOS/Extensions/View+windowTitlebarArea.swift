@@ -18,7 +18,7 @@ extension View {
     moveDown  : CGFloat = 10,
 
         shouldShowContent      : Binding<Bool>,
-        shouldHideTrafficLights: Binding<Bool>,
+        shouldHideTrafficLights: Bool,
         @ViewBuilder content   : @escaping () -> Content,
     ) -> some View {
         self
@@ -45,7 +45,7 @@ private struct WindowTitlebarArea<Content: View>: NSViewRepresentable {
     /// How far traffic lights should move away from the left
     let leftSpacing: CGFloat
     @Binding var shouldShowContent : Bool
-    @Binding var shouldHideTrafficLights : Bool
+    var shouldHideTrafficLights : Bool
     var content: Content
 
     init(
@@ -53,14 +53,14 @@ private struct WindowTitlebarArea<Content: View>: NSViewRepresentable {
         moveDown  : CGFloat,
         leftSpacing: CGFloat,
         shouldShowContent: Binding<Bool>,
-        shouldHideTrafficLights: Binding<Bool>,
+        shouldHideTrafficLights: Bool,
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.moveRight = moveRight
         self.leftSpacing = leftSpacing
         self.moveDown = moveDown
         self._shouldShowContent = shouldShowContent
-        self._shouldHideTrafficLights = shouldHideTrafficLights
+        self.shouldHideTrafficLights = shouldHideTrafficLights
         self.content = content()
     }
 

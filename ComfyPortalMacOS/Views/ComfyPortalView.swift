@@ -1,16 +1,16 @@
 //
-//  ContentView.swift
-//  ComfyPortalMacOS
+//  ComfyPortalView.swift
+//  ComfyPortal
 //
-//  Created by Aryan Rogye on 9/29/26.
+//  Created by Aryan Rogye on 10/5/26.
 //
 
 import SwiftUI
 import Defaults
 
-struct ContentView: View {
-
+struct ComfyPortalView: View {
     @Bindable var tabManager: TabManager
+    @Bindable var comfyPortalVM: ComfyPortalViewModel
     @Bindable var faviconService: FaviconService
 
     @State private var isSearchOverlayVisible: Bool = false
@@ -32,10 +32,13 @@ struct ContentView: View {
         tabManager.activeRawTab
     }
 
+    //    #EBEBEB
+
     var body: some View {
         HStack(spacing: 0) {
             ZStack {
                 Rectangle()
+                    .fill(Color(hex: "#EBEBEB")!)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .if(isShowingAISidebar && target != nil) {
                         $0.shadow(
@@ -45,10 +48,12 @@ struct ContentView: View {
                         )
                     }
                 VStack(spacing: 0) {
-                    TabView(
-                        tabManager: tabManager,
-                        faviconService: faviconService,
-                    )
+                    if comfyPortalVM.isTabBarShowing {
+                        TabView(
+                            tabManager: tabManager,
+                            faviconService: faviconService,
+                        )
+                    }
                     SearchView(
                         tabManager: tabManager,
                     )
@@ -65,13 +70,6 @@ struct ContentView: View {
                 AIChatView(target: target)
             }
         }
-        .ignoresSafeArea(edges: .top)
-        .windowTitlebarArea(
-            moveRight: 5,
-            moveDown: 10,
-            shouldShowContent: .constant(true),
-            shouldHideTrafficLights: .constant(false),
-            content: { }
-        )
     }
+
 }

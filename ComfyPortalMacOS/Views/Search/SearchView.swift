@@ -28,7 +28,9 @@ struct SearchView: View {
             }
             .disabled(target?.canGoForward != true)
 
-            SearchTextField(target: target)
+            if let target {
+                SearchTextField(target: target)
+            }
         }
         .padding(.leading, 8)
         .padding(.trailing)
@@ -47,9 +49,9 @@ struct SearchView: View {
 // MARK: - Textfield
 private struct SearchTextField: View {
 
-    let target: WebViewModel?
+    @Bindable var target: WebViewModel
     var iconColor: Color? {
-        target?.iconColor ?? nil
+        target.iconColor ?? nil
     }
 
     @State private var isSearchFieldFocused: Bool = false
@@ -57,8 +59,6 @@ private struct SearchTextField: View {
 
     @Default(.searchEngine)
     private var searchEngine
-
-    @State private var search: String = ""
 
     /// TextFieldBackgroundColor is dependent on 2 factors
     /// - `isSearchFieldFocused`:
@@ -72,7 +72,7 @@ private struct SearchTextField: View {
     ///     - if hovering -> darker gray
     ///     - not hovering -> lighter gray
     private var textFieldBackground: Color {
-        let isDark = target?.dominantColorInPage?.isDark() ?? false
+        let isDark = target.dominantColorInPage?.isDark() ?? false
 
         if isSearchFieldFocused {
             return isDark
@@ -111,7 +111,7 @@ private struct SearchTextField: View {
         HStack(alignment: .center) {
             Button(action: {
                 isSearchFieldFocused = false
-                if let url = target?.currentURL?.absoluteString {
+                if let url = target.currentURL?.absoluteString {
                     let pasteboard = NSPasteboard.general
                     pasteboard.clearContents()
                     pasteboard.setString(url, forType: .string)
@@ -128,14 +128,14 @@ private struct SearchTextField: View {
 
             ComfyTextField(
                 placeholder: "Search with \(searchEngine.rawValue) or enter address",
-                text: $search,
+                text: $target.search,
                 isFocused: $isSearchFieldFocused,
                 placeholderColor: placeholderColor,
                 textColor: textColor,
                 selectAllOnFocus: true,
                 onSubmit: {
-                    if search.isEmpty { return }
-                    search(search)
+                    if target.search.isEmpty { return }
+                    search(target.search)
                     isSearchFieldFocused = false
                 },
                 onFocusRequest: {},
@@ -177,7 +177,7 @@ private struct SearchTextField: View {
     }
 
     private func search(_ search: String) {
-        target?.loadURL(search)
+        target.loadURL(search)
     }
 }
 

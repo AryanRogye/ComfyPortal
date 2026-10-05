@@ -20,7 +20,6 @@ struct AIChatView: View {
         .padding()
         .frame(width: 390)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(.gray.opacity(0.1))
     }
 
     private var header: some View {

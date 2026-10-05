@@ -59,6 +59,8 @@ final class WebViewModel: Identifiable {
     var dominantColorInPage: NSColor?
     var iconColor: Color?
 
+    var search: String = ""
+
     // MARK: – Settings (read Defaults Framework)
 
     /// `desktopMode`, `customUserAgent`, `autoRetryEnabled`, and `retryDelay`

@@ -15,6 +15,7 @@ class AppCoordinator {
     let shortcuts = Shortcuts()
     let tabManager = TabManager()
     let faviconService = FaviconService()
+    let comfyPortalVM = ComfyPortalViewModel()
 
     let windowCoordinator = WindowCoordinator()
 
@@ -34,8 +35,9 @@ class AppCoordinator {
         let window = windowCoordinator.showWindow(
             id: windowID,
             title: "ComfyPortal",
-            content: ContentView(
+            content: ComfyPortalRoot(
                 tabManager: tabManager,
+                comfyPortalVM: comfyPortalVM,
                 faviconService: faviconService
             ).environment(windowCoordinator),
             size: size,
@@ -60,6 +62,12 @@ class AppCoordinator {
                 guard let self else { return }
                 if tabManager.tabs.count == 1 { return }
                 tabManager.closeActiveTab()
+            },
+            onToggleTabs: { [weak self] in
+                guard let self else { return }
+                withAnimation(.snappy(duration: 0.3)) {
+                    self.comfyPortalVM.isTabBarShowing.toggle()
+                }
             }
         )
     }

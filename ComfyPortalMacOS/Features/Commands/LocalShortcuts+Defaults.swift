@@ -20,4 +20,10 @@ extension LocalShortcuts.Name {
             keys: [.w]
         )
     )
+    static let toggleTabs = LocalShortcuts.Name(
+        "ToggleTabs", .init(
+            modifier: [.command],
+            keys: [.s]
+        )
+    )
 }
