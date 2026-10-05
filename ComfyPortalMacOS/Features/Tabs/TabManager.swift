@@ -59,10 +59,21 @@ final class TabManager {
 
     func switchTo(tab: any Tab) {
         self.activeTabID = tab.webViewModel.id
+        self.activeTab?.loadPageColor()
     }
 
     func closeTab(tab: any Tab) {
-        self.tabs.removeAll(where: { tab.id == $0.id })
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else {
+            return
+        }
+
+        if tabs.indices.contains(index - 1) {
+            switchTo(tab: tabs[index - 1])
+        } else if tabs.indices.contains(index + 1) {
+            switchTo(tab: tabs[index + 1])
+        }
+
+        tabs.remove(at: index)
     }
 
     @discardableResult

@@ -56,6 +56,9 @@ final class WebViewModel: Identifiable {
 
     var errorMessage: String = ""
 
+    var dominantColorInPage: NSColor?
+    var iconColor: Color?
+
     // MARK: – Settings (read Defaults Framework)
 
     /// `desktopMode`, `customUserAgent`, `autoRetryEnabled`, and `retryDelay`
@@ -87,11 +90,13 @@ final class WebViewModel: Identifiable {
     // MARK: – Internal
 
     let webView: WKWebView
+    var pid: pid_t?
 
     @ObservationIgnored private var observations: Set<AnyCancellable> = []
     @ObservationIgnored private var kvoTokens: [NSKeyValueObservation] = []
     @ObservationIgnored private var retryCount = 0
     @ObservationIgnored private var pendingLoadTask: Task<Void, Never>?
+
     private(set) var requestedURL: URL?
 
     private let maxRetries = 3
@@ -141,16 +146,21 @@ final class WebViewModel: Identifiable {
 
         self.webView = wv
 
-        attachNetworkFilters()
-        attachOutlookScripts()
+        if !ProcessInfo.isSwiftUIPreview {
+            attachNetworkFilters()
+            attachOutlookScripts()
+        }
 
         applyUserAgent()
         startObserving()
-        observeDesktopMode()
-        observeCustomUserAgent()
-        observeAutoRetryEnabled()
-        observeRetryDelay()
-        observeSearchEngine()
+
+        if !ProcessInfo.isSwiftUIPreview {
+            observeDesktopMode()
+            observeCustomUserAgent()
+            observeAutoRetryEnabled()
+            observeRetryDelay()
+            observeSearchEngine()
+        }
     }
 
     @MainActor
@@ -243,7 +253,6 @@ final class WebViewModel: Identifiable {
     }
 
     // MARK: – Retry Logic
-
     func handleLoadFailure(_ error: Error) {
         let error = error as NSError
         if error.domain == NSURLErrorDomain,
@@ -262,9 +271,31 @@ final class WebViewModel: Identifiable {
             webView.reload()
         }
     }
+}
 
-    // MARK: – KVO
+// MARK: - Appearance
+extension WebViewModel {
+    public func loadPageColor() {
+        self.webView.takeSnapshot(with: nil) { image, error in
+            if let error {
+                print("Error Taking Snapshot: \(error.localizedDescription)")
+                return
+            }
+            if let image {
+                self.dominantColorInPage = WebViewColorExtractor.getDominantColor(from: image)
+                guard let dominantColorInPage = self.dominantColorInPage else { return }
+                if dominantColorInPage.isDark() {
+                    self.iconColor = .white.opacity(0.8)
+                } else {
+                    self.iconColor = .black.opacity(0.8)
+                }
+            }
+        }
+    }
+}
 
+// MARK: – KVO
+extension WebViewModel {
     private func startObserving() {
         kvoTokens.append(
             webView.observe(\.canGoBack, options: .new) { [weak self] _, change in
@@ -436,6 +467,13 @@ extension WebViewModel {
         if let outlookJS = try? String(contentsOf: url, encoding: .utf8) {
             webView.evaluateJavaScript(outlookJS)
         }
+    }
+}
+
+// MARK: - Process
+extension WebViewModel {
+    public func loadPID() {
+        self.pid = WebKitProcessLocator.webProcessIdentifier(for: webView)
     }
 }
 

@@ -9,77 +9,59 @@ import SwiftUI
 
 struct TabView: View {
 
+    @Environment(WindowCoordinator.self) private var windowCoordinator
+
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
-    @Environment(WindowCoordinator.self) var windowCoordinator
+
+    @Namespace private var nm
+
+    private var selectedTabBackgroundColor: Color {
+        if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
+            return Color(nsColor: nsColor)
+        } else {
+            return .white
+        }
+    }
+
+    var iconColor: Color? {
+        return tabManager.activeTab?.iconColor ?? nil
+    }
 
     var body: some View {
-        HStack {
-            Rectangle()
-                .fill(.secondary.opacity(0.3))
-                .frame(width: 1, height: 50)
-                .padding(.leading, 90)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack {
-                    ForEach(tabManager.tabs) { tab in
-                        Button(action: { tabManager.switchTo(tab: tab)}) {
-                            HStack {
-                                SidebarTabIcon(tab: tab.webViewModel, faviconService: faviconService)
-                                Text(tab.webViewModel.pageTitle)
-                                    .lineLimit(1)
-                                    .truncationMode(.tail)
-                                Spacer()
-                                Button(action: { tabManager.closeTab(tab: tab) }) {
-                                    Image(systemName: "xmark")
-                                        .font(.system(size: 10, weight: .semibold))
-                                        .foregroundStyle(.secondary)
-                                        .frame(width: 22, height: 22)
-                                        .contentShape(.rect)
-                                }
-                                .buttonStyle(.plain)
-                                .disabled(tabManager.tabs.count == 1)
-                            }
-                            .frame(maxWidth: 180)
-                            .frame(height: 35)
-                            .padding(.horizontal, 8)
-                            .background {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(.ultraThickMaterial)
-                            }
+        VStack(spacing: 0) {
+            Spacer()
+            HStack {
+                addButton
+                ForEach(tabManager.tabs) { tab in
+                    Button {
+                        withAnimation(.snappy(duration: 0.3)) {
+                            tabManager.switchTo(tab: tab)
                         }
-                        .buttonStyle(.plain)
-                    }
+                    } label: {
 
+                        let isActive = tabManager.activeTabID == tab.id
 
-                    Button(action: {
-                        tabManager.addTab(switchTo: true)
-                    }) {
-                        Image(systemName: "plus")
-                            .frame(width: 35, height: 35)
+                        TabRow(tab: tab, isActive: isActive, tabManager: tabManager, faviconService: faviconService)
+                            .frame(height: 45)
+                            .padding(.horizontal, isActive ? 6 : 4)
                             .background {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(.ultraThickMaterial)
+                                if isActive {
+                                    TabShape()
+                                        .fill(selectedTabBackgroundColor)
+                                        .matchedGeometryEffect(id: "active-tab", in: nm)
+                                }
                             }
+                            .contentShape(.rect)
+
+                        tabSeperator(tab: tab)
                     }
                     .buttonStyle(.plain)
                 }
-            }
 
-            if let activeTab = tabManager.activeTab, let url = activeTab.currentURL, let host = url.host, host.contains("outlook") {
-                Button {
-                    activeTab.showAISidebar = true
-                } label: {
-                    Image("ai")
-                        .resizable()
-                        .renderingMode(.template)
-                        .scaledToFit()
-                        .frame(width: 20, height: 20)
-                        .foregroundStyle(.black)
-                }
-                .buttonStyle(.plain)
-                .padding(.trailing)
-                .transition(.opacity)
+                aiButton
             }
+            .padding(.trailing)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: 50)
@@ -87,9 +69,109 @@ struct TabView: View {
             VisualEffectView()
         }
     }
+
+    // MARK: - Tab Button
+    private var addButton: some View {
+        Button(action: {
+            tabManager.addTab(switchTo: true)
+        }) {
+            HoverBackground(outerColor: .clear) {
+                Image(systemName: "plus")
+                    .frame(width: 35, height: 35)
+                    .foregroundStyle(.primary)
+                    .fontWeight(.medium)
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, 90)
+    }
+
+    // MARK: - Tab Seperator
+    @ViewBuilder
+    private func tabSeperator(tab: any Tab) -> some View {
+        if tab.id != tabManager.tabs.last?.id {
+            Rectangle()
+                .foregroundStyle(.secondary.opacity(0.5))
+                .frame(width: 1, height: 15)
+                .padding(.horizontal, 4)
+        }
+    }
+
+    // MARK: - AI Button
+    @ViewBuilder
+    private var aiButton: some View {
+        if let activeTab = tabManager.activeTab, let url = activeTab.currentURL, let host = url.host, host.contains("outlook") {
+            Button {
+                activeTab.showAISidebar = true
+            } label: {
+                Image("ai")
+                    .resizable()
+                    .renderingMode(.template)
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
+                    .foregroundStyle(.primary)
+            }
+            .buttonStyle(.plain)
+            .transition(.opacity)
+        }
+    }
 }
 
-private struct SidebarTabIcon: View {
+// MARK: - Tab Row
+private struct TabRow: View {
+
+    let tab: any Tab
+    let isActive: Bool
+    @Bindable var tabManager: TabManager
+    @Bindable var faviconService: FaviconService
+
+    var iconColor: Color? {
+        if !isActive {
+            return .primary
+        }
+        return tabManager.activeTab?.iconColor ?? nil
+    }
+
+    var body: some View {
+        if isActive {
+            expandedTab(tab)
+                .frame(width: 180)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                expandedTab(tab)
+                    .frame(maxWidth: 180)
+
+                TabIcon(tab: tab.webViewModel, faviconService: faviconService)
+            }
+        }
+    }
+
+    private func expandedTab(_ tab: any Tab) -> some View {
+        HStack(alignment: .center) {
+            TabIcon(tab: tab.webViewModel, faviconService: faviconService)
+
+            Text(tab.webViewModel.pageTitle)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .foregroundStyle(iconColor ?? .primary)
+
+            Spacer()
+
+            Button(action: { tabManager.closeTab(tab: tab) }) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(iconColor?.opacity(0.8) ?? .secondary)
+                    .frame(width: 22, height: 22)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .disabled(tabManager.tabs.count == 1)
+        }
+    }
+}
+
+// MARK: - Sidebar Tab Icon
+private struct TabIcon: View {
 
     let tab: WebViewModel
     @Bindable var faviconService: FaviconService
@@ -117,5 +199,30 @@ private struct SidebarTabIcon: View {
 }
 
 #Preview {
-    TabView(tabManager: TabManager(), faviconService: FaviconService())
+    // 1. Declare state inside the preview using @Previewable
+    @Previewable var mockTabManager = TabManager()
+    @Previewable var mockFaviconService = FaviconService()
+    @Previewable var mockCoordinator = WindowCoordinator()
+
+    // 2. Inject static, lightweight mock data so the UI renders instantly
+    let _ = {
+        mockTabManager.addTab(switchTo: false)
+        mockTabManager.addTab(switchTo: false)
+        mockTabManager.addTab(switchTo: false)
+        mockTabManager.addTab(switchTo: false)
+        mockTabManager.addTab(switchTo: false)
+        mockTabManager.addTab(switchTo: false)
+    }()
+
+    TabView(tabManager: mockTabManager, faviconService: mockFaviconService)
+        .environment(mockCoordinator)
+        .frame(width: 800)
+        .overlay(alignment: .leading) {
+            HStack {
+                Circle().fill(.red).frame(width: 15, height: 15)
+                Circle().fill(.yellow).frame(width: 15, height: 15)
+                Circle().fill(.green).frame(width: 15, height: 15)
+            }
+            .padding(.leading)
+        }
 }

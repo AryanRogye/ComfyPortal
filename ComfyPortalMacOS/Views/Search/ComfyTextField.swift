@@ -22,6 +22,8 @@ struct ComfyTextField: NSViewRepresentable {
     var placeholder: String
     @Binding var text: String
     @Binding var isFocused: Bool
+    var placeholderColor: NSColor = .placeholderTextColor
+    var textColor: NSColor = .black
     var selectAllOnFocus: Bool = false
     var onSubmit: () -> Void
     var onFocusRequest: () -> Void = {}
@@ -51,17 +53,18 @@ extension ComfyTextField {
     func makeNSView(context: Context) -> NSTextField {
         let textField = FocusReportingTextField()
         textField.delegate = context.coordinator
+        textField.target = context.coordinator
+        textField.action = #selector(Coordinator.submit(_:))
         textField.onMouseDown = {
             context.coordinator.requestFocus()
         }
         textField.stringValue = text
-        textField.placeholderString = placeholder
+        textField.font = .systemFont(ofSize: NSFont.systemFontSize)
+        applyColors(to: textField)
         textField.isBordered = false
         textField.isBezeled = false
         textField.drawsBackground = false
         textField.focusRingType = .none
-        textField.textColor = .black
-        textField.font = .systemFont(ofSize: NSFont.systemFontSize)
         textField.lineBreakMode = .byTruncatingTail
         textField.cell?.usesSingleLineMode = true
         textField.cell?.wraps = false
@@ -89,9 +92,7 @@ extension ComfyTextField {
             }
         }
         
-        if nsView.placeholderString != placeholder {
-            nsView.placeholderString = placeholder
-        }
+        applyColors(to: nsView)
         
         if nsView.stringValue != text {
             nsView.stringValue = text
@@ -101,6 +102,18 @@ extension ComfyTextField {
             for: nsView,
             shouldFocus: isFocused
         )
+    }
+
+    private func applyColors(to textField: NSTextField) {
+        textField.placeholderAttributedString = NSAttributedString(
+            string: placeholder,
+            attributes: [
+                .foregroundColor: placeholderColor,
+                .font: textField.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
+            ]
+        )
+        textField.textColor = textColor
+        textField.currentEditor()?.textColor = textColor
     }
 }
 
@@ -218,15 +231,23 @@ extension ComfyTextField.Coordinator: NSTextFieldDelegate {
     ///     Clicking outside the field sets `isFocused` false, but overlay
     ///     dismissal can still be controlled separately by the parent view.
     func controlTextDidEndEditing(_ notification: Notification) {
-        DispatchQueue.main.async { [weak self] in
-            self?.isFocused.wrappedValue = false
+        guard let textField = notification.object as? NSTextField else { return }
+        DispatchQueue.main.async { [weak self, weak textField] in
+            guard let self, let textField, textField.currentEditor() == nil else { return }
+            self.isFocused.wrappedValue = false
+            self.onFocusChange(false)
         }
-        onFocusChange(false)
     }
 }
 
 // MARK: - Handle Commands
 extension ComfyTextField.Coordinator {
+
+    /// Handles AppKit's action path when Return is pressed without an active editor.
+    @objc func submit(_ sender: NSTextField) {
+        text.wrappedValue = sender.stringValue
+        onSubmit()
+    }
     
     /// Reports direct mouse interaction even when editing is already active.
     ///
@@ -249,10 +270,13 @@ extension ComfyTextField.Coordinator {
         textView: NSTextView,
         doCommandBy commandSelector: Selector
     ) -> Bool {
-        guard commandSelector == #selector(NSResponder.insertNewline(_:)) else {
+        guard commandSelector == #selector(NSResponder.insertNewline(_:))
+            || commandSelector == #selector(NSResponder.insertLineBreak(_:))
+            || commandSelector == #selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)) else {
             return false
         }
         
+        text.wrappedValue = textView.string
         onSubmit()
         return true
     }

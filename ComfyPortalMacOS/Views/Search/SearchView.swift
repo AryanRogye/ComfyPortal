@@ -11,13 +11,6 @@ import Defaults
 struct SearchView: View {
 
     @Bindable var tabManager: TabManager
-    @State var search: String = ""
-
-    @State private var isSearchFieldFocused: Bool = false
-    @State private var hoveringOverSearch: Bool = false
-
-    @Default(.searchEngine)
-    private var searchEngine
 
     private var target: WebViewModel? {
         tabManager.activeTab
@@ -25,40 +18,96 @@ struct SearchView: View {
 
     var body: some View {
         HStack {
-            SearchViewButton("chevron.left") {
+            SearchViewButton("chevron.left", color: target?.iconColor) {
                 target?.goBack()
             }
             .disabled(target?.canGoBack != true)
 
-            SearchViewButton("chevron.right") {
+            SearchViewButton("chevron.right", color: target?.iconColor) {
                 target?.goForward()
             }
             .disabled(target?.canGoForward != true)
 
-            textfield
+            SearchTextField(target: target)
         }
         .padding(.leading, 8)
         .padding(.trailing)
         .frame(maxWidth: .infinity)
         .frame(height: 50)
         .background {
-            VisualEffectView()
+            if let target, let nsColor = target.dominantColorInPage {
+                Color(nsColor: nsColor)
+            } else {
+                VisualEffectView()
+            }
         }
     }
+}
 
-    var textFieldBackground: Color {
+// MARK: - Textfield
+private struct SearchTextField: View {
+
+    let target: WebViewModel?
+    var iconColor: Color? {
+        target?.iconColor ?? nil
+    }
+
+    @State private var isSearchFieldFocused: Bool = false
+    @State private var hoveringOverSearch: Bool = false
+
+    @Default(.searchEngine)
+    private var searchEngine
+
+    @State private var search: String = ""
+
+    /// TextFieldBackgroundColor is dependent on 2 factors
+    /// - `isSearchFieldFocused`:
+    ///   - if page is dark -> show darker color
+    ///   - if page is light -> show light color
+    /// - Not Focused:
+    ///   - if page is dark:
+    ///     - if hovering -> brighter white
+    ///     - not hovering -> lighter white
+    ///   - if page is light:
+    ///     - if hovering -> darker gray
+    ///     - not hovering -> lighter gray
+    private var textFieldBackground: Color {
+        let isDark = target?.dominantColorInPage?.isDark() ?? false
+
         if isSearchFieldFocused {
-            return .white
+            return isDark
+            ? Color(nsColor: NSColor(white: 0.10, alpha: 0.90))
+            : .white
         }
-        return hoveringOverSearch ? .gray.opacity(0.2) : .gray.opacity(0.1)
+
+        if isDark {
+            return hoveringOverSearch
+            ? .white.opacity(0.2)
+            : .white.opacity(0.1)
+        } else {
+            return hoveringOverSearch
+            ? .gray.opacity(0.2)
+            : .gray.opacity(0.1)
+        }
     }
 
-    private func search(_ search: String) {
-        target?.loadURL(search)
+    private var placeholderColor: NSColor {
+        if let iconColor {
+            return NSColor(iconColor)
+        } else {
+            return .placeholderTextColor
+        }
     }
 
-    // MARK: - Textfield
-    private var textfield: some View {
+    private var textColor: NSColor {
+        if let iconColor {
+            return NSColor(iconColor.opacity(0.9))
+        } else {
+            return .black
+        }
+    }
+
+    var body: some View {
         HStack(alignment: .center) {
             Button(action: {
                 isSearchFieldFocused = false
@@ -70,7 +119,7 @@ struct SearchView: View {
             }) {
                 HoverBackground(innerColor: .primary.opacity(0.1)) {
                     Image(systemName: "link")
-                        .foregroundStyle(.black)
+                        .foregroundStyle(iconColor ?? .black)
                         .padding(3)
                 }
             }
@@ -81,6 +130,8 @@ struct SearchView: View {
                 placeholder: "Search with \(searchEngine.rawValue) or enter address",
                 text: $search,
                 isFocused: $isSearchFieldFocused,
+                placeholderColor: placeholderColor,
+                textColor: textColor,
                 selectAllOnFocus: true,
                 onSubmit: {
                     if search.isEmpty { return }
@@ -122,15 +173,30 @@ struct SearchView: View {
             }
         }
         .animation(.bouncy, value: hoveringOverSearch)
+
+    }
+
+    private func search(_ search: String) {
+        target?.loadURL(search)
     }
 }
 
+
+// MARK: - Search View Button
+/// This is what we wrap each button around
 private struct SearchViewButton: View {
     let systemName: String
+    let color: Color
     let action: () -> Void
 
-    init(_ systemName: String, action: @escaping () -> Void) {
+    init(_ systemName: String, color: Color?, action: @escaping () -> Void) {
         self.systemName = systemName
+
+        if let color {
+            self.color = color
+        } else {
+            self.color = .primary.opacity(0.8)
+        }
         self.action = action
     }
 
@@ -139,7 +205,7 @@ private struct SearchViewButton: View {
             HoverBackground(innerColor: .primary.opacity(0.1)) {
                 Image(systemName: systemName)
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(.primary.opacity(0.8))
+                    .foregroundStyle(color)
                     .frame(width: 34, height: 36)
                     .contentShape(Rectangle())
             }

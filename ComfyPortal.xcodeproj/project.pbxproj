@@ -128,6 +128,11 @@
 		9B9229B930524ACC006D97F5 /* SuggestionIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229AC30524ACC006D97F5 /* SuggestionIndex.swift */; };
 		9B9229BB30524B12006D97F5 /* SearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229BA30524B12006D97F5 /* SearchEngine.swift */; };
 		9B922A5730527C85006D97F5 /* SearchSuggestionsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */; };
+		9BA3D11E30742511006CCCC0 /* WebKitProcessLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D11D30742511006CCCC0 /* WebKitProcessLocator.swift */; };
+		9BA3D11F30742511006CCCC0 /* WebKitProcessLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D11D30742511006CCCC0 /* WebKitProcessLocator.swift */; };
+		9BA3D275307426D7006CCCC0 /* WebViewColorExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */; };
+		9BA3D27730742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D27630742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift */; };
+		9BA3D3C4307438E2006CCCC0 /* TabShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D3C3307438E0006CCCC0 /* TabShape.swift */; };
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
 		CA2000000000000000000001 /* MicrosoftSessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */; };
 		CA2000000000000000000002 /* MicrosoftSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000002 /* MicrosoftSessionStore.swift */; };
@@ -231,6 +236,10 @@
 		9B9229AF30524ACC006D97F5 /* SearchCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchCoordinator.swift; sourceTree = "<group>"; };
 		9B9229BA30524B12006D97F5 /* SearchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchEngine.swift; sourceTree = "<group>"; };
 		9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionsList.swift; sourceTree = "<group>"; };
+		9BA3D11D30742511006CCCC0 /* WebKitProcessLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitProcessLocator.swift; sourceTree = "<group>"; };
+		9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewColorExtractor.swift; sourceTree = "<group>"; };
+		9BA3D27630742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSColor+isShadeOfBlack.swift"; sourceTree = "<group>"; };
+		9BA3D3C3307438E0006CCCC0 /* TabShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabShape.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionSnapshot.swift; sourceTree = "<group>"; };
 		CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionKeychain.swift; sourceTree = "<group>"; };
@@ -518,6 +527,7 @@
 		9B8E2853306C6BE400190F1C /* WebKit */ = {
 			isa = PBXGroup;
 			children = (
+				9BA3D11C3074250C006CCCC0 /* RAM */,
 				9B8E2933306DAF8A00190F1C /* Outlook */,
 				9BDB327B3053376800E43083 /* Microsoft */,
 				9B9229B030524ACC006D97F5 /* Search */,
@@ -559,6 +569,7 @@
 		9B8E286C306C6D0800190F1C /* WebKit */ = {
 			isa = PBXGroup;
 			children = (
+				9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */,
 				9B8E2812306C678700190F1C /* WebViewModel.swift */,
 			);
 			path = WebKit;
@@ -567,6 +578,7 @@
 		9B8E286D306C6D1500190F1C /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				9BA3D3C3307438E0006CCCC0 /* TabShape.swift */,
 				9B8E2953306DC86200190F1C /* AI */,
 				9B8E294C306DB05300190F1C /* Components */,
 				9B8E2902306C7D4A00190F1C /* Search */,
@@ -637,6 +649,7 @@
 		9B8E2915306C862A00190F1C /* Extensions */ = {
 			isa = PBXGroup;
 			children = (
+				9BA3D27630742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift */,
 				9B8E2918306C865900190F1C /* Color+hex.swift */,
 				9B8E2919306C865900190F1C /* ProcessInfo+isSwiftUIPreview.swift */,
 				9B8E291A306C865900190F1C /* View+destroyViewWindow.swift */,
@@ -727,6 +740,14 @@
 				9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */,
 			);
 			path = Search;
+			sourceTree = "<group>";
+		};
+		9BA3D11C3074250C006CCCC0 /* RAM */ = {
+			isa = PBXGroup;
+			children = (
+				9BA3D11D30742511006CCCC0 /* WebKitProcessLocator.swift */,
+			);
+			path = RAM;
 			sourceTree = "<group>";
 		};
 		9BC8E5AA2F5E2B58004C4DCD = {
@@ -888,9 +909,11 @@
 				9B8E2936306DAF9200190F1C /* OutlookController.swift in Sources */,
 				9B8E2810306C674B00190F1C /* ContentView.swift in Sources */,
 				9B8E2813306C678700190F1C /* WebViewModel.swift in Sources */,
+				9BA3D27730742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift in Sources */,
 				9B8E2867306C6CBE00190F1C /* DefaultsManager.swift in Sources */,
 				9B8E28AF306C719000190F1C /* VisualEffectView.swift in Sources */,
 				9B8E2868306C6CBE00190F1C /* DefaultKeys.swift in Sources */,
+				9BA3D11F30742511006CCCC0 /* WebKitProcessLocator.swift in Sources */,
 				9B8E2844306C688400190F1C /* RegularTab.swift in Sources */,
 				9B8E2901306C7CF100190F1C /* SearchView.swift in Sources */,
 				9B8E2952306DBDF600190F1C /* EmailView.swift in Sources */,
@@ -916,8 +939,10 @@
 				9B8E285E306C6C2300190F1C /* SearchEngine.swift in Sources */,
 				9B8E291C306C865900190F1C /* ProcessInfo+isSwiftUIPreview.swift in Sources */,
 				9B8E291D306C865900190F1C /* View+destroyViewWindow.swift in Sources */,
+				9BA3D3C4307438E2006CCCC0 /* TabShape.swift in Sources */,
 				9B8E291E306C865900190F1C /* View+if.swift in Sources */,
 				9B8E291F306C865900190F1C /* Color+hex.swift in Sources */,
+				9BA3D275307426D7006CCCC0 /* WebViewColorExtractor.swift in Sources */,
 				9B8E285F306C6C2300190F1C /* MicrosoftSessionSnapshot.swift in Sources */,
 				9B8E2860306C6C2300190F1C /* NetworkFilteringService.swift in Sources */,
 				9B8E2908306C854D00190F1C /* SavedTab.swift in Sources */,
@@ -995,6 +1020,7 @@
 				9B6F8B1D304E4E3000F6148E /* PasskeySettingsSection.swift in Sources */,
 				9B6F8B1E304E4E3000F6148E /* PortalView.swift in Sources */,
 				9B6F8B1F304E4E3000F6148E /* SettingsView.swift in Sources */,
+				9BA3D11E30742511006CCCC0 /* WebKitProcessLocator.swift in Sources */,
 				9B6F8B20304E4E3000F6148E /* TabInfoView.swift in Sources */,
 				9B6F8B21304E4E3000F6148E /* TopBar.swift in Sources */,
 				9B6F8B22304E4E3000F6148E /* WebView.swift in Sources */,
@@ -1013,11 +1039,9 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = B9P888266K;
-				ENABLE_APP_SANDBOX = YES;
+				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = ComfyPortal;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -1049,11 +1073,9 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = B9P888266K;
-				ENABLE_APP_SANDBOX = YES;
+				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = ComfyPortal;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";

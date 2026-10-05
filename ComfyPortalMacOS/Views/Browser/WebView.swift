@@ -130,6 +130,8 @@ struct WebView: NSViewRepresentable {
                 viewModel.showError = false
                 viewModel.refreshFaviconURL()
                 viewModel.attachOutlookScripts()
+                viewModel.loadPageColor()
+                viewModel.loadPID()
 
                 guard let url = webView.url else { return }
                 let title = webView.title ?? url.host() ?? url.absoluteString
