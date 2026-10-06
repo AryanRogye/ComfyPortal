@@ -8,7 +8,7 @@
 import AppKit
 
 extension NSColor {
-    func isDark(threshold: CGFloat = 0.5) -> Bool {
+    func isDark(threshold: CGFloat = 0.6) -> Bool {
         guard let color = usingColorSpace(.sRGB) else {
             return false
         }

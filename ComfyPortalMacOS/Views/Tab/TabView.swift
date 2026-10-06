@@ -14,6 +14,9 @@ struct TabView: View {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
 
+    /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
+    let onHoverAreaForTab: (HoverTabInfo?) -> Void
+
     @Namespace private var nm
 
     private var selectedTabBackgroundColor: Color {
@@ -27,6 +30,10 @@ struct TabView: View {
     var iconColor: Color? {
         return tabManager.activeTab?.iconColor ?? nil
     }
+
+    @State private var hoverTask: Task<Void, Never>?
+    @State private var latestHoverInfo: HoverTabInfo?
+    @State private var isPreviewVisible = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -66,6 +73,30 @@ struct TabView: View {
                                 }
                             }
                             .contentShape(.rect)
+                            .onContinuousHover(coordinateSpace: .named("browser")) { phase in
+                                switch phase {
+                                case .active(let point):
+                                    if latestHoverInfo?.tab.id != tab.id {
+                                        clearHover()
+                                    }
+                                    // Freeze the anchor once the delayed preview appears.
+                                    guard !isPreviewVisible else { return }
+                                    latestHoverInfo = .init(tab: tab, point: point)
+                                    if hoverTask == nil {
+                                        hoverTask = Task { @MainActor in
+                                            try? await Task.sleep(for: .seconds(1))
+                                            guard !Task.isCancelled else { return }
+                                            isPreviewVisible = true
+                                            onHoverAreaForTab(latestHoverInfo)
+                                        }
+                                    }
+
+                                case .ended:
+                                    // An exit from another row must not clear the current tab.
+                                    guard latestHoverInfo?.tab.id == tab.id else { return }
+                                    clearHover()
+                                }
+                            }
 
                         tabSeperator(tab: tab)
                     }
@@ -77,6 +108,15 @@ struct TabView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: 50)
         .background(Color(hex: "#E0E0E0")!)
+        .onDisappear { clearHover() }
+    }
+
+    private func clearHover() {
+        hoverTask?.cancel()
+        hoverTask = nil
+        latestHoverInfo = nil
+        isPreviewVisible = false
+        onHoverAreaForTab(nil)
     }
 
     // MARK: - Tab Seperator
@@ -224,7 +264,7 @@ private struct TabIcon: View {
         mockTabManager.addTab(switchTo: false)
     }()
 
-    TabView(tabManager: mockTabManager, faviconService: mockFaviconService)
+    TabView(tabManager: mockTabManager, faviconService: mockFaviconService) { info in }
         .environment(mockCoordinator)
         .frame(width: 800)
         .overlay(alignment: .leading) {

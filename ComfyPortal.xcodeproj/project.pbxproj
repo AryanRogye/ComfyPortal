@@ -138,6 +138,7 @@
 		9BA3D45330745288006CCCC0 /* LocalShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = 9BA3D45230745288006CCCC0 /* LocalShortcuts */; };
 		9BA3D457307458F7006CCCC0 /* ComfyPortalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D456307458F5006CCCC0 /* ComfyPortalView.swift */; };
 		9BA3D45930745B00006CCCC0 /* ComfyPortalViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D45830745AFB006CCCC0 /* ComfyPortalViewModel.swift */; };
+		9BA3D46630746981006CCCC0 /* ProccesInfo.c in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4653074697D006CCCC0 /* ProccesInfo.c */; };
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
 		CA2000000000000000000001 /* MicrosoftSessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */; };
 		CA2000000000000000000002 /* MicrosoftSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000002 /* MicrosoftSessionStore.swift */; };
@@ -249,6 +250,9 @@
 		9BA3D41C3074512A006CCCC0 /* Shortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shortcuts.swift; sourceTree = "<group>"; };
 		9BA3D456307458F5006CCCC0 /* ComfyPortalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalView.swift; sourceTree = "<group>"; };
 		9BA3D45830745AFB006CCCC0 /* ComfyPortalViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalViewModel.swift; sourceTree = "<group>"; };
+		9BA3D46430746979006CCCC0 /* ProccesInfo.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ProccesInfo.h; sourceTree = "<group>"; };
+		9BA3D4653074697D006CCCC0 /* ProccesInfo.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ProccesInfo.c; sourceTree = "<group>"; };
+		9BA3D46730746983006CCCC0 /* ComfyPortalMacOS-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ComfyPortalMacOS-Bridging-Header.h"; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionSnapshot.swift; sourceTree = "<group>"; };
 		CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionKeychain.swift; sourceTree = "<group>"; };
@@ -560,10 +564,12 @@
 		9B8E2869306C6CD900190F1C /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				9BA3D46330746950006CCCC0 /* Process */,
 				9BA3D419307450ED006CCCC0 /* Commands */,
 				9B8E2904306C853C00190F1C /* Persistance */,
 				9B8E286B306C6CF200190F1C /* Tabs */,
 				9B8E286C306C6D0800190F1C /* WebKit */,
+				9BA3D46730746983006CCCC0 /* ComfyPortalMacOS-Bridging-Header.h */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -780,6 +786,15 @@
 			path = Commands;
 			sourceTree = "<group>";
 		};
+		9BA3D46330746950006CCCC0 /* Process */ = {
+			isa = PBXGroup;
+			children = (
+				9BA3D4653074697D006CCCC0 /* ProccesInfo.c */,
+				9BA3D46430746979006CCCC0 /* ProccesInfo.h */,
+			);
+			path = Process;
+			sourceTree = "<group>";
+		};
 		9BC8E5AA2F5E2B58004C4DCD = {
 			isa = PBXGroup;
 			children = (
@@ -869,6 +884,7 @@
 				TargetAttributes = {
 					9B8E27FF306C674300190F1C = {
 						CreatedOnToolsVersion = 27.0;
+						LastSwiftMigration = 2700;
 					};
 					9BC8E5B22F5E2B58004C4DCD = {
 						CreatedOnToolsVersion = 26.3;
@@ -956,6 +972,7 @@
 				EAA200000000000000000001 /* EmailRow.swift in Sources */,
 				9BA3D45930745B00006CCCC0 /* ComfyPortalViewModel.swift in Sources */,
 				EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */,
+				9BA3D46630746981006CCCC0 /* ProccesInfo.c in Sources */,
 				9BA3D41B307450F4006CCCC0 /* LocalShortcuts+Defaults.swift in Sources */,
 				9B8E2917306C863900190F1C /* AppDelegate.swift in Sources */,
 				9BA3D457307458F7006CCCC0 /* ComfyPortalView.swift in Sources */,
@@ -1071,6 +1088,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = ComfyPortal;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
@@ -1095,6 +1113,8 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "ComfyPortalMacOS/Features/ComfyPortalMacOS-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 			};
@@ -1105,6 +1125,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = ComfyPortal;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
@@ -1129,6 +1150,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "ComfyPortalMacOS/Features/ComfyPortalMacOS-Bridging-Header.h";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 			};

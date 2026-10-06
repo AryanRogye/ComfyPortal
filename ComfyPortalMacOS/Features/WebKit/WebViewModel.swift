@@ -105,6 +105,12 @@ final class WebViewModel: Identifiable {
 
     private static let privateDataStore = WKWebsiteDataStore.nonPersistent()
 
+    private var perfMonitor: Task<Void, Never>?
+
+    private(set) var memory: Double?
+    private(set) var threadCount: Int?
+    private(set) var cpu: Double?
+
     // MARK: – Init
 
     init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices) {
@@ -476,6 +482,71 @@ extension WebViewModel {
 extension WebViewModel {
     public func loadPID() {
         self.pid = WebKitProcessLocator.webProcessIdentifier(for: webView)
+        beginMonitoringPID()
+    }
+
+    private func beginMonitoringPID() {
+        perfMonitor?.cancel()
+
+        var lastCPUTime: UInt64 = 0
+        var lastPidChecked: pid_t? = nil
+
+        perfMonitor = Task.detached(priority: .background) { [weak self] in
+
+            func getMemory(for pid: pid_t) -> Double {
+                let mem = getMemoryForProcess(pid)
+                let gb = Double(mem) / 1_000_000_000
+                return gb
+            }
+
+            func getCPUUsage(for pid: pid_t) -> (Int32, Double) {
+
+                if lastPidChecked != pid {
+                    lastPidChecked = pid
+                    lastCPUTime = 0
+                }
+
+                var processThreadInfo: ProcessThreadInfo = .init()
+                let result = getCPUInfo(pid, &processThreadInfo)
+                if result == -1 {
+                    return (0, 0)
+                }
+
+                let cpuTime = processThreadInfo.cpuTime
+
+                guard cpuTime >= lastCPUTime else {
+                    lastCPUTime = cpuTime
+                    return (processThreadInfo.count, 0.0)
+                }
+
+                if lastCPUTime != 0 {
+                    let delta = cpuTime - lastCPUTime
+                    let cpuSeconds = Double(delta) / 1_000_000_000
+                    let cpuPercent = (cpuSeconds / 5.0) * 100.0
+                    lastCPUTime = cpuTime
+                    return (processThreadInfo.count, cpuPercent)
+                }
+
+                lastCPUTime = cpuTime
+                return (processThreadInfo.count, 0);
+            }
+
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(5))
+                guard let self else { return }
+                guard let pid = await pid else { continue }
+
+                let mem = getMemory(for: pid)
+                let (threadCount, cpu) = getCPUUsage(for: pid)
+
+                await MainActor.run { [weak self] in
+                    guard let self else { return }
+                    self.memory = mem
+                    self.threadCount = Int(threadCount)
+                    self.cpu = cpu
+                }
+            }
+        }
     }
 }
 
