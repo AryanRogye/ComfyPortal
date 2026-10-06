@@ -110,6 +110,7 @@ final class WebViewModel: Identifiable {
     private(set) var memory: Double?
     private(set) var threadCount: Int?
     private(set) var cpu: Double?
+    private(set) var isFrozen = false
 
     // MARK: – Init
 
@@ -480,6 +481,21 @@ extension WebViewModel {
 
 // MARK: - Process
 extension WebViewModel {
+    public func toggleSuspend() {
+        guard let pid, pid > 0 else { return }
+
+        let result = isFrozen
+        ? resume_process(pid)
+        : freeze_process(pid)
+
+        guard result == 0 else {
+            perror("toggleSuspend")
+            return
+        }
+
+        isFrozen.toggle()
+    }
+
     public func loadPID() {
         self.pid = WebKitProcessLocator.webProcessIdentifier(for: webView)
         beginMonitoringPID()

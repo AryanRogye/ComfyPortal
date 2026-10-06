@@ -128,8 +128,6 @@
 		9B9229B930524ACC006D97F5 /* SuggestionIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229AC30524ACC006D97F5 /* SuggestionIndex.swift */; };
 		9B9229BB30524B12006D97F5 /* SearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229BA30524B12006D97F5 /* SearchEngine.swift */; };
 		9B922A5730527C85006D97F5 /* SearchSuggestionsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */; };
-		9BA3D11E30742511006CCCC0 /* WebKitProcessLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D11D30742511006CCCC0 /* WebKitProcessLocator.swift */; };
-		9BA3D11F30742511006CCCC0 /* WebKitProcessLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D11D30742511006CCCC0 /* WebKitProcessLocator.swift */; };
 		9BA3D275307426D7006CCCC0 /* WebViewColorExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */; };
 		9BA3D27730742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D27630742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift */; };
 		9BA3D3C4307438E2006CCCC0 /* TabShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D3C3307438E0006CCCC0 /* TabShape.swift */; };
@@ -139,6 +137,9 @@
 		9BA3D457307458F7006CCCC0 /* ComfyPortalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D456307458F5006CCCC0 /* ComfyPortalView.swift */; };
 		9BA3D45930745B00006CCCC0 /* ComfyPortalViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D45830745AFB006CCCC0 /* ComfyPortalViewModel.swift */; };
 		9BA3D46630746981006CCCC0 /* ProccesInfo.c in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4653074697D006CCCC0 /* ProccesInfo.c */; };
+		9BA3D4EB307489A2006CCCC0 /* WebKitSuspendPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4E6307489A2006CCCC0 /* WebKitSuspendPage.swift */; };
+		9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */; };
+		9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */; };
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
 		CA2000000000000000000001 /* MicrosoftSessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */; };
 		CA2000000000000000000002 /* MicrosoftSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000002 /* MicrosoftSessionStore.swift */; };
@@ -242,7 +243,6 @@
 		9B9229AF30524ACC006D97F5 /* SearchCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchCoordinator.swift; sourceTree = "<group>"; };
 		9B9229BA30524B12006D97F5 /* SearchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchEngine.swift; sourceTree = "<group>"; };
 		9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionsList.swift; sourceTree = "<group>"; };
-		9BA3D11D30742511006CCCC0 /* WebKitProcessLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitProcessLocator.swift; sourceTree = "<group>"; };
 		9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewColorExtractor.swift; sourceTree = "<group>"; };
 		9BA3D27630742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSColor+isShadeOfBlack.swift"; sourceTree = "<group>"; };
 		9BA3D3C3307438E0006CCCC0 /* TabShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabShape.swift; sourceTree = "<group>"; };
@@ -253,6 +253,9 @@
 		9BA3D46430746979006CCCC0 /* ProccesInfo.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ProccesInfo.h; sourceTree = "<group>"; };
 		9BA3D4653074697D006CCCC0 /* ProccesInfo.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ProccesInfo.c; sourceTree = "<group>"; };
 		9BA3D46730746983006CCCC0 /* ComfyPortalMacOS-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ComfyPortalMacOS-Bridging-Header.h"; sourceTree = "<group>"; };
+		9BA3D4E6307489A2006CCCC0 /* WebKitSuspendPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitSuspendPage.swift; sourceTree = "<group>"; };
+		9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitProcessLocator.swift; sourceTree = "<group>"; };
+		9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitHiddenPageThrottling.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionSnapshot.swift; sourceTree = "<group>"; };
 		CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionKeychain.swift; sourceTree = "<group>"; };
@@ -586,6 +589,7 @@
 		9B8E286C306C6D0800190F1C /* WebKit */ = {
 			isa = PBXGroup;
 			children = (
+				9BA3D4E9307489A2006CCCC0 /* PrivateSymbols */,
 				9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */,
 				9B8E2812306C678700190F1C /* WebViewModel.swift */,
 			);
@@ -763,7 +767,6 @@
 		9BA3D11C3074250C006CCCC0 /* RAM */ = {
 			isa = PBXGroup;
 			children = (
-				9BA3D11D30742511006CCCC0 /* WebKitProcessLocator.swift */,
 			);
 			path = RAM;
 			sourceTree = "<group>";
@@ -793,6 +796,16 @@
 				9BA3D46430746979006CCCC0 /* ProccesInfo.h */,
 			);
 			path = Process;
+			sourceTree = "<group>";
+		};
+		9BA3D4E9307489A2006CCCC0 /* PrivateSymbols */ = {
+			isa = PBXGroup;
+			children = (
+				9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */,
+				9BA3D4E6307489A2006CCCC0 /* WebKitSuspendPage.swift */,
+				9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */,
+			);
+			path = PrivateSymbols;
 			sourceTree = "<group>";
 		};
 		9BC8E5AA2F5E2B58004C4DCD = {
@@ -888,6 +901,7 @@
 					};
 					9BC8E5B22F5E2B58004C4DCD = {
 						CreatedOnToolsVersion = 26.3;
+						LastSwiftMigration = 2700;
 					};
 				};
 			};
@@ -961,7 +975,6 @@
 				9B8E2867306C6CBE00190F1C /* DefaultsManager.swift in Sources */,
 				9B8E28AF306C719000190F1C /* VisualEffectView.swift in Sources */,
 				9B8E2868306C6CBE00190F1C /* DefaultKeys.swift in Sources */,
-				9BA3D11F30742511006CCCC0 /* WebKitProcessLocator.swift in Sources */,
 				9B8E2844306C688400190F1C /* RegularTab.swift in Sources */,
 				9B8E2901306C7CF100190F1C /* SearchView.swift in Sources */,
 				9B8E2952306DBDF600190F1C /* EmailView.swift in Sources */,
@@ -996,6 +1009,7 @@
 				9B8E291E306C865900190F1C /* View+if.swift in Sources */,
 				9B8E291F306C865900190F1C /* Color+hex.swift in Sources */,
 				9BA3D275307426D7006CCCC0 /* WebViewColorExtractor.swift in Sources */,
+				9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */,
 				9B8E285F306C6C2300190F1C /* MicrosoftSessionSnapshot.swift in Sources */,
 				9B8E2860306C6C2300190F1C /* NetworkFilteringService.swift in Sources */,
 				9B8E2908306C854D00190F1C /* SavedTab.swift in Sources */,
@@ -1005,6 +1019,8 @@
 				9B8E2862306C6C2300190F1C /* SearchSuggestionProvider.swift in Sources */,
 				9B8E28FB306C771E00190F1C /* HoverBackground.swift in Sources */,
 				9B8E2863306C6C2300190F1C /* MicrosoftSessionKeychain.swift in Sources */,
+				9BA3D4EB307489A2006CCCC0 /* WebKitSuspendPage.swift in Sources */,
+				9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */,
 				9B8E2864306C6C2300190F1C /* HistoryRecord.swift in Sources */,
 				9B8E2865306C6C2300190F1C /* SuggestionIndex.swift in Sources */,
 			);
@@ -1073,7 +1089,6 @@
 				9B6F8B1D304E4E3000F6148E /* PasskeySettingsSection.swift in Sources */,
 				9B6F8B1E304E4E3000F6148E /* PortalView.swift in Sources */,
 				9B6F8B1F304E4E3000F6148E /* SettingsView.swift in Sources */,
-				9BA3D11E30742511006CCCC0 /* WebKitProcessLocator.swift in Sources */,
 				9B6F8B20304E4E3000F6148E /* TabInfoView.swift in Sources */,
 				9B6F8B21304E4E3000F6148E /* TopBar.swift in Sources */,
 				9B6F8B22304E4E3000F6148E /* WebView.swift in Sources */,
@@ -1282,6 +1297,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = ComfyPortal;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = B9P888266K;
@@ -1307,6 +1323,8 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "Shared/Features/WebKit/PrivateSymbols/ComfyPortal-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1318,6 +1336,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = ComfyPortal;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = B9P888266K;
@@ -1343,6 +1362,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "Shared/Features/WebKit/PrivateSymbols/ComfyPortal-Bridging-Header.h";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

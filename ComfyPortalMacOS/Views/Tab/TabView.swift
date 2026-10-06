@@ -97,6 +97,11 @@ struct TabView: View {
                                     clearHover()
                                 }
                             }
+                            .contextMenu {
+                                if let activeTab = tabManager.activeTab {
+                                    Button(activeTab.isFrozen ? "Resume" : "Suspend") { tabManager.activeTab?.toggleSuspend() }
+                                }
+                            }
 
                         tabSeperator(tab: tab)
                     }

@@ -37,23 +37,21 @@ enum WebKitProcessLocator {
     ) -> pid_t
 
     static func webProcessIdentifier(for webView: WKWebView) -> pid_t? {
-        let selector = NSSelectorFromString("_webProcessIdentifier")
-
         /// checks to see whether WKWebview implements or inherits `_webProcessIdentifier`
-        guard webView.responds(to: selector) else {
+        guard webView.responds(to: sel) else {
             print("WKWebview does not implement or inherit _webProcessIdentifier")
             return nil
         }
 
         /// makes sure that we have the method
-        guard let method = class_getInstanceMethod(WKWebView.self, selector) else {
+        guard let method = class_getInstanceMethod(WKWebView.self, sel) else {
             print("Cannot get instance method: _webProcessIdentifier")
             return nil
         }
 
         let imp = method_getImplementation(method)
         let function = unsafeBitCast(imp, to: WebProcessIdentifierIMP.self)
-        let pid = function(webView, selector)
+        let pid = function(webView, sel)
 
         if pid == 0 {
             print("PID: 0")
