@@ -100,6 +100,8 @@ struct TabView: View {
                             .contextMenu {
                                 if let activeTab = tabManager.activeTab {
                                     Button(activeTab.isFrozen ? "Resume" : "Suspend") { tabManager.activeTab?.toggleSuspend() }
+                                    Button("Get Now Playing Info") { tabManager.activeTab?.getNowPlayingInfo() }
+                                    Button("Debug Visible Text"){ tabManager.activeTab?.debugText() }
                                 }
                             }
 

@@ -118,6 +118,17 @@ struct WebView: NSViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+
+            let nsError = error as NSError
+
+            print("🚨 PROVISIONAL NAVIGATION FAILED")
+            print("URL:", webView.url?.absoluteString ?? "nil")
+            print("domain:", nsError.domain)
+            print("code:", nsError.code)
+            print("description:", error.localizedDescription)
+            print("description:", nsError.localizedDescription)
+            print("userInfo:", nsError.userInfo)
+
             Task { @MainActor in
                 viewModel.handleLoadFailure(error)
             }

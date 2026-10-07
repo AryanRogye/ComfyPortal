@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9B65167D3075FF5800B0DEBE /* CustomWebKit.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */; };
+		9B65167E3075FF5800B0DEBE /* CustomWebKit.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
 		9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F85CD304A091A00F6148E /* FaviconFinder */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
@@ -148,6 +150,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
+		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = ComfyPortal.icon; sourceTree = "<group>"; };
 		9B6F8AC3304E4E3000F6148E /* ComfyPortalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalApp.swift; sourceTree = "<group>"; };
 		9B6F8AC4304E4E3000F6148E /* Root.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Root.swift; sourceTree = "<group>"; };
@@ -257,6 +261,7 @@
 		9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitProcessLocator.swift; sourceTree = "<group>"; };
 		9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitHiddenPageThrottling.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/CustomWebKit.xcconfig; sourceTree = SOURCE_ROOT; };
 		CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionSnapshot.swift; sourceTree = "<group>"; };
 		CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionKeychain.swift; sourceTree = "<group>"; };
 		CA1000000000000000000002 /* MicrosoftSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionStore.swift; sourceTree = "<group>"; };
@@ -287,6 +292,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		9B65167A3075BC3B00B0DEBE /* Recovered References */ = {
+			isa = PBXGroup;
+			children = (
+				ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */,
+			);
+			name = "Recovered References";
+			sourceTree = "<group>";
+		};
+		9B65167C3075FF5800B0DEBE /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
 		9B6F8AC5304E4E3000F6148E /* App */ = {
 			isa = PBXGroup;
 			children = (
@@ -497,6 +518,7 @@
 		9B8E280E306C674B00190F1C /* ComfyPortalMacOS */ = {
 			isa = PBXGroup;
 			children = (
+				9B65167F307612DF00B0DEBE /* Info.plist */,
 				9B8E286F306C6D3200190F1C /* App */,
 				9B8E2912306C861F00190F1C /* Coordinators */,
 				9B8E2869306C6CD900190F1C /* Features */,
@@ -811,12 +833,14 @@
 		9BC8E5AA2F5E2B58004C4DCD = {
 			isa = PBXGroup;
 			children = (
+				9B65167C3075FF5800B0DEBE /* Config */,
 				9B8E2851306C6BDC00190F1C /* Shared */,
 				9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */,
 				9B6F8AFC304E4E3000F6148E /* ComfyPortal */,
 				9B8E280E306C674B00190F1C /* ComfyPortalMacOS */,
 				9B8E2814306C67B100190F1C /* Frameworks */,
 				9BC8E5B42F5E2B58004C4DCD /* Products */,
+				9B65167A3075BC3B00B0DEBE /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
@@ -940,6 +964,7 @@
 				9B8E2855306C6C2300190F1C /* NetworkBlockingRules.json in Resources */,
 				9B8E2856306C6C2300190F1C /* push-notification.js in Resources */,
 				9B8E2811306C674B00190F1C /* Assets.xcassets in Resources */,
+				9B65167E3075FF5800B0DEBE /* CustomWebKit.xcconfig in Resources */,
 				9B8E2922306C8A7A00190F1C /* ComfyPortal.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -953,6 +978,7 @@
 				9B6F8B23304E4E3000F6148E /* push-notification.js in Resources */,
 				9B6F8B24304E4E3000F6148E /* NetworkBlockingRules.json in Resources */,
 				9B6F8B25304E4E3000F6148E /* Assets.xcassets in Resources */,
+				9B65167D3075FF5800B0DEBE /* CustomWebKit.xcconfig in Resources */,
 				9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1100,6 +1126,7 @@
 /* Begin XCBuildConfiguration section */
 		9B8E2809306C674500190F1C /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = ComfyPortal;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1109,16 +1136,16 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
-				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ComfyPortalMacOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ComfyPortal;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aryanrogye.ComfyPortalMacOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1137,6 +1164,7 @@
 		};
 		9B8E280A306C674500190F1C /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = ComfyPortal;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1149,13 +1177,14 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ComfyPortalMacOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ComfyPortal;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aryanrogye.ComfyPortalMacOS;
 				PRODUCT_NAME = "$(TARGET_NAME)";

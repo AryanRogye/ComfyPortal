@@ -21,7 +21,36 @@ class AppCoordinator {
 
     let windowID = UUID().uuidString
 
+    init(thenLoad url: URL) {
+        openApp()
+        registerShortcuts()
+        open(url)
+    }
+
     init() {
+        openApp()
+        registerShortcuts()
+    }
+
+    public func open(_ url: URL) {
+        tabManager.loadUrlOnLaunch(url)
+    }
+
+    public func saveTabs() {
+        tabManager.saveTabs()
+    }
+
+    /**
+     * Grab the screen under the mouse
+     */
+    private nonisolated static func screenUnderMouse() -> NSScreen? {
+        let loc = NSEvent.mouseLocation
+        return NSScreen.screens.first {
+            NSMouseInRect(loc, $0.frame, false)
+        }
+    }
+
+    private func openApp() {
 
         let targetScreen = AppCoordinator.screenUnderMouse() ?? NSScreen.main
 
@@ -53,6 +82,10 @@ class AppCoordinator {
             ))
         }
 
+    }
+
+    private func registerShortcuts() {
+
         shortcuts.register(
             onNewTab: { [weak self] in
                 guard let self else { return }
@@ -70,19 +103,5 @@ class AppCoordinator {
                 }
             }
         )
-    }
-
-    public func saveTabs() {
-        tabManager.saveTabs()
-    }
-
-    /**
-     * Grab the screen under the mouse
-     */
-    public nonisolated static func screenUnderMouse() -> NSScreen? {
-        let loc = NSEvent.mouseLocation
-        return NSScreen.screens.first {
-            NSMouseInRect(loc, $0.frame, false)
-        }
     }
 }

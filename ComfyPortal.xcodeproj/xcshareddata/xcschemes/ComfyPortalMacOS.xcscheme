@@ -49,6 +49,33 @@
             ReferencedContainer = "container:ComfyPortal.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <EnvironmentVariables>
+         <EnvironmentVariable
+            key = "DYLD_FRAMEWORK_PATH"
+            value = "$(CUSTOM_WEBKIT_PRODUCTS)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "DYLD_LIBRARY_PATH"
+            value = "$(CUSTOM_WEBKIT_PRODUCTS)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "__XPC_DYLD_FRAMEWORK_PATH"
+            value = "$(CUSTOM_WEBKIT_PRODUCTS)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "__XPC_DYLD_LIBRARY_PATH"
+            value = "$(CUSTOM_WEBKIT_PRODUCTS)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "WEBKIT_UNSET_DYLD_FRAMEWORK_PATH"
+            value = "YES"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+      </EnvironmentVariables>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"

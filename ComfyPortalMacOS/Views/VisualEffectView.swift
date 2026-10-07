@@ -40,7 +40,9 @@ struct GlassEffectView: NSViewRepresentable {
         view.style = style
         view.cornerRadius = cornerRadius
         view.tintColor = tintColor
-        view.effectIsInteractive = isInteractive
+        if #available(macOS 27.0, *) {
+            view.effectIsInteractive = isInteractive
+        }
 
         return view
     }
@@ -49,6 +51,8 @@ struct GlassEffectView: NSViewRepresentable {
         nsView.style = style
         nsView.cornerRadius = cornerRadius
         nsView.tintColor = tintColor
-        nsView.effectIsInteractive = isInteractive
+        if #available(macOS 27.0, *) {
+            nsView.effectIsInteractive = isInteractive
+        }
     }
 }

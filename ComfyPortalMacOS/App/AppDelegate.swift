@@ -14,6 +14,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public func applicationDidFinishLaunching(_ notification: Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
 
+        // URL delivery may have already created the coordinator during launch.
+        guard appCoordinator == nil else { return }
+
         appCoordinator = AppCoordinator()
     }
 
@@ -22,6 +25,25 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     public func applicationWillTerminate(_ notification: Notification) {
+    }
+
+    func application(
+        _ application: NSApplication,
+        open urls: [URL]
+    ) {
+        for url in urls {
+            print("Received URL:", url)
+
+            guard url.scheme == "http" || url.scheme == "https" else {
+                continue
+            }
+
+            if appCoordinator == nil {
+                appCoordinator = .init(thenLoad: url)
+            } else {
+                appCoordinator?.open(url)
+            }
+        }
     }
 
     func applicationShouldTerminate(

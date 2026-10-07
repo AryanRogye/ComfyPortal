@@ -29,35 +29,38 @@ enum WebKitProcessLocator {
      *      return _page->legacyMainFrameProcessID();
      * }
      */
-    static let sel = NSSelectorFromString("_webProcessIdentifier")
-
-    typealias WebProcessIdentifierIMP = @convention(c) (
-        AnyObject,
-        Selector
-    ) -> pid_t
+//    static let sel = NSSelectorFromString("_webProcessIdentifier")
+//
+//    typealias WebProcessIdentifierIMP = @convention(c) (
+//        AnyObject,
+//        Selector
+//    ) -> pid_t
 
     static func webProcessIdentifier(for webView: WKWebView) -> pid_t? {
+        /// our custom webkit implementation has it
+        let pid = webView._webProcessIdentifier
+        return pid > 0 ? pid : nil
         /// checks to see whether WKWebview implements or inherits `_webProcessIdentifier`
-        guard webView.responds(to: sel) else {
-            print("WKWebview does not implement or inherit _webProcessIdentifier")
-            return nil
-        }
-
-        /// makes sure that we have the method
-        guard let method = class_getInstanceMethod(WKWebView.self, sel) else {
-            print("Cannot get instance method: _webProcessIdentifier")
-            return nil
-        }
-
-        let imp = method_getImplementation(method)
-        let function = unsafeBitCast(imp, to: WebProcessIdentifierIMP.self)
-        let pid = function(webView, sel)
-
-        if pid == 0 {
-            print("PID: 0")
-            return nil
-        }
-        return pid
+//        guard webView.responds(to: sel) else {
+//            print("WKWebview does not implement or inherit _webProcessIdentifier")
+//            return nil
+//        }
+//
+//        /// makes sure that we have the method
+//        guard let method = class_getInstanceMethod(WKWebView.self, sel) else {
+//            print("Cannot get instance method: _webProcessIdentifier")
+//            return nil
+//        }
+//
+//        let imp = method_getImplementation(method)
+//        let function = unsafeBitCast(imp, to: WebProcessIdentifierIMP.self)
+//        let pid = function(webView, sel)
+//
+//        if pid == 0 {
+//            print("PID: 0")
+//            return nil
+//        }
+//        return pid
     }
 }
 

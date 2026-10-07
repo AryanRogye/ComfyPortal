@@ -45,6 +45,8 @@ final class WebViewModel: Identifiable {
     var estimatedProgress: Double = 0
     var showError = false
 
+    private(set) var debugTextCall: String?
+
     var isCompilingNetworkFiltering: Bool = false
     var appliedNetworkFiltering = false
     var hasAttemptedNetworkFiltering = false
@@ -222,6 +224,13 @@ final class WebViewModel: Identifiable {
         }
     }
 
+    public func loadURL(_ url: URL) {
+        retryCount = 0
+        showError = false
+        load(url)
+    }
+
+    /// this is required because apple requires openUrl to work
     private func load(_ url: URL) {
         pendingLoadTask?.cancel()
         pendingLoadTask = nil
@@ -476,6 +485,66 @@ extension WebViewModel {
         if let outlookJS = try? String(contentsOf: url, encoding: .utf8) {
             webView.evaluateJavaScript(outlookJS)
         }
+    }
+}
+
+// MARK: - DEBUG
+extension WebViewModel {
+    public func debugText() {
+        print("BEFORE")
+
+        webView._debugTextVisibleText { str in
+            print("CALLBACK")
+            print("Debug Text:", str)
+            self.debugTextCall = str
+        }
+
+        print("AFTER")
+    }
+}
+
+// MARK: - Playback
+extension WebViewModel {
+    public func getNowPlayingInfo() {
+        webView._requestActiveNowPlayingSessionInfo {
+            allowsControlsVisibility,
+            registeredAsNowPlayingApp,
+            isPlaying,
+            title,
+            artwork,
+            rate,
+            duration,
+            currentTime,
+            uniqueIdentifier,
+            updateTime in
+
+            print("controls:", allowsControlsVisibility)
+            print("registered:", registeredAsNowPlayingApp)
+            print("isPlaying:", isPlaying)
+            print("title:", title)
+            print("artwork", artwork)
+            print("duration:", duration)
+            print("currentTime:", currentTime)
+            print("id:", uniqueIdentifier)
+            print("updateTime:", updateTime)
+        }
+//        webView._requestActiveNowPlayingSessionInfo {
+//            allowsControlsVisibility,
+//            registeredAsNowPlayingApp,
+//            title,
+//            duration,
+//            currentTime,
+//            uniqueIdentifier,
+//            updateTime in
+//
+//            print("controls:", allowsControlsVisibility)
+//            print("registered:", registeredAsNowPlayingApp)
+//            print("title:", title)
+//            print("duration:", duration)
+//            print("currentTime:", currentTime)
+//            print("id:", uniqueIdentifier)
+//            print("updateTime:", updateTime)
+//        }
     }
 }
 

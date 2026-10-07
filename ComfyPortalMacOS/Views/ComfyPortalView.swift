@@ -157,6 +157,10 @@ struct HoverTabInfoView: View {
                 if let threadCount = info.tab.webViewModel.threadCount {
                     stat("Threads", "\(threadCount)")
                 }
+
+                if let debugTextCall = info.tab.webViewModel.debugTextCall {
+                    stat("Debug Call", debugTextCall)
+                }
             }
             .font(.system(size: 10, design: .monospaced))
             .foregroundStyle(.white.opacity(0.5))

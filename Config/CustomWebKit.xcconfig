@@ -1,0 +1,18 @@
+// Local custom WebKit configuration for the macOS Debug build.
+// Override these roots here if your checkout or build products move.
+
+// DEBUG
+//CUSTOM_WEBKIT_ROOT = $(SRCROOT)/references/WebKit
+//CUSTOM_WEBKIT_PRODUCTS = $(CUSTOM_WEBKIT_ROOT)/WebKitBuild/Debug
+//
+//FRAMEWORK_SEARCH_PATHS = "$(CUSTOM_WEBKIT_PRODUCTS)" $(inherited)
+//SWIFT_INCLUDE_PATHS = "$(CUSTOM_WEBKIT_ROOT)/Source/WebKit/Platform/spi/Cocoa" $(inherited)
+//ENABLE_HARDENED_RUNTIME = NO
+//
+// RELEASE
+CUSTOM_WEBKIT_ROOT = $(SRCROOT)/references/WebKit
+CUSTOM_WEBKIT_PRODUCTS = $(CUSTOM_WEBKIT_ROOT)/WebKitBuild/Release
+
+FRAMEWORK_SEARCH_PATHS = "$(CUSTOM_WEBKIT_PRODUCTS)" $(inherited)
+SWIFT_INCLUDE_PATHS = "$(CUSTOM_WEBKIT_ROOT)/Source/WebKit/Platform/spi/Cocoa" $(inherited)
+ENABLE_HARDENED_RUNTIME = NO
