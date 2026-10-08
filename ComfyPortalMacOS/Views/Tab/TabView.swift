@@ -13,6 +13,7 @@ struct TabView: View {
 
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
+    @Binding var isSearchFieldFocused: Bool
 
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
@@ -141,6 +142,7 @@ struct TabView: View {
     private var addButton: some View {
         Button(action: {
             tabManager.addTab(switchTo: true)
+            isSearchFieldFocused = true
         }) {
             HoverBackground(outerColor: .clear) {
                 Image(systemName: "plus")
@@ -182,11 +184,11 @@ private struct TabRow: View {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
 
-    var iconColor: Color? {
+    var iconColor: Color {
         if !isActive {
-            return .primary
+            return .black
         }
-        return tabManager.activeTab?.iconColor ?? nil
+        return tabManager.activeTab?.iconColor ?? .black
     }
 
     var body: some View {
@@ -210,14 +212,14 @@ private struct TabRow: View {
             Text(tab.webViewModel.pageTitle)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .foregroundStyle(iconColor ?? .primary)
+                .foregroundStyle(iconColor)
 
             Spacer()
 
             Button(action: { tabManager.closeTab(tab: tab) }) {
                 Image(systemName: "xmark")
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(iconColor?.opacity(0.8) ?? .secondary)
+                    .foregroundStyle(iconColor.opacity(0.8))
                     .frame(width: 22, height: 22)
                     .contentShape(.rect)
             }
@@ -271,7 +273,7 @@ private struct TabIcon: View {
         mockTabManager.addTab(switchTo: false)
     }()
 
-    TabView(tabManager: mockTabManager, faviconService: mockFaviconService) { info in }
+    TabView(tabManager: mockTabManager, faviconService: mockFaviconService, isSearchFieldFocused: .constant(false)) { info in }
         .environment(mockCoordinator)
         .frame(width: 800)
         .overlay(alignment: .leading) {

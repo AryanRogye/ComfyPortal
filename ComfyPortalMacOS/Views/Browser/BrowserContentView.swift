@@ -8,11 +8,12 @@
 import SwiftUI
 
 struct BrowserContentView: View {
+    @Bindable var tabManager: TabManager
     @Bindable var tab: WebViewModel
 
     var body: some View {
         ZStack {
-            WebView(viewModel: tab)
+            WebView(tabManager: tabManager, viewModel: tab)
                 .id(tab.id)
                 .safeAreaInset(edge: .top) {
                     loadingProgress

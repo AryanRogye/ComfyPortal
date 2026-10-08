@@ -19,14 +19,6 @@ struct ComfyPortalView: View {
     @Bindable var comfyPortalVM: ComfyPortalViewModel
     @Bindable var faviconService: FaviconService
 
-    @State private var isSearchOverlayVisible: Bool = false
-    @State private var isSearchFieldFocused: Bool = false
-    @State private var search: String = ""
-    @State private var searchSuggestions: [SearchSuggestion] = []
-
-    @Default(.searchEngine)
-    private var searchEngine
-
     var isShowingAISidebar: Bool {
         if let activeTab = tabManager.activeTab, let url = activeTab.currentURL, let host = url.host, host.contains("outlook"), activeTab.showAISidebar {
             return true
@@ -58,6 +50,7 @@ struct ComfyPortalView: View {
                         TabView(
                             tabManager: tabManager,
                             faviconService: faviconService,
+                            isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused,
                             onHoverAreaForTab: { info in
                                 hoverTabInfo = info
                             }
@@ -65,9 +58,11 @@ struct ComfyPortalView: View {
                     }
                     SearchView(
                         tabManager: tabManager,
+                        isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused
                     )
                     if let activeTab = tabManager.activeTab {
                         BrowserContentView(
+                            tabManager: tabManager,
                             tab: activeTab,
                         )
                     } else {

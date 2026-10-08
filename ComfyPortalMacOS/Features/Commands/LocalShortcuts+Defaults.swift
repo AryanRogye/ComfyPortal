@@ -26,4 +26,10 @@ extension LocalShortcuts.Name {
             keys: [.s]
         )
     )
+    static let reload = LocalShortcuts.Name(
+        "Reload", .init(
+            modifier: [.command],
+            keys: [.r]
+        )
+    )
 }

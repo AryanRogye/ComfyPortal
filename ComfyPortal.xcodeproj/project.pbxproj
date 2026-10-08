@@ -142,6 +142,7 @@
 		9BA3D4EB307489A2006CCCC0 /* WebKitSuspendPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4E6307489A2006CCCC0 /* WebKitSuspendPage.swift */; };
 		9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */; };
 		9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */; };
+		ACF100000000000000000002 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B6516803076269A00B0DEBE /* WebKit.framework */; };
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
 		CA2000000000000000000001 /* MicrosoftSessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */; };
 		CA2000000000000000000002 /* MicrosoftSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000002 /* MicrosoftSessionStore.swift */; };
@@ -152,6 +153,7 @@
 /* Begin PBXFileReference section */
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = ComfyPortal.icon; sourceTree = "<group>"; };
 		9B6F8AC3304E4E3000F6148E /* ComfyPortalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalApp.swift; sourceTree = "<group>"; };
 		9B6F8AC4304E4E3000F6148E /* Root.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Root.swift; sourceTree = "<group>"; };
@@ -274,6 +276,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ACF100000000000000000002 /* WebKit.framework in Frameworks */,
 				9BA3D45330745288006CCCC0 /* LocalShortcuts in Frameworks */,
 				9B8E2818306C67B100190F1C /* Defaults in Frameworks */,
 				9B8E2816306C67B100190F1C /* FaviconFinder in Frameworks */,
@@ -532,6 +535,7 @@
 		9B8E2814306C67B100190F1C /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				9B6516803076269A00B0DEBE /* WebKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -1131,6 +1135,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = ComfyPortal;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
@@ -1169,6 +1174,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = ComfyPortal;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;

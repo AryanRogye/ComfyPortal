@@ -11,6 +11,7 @@ import Defaults
 struct SearchView: View {
 
     @Bindable var tabManager: TabManager
+    @Binding var isSearchFieldFocused: Bool
 
     private var target: WebViewModel? {
         tabManager.activeTab
@@ -28,8 +29,12 @@ struct SearchView: View {
             }
             .disabled(target?.canGoForward != true)
 
+            SearchViewButton("arrow.clockwise", color: target?.iconColor) {
+                tabManager.reloadActiveTab()
+            }
+
             if let target {
-                SearchTextField(target: target)
+                SearchTextField(target: target, isSearchFieldFocused: $isSearchFieldFocused)
             }
         }
         .padding(.leading, 8)
@@ -54,7 +59,7 @@ private struct SearchTextField: View {
         target.iconColor ?? nil
     }
 
-    @State private var isSearchFieldFocused: Bool = false
+    @Binding var isSearchFieldFocused: Bool
     @State private var hoveringOverSearch: Bool = false
 
     @Default(.searchEngine)
@@ -215,5 +220,5 @@ private struct SearchViewButton: View {
 }
 
 #Preview {
-    SearchView(tabManager: TabManager())
+    SearchView(tabManager: TabManager(), isSearchFieldFocused: .constant(false))
 }

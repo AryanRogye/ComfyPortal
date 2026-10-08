@@ -7,6 +7,7 @@
 
 import AppKit
 import SwiftUI
+import WebKit
 
 /// AppKit-backed single-line text field for places where SwiftUI focus is flaky.
 ///
@@ -57,6 +58,13 @@ extension ComfyTextField {
         textField.action = #selector(Coordinator.submit(_:))
         textField.onMouseDown = {
             context.coordinator.requestFocus()
+        }
+        textField.onWindowAttachment = { [weak coordinator = context.coordinator] textField in
+            guard let coordinator else { return }
+            coordinator.syncFocus(
+                for: textField,
+                shouldFocus: coordinator.isFocused.wrappedValue
+            )
         }
         textField.stringValue = text
         textField.font = .systemFont(ofSize: NSFont.systemFontSize)
@@ -129,6 +137,7 @@ extension ComfyTextField {
         var onFocusChange: (Bool) -> Void
         var onTextChange: (String) -> Void
         private var pendingFocusState: Bool?
+        private var latestFocusRequestTime: TimeInterval = 0
         
         init(
             text: Binding<String>,
@@ -170,6 +179,9 @@ extension ComfyTextField.Coordinator {
         guard pendingFocusState != shouldFocus else { return }
         
         pendingFocusState = shouldFocus
+        if shouldFocus {
+            latestFocusRequestTime = ProcessInfo.processInfo.systemUptime
+        }
         
         DispatchQueue.main.async { [weak self, weak textField] in
             guard let self, let textField else { return }
@@ -232,11 +244,29 @@ extension ComfyTextField.Coordinator: NSTextFieldDelegate {
     ///     dismissal can still be controlled separately by the parent view.
     func controlTextDidEndEditing(_ notification: Notification) {
         guard let textField = notification.object as? NSTextField else { return }
+        let event = NSApp.currentEvent
         DispatchQueue.main.async { [weak self, weak textField] in
             guard let self, let textField, textField.currentEditor() == nil else { return }
+            // Mounting a new WKWebView can take first responder after our focus
+            // request. Preserve that request unless the user moved into the page.
+            if self.isFocused.wrappedValue,
+               let window = unsafe textField.window,
+               let webView = window.firstResponder as? WKWebView,
+               !self.isUserFocusTransfer(to: webView, event: event) {
+                self.syncFocus(for: textField, shouldFocus: true)
+                return
+            }
             self.isFocused.wrappedValue = false
             self.onFocusChange(false)
         }
+    }
+
+    private func isUserFocusTransfer(to webView: WKWebView, event: NSEvent?) -> Bool {
+        guard let event, event.timestamp >= latestFocusRequestTime else { return false }
+        if event.type == .keyDown, event.keyCode == 48 { return true }
+        guard event.type == .leftMouseDown,
+              event.window === (unsafe webView.window) else { return false }
+        return webView.bounds.contains(webView.convert(event.locationInWindow, from: nil))
     }
 }
 
@@ -294,6 +324,15 @@ extension ComfyTextField.Coordinator {
 // MARK: - Report Mouse Focus Requests
 private final class FocusReportingTextField: NSTextField {
     var onMouseDown: (() -> Void)?
+    var onWindowAttachment: ((NSTextField) -> Void)?
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        // The first SwiftUI update can request focus before AppKit attaches us.
+        // Retry at attachment without relying on another binding change.
+        guard unsafe window != nil else { return }
+        onWindowAttachment?(self)
+    }
     
     override func mouseDown(with event: NSEvent) {
         onMouseDown?()

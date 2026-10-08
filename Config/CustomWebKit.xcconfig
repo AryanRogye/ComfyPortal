@@ -16,3 +16,7 @@ CUSTOM_WEBKIT_PRODUCTS = $(CUSTOM_WEBKIT_ROOT)/WebKitBuild/Release
 FRAMEWORK_SEARCH_PATHS = "$(CUSTOM_WEBKIT_PRODUCTS)" $(inherited)
 SWIFT_INCLUDE_PATHS = "$(CUSTOM_WEBKIT_ROOT)/Source/WebKit/Platform/spi/Cocoa" $(inherited)
 ENABLE_HARDENED_RUNTIME = NO
+
+// The local WebKit frameworks are built for Apple Silicon only.
+// Archive builds every configured architecture, so match these binaries.
+ARCHS = arm64

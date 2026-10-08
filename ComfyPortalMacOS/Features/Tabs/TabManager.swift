@@ -83,6 +83,10 @@ final class TabManager {
         tabs.remove(at: index)
     }
 
+    func reloadActiveTab() {
+        activeTab?.reload()
+    }
+
     func loadUrlOnLaunch(_ url: URL) {
         let vm = WebViewModel(isPrivate: false, services: services)
         vm.loadURL(url)
@@ -93,7 +97,7 @@ final class TabManager {
     }
 
     @discardableResult
-    func addTab(isPrivate: Bool = false, switchTo: Bool = true) -> WebViewModel? {
+    func addTab(isPrivate: Bool = false, switchTo: Bool = true, loadingUrl: URL? = nil) -> WebViewModel? {
 
         if let lastAddedTab {
             let now = Date.now
@@ -107,7 +111,12 @@ final class TabManager {
         if switchTo {
             activeTabID = vm.id
         }
-        vm.loadHome()
+
+        if let loadingUrl {
+            vm.loadURL(loadingUrl)
+        } else {
+            vm.loadHome()
+        }
         lastAddedTab = .now
         return vm
     }

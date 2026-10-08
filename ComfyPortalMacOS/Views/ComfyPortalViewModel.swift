@@ -11,4 +11,5 @@ import Foundation
 @MainActor
 final class ComfyPortalViewModel {
     var isTabBarShowing = true
+    var isSearchFieldFocused: Bool = false
 }

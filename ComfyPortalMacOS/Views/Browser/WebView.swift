@@ -11,6 +11,7 @@ import WebKit
 /// Bridges a `WKWebView` from `WebViewModel` into SwiftUI.
 struct WebView: NSViewRepresentable {
 
+    @Bindable var tabManager: TabManager
     let viewModel: WebViewModel
 
     func makeNSView(context: Context) -> WKWebView {
@@ -23,6 +24,9 @@ struct WebView: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator {
         Coordinator(
+            onOpenLinkInNewTab: { url in
+                tabManager.addTab(switchTo: true, loadingUrl: url)
+            },
             viewModel: viewModel
         )
     }
@@ -44,9 +48,14 @@ struct WebView: NSViewRepresentable {
 
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
+        let onOpenLinkInNewTab: (URL) -> Void
         private var videoFrame: WKFrameInfo?
 
-        init(viewModel: WebViewModel) {
+        init(
+            onOpenLinkInNewTab: @escaping (URL) -> Void,
+            viewModel: WebViewModel
+        ) {
+            self.onOpenLinkInNewTab = onOpenLinkInNewTab
             self.viewModel = viewModel
             super.init()
         }
@@ -115,6 +124,38 @@ struct WebView: NSViewRepresentable {
             Task { @MainActor in
                 viewModel.handleLoadFailure(error)
             }
+        }
+
+        /// Private API For adding Context Menu to WebKit
+        @MainActor
+        func _webView(
+            _ webView: WKWebView!,
+            getContextMenuFromProposedMenu menu: NSMenu!,
+            forElement element: _WKContextMenuElementInfo!,
+            userInfo: (any NSSecureCoding)!
+        ) async -> NSMenu? {
+            guard let menu else { return nil }
+
+            if let openLinkItem = menu.items.first(where: { $0.title == "Open Link"}) {
+                let index = menu.index(of: openLinkItem)
+
+                let item = NSMenuItem(
+                    title: "Open Link In New Tab",
+                    action: #selector(openLinkInNewTab(_:)),
+                    keyEquivalent: ""
+                )
+                item.target = self
+                item.representedObject = element?.hitTestResult.absoluteLinkURL
+
+                menu.insertItem(item, at: index + 1)
+            }
+
+            return menu
+        }
+
+        @objc private func openLinkInNewTab(_ sender: NSMenuItem) {
+            guard let url = sender.representedObject as? URL else { return }
+            onOpenLinkInNewTab(url)
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {

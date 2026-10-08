@@ -528,23 +528,6 @@ extension WebViewModel {
             print("id:", uniqueIdentifier)
             print("updateTime:", updateTime)
         }
-//        webView._requestActiveNowPlayingSessionInfo {
-//            allowsControlsVisibility,
-//            registeredAsNowPlayingApp,
-//            title,
-//            duration,
-//            currentTime,
-//            uniqueIdentifier,
-//            updateTime in
-//
-//            print("controls:", allowsControlsVisibility)
-//            print("registered:", registeredAsNowPlayingApp)
-//            print("title:", title)
-//            print("duration:", duration)
-//            print("currentTime:", currentTime)
-//            print("id:", uniqueIdentifier)
-//            print("updateTime:", updateTime)
-//        }
     }
 }
 
