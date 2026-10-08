@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9B3635E63078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
+		9B3635E73078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
+		9B3635EC307821220066AB62 /* passwordManager.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635EB307821220066AB62 /* passwordManager.js */; };
+		9B3635ED307821220066AB62 /* passwordManager.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635EB307821220066AB62 /* passwordManager.js */; };
+		9B3635F8307826570066AB62 /* fillFocusedField.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635F7307826520066AB62 /* fillFocusedField.js */; };
+		9B3635F9307826570066AB62 /* fillFocusedField.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635F7307826520066AB62 /* fillFocusedField.js */; };
 		9B65167D3075FF5800B0DEBE /* CustomWebKit.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */; };
 		9B65167E3075FF5800B0DEBE /* CustomWebKit.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
@@ -151,6 +157,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		9B3635E53078205B0066AB62 /* mark.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = mark.js; sourceTree = "<group>"; };
+		9B3635EB307821220066AB62 /* passwordManager.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = passwordManager.js; sourceTree = "<group>"; };
+		9B3635F7307826520066AB62 /* fillFocusedField.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = fillFocusedField.js; sourceTree = "<group>"; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -362,6 +371,9 @@
 		9B6F8AD8304E4E3000F6148E /* Javascript */ = {
 			isa = PBXGroup;
 			children = (
+				9B3635F7307826520066AB62 /* fillFocusedField.js */,
+				9B3635EB307821220066AB62 /* passwordManager.js */,
+				9B3635E53078205B0066AB62 /* mark.js */,
 				9B8E2926306CA2F200190F1C /* outlook-notification.js */,
 				9B6F8AD7304E4E3000F6148E /* push-notification.js */,
 			);
@@ -967,7 +979,10 @@
 				9B8E2927306CA2FA00190F1C /* outlook-notification.js in Resources */,
 				9B8E2855306C6C2300190F1C /* NetworkBlockingRules.json in Resources */,
 				9B8E2856306C6C2300190F1C /* push-notification.js in Resources */,
+				9B3635F8307826570066AB62 /* fillFocusedField.js in Resources */,
 				9B8E2811306C674B00190F1C /* Assets.xcassets in Resources */,
+				9B3635EC307821220066AB62 /* passwordManager.js in Resources */,
+				9B3635E73078205B0066AB62 /* mark.js in Resources */,
 				9B65167E3075FF5800B0DEBE /* CustomWebKit.xcconfig in Resources */,
 				9B8E2922306C8A7A00190F1C /* ComfyPortal.icon in Resources */,
 			);
@@ -981,7 +996,10 @@
 				9B8E2928306CA2FA00190F1C /* outlook-notification.js in Resources */,
 				9B6F8B23304E4E3000F6148E /* push-notification.js in Resources */,
 				9B6F8B24304E4E3000F6148E /* NetworkBlockingRules.json in Resources */,
+				9B3635F9307826570066AB62 /* fillFocusedField.js in Resources */,
 				9B6F8B25304E4E3000F6148E /* Assets.xcassets in Resources */,
+				9B3635ED307821220066AB62 /* passwordManager.js in Resources */,
+				9B3635E63078205B0066AB62 /* mark.js in Resources */,
 				9B65167D3075FF5800B0DEBE /* CustomWebKit.xcconfig in Resources */,
 				9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */,
 			);

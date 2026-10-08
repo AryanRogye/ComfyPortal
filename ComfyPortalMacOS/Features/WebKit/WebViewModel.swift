@@ -160,6 +160,7 @@ final class WebViewModel: Identifiable {
         if !ProcessInfo.isSwiftUIPreview {
             attachNetworkFilters()
             attachOutlookScripts()
+            attachFillFocusedFieldScript()
         }
 
         applyUserAgent()
@@ -471,6 +472,19 @@ extension WebViewModel {
                 networkFilterError = error.localizedDescription
                 hasAttemptedNetworkFiltering = true
             }
+        }
+    }
+
+    public func attachFillFocusedFieldScript() {
+        guard let url = Bundle.main.url(
+            forResource: "fillFocusedField",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing fillFocusedField.js")
+        }
+
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            webView.evaluateJavaScript(js)
         }
     }
 
