@@ -17,6 +17,7 @@ struct HoverTabInfo {
 struct ComfyPortalView: View {
     @Bindable var tabManager: TabManager
     @Bindable var comfyPortalVM: ComfyPortalViewModel
+    @Bindable var passwordManager: PasswordManager
     @Bindable var faviconService: FaviconService
 
     var isShowingAISidebar: Bool {
@@ -63,8 +64,12 @@ struct ComfyPortalView: View {
                     if let activeTab = tabManager.activeTab {
                         BrowserContentView(
                             tabManager: tabManager,
+                            passwordManager: passwordManager,
                             tab: activeTab,
                         )
+                        .overlay(alignment: .topTrailing) {
+                            PasswordPromptView(passwordManager: passwordManager)
+                        }
                     } else {
                         Text("No Active Tab")
                     }

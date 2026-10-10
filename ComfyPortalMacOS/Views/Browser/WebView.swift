@@ -12,6 +12,7 @@ import WebKit
 struct WebView: NSViewRepresentable {
 
     @Bindable var tabManager: TabManager
+    @Bindable var passwordManager: PasswordManager
     let viewModel: WebViewModel
 
     func makeNSView(context: Context) -> WKWebView {
@@ -26,6 +27,9 @@ struct WebView: NSViewRepresentable {
         Coordinator(
             onOpenLinkInNewTab: { url in
                 tabManager.addTab(switchTo: true, loadingUrl: url)
+            },
+            onSavePassword: { host, username, password in
+                passwordManager.showSavePasswordPrompt(host, username, password)
             },
             viewModel: viewModel
         )
@@ -54,13 +58,16 @@ struct WebView: NSViewRepresentable {
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
         let onOpenLinkInNewTab: (URL) -> Void
+        let onSavePassword: (String, String?, String) -> Void
         private var videoFrame: WKFrameInfo?
 
         init(
             onOpenLinkInNewTab: @escaping (URL) -> Void,
+            onSavePassword: @escaping (String, String?, String) -> Void,
             viewModel: WebViewModel
         ) {
             self.onOpenLinkInNewTab = onOpenLinkInNewTab
+            self.onSavePassword = onSavePassword
             self.viewModel = viewModel
             super.init()
         }
@@ -231,11 +238,7 @@ extension WebView.Coordinator: WKScriptMessageHandler {
                 let origin = message.frameInfo.securityOrigin
                 let username = submission["username"] as? String
 
-                print("Password submitted for:", origin.host)
-                print("Username:", username ?? "Not detected")
-                print("Password:", password)
-
-                // Next: offer to save the credential in macOS Keychain.
+                onSavePassword(origin.host, username, password)
             }
         }
     }

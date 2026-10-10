@@ -12,12 +12,15 @@ import SwiftUI
 @MainActor
 class AppCoordinator {
 
-    let shortcuts = Shortcuts()
-    let tabManager = TabManager()
-    let faviconService = FaviconService()
-    let comfyPortalVM = ComfyPortalViewModel()
+    /// we make these public on purpose so swiftui lifecycle can handle them
+    /// for settings
+    public let shortcuts = Shortcuts()
+    public let tabManager = TabManager()
+    public let faviconService = FaviconService()
+    public let comfyPortalVM = ComfyPortalViewModel()
+    public let passwordManager = PasswordManager()
 
-    let windowCoordinator = WindowCoordinator()
+    private let windowCoordinator = WindowCoordinator()
 
     let windowID = UUID().uuidString
 
@@ -50,6 +53,12 @@ class AppCoordinator {
         }
     }
 
+#if DEBUG
+    public func createTestPasswordPrompt() {
+        passwordManager.createTestPasswordPrompt()
+    }
+#endif
+
     private func openApp() {
 
         let targetScreen = AppCoordinator.screenUnderMouse() ?? NSScreen.main
@@ -67,6 +76,7 @@ class AppCoordinator {
             content: ComfyPortalRoot(
                 tabManager: tabManager,
                 comfyPortalVM: comfyPortalVM,
+                passwordManager: passwordManager,
                 faviconService: faviconService
             ).environment(windowCoordinator),
             size: size,

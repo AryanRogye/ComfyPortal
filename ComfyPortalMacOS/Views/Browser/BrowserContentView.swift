@@ -9,16 +9,21 @@ import SwiftUI
 
 struct BrowserContentView: View {
     @Bindable var tabManager: TabManager
+    @Bindable var passwordManager: PasswordManager
     @Bindable var tab: WebViewModel
 
     var body: some View {
         ZStack {
-            WebView(tabManager: tabManager, viewModel: tab)
-                .id(tab.id)
-                .safeAreaInset(edge: .top) {
-                    loadingProgress
-                }
-                .ignoresSafeArea(edges: .bottom)
+            WebView(
+                tabManager: tabManager,
+                passwordManager: passwordManager,
+                viewModel: tab
+            )
+            .id(tab.id)
+            .safeAreaInset(edge: .top) {
+                loadingProgress
+            }
+            .ignoresSafeArea(edges: .bottom)
 
             if tab.showError {
                 errorBanner
