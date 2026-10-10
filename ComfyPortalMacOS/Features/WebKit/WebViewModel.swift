@@ -340,8 +340,10 @@ extension WebViewModel {
         kvoTokens.append(
             webView.observe(\.title, options: .new) { [weak self] _, change in
                 guard let self else { return }
-                let raw = change.newValue ?? nil
-                let title = (raw?.isEmpty == false) ? raw! : "Hulu"
+                // WebKit can clear the title while a navigation is in flight.
+                // Preserve this tab's last title until a new one is available.
+                guard let title = change.newValue ?? nil,
+                      !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
                 Task { @MainActor in self.pageTitle = title }
             }
         )

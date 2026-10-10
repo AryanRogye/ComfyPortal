@@ -36,13 +36,13 @@ struct WebView: NSViewRepresentable {
     }
 
     static func dismantleNSView(_ nsView: WKWebView, coordinator: Coordinator) {
-        // Split changes can mount a new wrapper around the same WKWebView
+        // Tab changes can mount a new wrapper around the same WKWebView
         // before SwiftUI dismantles the old one. Only its current owner may
         // remove delegates, message handlers, or the active video styling.
         guard nsView.navigationDelegate === coordinator else { return }
 
-        nsView.stopLoading()
-        nsView.loadHTMLString("", baseURL: nil)
+        // The tab's model owns the page beyond this wrapper's lifetime.
+        // Detaching it must preserve navigation, title, and page state.
         nsView.navigationDelegate = nil
         nsView.uiDelegate = nil
 
@@ -85,14 +85,11 @@ struct WebView: NSViewRepresentable {
             decidePolicyFor navigationAction: WKNavigationAction,
             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
         ) {
-            // A missing target is a new-window request. Only promote actual
-            // links from the page; window.open() and embedded ad pop-ups must
-            // never replace the current tab, even when triggered by a tap.
+            // Let eligible new-window requests reach the UI delegate. WebKit
+            // checks user interaction for window.open() because this web view
+            // has javaScriptCanOpenWindowsAutomatically disabled.
             if navigationAction.targetFrame == nil {
-                decisionHandler(.cancel)
-                if Self.canOpenInCurrentTab(navigationAction) {
-                    webView.load(navigationAction.request)
-                }
+                decisionHandler(Self.canOpenInCurrentTab(navigationAction) ? .allow : .cancel)
                 return
             }
 
@@ -107,8 +104,8 @@ struct WebView: NSViewRepresentable {
             webView.load(navigationAction.request)
         }
 
-        /// Apply the same restriction if WebKit delivers a new-window request
-        /// directly to the UI delegate. Never load arbitrary scripted pop-ups.
+        /// Handle both ordinary target=_blank links and user-initiated
+        /// window.open() calls, which WebKit reports as .other.
         func webView(
             _ webView: WKWebView,
             createWebViewWith configuration: WKWebViewConfiguration,
@@ -122,7 +119,7 @@ struct WebView: NSViewRepresentable {
         }
 
         private static func canOpenInCurrentTab(_ action: WKNavigationAction) -> Bool {
-            action.navigationType == .linkActivated
+            (action.navigationType == .linkActivated || action.navigationType == .other)
                 && action.sourceFrame.isMainFrame
                 && isWebRequest(action.request)
         }
