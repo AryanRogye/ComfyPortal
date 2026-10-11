@@ -12,25 +12,46 @@ import SwiftUI
 @MainActor
 class AppCoordinator {
 
-    /// we make these public on purpose so swiftui lifecycle can handle them
-    /// for settings
-    public let shortcuts = Shortcuts()
-    public let tabManager = TabManager()
-    public let faviconService = FaviconService()
-    public let comfyPortalVM = ComfyPortalViewModel()
-    public let passwordManager = PasswordManager()
+    private let shortcuts : Shortcuts
+    private let tabManager : TabManager
+    private let faviconService : FaviconService
+    private let comfyPortalVM : ComfyPortalViewModel
+    private let passwordManager : PasswordManager
 
     private let windowCoordinator = WindowCoordinator()
 
     let windowID = UUID().uuidString
 
-    init(thenLoad url: URL) {
+    init(
+        shortcuts : Shortcuts,
+        tabManager : TabManager,
+        faviconService : FaviconService,
+        comfyPortalVM : ComfyPortalViewModel,
+        passwordManager : PasswordManager,
+        thenLoad url: URL
+    ) {
+        self.shortcuts = shortcuts
+        self.tabManager = tabManager
+        self.faviconService = faviconService
+        self.comfyPortalVM = comfyPortalVM
+        self.passwordManager = passwordManager
         openApp()
         registerShortcuts()
         open(url)
     }
 
-    init() {
+    init(
+        shortcuts : Shortcuts,
+        tabManager : TabManager,
+        faviconService : FaviconService,
+        comfyPortalVM : ComfyPortalViewModel,
+        passwordManager : PasswordManager,
+    ) {
+        self.shortcuts = shortcuts
+        self.tabManager = tabManager
+        self.faviconService = faviconService
+        self.comfyPortalVM = comfyPortalVM
+        self.passwordManager = passwordManager
         openApp()
         registerShortcuts()
     }

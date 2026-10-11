@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import LocalAuthentication
 
 struct PrivacySecuritySettingsView: View {
     var body: some View {

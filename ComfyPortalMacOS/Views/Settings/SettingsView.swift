@@ -10,11 +10,13 @@ import SwiftUI
 enum SettingsTab: String, Hashable {
     case general
     case privacySecurity
+    case passwords
 
     var title: String {
         switch self {
         case .general: return "General"
         case .privacySecurity: return "Privacy"
+        case .passwords: return "Passwords"
         }
     }
 
@@ -22,6 +24,7 @@ enum SettingsTab: String, Hashable {
         switch self {
         case .general: return "gearshape"
         case .privacySecurity: return "lock.shield"
+        case .passwords: return "key"
         }
     }
 
@@ -51,6 +54,12 @@ struct SettingsView: View {
                     Label(SettingsTab.privacySecurity.title, systemImage: SettingsTab.privacySecurity.symbol)
                 }
                 .tag(SettingsTab.privacySecurity)
+
+            PasswordSettings()
+                .tabItem {
+                    Label(SettingsTab.passwords.title, systemImage: SettingsTab.passwords.symbol)
+                }
+                .tag(SettingsTab.passwords)
         }
         .tabViewStyle(.automatic)
         .frame(width: 860, height: 600)

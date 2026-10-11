@@ -18,17 +18,22 @@ struct ComfyPortalMacOSApp: App {
     var body: some Scene {
         Settings {
             SettingsView()
-                .environment(appDelegate.appCoordinator?.passwordManager)
+                .environment(appDelegate.passwordManager)
         }
 
         WindowGroup {
             EmptyView().destroyViewWindow()
-                .onAppear {
-
-                }
+                .onAppear {}
                 .onOpenURL { url in
                     if appDelegate.appCoordinator == nil {
-                        appDelegate.appCoordinator = .init(thenLoad: url)
+                        appDelegate.appCoordinator = .init(
+                            shortcuts: appDelegate.shortcuts,
+                            tabManager: appDelegate.tabManager,
+                            faviconService: appDelegate.faviconService,
+                            comfyPortalVM: appDelegate.comfyPortalVM,
+                            passwordManager: appDelegate.passwordManager,
+                            thenLoad: url
+                        )
                     } else {
                         appDelegate.appCoordinator?.open(url)
                     }
