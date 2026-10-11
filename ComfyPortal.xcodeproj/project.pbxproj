@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADE10103000000000000002 /* WebPopupPresenter.swift */; };
 		9B3635E63078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
 		9B3635E73078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
 		9B3635EC307821220066AB62 /* passwordManager.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635EB307821220066AB62 /* passwordManager.js */; };
@@ -16,11 +15,13 @@
 		9B3635F9307826570066AB62 /* fillFocusedField.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635F7307826520066AB62 /* fillFocusedField.js */; };
 		9B3635FB307828610066AB62 /* PasswordManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3635FA3078285F0066AB62 /* PasswordManager.swift */; };
 		9B36361030782FE40066AB62 /* PasswordPromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B36360F30782FE00066AB62 /* PasswordPromptView.swift */; };
-		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		9B3636153078465B0066AB62 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3636143078465B0066AB62 /* SettingsView.swift */; };
 		9B363617307849B80066AB62 /* GeneralSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363616307849B70066AB62 /* GeneralSettingsView.swift */; };
 		9B363619307849CA0066AB62 /* PrivacySecuritySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363618307849C80066AB62 /* PrivacySecuritySettingsView.swift */; };
 		9B3638B9307B30900066AB62 /* PasswordSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3638B8307B30850066AB62 /* PasswordSettings.swift */; };
+		9B3638C5307C0EFB0066AB62 /* PasswordKeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3638C4307C0EFB0066AB62 /* PasswordKeychainManager.swift */; };
+		9B3638C8307C0F4F0066AB62 /* UserWebsitePassword.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3638C7307C0F4F0066AB62 /* UserWebsitePassword.swift */; };
+		9B3638CA307C0F580066AB62 /* PasswordFillSuggestion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3638C9307C0F580066AB62 /* PasswordFillSuggestion.swift */; };
 		9B65167D3075FF5800B0DEBE /* CustomWebKit.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */; };
 		9B65167E3075FF5800B0DEBE /* CustomWebKit.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
@@ -156,27 +157,30 @@
 		9BA3D4EB307489A2006CCCC0 /* WebKitSuspendPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4E6307489A2006CCCC0 /* WebKitSuspendPage.swift */; };
 		9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */; };
 		9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */; };
+		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		ACF100000000000000000002 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B6516803076269A00B0DEBE /* WebKit.framework */; };
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
 		CA2000000000000000000001 /* MicrosoftSessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */; };
 		CA2000000000000000000002 /* MicrosoftSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000002 /* MicrosoftSessionStore.swift */; };
 		EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000000 /* EmailRevealLayout.swift */; };
 		EAA200000000000000000001 /* EmailRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000001 /* EmailRow.swift */; };
+		FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADE10103000000000000002 /* WebPopupPresenter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		FADE10103000000000000002 /* WebPopupPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPopupPresenter.swift; sourceTree = "<group>"; };
 		9B3635E53078205B0066AB62 /* mark.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = mark.js; sourceTree = "<group>"; };
 		9B3635EB307821220066AB62 /* passwordManager.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = passwordManager.js; sourceTree = "<group>"; };
 		9B3635F7307826520066AB62 /* fillFocusedField.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = fillFocusedField.js; sourceTree = "<group>"; };
 		9B3635FA3078285F0066AB62 /* PasswordManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordManager.swift; sourceTree = "<group>"; };
 		9B36360F30782FE00066AB62 /* PasswordPromptView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordPromptView.swift; sourceTree = "<group>"; };
-		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		9B3636143078465B0066AB62 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		9B363616307849B70066AB62 /* GeneralSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettingsView.swift; sourceTree = "<group>"; };
 		9B363618307849C80066AB62 /* PrivacySecuritySettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacySecuritySettingsView.swift; sourceTree = "<group>"; };
 		9B36384B307ABAB70066AB62 /* ComfyPortalMacOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ComfyPortalMacOS.entitlements; sourceTree = "<group>"; };
 		9B3638B8307B30850066AB62 /* PasswordSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordSettings.swift; sourceTree = "<group>"; };
+		9B3638C4307C0EFB0066AB62 /* PasswordKeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordKeychainManager.swift; sourceTree = "<group>"; };
+		9B3638C7307C0F4F0066AB62 /* UserWebsitePassword.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserWebsitePassword.swift; sourceTree = "<group>"; };
+		9B3638C9307C0F580066AB62 /* PasswordFillSuggestion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillSuggestion.swift; sourceTree = "<group>"; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -289,12 +293,14 @@
 		9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitProcessLocator.swift; sourceTree = "<group>"; };
 		9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitHiddenPageThrottling.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/CustomWebKit.xcconfig; sourceTree = SOURCE_ROOT; };
 		CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionSnapshot.swift; sourceTree = "<group>"; };
 		CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionKeychain.swift; sourceTree = "<group>"; };
 		CA1000000000000000000002 /* MicrosoftSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionStore.swift; sourceTree = "<group>"; };
 		EAA100000000000000000000 /* EmailRevealLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailRevealLayout.swift; sourceTree = "<group>"; };
 		EAA100000000000000000001 /* EmailRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailRow.swift; sourceTree = "<group>"; };
+		FADE10103000000000000002 /* WebPopupPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPopupPresenter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -339,6 +345,25 @@
 				9B363616307849B70066AB62 /* GeneralSettingsView.swift */,
 			);
 			path = Settings;
+			sourceTree = "<group>";
+		};
+		9B3638C3307C0DA70066AB62 /* Password */ = {
+			isa = PBXGroup;
+			children = (
+				9B3638C6307C0F4A0066AB62 /* Models */,
+				9B3635FA3078285F0066AB62 /* PasswordManager.swift */,
+				9B3638C4307C0EFB0066AB62 /* PasswordKeychainManager.swift */,
+			);
+			path = Password;
+			sourceTree = "<group>";
+		};
+		9B3638C6307C0F4A0066AB62 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				9B3638C9307C0F580066AB62 /* PasswordFillSuggestion.swift */,
+				9B3638C7307C0F4F0066AB62 /* UserWebsitePassword.swift */,
+			);
+			path = Models;
 			sourceTree = "<group>";
 		};
 		9B65167A3075BC3B00B0DEBE /* Recovered References */ = {
@@ -620,6 +645,7 @@
 		9B8E2853306C6BE400190F1C /* WebKit */ = {
 			isa = PBXGroup;
 			children = (
+				9B3638C3307C0DA70066AB62 /* Password */,
 				9BA3D11C3074250C006CCCC0 /* RAM */,
 				9B8E2933306DAF8A00190F1C /* Outlook */,
 				9BDB327B3053376800E43083 /* Microsoft */,
@@ -667,7 +693,6 @@
 			children = (
 				9BA3D4E9307489A2006CCCC0 /* PrivateSymbols */,
 				9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */,
-				9B3635FA3078285F0066AB62 /* PasswordManager.swift */,
 				9B8E2812306C678700190F1C /* WebViewModel.swift */,
 				FADE10103000000000000002 /* WebPopupPresenter.swift */,
 			);
@@ -1093,6 +1118,7 @@
 				9B8E28B1306C72A000190F1C /* FaviconService.swift in Sources */,
 				9B8E285A306C6C2300190F1C /* SearchSuggestionKind.swift in Sources */,
 				9B8E285B306C6C2300190F1C /* SearchSuggestion.swift in Sources */,
+				9B3638C8307C0F4F0066AB62 /* UserWebsitePassword.swift in Sources */,
 				9B36361030782FE40066AB62 /* PasswordPromptView.swift in Sources */,
 				ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */,
 				9B8E285C306C6C2300190F1C /* PopupFilteringService.swift in Sources */,
@@ -1102,6 +1128,7 @@
 				9B8E291D306C865900190F1C /* View+destroyViewWindow.swift in Sources */,
 				9BA3D3C4307438E2006CCCC0 /* TabShape.swift in Sources */,
 				9B8E291E306C865900190F1C /* View+if.swift in Sources */,
+				9B3638CA307C0F580066AB62 /* PasswordFillSuggestion.swift in Sources */,
 				9B8E291F306C865900190F1C /* Color+hex.swift in Sources */,
 				9B363619307849CA0066AB62 /* PrivacySecuritySettingsView.swift in Sources */,
 				9BA3D275307426D7006CCCC0 /* WebViewColorExtractor.swift in Sources */,
@@ -1120,6 +1147,7 @@
 				9BA3D4EB307489A2006CCCC0 /* WebKitSuspendPage.swift in Sources */,
 				9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */,
 				9B8E2864306C6C2300190F1C /* HistoryRecord.swift in Sources */,
+				9B3638C5307C0EFB0066AB62 /* PasswordKeychainManager.swift in Sources */,
 				9B8E2865306C6C2300190F1C /* SuggestionIndex.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
