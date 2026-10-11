@@ -231,6 +231,19 @@ private class WindowTitlebarAreaView: NSView {
 
     /// Adjust Traffic Light Positions, based on constant values and NSWindow
     private func moveTrafficLights(in window: NSWindow, animated: Bool = true, completion: (@Sendable () -> Void)? = nil) {
+        // Keep the buttons inside their native titlebar bounds. Moving only
+        // their Y origins draws them outside the parent and leaves the visible
+        // controls unreachable by AppKit hit-testing and hover tracking.
+        if let button = window.standardWindowButton(.closeButton),
+           let titlebar = unsafe button.superview,
+           let container = unsafe titlebar.superview,
+           let frame = unsafe container.superview {
+            container.setFrameOrigin(NSPoint(
+                x: container.frame.minX,
+                y: frame.bounds.maxY - container.frame.height - moveDown
+            ))
+        }
+
         func move(_ type: NSWindow.ButtonType) {
             guard let btn = window.standardWindowButton(type) else { return }
 
@@ -239,7 +252,7 @@ private class WindowTitlebarAreaView: NSView {
             }
             guard let base = originalOrigins[type] else { return }
 
-            let new = NSPoint(x: base.x + moveRight, y: base.y - moveDown)
+            let new = NSPoint(x: base.x + moveRight, y: base.y)
 
             if animated {
                 btn.animator().setFrameOrigin(new)

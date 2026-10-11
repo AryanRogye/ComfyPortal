@@ -94,6 +94,7 @@ final class WebViewModel: Identifiable {
     // MARK: – Internal
 
     let webView: WKWebView
+    @ObservationIgnored let popupPresenter = WebPopupPresenter()
     var pid: pid_t?
 
     @ObservationIgnored private var observations: Set<AnyCancellable> = []
@@ -124,6 +125,7 @@ final class WebViewModel: Identifiable {
 
         let config = WKWebViewConfiguration()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        config.preferences.isElementFullscreenEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.websiteDataStore = isPrivate ? Self.privateDataStore : .default()
 
@@ -160,6 +162,7 @@ final class WebViewModel: Identifiable {
         if !ProcessInfo.isSwiftUIPreview {
             attachNetworkFilters()
             attachOutlookScripts()
+            attachFillFocusedFieldScript()
         }
 
         applyUserAgent()
@@ -339,8 +342,10 @@ extension WebViewModel {
         kvoTokens.append(
             webView.observe(\.title, options: .new) { [weak self] _, change in
                 guard let self else { return }
-                let raw = change.newValue ?? nil
-                let title = (raw?.isEmpty == false) ? raw! : "Hulu"
+                // WebKit can clear the title while a navigation is in flight.
+                // Preserve this tab's last title until a new one is available.
+                guard let title = change.newValue ?? nil,
+                      !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
                 Task { @MainActor in self.pageTitle = title }
             }
         )
@@ -471,6 +476,19 @@ extension WebViewModel {
                 networkFilterError = error.localizedDescription
                 hasAttemptedNetworkFiltering = true
             }
+        }
+    }
+
+    public func attachFillFocusedFieldScript() {
+        guard let url = Bundle.main.url(
+            forResource: "fillFocusedField",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing fillFocusedField.js")
+        }
+
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            webView.evaluateJavaScript(js)
         }
     }
 

@@ -9,21 +9,40 @@ import SwiftUI
 
 struct BrowserContentView: View {
     @Bindable var tabManager: TabManager
+    @Bindable var passwordManager: PasswordManager
     @Bindable var tab: WebViewModel
 
     var body: some View {
         ZStack {
-            WebView(tabManager: tabManager, viewModel: tab)
-                .id(tab.id)
-                .safeAreaInset(edge: .top) {
-                    loadingProgress
-                }
-                .ignoresSafeArea(edges: .bottom)
+            WebView(
+                tabManager: tabManager,
+                passwordManager: passwordManager,
+                viewModel: tab
+            )
+            .id(tab.id)
+            .safeAreaInset(edge: .top) {
+                loadingProgress
+            }
+            .ignoresSafeArea(edges: .bottom)
 
             if tab.showError {
                 errorBanner
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
+
+            if let suggestion = passwordManager.fillSuggestion,
+               suggestion.webViewID == tab.id {
+                PasswordFillPicker(suggestion: suggestion) { credential in
+                    Task {
+                        await passwordManager.fill(credential, from: suggestion, in: tab.webView)
+                    }
+                } onDismiss: {
+                    passwordManager.dismissFillSuggestion(for: tab.id)
+                }
+            }
+        }
+        .onDisappear {
+            passwordManager.dismissFillSuggestion(for: tab.id)
         }
     }
 

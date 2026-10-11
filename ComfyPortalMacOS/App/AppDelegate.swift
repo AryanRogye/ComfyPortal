@@ -10,6 +10,11 @@ import AppKit
 class AppDelegate: NSObject, NSApplicationDelegate {
 
     var appCoordinator: AppCoordinator?
+    public let shortcuts = Shortcuts()
+    public let tabManager = TabManager()
+    public let faviconService = FaviconService()
+    public let comfyPortalVM = ComfyPortalViewModel()
+    public let passwordManager = PasswordManager()
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
@@ -17,7 +22,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // URL delivery may have already created the coordinator during launch.
         guard appCoordinator == nil else { return }
 
-        appCoordinator = AppCoordinator()
+        appCoordinator = AppCoordinator(
+            shortcuts: shortcuts,
+            tabManager: tabManager,
+            faviconService: faviconService,
+            comfyPortalVM: comfyPortalVM,
+            passwordManager: passwordManager
+        )
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -39,7 +50,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
 
             if appCoordinator == nil {
-                appCoordinator = .init(thenLoad: url)
+                appCoordinator = .init(
+                    shortcuts: shortcuts,
+                    tabManager: tabManager,
+                    faviconService: faviconService,
+                    comfyPortalVM: comfyPortalVM,
+                    passwordManager: passwordManager,
+                    thenLoad: url
+                )
             } else {
                 appCoordinator?.open(url)
             }

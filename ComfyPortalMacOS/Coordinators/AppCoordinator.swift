@@ -12,22 +12,46 @@ import SwiftUI
 @MainActor
 class AppCoordinator {
 
-    let shortcuts = Shortcuts()
-    let tabManager = TabManager()
-    let faviconService = FaviconService()
-    let comfyPortalVM = ComfyPortalViewModel()
+    private let shortcuts : Shortcuts
+    private let tabManager : TabManager
+    private let faviconService : FaviconService
+    private let comfyPortalVM : ComfyPortalViewModel
+    private let passwordManager : PasswordManager
 
-    let windowCoordinator = WindowCoordinator()
+    private let windowCoordinator = WindowCoordinator()
 
     let windowID = UUID().uuidString
 
-    init(thenLoad url: URL) {
+    init(
+        shortcuts : Shortcuts,
+        tabManager : TabManager,
+        faviconService : FaviconService,
+        comfyPortalVM : ComfyPortalViewModel,
+        passwordManager : PasswordManager,
+        thenLoad url: URL
+    ) {
+        self.shortcuts = shortcuts
+        self.tabManager = tabManager
+        self.faviconService = faviconService
+        self.comfyPortalVM = comfyPortalVM
+        self.passwordManager = passwordManager
         openApp()
         registerShortcuts()
         open(url)
     }
 
-    init() {
+    init(
+        shortcuts : Shortcuts,
+        tabManager : TabManager,
+        faviconService : FaviconService,
+        comfyPortalVM : ComfyPortalViewModel,
+        passwordManager : PasswordManager,
+    ) {
+        self.shortcuts = shortcuts
+        self.tabManager = tabManager
+        self.faviconService = faviconService
+        self.comfyPortalVM = comfyPortalVM
+        self.passwordManager = passwordManager
         openApp()
         registerShortcuts()
     }
@@ -50,6 +74,12 @@ class AppCoordinator {
         }
     }
 
+#if DEBUG
+    public func createTestPasswordPrompt() {
+        passwordManager.createTestPasswordPrompt()
+    }
+#endif
+
     private func openApp() {
 
         let targetScreen = AppCoordinator.screenUnderMouse() ?? NSScreen.main
@@ -67,6 +97,7 @@ class AppCoordinator {
             content: ComfyPortalRoot(
                 tabManager: tabManager,
                 comfyPortalVM: comfyPortalVM,
+                passwordManager: passwordManager,
                 faviconService: faviconService
             ).environment(windowCoordinator),
             size: size,
