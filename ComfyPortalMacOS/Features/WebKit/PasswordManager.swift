@@ -19,6 +19,7 @@ final class PasswordManager {
 
     var passwordPrompt: UserWebsitePassword?
     var fillSuggestion: PasswordFillSuggestion?
+    @ObservationIgnored private var filledCredentials: [UUID: UserWebsitePassword] = [:]
 
     func handleFocus(_ payload: [String: Any], host: String, webViewID: UUID) {
         guard payload["action"] as? String == "login",
@@ -91,6 +92,7 @@ final class PasswordManager {
                 in: nil,
                 contentWorld: WKContentWorld.world(name: "ComfyPortalPasswordManager")
             )
+            filledCredentials[suggestion.webViewID] = credential
         } catch {
             print("Password fill failed:", error)
         }
@@ -112,12 +114,25 @@ final class PasswordManager {
     public func showSavePasswordPrompt(
         _ host: String,
         _ username: String?,
-        _ password: String
+        _ password: String,
+        webViewID: UUID
     ) {
+        let filledCredential = filledCredentials.removeValue(forKey: webViewID)
+        let submittedUsername = username.flatMap { $0.isEmpty ? nil : $0 }
+        let resolvedUsername = submittedUsername ?? (
+            filledCredential?.host == host && filledCredential?.protectedPassword == password
+                ? filledCredential?.username : nil
+        )
+        let account = resolvedUsername ?? ""
+        let alreadySaved = loadCredentials(host: host).contains {
+            ($0.username ?? "") == account && $0.protectedPassword == password
+        }
+        guard !alreadySaved else { return }
+
         withAnimation(.spring) {
             passwordPrompt = .init(
                 host: host,
-                username: username,
+                username: resolvedUsername,
                 protectedPassword: password
             )
         }

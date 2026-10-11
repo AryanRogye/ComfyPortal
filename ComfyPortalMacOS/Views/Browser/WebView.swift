@@ -15,13 +15,26 @@ struct WebView: NSViewRepresentable {
     @Bindable var passwordManager: PasswordManager
     let viewModel: WebViewModel
 
-    func makeNSView(context: Context) -> WKWebView {
-        let wv = viewModel.webView
-        context.coordinator.attach(to: wv)
-        return wv
+    func makeNSView(context: Context) -> NSView {
+        let container = NSView()
+        let webView = viewModel.webView
+
+        context.coordinator.attach(to: webView)
+
+        webView.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(webView)
+
+        NSLayoutConstraint.activate([
+            webView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            webView.topAnchor.constraint(equalTo: container.topAnchor),
+            webView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+        ])
+
+        return container
     }
 
-    func updateNSView(_ uiView: WKWebView, context: Context) {}
+    func updateNSView(_ uiView: NSView, context: Context) {}
 
     func makeCoordinator() -> Coordinator {
         Coordinator(
@@ -33,20 +46,20 @@ struct WebView: NSViewRepresentable {
         )
     }
 
-    static func dismantleNSView(_ nsView: WKWebView, coordinator: Coordinator) {
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
+        let webView = coordinator.viewModel.webView
         // Tab changes can mount a new wrapper around the same WKWebView
         // before SwiftUI dismantles the old one. Only its current owner may
         // remove delegates, message handlers, or the active video styling.
-        guard nsView.navigationDelegate === coordinator else { return }
-
+        guard webView.navigationDelegate === coordinator else { return }
         // The tab's model owns the page beyond this wrapper's lifetime.
         // Detaching it must preserve navigation, title, and page state.
-        nsView.navigationDelegate = nil
-        nsView.uiDelegate = nil
+        webView.navigationDelegate = nil
+        webView.uiDelegate = nil
 
         let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
 
-        nsView.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
     }
 
     // MARK: – Web View Delegates
@@ -101,6 +114,7 @@ struct WebView: NSViewRepresentable {
             decisionHandler(.cancel)
             webView.load(navigationAction.request)
         }
+
 
         /// Keep ordinary target=_blank links in this tab while preserving
         /// separate browsing contexts for scripted sign-in windows.
@@ -218,7 +232,8 @@ extension WebView.Coordinator: WKScriptMessageHandler {
             passwordManager.showSavePasswordPrompt(
                 host,
                 submission["username"] as? String,
-                password
+                password,
+                webViewID: viewModel.id
             )
         default:
             break

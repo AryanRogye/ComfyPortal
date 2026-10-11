@@ -125,6 +125,7 @@ final class WebViewModel: Identifiable {
 
         let config = WKWebViewConfiguration()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        config.preferences.isElementFullscreenEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.websiteDataStore = isPrivate ? Self.privateDataStore : .default()
 
