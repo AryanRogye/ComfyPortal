@@ -5,8 +5,17 @@
 //  Created by Aryan Rogye on 10/5/26.
 //
 
-import AppKit
 import Accelerate
+
+#if os(macOS)
+import AppKit
+typealias SystemColor = NSColor
+typealias SystemImage = NSImage
+#elseif os(iOS)
+import UIKit
+typealias SystemColor = UIColor
+typealias SystemImage = UIImage
+#endif
 
 enum WebViewColorExtractor {
     /**
@@ -15,12 +24,17 @@ enum WebViewColorExtractor {
      * - Parameter image: The NSImage to analyze.
      * - Returns: The dominant NSColor, or nil if extraction fails.
      */
-    public static func getDominantColor(from image: NSImage) -> NSColor? {
+    public static func getDominantColor(from image: SystemImage) -> SystemColor? {
         /// Usually for DEBUG DEBUG Color
         //  debugLog("Called getDominantColor")
+
+        #if os(macOS)
         guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
             return nil
         }
+        #elseif os(iOS)
+        guard let cgImage = image.cgImage else { return nil }
+        #endif
 
         // Use vImage for fast resizing (part of Accelerate framework)
         let targetSize = CGSize(width: 1, height: 1)
@@ -103,7 +117,7 @@ enum WebViewColorExtractor {
         return result
     }
 
-    private static func adjustBrightness(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) -> NSColor {
+    private static func adjustBrightness(red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) -> SystemColor {
         var adjustedRed = red
         var adjustedGreen = green
         var adjustedBlue = blue
@@ -117,6 +131,6 @@ enum WebViewColorExtractor {
             adjustedBlue = min(blue * scale, 1.0)
         }
 
-        return NSColor(red: adjustedRed, green: adjustedGreen, blue: adjustedBlue, alpha: alpha)
+        return SystemColor(red: adjustedRed, green: adjustedGreen, blue: adjustedBlue, alpha: alpha)
     }
 }
