@@ -12,9 +12,25 @@ struct SearchView: View {
 
     @Bindable var tabManager: TabManager
     @Binding var isSearchFieldFocused: Bool
+    @Binding var searchSuggestions: [SearchSuggestion]
+    @Binding var highlightedSuggestionID: SearchSuggestion.ID?
+    var onSelectSuggestion: (SearchSuggestion) -> Void
 
     private var target: WebViewModel? {
         tabManager.activeTab
+    }
+
+    /// While Searching we can call this to get a list
+    /// of searchSuggestions (uses users history)
+    public func searching(
+        _ value: String
+    ) -> [SearchSuggestion] {
+        guard let target else { return [] }
+        return tabManager.services.searchCoordinator.suggestions(
+            for: value,
+            with: target.searchEngine,
+            tabs: tabManager.tabs
+        )
     }
 
     var body: some View {
@@ -34,7 +50,22 @@ struct SearchView: View {
             }
 
             if let target {
-                SearchTextField(target: target, isSearchFieldFocused: $isSearchFieldFocused)
+                SearchTextField(
+                    target: target,
+                    isSearchFieldFocused: $isSearchFieldFocused,
+                    searchSuggestions: $searchSuggestions,
+                    highlightedSuggestionID: $highlightedSuggestionID,
+                    onSearching: { str in
+                        guard !str.isEmpty else {
+                            searchSuggestions = []
+                            highlightedSuggestionID = nil
+                            return
+                        }
+                        self.searchSuggestions = self.searching(str)
+                        highlightedSuggestionID = nil
+                    },
+                    onSelectSuggestion: onSelectSuggestion
+                )
             }
         }
         .padding(.leading, 8)
@@ -55,11 +86,17 @@ struct SearchView: View {
 private struct SearchTextField: View {
 
     @Bindable var target: WebViewModel
+    @Binding var isSearchFieldFocused: Bool
+    @Binding var searchSuggestions: [SearchSuggestion]
+    @Binding var highlightedSuggestionID: SearchSuggestion.ID?
+
+    let onSearching: (String) -> Void
+    let onSelectSuggestion: (SearchSuggestion) -> Void
+
     var iconColor: Color? {
         target.iconColor ?? nil
     }
 
-    @Binding var isSearchFieldFocused: Bool
     @State private var hoveringOverSearch: Bool = false
 
     @Default(.searchEngine)
@@ -139,13 +176,40 @@ private struct SearchTextField: View {
                 textColor: textColor,
                 selectAllOnFocus: true,
                 onSubmit: {
+                    if let highlightedSuggestionID,
+                       let suggestion = searchSuggestions.first(where: { $0.id == highlightedSuggestionID }) {
+                        onSelectSuggestion(suggestion)
+                        return
+                    }
                     if target.search.isEmpty { return }
                     search(target.search)
                     isSearchFieldFocused = false
                 },
+                onMoveSelection: { direction in
+                    guard !searchSuggestions.isEmpty else { return }
+                    let currentIndex = searchSuggestions.firstIndex { $0.id == highlightedSuggestionID }
+                    let nextIndex: Int
+                    if let currentIndex {
+                        nextIndex = (currentIndex + direction + searchSuggestions.count) % searchSuggestions.count
+                    } else {
+                        nextIndex = direction > 0 ? 0 : searchSuggestions.count - 1
+                    }
+                    highlightedSuggestionID = searchSuggestions[nextIndex].id
+                },
+                onEscape: {
+                    highlightedSuggestionID = nil
+                    searchSuggestions = []
+                    isSearchFieldFocused = false
+                },
                 onFocusRequest: {},
-                onFocusChange: { _ in },
-                onTextChange: { _ in }
+                onFocusChange: { focused in
+                    if !focused {
+                        onSearching("")
+                    }
+                },
+                onTextChange: { str in
+                    onSearching(str)
+                }
             )
         }
         .padding(.leading, 8)
@@ -220,5 +284,11 @@ private struct SearchViewButton: View {
 }
 
 #Preview {
-    SearchView(tabManager: TabManager(), isSearchFieldFocused: .constant(false))
+    SearchView(
+        tabManager: TabManager(),
+        isSearchFieldFocused: .constant(false),
+        searchSuggestions: .constant([]),
+        highlightedSuggestionID: .constant(nil),
+        onSelectSuggestion: { _ in }
+    )
 }

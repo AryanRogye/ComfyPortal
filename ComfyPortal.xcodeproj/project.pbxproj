@@ -23,6 +23,16 @@
 		9B3638C8307C0F4F0066AB62 /* UserWebsitePassword.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3638C7307C0F4F0066AB62 /* UserWebsitePassword.swift */; };
 		9B3638CA307C0F580066AB62 /* PasswordFillSuggestion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3638C9307C0F580066AB62 /* PasswordFillSuggestion.swift */; };
 		9B3638CB307C134A0066AB62 /* WebViewColorExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */; };
+		9B363909307C15A30066AB62 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 9B3638FF307C15A30066AB62 /* README.md */; };
+		9B36390A307C15A30066AB62 /* SearchSuggestionsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363907307C15A30066AB62 /* SearchSuggestionsList.swift */; };
+		9B36390B307C15A30066AB62 /* SearchSuggestionCollectionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363900307C15A30066AB62 /* SearchSuggestionCollectionCoordinator.swift */; };
+		9B36390C307C15A30066AB62 /* SearchSuggestionCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363901307C15A30066AB62 /* SearchSuggestionCollectionView.swift */; };
+		9B36390D307C15A30066AB62 /* SearchSuggestionItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363902307C15A30066AB62 /* SearchSuggestionItem.swift */; };
+		9B36390E307C15A30066AB62 /* SearchSuggestionItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363903307C15A30066AB62 /* SearchSuggestionItemView.swift */; };
+		9B36390F307C15A30066AB62 /* SearchSuggestionScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363906307C15A30066AB62 /* SearchSuggestionScrollView.swift */; };
+		9B363910307C15A30066AB62 /* SearchSuggestionRowViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363905307C15A30066AB62 /* SearchSuggestionRowViewModel.swift */; };
+		9B363911307C15A30066AB62 /* SearchSuggestionRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363904307C15A30066AB62 /* SearchSuggestionRow.swift */; };
+		9B363946307C165D0066AB62 /* FloatingOverlayPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363945307C165D0066AB62 /* FloatingOverlayPanel.swift */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
 		9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F85CD304A091A00F6148E /* FaviconFinder */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
@@ -180,6 +190,16 @@
 		9B3638C4307C0EFB0066AB62 /* PasswordKeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordKeychainManager.swift; sourceTree = "<group>"; };
 		9B3638C7307C0F4F0066AB62 /* UserWebsitePassword.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserWebsitePassword.swift; sourceTree = "<group>"; };
 		9B3638C9307C0F580066AB62 /* PasswordFillSuggestion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillSuggestion.swift; sourceTree = "<group>"; };
+		9B3638FF307C15A30066AB62 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		9B363900307C15A30066AB62 /* SearchSuggestionCollectionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionCollectionCoordinator.swift; sourceTree = "<group>"; };
+		9B363901307C15A30066AB62 /* SearchSuggestionCollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionCollectionView.swift; sourceTree = "<group>"; };
+		9B363902307C15A30066AB62 /* SearchSuggestionItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionItem.swift; sourceTree = "<group>"; };
+		9B363903307C15A30066AB62 /* SearchSuggestionItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionItemView.swift; sourceTree = "<group>"; };
+		9B363904307C15A30066AB62 /* SearchSuggestionRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionRow.swift; sourceTree = "<group>"; };
+		9B363905307C15A30066AB62 /* SearchSuggestionRowViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionRowViewModel.swift; sourceTree = "<group>"; };
+		9B363906307C15A30066AB62 /* SearchSuggestionScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionScrollView.swift; sourceTree = "<group>"; };
+		9B363907307C15A30066AB62 /* SearchSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionsList.swift; sourceTree = "<group>"; };
+		9B363945307C165D0066AB62 /* FloatingOverlayPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingOverlayPanel.swift; sourceTree = "<group>"; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -363,6 +383,22 @@
 				9B3638C7307C0F4F0066AB62 /* UserWebsitePassword.swift */,
 			);
 			path = Models;
+			sourceTree = "<group>";
+		};
+		9B363908307C15A30066AB62 /* SearchSuggestions */ = {
+			isa = PBXGroup;
+			children = (
+				9B3638FF307C15A30066AB62 /* README.md */,
+				9B363907307C15A30066AB62 /* SearchSuggestionsList.swift */,
+				9B363906307C15A30066AB62 /* SearchSuggestionScrollView.swift */,
+				9B363900307C15A30066AB62 /* SearchSuggestionCollectionCoordinator.swift */,
+				9B363901307C15A30066AB62 /* SearchSuggestionCollectionView.swift */,
+				9B363902307C15A30066AB62 /* SearchSuggestionItem.swift */,
+				9B363903307C15A30066AB62 /* SearchSuggestionItemView.swift */,
+				9B363904307C15A30066AB62 /* SearchSuggestionRow.swift */,
+				9B363905307C15A30066AB62 /* SearchSuggestionRowViewModel.swift */,
+			);
+			path = SearchSuggestions;
 			sourceTree = "<group>";
 		};
 		9B65167A3075BC3B00B0DEBE /* Recovered References */ = {
@@ -747,9 +783,11 @@
 		9B8E2902306C7D4A00190F1C /* Search */ = {
 			isa = PBXGroup;
 			children = (
+				9B363908307C15A30066AB62 /* SearchSuggestions */,
 				9B8E2900306C7CF100190F1C /* SearchView.swift */,
 				9B8E28FC306C772B00190F1C /* ComfyTextField.swift */,
 				9B8E28FA306C771E00190F1C /* HoverBackground.swift */,
+				9B363945307C165D0066AB62 /* FloatingOverlayPanel.swift */,
 			);
 			path = Search;
 			sourceTree = "<group>";
@@ -1043,6 +1081,7 @@
 			files = (
 				9B8E2854306C6C2300190F1C /* PopupFilters.json in Resources */,
 				9B8E2927306CA2FA00190F1C /* outlook-notification.js in Resources */,
+				9B363909307C15A30066AB62 /* README.md in Resources */,
 				9B8E2855306C6C2300190F1C /* NetworkBlockingRules.json in Resources */,
 				9B8E2856306C6C2300190F1C /* push-notification.js in Resources */,
 				9B3635F8307826570066AB62 /* fillFocusedField.js in Resources */,
@@ -1110,6 +1149,7 @@
 				9B8E2857306C6C2300190F1C /* MicrosoftSessionStore.swift in Sources */,
 				9B8E2858306C6C2300190F1C /* SearchCoordinator.swift in Sources */,
 				9B8E2859306C6C2300190F1C /* HistoryStore.swift in Sources */,
+				9B363946307C165D0066AB62 /* FloatingOverlayPanel.swift in Sources */,
 				9B8E28FD306C772B00190F1C /* ComfyTextField.swift in Sources */,
 				9B8E294E306DB05500190F1C /* AsyncButton.swift in Sources */,
 				9B8E28B1306C72A000190F1C /* FaviconService.swift in Sources */,
@@ -1138,6 +1178,14 @@
 				9B8E28A4306C6E6500190F1C /* View+windowTitlebarArea.swift in Sources */,
 				9B8E2861306C6C2300190F1C /* UserSearchResolver.swift in Sources */,
 				9B8E2862306C6C2300190F1C /* SearchSuggestionProvider.swift in Sources */,
+				9B36390A307C15A30066AB62 /* SearchSuggestionsList.swift in Sources */,
+				9B36390B307C15A30066AB62 /* SearchSuggestionCollectionCoordinator.swift in Sources */,
+				9B36390C307C15A30066AB62 /* SearchSuggestionCollectionView.swift in Sources */,
+				9B36390D307C15A30066AB62 /* SearchSuggestionItem.swift in Sources */,
+				9B36390E307C15A30066AB62 /* SearchSuggestionItemView.swift in Sources */,
+				9B36390F307C15A30066AB62 /* SearchSuggestionScrollView.swift in Sources */,
+				9B363910307C15A30066AB62 /* SearchSuggestionRowViewModel.swift in Sources */,
+				9B363911307C15A30066AB62 /* SearchSuggestionRow.swift in Sources */,
 				9B8E28FB306C771E00190F1C /* HoverBackground.swift in Sources */,
 				9B3635FB307828610066AB62 /* PasswordManager.swift in Sources */,
 				9B8E2863306C6C2300190F1C /* MicrosoftSessionKeychain.swift in Sources */,

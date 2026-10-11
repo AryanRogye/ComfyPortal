@@ -20,6 +20,9 @@ struct ComfyPortalView: View {
     @Bindable var passwordManager: PasswordManager
     @Bindable var faviconService: FaviconService
 
+    @State private var searchSuggestions: [SearchSuggestion] = []
+    @State private var highlightedSuggestionID: SearchSuggestion.ID?
+
     var isShowingAISidebar: Bool {
         if let activeTab = tabManager.activeTab, let url = activeTab.currentURL, let host = url.host, host.contains("outlook"), activeTab.showAISidebar {
             return true
@@ -59,8 +62,12 @@ struct ComfyPortalView: View {
                     }
                     SearchView(
                         tabManager: tabManager,
-                        isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused
+                        isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused,
+                        searchSuggestions: $searchSuggestions,
+                        highlightedSuggestionID: $highlightedSuggestionID,
+                        onSelectSuggestion: selectSuggestion
                     )
+
                     if let activeTab = tabManager.activeTab {
                         BrowserContentView(
                             tabManager: tabManager,
@@ -73,6 +80,30 @@ struct ComfyPortalView: View {
                     } else {
                         Text("No Active Tab")
                     }
+                }
+
+                if !searchSuggestions.isEmpty {
+                    VStack {
+                        /// we use 100 for the length of the tabbar and the searchview
+                        Color.clear
+                            .frame(height: 100)
+
+                        FloatingOverlayPanel(
+                            overlayHeight: min(20 + CGFloat(searchSuggestions.count) * 48, 308)
+                        ) {
+                            SearchSuggestionsList(
+                                faviconService: faviconService,
+                                suggestions: searchSuggestions,
+                                highlightedID: highlightedSuggestionID
+                            ) { suggestion in
+                                selectSuggestion(suggestion)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
 
             }
@@ -96,6 +127,14 @@ struct ComfyPortalView: View {
                 AIChatView(target: target)
             }
         }
+    }
+
+    private func selectSuggestion(_ suggestion: SearchSuggestion) {
+        guard let url = suggestion.url else { return }
+        searchSuggestions = []
+        highlightedSuggestionID = nil
+        comfyPortalVM.isSearchFieldFocused = false
+        tabManager.addTab(switchTo: true, loadingUrl: url)
     }
 }
 

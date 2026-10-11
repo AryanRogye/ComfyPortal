@@ -27,6 +27,8 @@ struct ComfyTextField: NSViewRepresentable {
     var textColor: NSColor = .black
     var selectAllOnFocus: Bool = false
     var onSubmit: () -> Void
+    var onMoveSelection: (Int) -> Void = { _ in }
+    var onEscape: () -> Void = {}
     var onFocusRequest: () -> Void = {}
     var onFocusChange: (Bool) -> Void
     var onTextChange: (String) -> Void
@@ -41,6 +43,8 @@ extension ComfyTextField {
             isFocused: $isFocused,
             selectAllOnFocus: selectAllOnFocus,
             onSubmit: onSubmit,
+            onMoveSelection: onMoveSelection,
+            onEscape: onEscape,
             onFocusRequest: onFocusRequest,
             onFocusChange: onFocusChange,
             onTextChange: onTextChange
@@ -90,6 +94,8 @@ extension ComfyTextField {
         context.coordinator.isFocused = $isFocused
         context.coordinator.selectAllOnFocus = selectAllOnFocus
         context.coordinator.onSubmit = onSubmit
+        context.coordinator.onMoveSelection = onMoveSelection
+        context.coordinator.onEscape = onEscape
         context.coordinator.onFocusRequest = onFocusRequest
         context.coordinator.onFocusChange = onFocusChange
         context.coordinator.onTextChange = onTextChange
@@ -103,6 +109,9 @@ extension ComfyTextField {
         applyColors(to: nsView)
         
         if nsView.stringValue != text {
+            if nsView.currentEditor() == nil {
+                context.coordinator.resetSelectAllForNewValue()
+            }
             nsView.stringValue = text
         }
         
@@ -133,17 +142,22 @@ extension ComfyTextField {
         var isFocused: Binding<Bool>
         var selectAllOnFocus: Bool
         var onSubmit: () -> Void
+        var onMoveSelection: (Int) -> Void
+        var onEscape: () -> Void
         var onFocusRequest: () -> Void
         var onFocusChange: (Bool) -> Void
         var onTextChange: (String) -> Void
         private var pendingFocusState: Bool?
         private var latestFocusRequestTime: TimeInterval = 0
+        private var selectedAllForCurrentValue = false
         
         init(
             text: Binding<String>,
             isFocused: Binding<Bool>,
             selectAllOnFocus: Bool,
             onSubmit: @escaping () -> Void,
+            onMoveSelection: @escaping (Int) -> Void,
+            onEscape: @escaping () -> Void,
             onFocusRequest: @escaping () -> Void,
             onFocusChange: @escaping (Bool) -> Void,
             onTextChange: @escaping (String) -> Void
@@ -152,9 +166,15 @@ extension ComfyTextField {
             self.isFocused = isFocused
             self.selectAllOnFocus = selectAllOnFocus
             self.onSubmit = onSubmit
+            self.onMoveSelection = onMoveSelection
+            self.onEscape = onEscape
             self.onFocusRequest = onFocusRequest
             self.onFocusChange = onFocusChange
             self.onTextChange = onTextChange
+        }
+
+        func resetSelectAllForNewValue() {
+            selectedAllForCurrentValue = false
         }
     }
 }
@@ -220,8 +240,9 @@ extension ComfyTextField.Coordinator: NSTextFieldDelegate {
         isFocused.wrappedValue = true
         onFocusChange(true)
         
-        if selectAllOnFocus {
+        if selectAllOnFocus && !selectedAllForCurrentValue {
             selectAllText(from: notification)
+            selectedAllForCurrentValue = true
         }
     }
     
@@ -300,6 +321,18 @@ extension ComfyTextField.Coordinator {
         textView: NSTextView,
         doCommandBy commandSelector: Selector
     ) -> Bool {
+        if commandSelector == #selector(NSResponder.moveDown(_:)) {
+            onMoveSelection(1)
+            return true
+        }
+        if commandSelector == #selector(NSResponder.moveUp(_:)) {
+            onMoveSelection(-1)
+            return true
+        }
+        if commandSelector == #selector(NSResponder.cancelOperation(_:)) {
+            onEscape()
+            return true
+        }
         guard commandSelector == #selector(NSResponder.insertNewline(_:))
             || commandSelector == #selector(NSResponder.insertLineBreak(_:))
             || commandSelector == #selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)) else {

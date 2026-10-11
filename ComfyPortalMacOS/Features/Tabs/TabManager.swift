@@ -74,10 +74,15 @@ final class TabManager {
             return
         }
 
-        if tabs.indices.contains(index - 1) {
-            switchTo(tab: tabs[index - 1])
-        } else if tabs.indices.contains(index + 1) {
-            switchTo(tab: tabs[index + 1])
+        /// Only if the selected tab is getting closed do we move
+        if let activeTab {
+            if activeTab.id == tabs[index].webViewModel.id {
+                if tabs.indices.contains(index - 1) {
+                    switchTo(tab: tabs[index - 1])
+                } else if tabs.indices.contains(index + 1) {
+                    switchTo(tab: tabs[index + 1])
+                }
+            }
         }
 
         tabs[index].webViewModel.popupPresenter.closeAll()
