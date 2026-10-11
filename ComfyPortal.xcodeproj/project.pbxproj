@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADE10103000000000000002 /* WebPopupPresenter.swift */; };
 		9B3635E63078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
 		9B3635E73078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
 		9B3635EC307821220066AB62 /* passwordManager.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635EB307821220066AB62 /* passwordManager.js */; };
@@ -164,6 +165,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		FADE10103000000000000002 /* WebPopupPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPopupPresenter.swift; sourceTree = "<group>"; };
 		9B3635E53078205B0066AB62 /* mark.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = mark.js; sourceTree = "<group>"; };
 		9B3635EB307821220066AB62 /* passwordManager.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = passwordManager.js; sourceTree = "<group>"; };
 		9B3635F7307826520066AB62 /* fillFocusedField.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = fillFocusedField.js; sourceTree = "<group>"; };
@@ -667,6 +669,7 @@
 				9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */,
 				9B3635FA3078285F0066AB62 /* PasswordManager.swift */,
 				9B8E2812306C678700190F1C /* WebViewModel.swift */,
+				FADE10103000000000000002 /* WebPopupPresenter.swift */,
 			);
 			path = WebKit;
 			sourceTree = "<group>";
@@ -1058,6 +1061,7 @@
 				9B8E2936306DAF9200190F1C /* OutlookController.swift in Sources */,
 				9B8E2810306C674B00190F1C /* ComfyPortalRoot.swift in Sources */,
 				9B8E2813306C678700190F1C /* WebViewModel.swift in Sources */,
+				FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */,
 				9BA3D27730742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift in Sources */,
 				9B8E2867306C6CBE00190F1C /* DefaultsManager.swift in Sources */,
 				9B8E28AF306C719000190F1C /* VisualEffectView.swift in Sources */,

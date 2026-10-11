@@ -67,12 +67,7 @@ struct BrowserContentView: View {
 
     private var errorBanner: some View {
         Button {
-            if tab.blockedGoogleSignIn {
-                tab.showError = false
-                tab.blockedGoogleSignIn = false
-            } else {
-                tab.reload()
-            }
+            tab.reload()
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill")
@@ -89,7 +84,7 @@ struct BrowserContentView: View {
 
                 Spacer()
 
-                Text(tab.blockedGoogleSignIn ? "Dismiss" : "Retry")
+                Text("Retry")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.green)
             }

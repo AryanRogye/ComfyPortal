@@ -83,19 +83,11 @@ struct WebView: NSViewRepresentable {
             decidePolicyFor navigationAction: WKNavigationAction,
             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
         ) {
-            if Self.isGoogleSignIn(navigationAction.request) {
-                decisionHandler(.cancel)
-                viewModel.blockedGoogleSignIn = true
-                viewModel.errorMessage = "Google sign-in is unavailable in this browser. Choose another sign-in method on the site."
-                viewModel.showError = true
-                return
-            }
-
             // Let eligible new-window requests reach the UI delegate. WebKit
             // checks user interaction for window.open() because this web view
             // has javaScriptCanOpenWindowsAutomatically disabled.
             if navigationAction.targetFrame == nil {
-                decisionHandler(Self.canOpenInCurrentTab(navigationAction) ? .allow : .cancel)
+                decisionHandler(WebPopupPresenter.canOpen(navigationAction) ? .allow : .cancel)
                 return
             }
 
@@ -110,36 +102,25 @@ struct WebView: NSViewRepresentable {
             webView.load(navigationAction.request)
         }
 
-        /// Handle both ordinary target=_blank links and user-initiated
-        /// window.open() calls, which WebKit reports as .other.
+        /// Keep ordinary target=_blank links in this tab while preserving
+        /// separate browsing contexts for scripted sign-in windows.
         func webView(
             _ webView: WKWebView,
             createWebViewWith configuration: WKWebViewConfiguration,
             for navigationAction: WKNavigationAction,
             windowFeatures: WKWindowFeatures
         ) -> WKWebView? {
-            guard navigationAction.targetFrame == nil,
-                  Self.canOpenInCurrentTab(navigationAction) else { return nil }
-            webView.load(navigationAction.request)
-            return nil
-        }
-
-        private static func canOpenInCurrentTab(_ action: WKNavigationAction) -> Bool {
-            (action.navigationType == .linkActivated || action.navigationType == .other)
-                && action.sourceFrame.isMainFrame
-                && isWebRequest(action.request)
+            viewModel.popupPresenter.handleNewWindow(
+                from: webView,
+                configuration: configuration,
+                navigationAction: navigationAction,
+                windowFeatures: windowFeatures
+            )
         }
 
         private static func isWebRequest(_ request: URLRequest) -> Bool {
             guard let scheme = request.url?.scheme?.lowercased() else { return false }
             return scheme == "http" || scheme == "https"
-        }
-
-        private static func isGoogleSignIn(_ request: URLRequest) -> Bool {
-            guard let url = request.url,
-                  url.scheme?.lowercased() == "https",
-                  url.host?.lowercased() == "accounts.google.com" else { return false }
-            return url.path.hasPrefix("/o/oauth2/") || url.path.hasPrefix("/signin/")
         }
 
         /// Errors
@@ -193,7 +174,6 @@ struct WebView: NSViewRepresentable {
             passwordManager.dismissFillSuggestion(for: viewModel.id)
             Task { @MainActor in
                 viewModel.showError = false
-                viewModel.blockedGoogleSignIn = false
                 viewModel.refreshFaviconURL()
                 viewModel.attachOutlookScripts()
                 viewModel.attachFillFocusedFieldScript()

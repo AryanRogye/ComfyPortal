@@ -80,6 +80,7 @@ final class TabManager {
             switchTo(tab: tabs[index + 1])
         }
 
+        tabs[index].webViewModel.popupPresenter.closeAll()
         tabs.remove(at: index)
     }
 
