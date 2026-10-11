@@ -16,7 +16,7 @@ final class Shortcuts {
         onToggleTabs: @escaping () -> Void,
         onReload: @escaping () -> Void
     ) {
-        LocalShortcuts.Name.onKeyDown(for: .newTab) {
+        LocalShortcuts.Name.onKeyDown(for: .newTab, consumesEvent: true) {
             onNewTab()
         }
         LocalShortcuts.Name.onKeyDown(for: .closeTab, consumesEvent: true) {

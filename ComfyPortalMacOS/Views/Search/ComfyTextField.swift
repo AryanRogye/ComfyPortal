@@ -147,6 +147,8 @@ extension ComfyTextField {
         var onFocusRequest: () -> Void
         var onFocusChange: (Bool) -> Void
         var onTextChange: (String) -> Void
+
+        private var savedSelection: NSRange?
         private var pendingFocusState: Bool?
         private var latestFocusRequestTime: TimeInterval = 0
         private var selectedAllForCurrentValue = false
@@ -194,34 +196,45 @@ extension ComfyTextField.Coordinator {
     ///     turn instead of inside `updateNSView`.
     func syncFocus(
         for textField: NSTextField,
-        shouldFocus: Bool
+        shouldFocus: Bool,
+        restoringSelection: NSRange? = nil
     ) {
         guard pendingFocusState != shouldFocus else { return }
-        
+
         pendingFocusState = shouldFocus
         if shouldFocus {
             latestFocusRequestTime = ProcessInfo.processInfo.systemUptime
         }
-        
+
         DispatchQueue.main.async { [weak self, weak textField] in
             guard let self, let textField else { return }
-            
             self.pendingFocusState = nil
-            
+
             guard
                 self.isFocused.wrappedValue == shouldFocus,
                 let window = unsafe textField.window
-            else { return }
-            
-            let currentEditor = textField.currentEditor()
-            
-            if shouldFocus, window.firstResponder !== currentEditor {
+                    else { return }
+
+            let firstResponder = window.firstResponder
+            let fieldAlreadyFocused =
+            firstResponder === textField ||
+            (firstResponder as? NSTextView)?.delegate === textField
+
+            if shouldFocus {
+                guard !fieldAlreadyFocused else { return }
                 window.makeFirstResponder(textField)
+
+                // Programmatic focus select-alls; put the caret back instead.
+                if let restoringSelection, let editor = textField.currentEditor() {
+                    let len = (editor.string as NSString).length
+                    let loc = min(restoringSelection.location, len)
+                    let length = min(restoringSelection.length, len - loc)
+                    editor.selectedRange = NSRange(location: loc, length: length)
+                }
                 return
             }
-            
-            if !shouldFocus, window.firstResponder === currentEditor {
-//                textField.abortEditing()
+
+            if fieldAlreadyFocused {
                 window.makeFirstResponder(nil)
             }
         }
@@ -265,16 +278,18 @@ extension ComfyTextField.Coordinator: NSTextFieldDelegate {
     ///     dismissal can still be controlled separately by the parent view.
     func controlTextDidEndEditing(_ notification: Notification) {
         guard let textField = notification.object as? NSTextField else { return }
+
+        let selection = textField.currentEditor()?.selectedRange   // grab it NOW
         let event = NSApp.currentEvent
+
         DispatchQueue.main.async { [weak self, weak textField] in
             guard let self, let textField, textField.currentEditor() == nil else { return }
-            // Mounting a new WKWebView can take first responder after our focus
-            // request. Preserve that request unless the user moved into the page.
+
             if self.isFocused.wrappedValue,
                let window = unsafe textField.window,
                let webView = window.firstResponder as? WKWebView,
                !self.isUserFocusTransfer(to: webView, event: event) {
-                self.syncFocus(for: textField, shouldFocus: true)
+                self.syncFocus(for: textField, shouldFocus: true, restoringSelection: selection)
                 return
             }
             self.isFocused.wrappedValue = false

@@ -29,6 +29,15 @@ extension Defaults.Keys {
         default: 5
     )
 
+    static let enablePopupBlocking = Key<Bool>(
+        "enablePopupBlocking",
+        default: true
+    )
+    static let enableNetworkBlocking = Key<Bool>(
+        "enableNetworkBlocking",
+        default: true
+    )
+
     #if DEBUG
     static let showTopBarBorder = Key<Bool>(
         "showTopBarBorder",

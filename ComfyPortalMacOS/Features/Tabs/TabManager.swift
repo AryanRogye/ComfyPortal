@@ -39,7 +39,6 @@ final class TabManager {
     )
 
     init() {
-
         tabs = tabRestoration.restoreRegularTabs(services: services) ?? []
 
         if allTabs.isEmpty {
@@ -51,6 +50,7 @@ final class TabManager {
         }
     }
 
+    /// Function Saves Tabs to `TabRestoration`
     func saveTabs() {
         tabRestoration.saveTabs(
             tabs: tabs.filter { !$0.isPrivate },
@@ -58,17 +58,20 @@ final class TabManager {
         )
     }
 
+    /// Function is triggered by clicking on another tab
     func switchTo(tab: any Tab) {
         self.activeTabID = tab.webViewModel.id
         self.activeTab?.loadPageColor()
     }
 
+    /// Function is called by `Command W` to close the tab
     func closeActiveTab() {
         guard let activeTabID else { return }
         guard let tab = tabs.first(where: { $0.id == activeTabID }) else { return }
         closeTab(tab: tab)
     }
 
+    /// Function is called to close a tab
     func closeTab(tab: any Tab) {
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else {
             return
@@ -89,10 +92,13 @@ final class TabManager {
         tabs.remove(at: index)
     }
 
+    /// Function reloads the active tab
+    /// used by `Command R` and pressing the reload button
     func reloadActiveTab() {
         activeTab?.reload()
     }
 
+    /// Function is called when the browser is opened with a `URL`
     func loadUrlOnLaunch(_ url: URL) {
         let vm = WebViewModel(isPrivate: false, services: services)
         vm.loadURL(url)
@@ -102,6 +108,7 @@ final class TabManager {
         lastAddedTab = .now
     }
 
+    /// Tabs by their searches
     @discardableResult
     func addTab(isPrivate: Bool = false, switchTo: Bool = true, loadingUrl: URL? = nil) -> WebViewModel? {
 
@@ -113,7 +120,9 @@ final class TabManager {
         }
 
         let vm = WebViewModel(isPrivate: isPrivate, services: services)
+
         tabs.append(.init(vm: vm))
+
         if switchTo {
             activeTabID = vm.id
         }

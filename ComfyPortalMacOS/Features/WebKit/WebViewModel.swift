@@ -52,9 +52,11 @@ final class WebViewModel: Identifiable {
     var hasAttemptedNetworkFiltering = false
     var networkFilterError: String? = nil
     var networkFilterTask: Task<Void, Never>?
+    private var networkFilterGeneration = 0
 
     var appliedPopupBlocking = false
     var popupBlockingError: String? = nil
+    private var popupBlockingScript: WKUserScript?
 
     var errorMessage: String = ""
 
@@ -78,18 +80,25 @@ final class WebViewModel: Identifiable {
     public static let autoRetryEnabledDidChange = Notification.Name("WebViewModel.autoRetryEnabledDidChange")
     public static let retryDelayDidChange = Notification.Name("WebViewModel.retryDelayDidChange")
     public static let searchEngineDidChange = Notification.Name("WebViewModel.searchEngineDidChange")
+    public static let enableNetworkBlockingDidChange = Notification.Name("WebViewModel.enableNetworkBlockingDidChange")
+    public static let enablePopupBlockingDidChange = Notification.Name("WebViewModel.enablePopupBlockingDidChange")
 
     private var desktopModeObserver: NSObjectProtocol?
     private var customUserAgentObserver: NSObjectProtocol?
     private var autoRetryObserver: NSObjectProtocol?
     private var retryDelayObserver: NSObjectProtocol?
     private var searchEngineObserver: NSObjectProtocol?
+    private var enableNetworkBlockingObserver: NSObjectProtocol?
+    private var enablePopupBlockingObserver: NSObjectProtocol?
 
     var desktopMode: Bool = Defaults[.desktopMode]
     var customUserAgent: String = Defaults[.customUserAgent]
     var autoRetryEnabled: Bool = Defaults[.autoRetryEnabled]
     var retryDelay: Int = Defaults[.retryDelay]
     var searchEngine: SearchEngine = Defaults[.searchEngine]
+
+    var enableNetworkBlocking: Bool = Defaults[.enableNetworkBlocking]
+    var enablePopupBlocking: Bool = Defaults[.enablePopupBlocking]
 
     // MARK: – Internal
 
@@ -130,19 +139,22 @@ final class WebViewModel: Identifiable {
         config.websiteDataStore = isPrivate ? Self.privateDataStore : .default()
 
         /// Load Popup Blocking
-        do {
-            let javascript = try services.popupFilteringService.getJavascript()
-            let script = WKUserScript(
-                source: javascript,
-                injectionTime: .atDocumentEnd,
-                forMainFrameOnly: false,
-                in: .defaultClient
-            )
-            config.userContentController.addUserScript(script)
-            appliedPopupBlocking = true
-        } catch {
-            self.popupBlockingError = error.localizedDescription
-            appliedPopupBlocking = false
+        if Defaults[.enablePopupBlocking] {
+            do {
+                let javascript = try services.popupFilteringService.getJavascript()
+                let script = WKUserScript(
+                    source: javascript,
+                    injectionTime: .atDocumentEnd,
+                    forMainFrameOnly: false,
+                    in: .defaultClient
+                )
+                config.userContentController.addUserScript(script)
+                popupBlockingScript = script
+                appliedPopupBlocking = true
+            } catch {
+                self.popupBlockingError = error.localizedDescription
+                appliedPopupBlocking = false
+            }
         }
 
         let wv = WKWebView(frame: .zero, configuration: config)
@@ -169,6 +181,8 @@ final class WebViewModel: Identifiable {
         startObserving()
 
         if !ProcessInfo.isSwiftUIPreview {
+            observeEnableNetworkBlocking()
+            observeEnablePopupBlocking()
             observeDesktopMode()
             observeCustomUserAgent()
             observeAutoRetryEnabled()
@@ -182,6 +196,8 @@ final class WebViewModel: Identifiable {
         func remove(_ observer: NSObjectProtocol) {
             NotificationCenter.default.removeObserver(observer)
         }
+        if let enablePopupBlockingObserver { remove(enablePopupBlockingObserver) }
+        if let enableNetworkBlockingObserver { remove(enableNetworkBlockingObserver) }
         if let desktopModeObserver { remove(desktopModeObserver ) }
         if let customUserAgentObserver { remove(customUserAgentObserver) }
         if let autoRetryObserver { remove(autoRetryObserver) }
@@ -198,7 +214,7 @@ final class WebViewModel: Identifiable {
     }
 
     /// Records History called by:
-    /// [WebView](x-source-tag://WKNavigationDelegate_didFinishNavigation)
+    /// [WebView](x-source-tag://WKNavigationDelegate_didFinishNavigation_ns)
     func recordHistory(url: URL, title: String) {
         services.searchCoordinator.recordHistoryVisit(
             url: url,
@@ -362,6 +378,43 @@ extension WebViewModel {
 
 // MARK: - Observation
 extension WebViewModel {
+
+    public func observeEnableNetworkBlocking() {
+        enableNetworkBlockingObserver = NotificationCenter.default.addObserver(
+            forName: Self.enableNetworkBlockingDidChange,
+            object: nil,
+            queue: .main)
+        { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.enableNetworkBlocking = Defaults[.enableNetworkBlocking]
+                if self.enableNetworkBlocking {
+                    self.attachNetworkFilters()
+                } else {
+                    self.detachNetworkFilters()
+                }
+            }
+        }
+    }
+
+    public func observeEnablePopupBlocking() {
+        enablePopupBlockingObserver = NotificationCenter.default.addObserver(
+            forName: Self.enablePopupBlockingDidChange,
+            object: nil,
+            queue: .main)
+        { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.enablePopupBlocking = Defaults[.enablePopupBlocking]
+                if self.enablePopupBlocking {
+                    self.attachPopupBlocking(to: self.webView.configuration)
+                } else {
+                    self.detachPopupBlocking()
+                }
+            }
+        }
+    }
+
     public func observeDesktopMode() {
         desktopModeObserver = NotificationCenter.default.addObserver(
             forName: Self.desktopModeDidChange,
@@ -428,6 +481,37 @@ extension WebViewModel {
     }
 }
 
+// MARK: - Popup Blocking
+extension WebViewModel {
+    private func attachPopupBlocking(to configuration: WKWebViewConfiguration) {
+        guard popupBlockingScript == nil else { return }
+        /// Load Popup Blocking
+        do {
+            let javascript = try services.popupFilteringService.getJavascript()
+            let script = WKUserScript(
+                source: javascript,
+                injectionTime: .atDocumentEnd,
+                forMainFrameOnly: false,
+                in: .defaultClient
+            )
+            configuration.userContentController.addUserScript(script)
+            popupBlockingScript = script
+            appliedPopupBlocking = true
+            popupBlockingError = nil
+        } catch {
+            self.popupBlockingError = error.localizedDescription
+            appliedPopupBlocking = false
+        }
+    }
+
+    private func detachPopupBlocking() {
+        guard let popupBlockingScript else { return }
+        webView.configuration.userContentController.removeUserScript(popupBlockingScript)
+        self.popupBlockingScript = nil
+        appliedPopupBlocking = false
+    }
+}
+
 // MARK: - Network Filtering
 extension WebViewModel {
     func retryNetworkFilters() {
@@ -436,8 +520,22 @@ extension WebViewModel {
         attachNetworkFilters()
     }
 
+    private func detachNetworkFilters() {
+        networkFilterGeneration += 1
+        networkFilterTask?.cancel()
+        networkFilterTask = nil
+        isCompilingNetworkFiltering = false
+        appliedNetworkFiltering = false
+        hasAttemptedNetworkFiltering = false
+
+        if let ruleList = services.networkFilteringService.ruleList {
+            webView.configuration.userContentController.remove(ruleList)
+        }
+    }
+
     // Function Attaches Network Filtering Rules to the webview
     private func attachNetworkFilters() {
+        guard enableNetworkBlocking else { return }
         if appliedNetworkFiltering || hasAttemptedNetworkFiltering {
             return
         }
@@ -456,14 +554,19 @@ extension WebViewModel {
 
         /// Cancel an older attachment attempt before starting a new one.
         networkFilterTask?.cancel()
+        networkFilterGeneration += 1
+        let generation = networkFilterGeneration
         networkFilterTask = Task {
             defer {
-                self.isCompilingNetworkFiltering = false
-                self.networkFilterTask = nil
+                if self.networkFilterGeneration == generation {
+                    self.isCompilingNetworkFiltering = false
+                    self.networkFilterTask = nil
+                }
             }
             do {
                 let ruleList = try await services.networkFilteringService.compileNetworkRules()
                 try Task.checkCancellation()
+                guard networkFilterGeneration == generation, enableNetworkBlocking else { return }
                 webView.configuration.userContentController.add(ruleList)
                 appliedNetworkFiltering = true
                 hasAttemptedNetworkFiltering = true
@@ -471,6 +574,7 @@ extension WebViewModel {
                 /// Ignore
                 return
             } catch {
+                guard networkFilterGeneration == generation, enableNetworkBlocking else { return }
                 /// Ignore Error
                 /// we dont want to block the users flow
                 networkFilterError = error.localizedDescription
@@ -478,6 +582,10 @@ extension WebViewModel {
             }
         }
     }
+}
+
+// MARK: - Scripts
+extension WebViewModel {
 
     public func attachFillFocusedFieldScript() {
         guard let url = Bundle.main.url(
@@ -504,6 +612,7 @@ extension WebViewModel {
             webView.evaluateJavaScript(outlookJS)
         }
     }
+
 }
 
 // MARK: - DEBUG

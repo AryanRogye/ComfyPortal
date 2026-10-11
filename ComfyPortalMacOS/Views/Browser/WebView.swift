@@ -183,7 +183,7 @@ struct WebView: NSViewRepresentable {
         }
 
         /// Navigation Did Finish
-        /// - Tag: WKNavigationDelegate_didFinishNavigation
+        /// - Tag: WKNavigationDelegate_didFinishNavigation_ns
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             passwordManager.dismissFillSuggestion(for: viewModel.id)
             Task { @MainActor in
@@ -197,6 +197,7 @@ struct WebView: NSViewRepresentable {
                 guard let url = webView.url else { return }
                 let title = webView.title ?? url.host() ?? url.absoluteString
 
+                viewModel.search = url.absoluteString
                 viewModel.recordHistory(url: url, title: title)
             }
         }

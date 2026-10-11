@@ -43,72 +43,69 @@ struct TabView: View {
                 addButton
                 aiButton
                 ForEach(tabManager.tabs) { tab in
-                    Button {
-                        withAnimation(.snappy(duration: 0.3)) {
-                            tabManager.switchTo(tab: tab)
-                        }
-                    } label: {
+                    let isActive = tabManager.activeTabID == tab.id
 
-                        let isActive = tabManager.activeTabID == tab.id
-
-                        TabRow(tab: tab, isActive: isActive, tabManager: tabManager, faviconService: faviconService)
-                            .frame(height: 45)
-                            .padding(.horizontal, isActive ? 6 : 4)
-                            .background {
-                                if isActive {
-                                    TabShape()
-                                        .fill(selectedTabBackgroundColor)
-                                        .matchedGeometryEffect(id: "active-tab", in: nm)
-                                        .shadow(
-                                            color: .black.opacity(0.2),
-                                            radius: 6,
-                                            x: -3,
-                                            y: 3
-                                        )
-                                        .shadow(
-                                            color: .black.opacity(0.2),
-                                            radius: 6,
-                                            x: 3,
-                                            y: 3
-                                        )
-                                }
+                    TabRow(tab: tab, isActive: isActive, tabManager: tabManager, faviconService: faviconService)
+                        .frame(height: 45)
+                        .padding(.horizontal, isActive ? 6 : 4)
+                        .background {
+                            if isActive {
+                                TabShape()
+                                    .fill(selectedTabBackgroundColor)
+                                    .matchedGeometryEffect(id: "active-tab", in: nm)
+                                    .shadow(
+                                        color: .black.opacity(0.2),
+                                        radius: 6,
+                                        x: -3,
+                                        y: 3
+                                    )
+                                    .shadow(
+                                        color: .black.opacity(0.2),
+                                        radius: 6,
+                                        x: 3,
+                                        y: 3
+                                    )
                             }
-                            .contentShape(.rect)
-                            .onContinuousHover(coordinateSpace: .named("browser")) { phase in
-                                switch phase {
-                                case .active(let point):
-                                    if latestHoverInfo?.tab.id != tab.id {
-                                        clearHover()
-                                    }
-                                    // Freeze the anchor once the delayed preview appears.
-                                    guard !isPreviewVisible else { return }
-                                    latestHoverInfo = .init(tab: tab, point: point)
-                                    if hoverTask == nil {
-                                        hoverTask = Task { @MainActor in
-                                            try? await Task.sleep(for: .seconds(1))
-                                            guard !Task.isCancelled else { return }
-                                            isPreviewVisible = true
-                                            onHoverAreaForTab(latestHoverInfo)
-                                        }
-                                    }
-
-                                case .ended:
-                                    // An exit from another row must not clear the current tab.
-                                    guard latestHoverInfo?.tab.id == tab.id else { return }
+                        }
+                        .contentShape(.rect)
+                        .onContinuousHover(coordinateSpace: .named("browser")) { phase in
+                            switch phase {
+                            case .active(let point):
+                                if latestHoverInfo?.tab.id != tab.id {
                                     clearHover()
                                 }
-                            }
-                            .contextMenu {
-                                if let activeTab = tabManager.activeTab {
-                                    Button(activeTab.isFrozen ? "Resume" : "Suspend") { tabManager.activeTab?.toggleSuspend() }
-                                    Button("Get Now Playing Info") { tabManager.activeTab?.getNowPlayingInfo() }
-                                    Button("Debug Visible Text"){ tabManager.activeTab?.debugText() }
+                                // Freeze the anchor once the delayed preview appears.
+                                guard !isPreviewVisible else { return }
+                                latestHoverInfo = .init(tab: tab, point: point)
+                                if hoverTask == nil {
+                                    hoverTask = Task { @MainActor in
+                                        try? await Task.sleep(for: .seconds(1))
+                                        guard !Task.isCancelled else { return }
+                                        isPreviewVisible = true
+                                        onHoverAreaForTab(latestHoverInfo)
+                                    }
                                 }
-                            }
 
-                        tabSeperator(tab: tab)
-                    }
-                    .buttonStyle(.plain)
+                            case .ended:
+                                // An exit from another row must not clear the current tab.
+                                guard latestHoverInfo?.tab.id == tab.id else { return }
+                                clearHover()
+                            }
+                        }
+                        .contextMenu {
+                            if let activeTab = tabManager.activeTab {
+                                Button(activeTab.isFrozen ? "Resume" : "Suspend") { tabManager.activeTab?.toggleSuspend() }
+                                Button("Get Now Playing Info") { tabManager.activeTab?.getNowPlayingInfo() }
+                                Button("Debug Visible Text"){ tabManager.activeTab?.debugText() }
+                            }
+                        }
+                        .onTapGesture {
+                            withAnimation(.snappy(duration: 0.1)) {
+                                tabManager.switchTo(tab: tab)
+                            }
+                        }
+
+                    tabSeperator(tab: tab)
                 }
             }
             .padding(.trailing)
