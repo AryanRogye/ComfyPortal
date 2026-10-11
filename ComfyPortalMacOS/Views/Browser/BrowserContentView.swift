@@ -29,6 +29,20 @@ struct BrowserContentView: View {
                 errorBanner
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
+
+            if let suggestion = passwordManager.fillSuggestion,
+               suggestion.webViewID == tab.id {
+                PasswordFillPicker(suggestion: suggestion) { credential in
+                    Task {
+                        await passwordManager.fill(credential, from: suggestion, in: tab.webView)
+                    }
+                } onDismiss: {
+                    passwordManager.dismissFillSuggestion(for: tab.id)
+                }
+            }
+        }
+        .onDisappear {
+            passwordManager.dismissFillSuggestion(for: tab.id)
         }
     }
 
@@ -53,7 +67,12 @@ struct BrowserContentView: View {
 
     private var errorBanner: some View {
         Button {
-            tab.reload()
+            if tab.blockedGoogleSignIn {
+                tab.showError = false
+                tab.blockedGoogleSignIn = false
+            } else {
+                tab.reload()
+            }
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill")
@@ -70,7 +89,7 @@ struct BrowserContentView: View {
 
                 Spacer()
 
-                Text("Retry")
+                Text(tab.blockedGoogleSignIn ? "Dismiss" : "Retry")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.green)
             }

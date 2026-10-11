@@ -28,9 +28,7 @@ struct WebView: NSViewRepresentable {
             onOpenLinkInNewTab: { url in
                 tabManager.addTab(switchTo: true, loadingUrl: url)
             },
-            onSavePassword: { host, username, password in
-                passwordManager.showSavePasswordPrompt(host, username, password)
-            },
+            passwordManager: passwordManager,
             viewModel: viewModel
         )
     }
@@ -58,16 +56,16 @@ struct WebView: NSViewRepresentable {
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
         let onOpenLinkInNewTab: (URL) -> Void
-        let onSavePassword: (String, String?, String) -> Void
+        let passwordManager: PasswordManager
         private var videoFrame: WKFrameInfo?
 
         init(
             onOpenLinkInNewTab: @escaping (URL) -> Void,
-            onSavePassword: @escaping (String, String?, String) -> Void,
+            passwordManager: PasswordManager,
             viewModel: WebViewModel
         ) {
             self.onOpenLinkInNewTab = onOpenLinkInNewTab
-            self.onSavePassword = onSavePassword
+            self.passwordManager = passwordManager
             self.viewModel = viewModel
             super.init()
         }
@@ -85,6 +83,14 @@ struct WebView: NSViewRepresentable {
             decidePolicyFor navigationAction: WKNavigationAction,
             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
         ) {
+            if Self.isGoogleSignIn(navigationAction.request) {
+                decisionHandler(.cancel)
+                viewModel.blockedGoogleSignIn = true
+                viewModel.errorMessage = "Google sign-in is unavailable in this browser. Choose another sign-in method on the site."
+                viewModel.showError = true
+                return
+            }
+
             // Let eligible new-window requests reach the UI delegate. WebKit
             // checks user interaction for window.open() because this web view
             // has javaScriptCanOpenWindowsAutomatically disabled.
@@ -129,6 +135,13 @@ struct WebView: NSViewRepresentable {
             return scheme == "http" || scheme == "https"
         }
 
+        private static func isGoogleSignIn(_ request: URLRequest) -> Bool {
+            guard let url = request.url,
+                  url.scheme?.lowercased() == "https",
+                  url.host?.lowercased() == "accounts.google.com" else { return false }
+            return url.path.hasPrefix("/o/oauth2/") || url.path.hasPrefix("/signin/")
+        }
+
         /// Errors
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
             Task { @MainActor in
@@ -169,17 +182,6 @@ struct WebView: NSViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-
-            let nsError = error as NSError
-
-            print("🚨 PROVISIONAL NAVIGATION FAILED")
-            print("URL:", webView.url?.absoluteString ?? "nil")
-            print("domain:", nsError.domain)
-            print("code:", nsError.code)
-            print("description:", error.localizedDescription)
-            print("description:", nsError.localizedDescription)
-            print("userInfo:", nsError.userInfo)
-
             Task { @MainActor in
                 viewModel.handleLoadFailure(error)
             }
@@ -188,8 +190,10 @@ struct WebView: NSViewRepresentable {
         /// Navigation Did Finish
         /// - Tag: WKNavigationDelegate_didFinishNavigation
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            passwordManager.dismissFillSuggestion(for: viewModel.id)
             Task { @MainActor in
                 viewModel.showError = false
+                viewModel.blockedGoogleSignIn = false
                 viewModel.refreshFaviconURL()
                 viewModel.attachOutlookScripts()
                 viewModel.attachFillFocusedFieldScript()
@@ -211,32 +215,33 @@ extension WebView.Coordinator: WKScriptMessageHandler {
         _ userContentController: WKUserContentController,
         didReceive message: WKScriptMessage
     ) {
-        if (message.name == "comfyPasswordManager") {
-            guard let payload = message.body as? [String: Any],
-                  let type = payload["type"] as? String else {
-                return
+        guard message.name == "comfyPasswordManager",
+              message.frameInfo.isMainFrame,
+              message.frameInfo.securityOrigin.protocol == "https",
+              let payload = message.body as? [String: Any],
+              let type = payload["type"] as? String else { return }
+
+        let host = message.frameInfo.securityOrigin.host
+        switch type {
+        case "focus":
+            if let focus = payload["focus"] as? [String: Any] {
+                passwordManager.handleFocus(focus, host: host, webViewID: viewModel.id)
             }
-
-            print("Password Manager Event:", type)
-
-            if type == "focus" {
-                print("Focus:", payload["focus"] ?? "")
-            }
-            if type == "submit" {
-                guard message.frameInfo.isMainFrame,
-                      message.frameInfo.securityOrigin.protocol == "https",
-                      let submission = payload["submission"] as? [String: Any],
-                      let password = submission["password"] as? String,
-                      !password.isEmpty
-                        else {
-                    return
-                }
-
-                let origin = message.frameInfo.securityOrigin
-                let username = submission["username"] as? String
-
-                onSavePassword(origin.host, username, password)
-            }
+        case "blur":
+            passwordManager.handleBlur(payload, webViewID: viewModel.id)
+        case "rect":
+            passwordManager.updateFieldRect(payload, webViewID: viewModel.id)
+        case "submit":
+            guard let submission = payload["submission"] as? [String: Any],
+                  let password = submission["password"] as? String,
+                  !password.isEmpty else { return }
+            passwordManager.showSavePasswordPrompt(
+                host,
+                submission["username"] as? String,
+                password
+            )
+        default:
+            break
         }
     }
 

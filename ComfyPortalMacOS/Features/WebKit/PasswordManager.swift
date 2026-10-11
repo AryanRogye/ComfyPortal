@@ -8,6 +8,7 @@
 import Foundation
 import SwiftUI
 import Security
+import WebKit
 
 @Observable
 @MainActor
@@ -17,6 +18,96 @@ final class PasswordManager {
     private static let ownershipTag = Data("com.aryanrogye.ComfyPortalMacOS.website-password".utf8)
 
     var passwordPrompt: UserWebsitePassword?
+    var fillSuggestion: PasswordFillSuggestion?
+
+    func handleFocus(_ payload: [String: Any], host: String, webViewID: UUID) {
+        guard payload["action"] as? String == "login",
+              let fieldID = payload["fieldID"] as? String,
+              let passwordFieldIDs = payload["passwordFieldIDs"] as? [String],
+              let rect = Self.fieldRect(from: payload["rect"]) else {
+            dismissFillSuggestion(for: webViewID)
+            return
+        }
+
+        let credentials = loadCredentials(host: host)
+        guard !credentials.isEmpty, !passwordFieldIDs.isEmpty else {
+            dismissFillSuggestion(for: webViewID)
+            return
+        }
+        fillSuggestion = PasswordFillSuggestion(
+            webViewID: webViewID,
+            host: host,
+            fieldID: fieldID,
+            usernameFieldID: payload["usernameFieldID"] as? String,
+            passwordFieldIDs: passwordFieldIDs,
+            rect: rect,
+            credentials: credentials
+        )
+    }
+
+    func handleBlur(_ payload: [String: Any], webViewID: UUID) {
+        guard let suggestion = fillSuggestion,
+              suggestion.webViewID == webViewID,
+              payload["fieldID"] as? String == suggestion.fieldID else { return }
+
+        // The native picker takes focus before its button action fires.
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            if fillSuggestion?.id == suggestion.id {
+                fillSuggestion = nil
+            }
+        }
+    }
+
+    func updateFieldRect(_ payload: [String: Any], webViewID: UUID) {
+        guard fillSuggestion?.webViewID == webViewID,
+              payload["fieldID"] as? String == fillSuggestion?.fieldID,
+              let rect = Self.fieldRect(from: payload["rect"]) else { return }
+        fillSuggestion?.rect = rect
+    }
+
+    func fill(_ credential: UserWebsitePassword, from suggestion: PasswordFillSuggestion, in webView: WKWebView) async {
+        defer {
+            if fillSuggestion?.id == suggestion.id {
+                fillSuggestion = nil
+            }
+        }
+        guard fillSuggestion?.id == suggestion.id,
+              webView.url?.scheme == "https",
+              webView.url?.host == suggestion.host,
+              credential.host == suggestion.host else { return }
+
+        let request: [String: Any] = [
+            "usernameFieldID": suggestion.usernameFieldID ?? "",
+            "passwordFieldIDs": suggestion.passwordFieldIDs,
+            "username": credential.username ?? "",
+            "password": credential.protectedPassword
+        ]
+
+        do {
+            _ = try await webView.callAsyncJavaScript(
+                "window.__comfyPasswordManager?.fillCredentials(request)",
+                arguments: ["request": request],
+                in: nil,
+                contentWorld: WKContentWorld.world(name: "ComfyPortalPasswordManager")
+            )
+        } catch {
+            print("Password fill failed:", error)
+        }
+    }
+
+    private static func fieldRect(from value: Any?) -> CGRect? {
+        guard let values = value as? [String: Double],
+              let x = values["x"], let y = values["y"],
+              let width = values["width"], let height = values["height"] else { return nil }
+        return CGRect(x: x, y: y, width: width, height: height)
+    }
+
+    func dismissFillSuggestion(for webViewID: UUID) {
+        if fillSuggestion?.webViewID == webViewID {
+            fillSuggestion = nil
+        }
+    }
 
     public func showSavePasswordPrompt(
         _ host: String,
@@ -181,4 +272,15 @@ struct UserWebsitePassword: Hashable {
         self.username = username
         self.protectedPassword = protectedPassword
     }
+}
+
+struct PasswordFillSuggestion {
+    let id = UUID()
+    let webViewID: UUID
+    let host: String
+    let fieldID: String
+    let usernameFieldID: String?
+    let passwordFieldIDs: [String]
+    var rect: CGRect
+    let credentials: [UserWebsitePassword]
 }

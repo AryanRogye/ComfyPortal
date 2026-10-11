@@ -44,6 +44,7 @@ final class WebViewModel: Identifiable {
     private(set) var faviconURL: URL?
     var estimatedProgress: Double = 0
     var showError = false
+    var blockedGoogleSignIn = false
 
     private(set) var debugTextCall: String?
 

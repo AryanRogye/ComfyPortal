@@ -15,6 +15,7 @@
 		9B3635F9307826570066AB62 /* fillFocusedField.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635F7307826520066AB62 /* fillFocusedField.js */; };
 		9B3635FB307828610066AB62 /* PasswordManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3635FA3078285F0066AB62 /* PasswordManager.swift */; };
 		9B36361030782FE40066AB62 /* PasswordPromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B36360F30782FE00066AB62 /* PasswordPromptView.swift */; };
+		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		9B3636153078465B0066AB62 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3636143078465B0066AB62 /* SettingsView.swift */; };
 		9B363617307849B80066AB62 /* GeneralSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363616307849B70066AB62 /* GeneralSettingsView.swift */; };
 		9B363619307849CA0066AB62 /* PrivacySecuritySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363618307849C80066AB62 /* PrivacySecuritySettingsView.swift */; };
@@ -168,6 +169,7 @@
 		9B3635F7307826520066AB62 /* fillFocusedField.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = fillFocusedField.js; sourceTree = "<group>"; };
 		9B3635FA3078285F0066AB62 /* PasswordManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordManager.swift; sourceTree = "<group>"; };
 		9B36360F30782FE00066AB62 /* PasswordPromptView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordPromptView.swift; sourceTree = "<group>"; };
+		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		9B3636143078465B0066AB62 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		9B363616307849B70066AB62 /* GeneralSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettingsView.swift; sourceTree = "<group>"; };
 		9B363618307849C80066AB62 /* PrivacySecuritySettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacySecuritySettingsView.swift; sourceTree = "<group>"; };
@@ -321,6 +323,7 @@
 			isa = PBXGroup;
 			children = (
 				9B36360F30782FE00066AB62 /* PasswordPromptView.swift */,
+				ABCF00000000000000000002 /* PasswordFillPicker.swift */,
 			);
 			path = Password;
 			sourceTree = "<group>";
@@ -1087,6 +1090,7 @@
 				9B8E285A306C6C2300190F1C /* SearchSuggestionKind.swift in Sources */,
 				9B8E285B306C6C2300190F1C /* SearchSuggestion.swift in Sources */,
 				9B36361030782FE40066AB62 /* PasswordPromptView.swift in Sources */,
+				ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */,
 				9B8E285C306C6C2300190F1C /* PopupFilteringService.swift in Sources */,
 				9B8E285D306C6C2300190F1C /* SearchQueryIntent.swift in Sources */,
 				9B8E285E306C6C2300190F1C /* SearchEngine.swift in Sources */,
