@@ -5,7 +5,7 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 const { cosmeticRules } = require("./uBlock-cosmetic-rules.cjs");
 
-const projectRoot = path.resolve(__dirname, "..");
+const projectRoot = path.resolve(__dirname, "../..");
 const sourceRoot = path.resolve(process.argv[2] ?? path.join(projectRoot, "references", "uBOL-home"));
 const destination = path.join(projectRoot, "Shared", "Features", "WebKit", "NetworkFiltering", "NetworkBlockingRules.json");
 const manifestPath = path.join(sourceRoot, "chromium", "manifest.json");

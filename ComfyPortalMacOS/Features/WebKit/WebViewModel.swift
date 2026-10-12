@@ -82,6 +82,7 @@ final class WebViewModel: Identifiable {
     public static let searchEngineDidChange = Notification.Name("WebViewModel.searchEngineDidChange")
     public static let enableNetworkBlockingDidChange = Notification.Name("WebViewModel.enableNetworkBlockingDidChange")
     public static let enablePopupBlockingDidChange = Notification.Name("WebViewModel.enablePopupBlockingDidChange")
+    public static let blockingAdsDidChange = Notification.Name("WebViewModel.blockingAdsDidChange")
 
     private var desktopModeObserver: NSObjectProtocol?
     private var customUserAgentObserver: NSObjectProtocol?
@@ -90,6 +91,7 @@ final class WebViewModel: Identifiable {
     private var searchEngineObserver: NSObjectProtocol?
     private var enableNetworkBlockingObserver: NSObjectProtocol?
     private var enablePopupBlockingObserver: NSObjectProtocol?
+    private var blockingAdsObserver: NSObjectProtocol?
 
     var desktopMode: Bool = Defaults[.desktopMode]
     var customUserAgent: String = Defaults[.customUserAgent]
@@ -99,6 +101,7 @@ final class WebViewModel: Identifiable {
 
     var enableNetworkBlocking: Bool = Defaults[.enableNetworkBlocking]
     var enablePopupBlocking: Bool = Defaults[.enablePopupBlocking]
+    var blockingAds: Bool = Defaults[.blockingAds]
 
     // MARK: – Internal
 
@@ -137,6 +140,9 @@ final class WebViewModel: Identifiable {
         self.services = services
 
         let config = WKWebViewConfiguration()
+        if Defaults[.blockingAds] {
+            UBOLWebExtensionSpikeHost.shared.configure(config)
+        }
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
@@ -175,6 +181,9 @@ final class WebViewModel: Identifiable {
 #endif
 
         self.webView = wv
+        if Defaults[.blockingAds] {
+            UBOLWebExtensionSpikeHost.shared.register(wv)
+        }
 
         if !ProcessInfo.isSwiftUIPreview {
             attachNetworkFilters()
@@ -186,6 +195,7 @@ final class WebViewModel: Identifiable {
         startObserving()
 
         if !ProcessInfo.isSwiftUIPreview {
+            observeBlockingAds()
             observeEnableNetworkBlocking()
             observeEnablePopupBlocking()
             observeDesktopMode()
@@ -202,6 +212,7 @@ final class WebViewModel: Identifiable {
             NotificationCenter.default.removeObserver(observer)
         }
         if let enablePopupBlockingObserver { remove(enablePopupBlockingObserver) }
+        if let blockingAdsObserver { remove(blockingAdsObserver) }
         if let enableNetworkBlockingObserver { remove(enableNetworkBlockingObserver) }
         if let desktopModeObserver { remove(desktopModeObserver ) }
         if let customUserAgentObserver { remove(customUserAgentObserver) }
@@ -384,6 +395,19 @@ extension WebViewModel {
 // MARK: - Observation
 extension WebViewModel {
 
+    public func observeBlockingAds() {
+        blockingAdsObserver = NotificationCenter.default.addObserver(
+            forName: Self.blockingAdsDidChange,
+            object: nil,
+            queue: .main)
+        { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.blockingAds = Defaults[.blockingAds]
+            }
+        }
+    }
+
     public func observeEnableNetworkBlocking() {
         enableNetworkBlockingObserver = NotificationCenter.default.addObserver(
             forName: Self.enableNetworkBlockingDidChange,
@@ -514,6 +538,18 @@ extension WebViewModel {
         webView.configuration.userContentController.removeUserScript(popupBlockingScript)
         self.popupBlockingScript = nil
         appliedPopupBlocking = false
+    }
+}
+
+// MARK: - Extensions
+extension WebViewModel {
+    public func activateExtension() {
+        guard blockingAds else { return }
+        UBOLWebExtensionSpikeHost.shared.activate(webView)
+    }
+    public func closeExtension() {
+        guard blockingAds else { return }
+        UBOLWebExtensionSpikeHost.shared.close(webView)
     }
 }
 

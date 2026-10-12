@@ -90,6 +90,8 @@
 		9B8E2810306C674B00190F1C /* ComfyPortalRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E280D306C674B00190F1C /* ComfyPortalRoot.swift */; };
 		9B8E2811306C674B00190F1C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9B8E280B306C674B00190F1C /* Assets.xcassets */; };
 		9B8E2813306C678700190F1C /* WebViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2812306C678700190F1C /* WebViewModel.swift */; };
+		B0A100010000000000000001 /* UBOLWebExtensionSpikeHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */; };
+		B0A100010000000000000004 /* uBOLite in Resources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000005 /* uBOLite */; };
 		9B8E2816306C67B100190F1C /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B8E2815306C67B100190F1C /* FaviconFinder */; };
 		9B8E2818306C67B100190F1C /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B8E2817306C67B100190F1C /* Defaults */; };
 		9B8E2844306C688400190F1C /* RegularTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2840306C688400190F1C /* RegularTab.swift */; };
@@ -260,6 +262,8 @@
 		9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalMacOSApp.swift; sourceTree = "<group>"; };
 		9B8E280D306C674B00190F1C /* ComfyPortalRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalRoot.swift; sourceTree = "<group>"; };
 		9B8E2812306C678700190F1C /* WebViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewModel.swift; sourceTree = "<group>"; };
+		B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UBOLWebExtensionSpikeHost.swift; sourceTree = "<group>"; };
+		B0A100010000000000000005 /* uBOLite */ = {isa = PBXFileReference; lastKnownFileType = folder; path = uBOLite; sourceTree = "<group>"; };
 		9B8E2840306C688400190F1C /* RegularTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTab.swift; sourceTree = "<group>"; };
 		9B8E2841306C688400190F1C /* Tab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tab.swift; sourceTree = "<group>"; };
 		9B8E2847306C689A00190F1C /* TabManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabManager.swift; sourceTree = "<group>"; };
@@ -638,8 +642,17 @@
 				9B8E286D306C6D1500190F1C /* Views */,
 				9B8E2915306C862A00190F1C /* Extensions */,
 				9B8E280B306C674B00190F1C /* Assets.xcassets */,
+				B0A100010000000000000006 /* Resources */,
 			);
 			path = ComfyPortalMacOS;
+			sourceTree = "<group>";
+		};
+		B0A100010000000000000006 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B0A100010000000000000005 /* uBOLite */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		9B8E2814306C67B100190F1C /* Frameworks */ = {
@@ -729,6 +742,7 @@
 			children = (
 				9BA3D4E9307489A2006CCCC0 /* PrivateSymbols */,
 				9B8E2812306C678700190F1C /* WebViewModel.swift */,
+				B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */,
 				FADE10103000000000000002 /* WebPopupPresenter.swift */,
 			);
 			path = WebKit;
@@ -1089,6 +1103,7 @@
 				9B3635EC307821220066AB62 /* passwordManager.js in Resources */,
 				9B3635E73078205B0066AB62 /* mark.js in Resources */,
 				9B8E2922306C8A7A00190F1C /* ComfyPortal.icon in Resources */,
+				B0A100010000000000000004 /* uBOLite in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1122,6 +1137,7 @@
 				9B8E2936306DAF9200190F1C /* OutlookController.swift in Sources */,
 				9B8E2810306C674B00190F1C /* ComfyPortalRoot.swift in Sources */,
 				9B8E2813306C678700190F1C /* WebViewModel.swift in Sources */,
+				B0A100010000000000000001 /* UBOLWebExtensionSpikeHost.swift in Sources */,
 				FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */,
 				9BA3D27730742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift in Sources */,
 				9B8E2867306C6CBE00190F1C /* DefaultsManager.swift in Sources */,

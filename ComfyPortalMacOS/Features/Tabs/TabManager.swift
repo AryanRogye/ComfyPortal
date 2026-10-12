@@ -62,6 +62,7 @@ final class TabManager {
     func switchTo(tab: any Tab) {
         self.activeTabID = tab.webViewModel.id
         self.activeTab?.loadPageColor()
+        tab.webViewModel.activateExtension()
     }
 
     /// Function is called by `Command W` to close the tab
@@ -89,6 +90,7 @@ final class TabManager {
         }
 
         tabs[index].webViewModel.popupPresenter.closeAll()
+        tabs[index].webViewModel.closeExtension()
         tabs.remove(at: index)
     }
 
@@ -105,6 +107,7 @@ final class TabManager {
 
         tabs.append(.init(vm: vm))
         activeTabID = vm.id
+        vm.activateExtension()
         lastAddedTab = .now
     }
 
@@ -125,6 +128,7 @@ final class TabManager {
 
         if switchTo {
             activeTabID = vm.id
+            vm.activateExtension()
         }
 
         if let loadingUrl {

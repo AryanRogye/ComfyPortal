@@ -37,6 +37,10 @@ extension Defaults.Keys {
         "enableNetworkBlocking",
         default: true
     )
+    static let blockingAds = Key<Bool>(
+        "blockingAds",
+        default: true
+    )
 
     #if DEBUG
     static let showTopBarBorder = Key<Bool>(
