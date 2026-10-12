@@ -3,6 +3,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { cosmeticRules } = require("./uBlock-cosmetic-rules.cjs");
 
 const projectRoot = path.resolve(__dirname, "..");
 const sourceRoot = path.resolve(process.argv[2] ?? path.join(projectRoot, "references", "uBOL-home"));
@@ -204,6 +205,9 @@ for (const id of enabledRulesets) {
     }
 }
 
+const cosmetic = cosmeticRules();
+output.push(...cosmetic);
+stats.cosmeticRules = cosmetic.length;
 stats.outputRules = output.length;
 fs.writeFileSync(destination, `${JSON.stringify(output, null, 2)}\n`);
 console.log(JSON.stringify({ enabledRulesets, ...stats }, null, 2));

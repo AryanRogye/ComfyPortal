@@ -89,6 +89,10 @@ struct WebView: NSViewRepresentable {
             attachUserScripts(to: webView)
         }
 
+        func webView(_ webView: WKWebView, didJustBlock blockedURL: URL) {
+            print("WEB VIEW DID JUST BLOCK: \(blockedURL.absoluteString)")
+        }
+
         /// Turns user-tapped universal links into programmatic web view loads.
         /// This keeps associated links, such as x.com, from opening their app.
         func webView(

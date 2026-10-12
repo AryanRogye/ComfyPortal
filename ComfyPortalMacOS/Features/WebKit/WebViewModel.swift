@@ -126,6 +126,10 @@ final class WebViewModel: Identifiable {
 
     // MARK: – Init
 
+    public static func setTrackingPreventionEnabled(_ value: Bool) {
+        WKWebsiteDataStore.setTrackingPreventionEnabled(value)
+    }
+
     init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices) {
         self.id = id
         self.isPrivate = isPrivate
@@ -136,7 +140,8 @@ final class WebViewModel: Identifiable {
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
-        config.websiteDataStore = isPrivate ? Self.privateDataStore : .default()
+
+        config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
 
         /// Load Popup Blocking
         if Defaults[.enablePopupBlocking] {

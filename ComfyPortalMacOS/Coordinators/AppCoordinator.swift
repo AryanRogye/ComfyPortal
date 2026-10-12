@@ -35,6 +35,7 @@ class AppCoordinator {
         self.faviconService = faviconService
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
+        disableTracking()
         openApp()
         registerShortcuts()
         open(url)
@@ -52,6 +53,7 @@ class AppCoordinator {
         self.faviconService = faviconService
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
+        disableTracking()
         openApp()
         registerShortcuts()
     }
@@ -79,6 +81,10 @@ class AppCoordinator {
         passwordManager.createTestPasswordPrompt()
     }
 #endif
+
+    private func disableTracking() {
+        WebViewModel.setTrackingPreventionEnabled(true)
+    }
 
     private func openApp() {
 
