@@ -64,6 +64,7 @@ final class WebViewModel: Identifiable {
     var iconColor: Color?
 
     var search: String = ""
+    var isSearchFocused: Bool = false
 
     // MARK: – Settings (read Defaults Framework)
 

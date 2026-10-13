@@ -201,9 +201,12 @@ private struct SearchTextField: View {
                     searchSuggestions = []
                     isSearchFieldFocused = false
                 },
-                onFocusRequest: {},
+                onFocusRequest: {
+                    target.isSearchFocused = true
+                },
                 onFocusChange: { focused in
                     if !focused {
+                        target.isSearchFocused = false
                         onSearching("")
                     }
                 },

@@ -63,6 +63,9 @@ extension ComfyTextField {
         textField.onMouseDown = {
             context.coordinator.requestFocus()
         }
+        textField.onBecomeFirstResponder = { [weak coordinator = context.coordinator] in
+            coordinator?.requestFocus()
+        }
         textField.onWindowAttachment = { [weak coordinator = context.coordinator] textField in
             guard let coordinator else { return }
             coordinator.syncFocus(
@@ -103,6 +106,9 @@ extension ComfyTextField {
         if let textField = nsView as? FocusReportingTextField {
             textField.onMouseDown = {
                 context.coordinator.requestFocus()
+            }
+            textField.onBecomeFirstResponder = { [weak coordinator = context.coordinator] in
+                coordinator?.requestFocus()
             }
         }
         
@@ -269,6 +275,7 @@ extension ComfyTextField.Coordinator: NSTextFieldDelegate {
         
         text.wrappedValue = textField.stringValue
         onTextChange(textField.stringValue)
+        onFocusRequest()
     }
     
     /// Reports the reliable AppKit "ended editing" event back to SwiftUI.
@@ -373,6 +380,13 @@ extension ComfyTextField.Coordinator {
 private final class FocusReportingTextField: NSTextField {
     var onMouseDown: (() -> Void)?
     var onWindowAttachment: ((NSTextField) -> Void)?
+    var onBecomeFirstResponder: (() -> Void)?
+
+    override func becomeFirstResponder() -> Bool {
+        let accepted = super.becomeFirstResponder()
+        if accepted { onBecomeFirstResponder?() }
+        return accepted
+    }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()

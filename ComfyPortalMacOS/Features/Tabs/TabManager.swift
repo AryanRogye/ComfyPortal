@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import WebKit
 
 @Observable
 @MainActor
@@ -88,7 +89,8 @@ final class TabManager {
                 }
             }
         }
-
+        tabs[index].webViewModel.webView.stopLoading()
+        tabs[index].webViewModel.webView.loadHTMLString("", baseURL: nil)
         tabs[index].webViewModel.popupPresenter.closeAll()
         tabs[index].webViewModel.closeExtension()
         tabs.remove(at: index)

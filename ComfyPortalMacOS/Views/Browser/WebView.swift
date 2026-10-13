@@ -90,7 +90,7 @@ struct WebView: NSViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didJustBlock blockedURL: URL) {
-            print("WEB VIEW DID JUST BLOCK: \(blockedURL.absoluteString)")
+//            print("WEB VIEW DID JUST BLOCK: \(blockedURL.absoluteString)")
         }
 
         /// Turns user-tapped universal links into programmatic web view loads.
@@ -201,7 +201,9 @@ struct WebView: NSViewRepresentable {
                 guard let url = webView.url else { return }
                 let title = webView.title ?? url.host() ?? url.absoluteString
 
-                viewModel.search = url.absoluteString
+                if !viewModel.isSearchFocused  {
+                    viewModel.search = url.absoluteString
+                }
                 viewModel.recordHistory(url: url, title: title)
             }
         }
