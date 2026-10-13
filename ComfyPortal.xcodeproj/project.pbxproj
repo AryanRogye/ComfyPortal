@@ -36,6 +36,9 @@
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
+		9B54B358307E76D200C78191 /* NetworkSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B357307E76D100C78191 /* NetworkSettings.swift */; };
+		9B54B35B307EDC2A00C78191 /* ProxyConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B35A307EDC2700C78191 /* ProxyConfig.swift */; };
+		9B54B35C307EDC2A00C78191 /* ProxyConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B35A307EDC2700C78191 /* ProxyConfig.swift */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
 		9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F85CD304A091A00F6148E /* FaviconFinder */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
@@ -208,6 +211,8 @@
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
+		9B54B357307E76D100C78191 /* NetworkSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkSettings.swift; sourceTree = "<group>"; };
+		9B54B35A307EDC2700C78191 /* ProxyConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyConfig.swift; sourceTree = "<group>"; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -369,9 +374,10 @@
 			isa = PBXGroup;
 			children = (
 				9B3636143078465B0066AB62 /* SettingsView.swift */,
+				9B363616307849B70066AB62 /* GeneralSettingsView.swift */,
 				9B363618307849C80066AB62 /* PrivacySecuritySettingsView.swift */,
 				9B3638B8307B30850066AB62 /* PasswordSettings.swift */,
-				9B363616307849B70066AB62 /* GeneralSettingsView.swift */,
+				9B54B357307E76D100C78191 /* NetworkSettings.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -417,6 +423,14 @@
 				9B54B34C307DB73400C78191 /* BlockedListView.swift */,
 			);
 			path = Blocked;
+			sourceTree = "<group>";
+		};
+		9B54B359307EDC2500C78191 /* Proxy */ = {
+			isa = PBXGroup;
+			children = (
+				9B54B35A307EDC2700C78191 /* ProxyConfig.swift */,
+			);
+			path = Proxy;
 			sourceTree = "<group>";
 		};
 		9B65167A3075BC3B00B0DEBE /* Recovered References */ = {
@@ -699,6 +713,7 @@
 		9B8E2853306C6BE400190F1C /* WebKit */ = {
 			isa = PBXGroup;
 			children = (
+				9B54B359307EDC2500C78191 /* Proxy */,
 				9B3638C3307C0DA70066AB62 /* Password */,
 				9BA3D11C3074250C006CCCC0 /* RAM */,
 				9B8E2933306DAF8A00190F1C /* Outlook */,
@@ -1171,6 +1186,7 @@
 				9B8E2924306CA26A00190F1C /* OutlookControllerView.swift in Sources */,
 				EAA200000000000000000001 /* EmailRow.swift in Sources */,
 				9BA3D45930745B00006CCCC0 /* ComfyPortalViewModel.swift in Sources */,
+				9B54B35C307EDC2A00C78191 /* ProxyConfig.swift in Sources */,
 				EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */,
 				9B3636153078465B0066AB62 /* SettingsView.swift in Sources */,
 				9BA3D46630746981006CCCC0 /* ProccesInfo.c in Sources */,
@@ -1230,6 +1246,7 @@
 				9B8E2864306C6C2300190F1C /* HistoryRecord.swift in Sources */,
 				9B3638C5307C0EFB0066AB62 /* PasswordKeychainManager.swift in Sources */,
 				9B8E2865306C6C2300190F1C /* SuggestionIndex.swift in Sources */,
+				9B54B358307E76D200C78191 /* NetworkSettings.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1299,6 +1316,7 @@
 				9B6F8B1F304E4E3000F6148E /* SettingsView.swift in Sources */,
 				9B6F8B20304E4E3000F6148E /* TabInfoView.swift in Sources */,
 				9B6F8B21304E4E3000F6148E /* TopBar.swift in Sources */,
+				9B54B35B307EDC2A00C78191 /* ProxyConfig.swift in Sources */,
 				9B6F8B22304E4E3000F6148E /* WebView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Defaults
 
 @main
 struct ComfyPortalMacOSApp: App {
@@ -14,6 +15,12 @@ struct ComfyPortalMacOSApp: App {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
+
+    @Default(.enableProxy)
+    private var enableProxy
+
+    @Default(.proxyConfig)
+    private var proxyConfig
 
     var body: some Scene {
         Settings {
@@ -66,6 +73,28 @@ struct ComfyPortalMacOSApp: App {
                 }
                 Button("View Blocked Requests") {
                     openWindow(id: "blocked-requests")
+                }
+            }
+            CommandMenu("Network") {
+                Toggle("Enable Proxy", isOn: $enableProxy)
+                    .disabled(!enableProxy && proxyConfig?.isValid != true)
+                    .onChange(of: enableProxy) {
+                        WebViewModel.postEnableProxyServer()
+                    }
+
+                Divider()
+
+                Button("Proxy Settings…") {
+                    SettingsRouter.open(.network)
+                    openSettings()
+                }
+
+                if enableProxy {
+                    if let proxyConfig {
+                        Text("SOCKS5: \(proxyConfig.ip):\(proxyConfig.port)")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
                 }
             }
 #endif

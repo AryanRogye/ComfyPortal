@@ -42,6 +42,16 @@ extension Defaults.Keys {
         default: true
     )
 
+    static let enableProxy = Key<Bool>(
+        "enableProxy",
+        default: false
+    )
+
+    static let proxyConfig = Key<ProxyConfig?>(
+        "proxyConfig",
+        default: nil
+    )
+
     #if DEBUG
     static let showTopBarBorder = Key<Bool>(
         "showTopBarBorder",

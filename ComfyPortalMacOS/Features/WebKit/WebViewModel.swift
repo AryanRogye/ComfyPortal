@@ -84,6 +84,8 @@ final class WebViewModel: Identifiable {
     public static let enableNetworkBlockingDidChange = Notification.Name("WebViewModel.enableNetworkBlockingDidChange")
     public static let enablePopupBlockingDidChange = Notification.Name("WebViewModel.enablePopupBlockingDidChange")
     public static let blockingAdsDidChange = Notification.Name("WebViewModel.blockingAdsDidChange")
+    public static let enableProxyDidChange = Notification.Name("WebViewModel.enableProxyDidChange")
+    public static let proxyConfigDidChange = Notification.Name("WebViewModel.proxyConfigDidChange")
 
     private var desktopModeObserver: NSObjectProtocol?
     private var customUserAgentObserver: NSObjectProtocol?
@@ -93,6 +95,8 @@ final class WebViewModel: Identifiable {
     private var enableNetworkBlockingObserver: NSObjectProtocol?
     private var enablePopupBlockingObserver: NSObjectProtocol?
     private var blockingAdsObserver: NSObjectProtocol?
+    private var enableProxyObserver: NSObjectProtocol?
+    private var proxyConfigObserver: NSObjectProtocol?
 
     var desktopMode: Bool = Defaults[.desktopMode]
     var customUserAgent: String = Defaults[.customUserAgent]
@@ -103,6 +107,8 @@ final class WebViewModel: Identifiable {
     var enableNetworkBlocking: Bool = Defaults[.enableNetworkBlocking]
     var enablePopupBlocking: Bool = Defaults[.enablePopupBlocking]
     var blockingAds: Bool = Defaults[.blockingAds]
+    var enableProxy: Bool = Defaults[.enableProxy]
+    var proxyConfig: ProxyConfig? = Defaults[.proxyConfig]
 
     // MARK: – Internal
 
@@ -150,6 +156,8 @@ final class WebViewModel: Identifiable {
 
         config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
 
+        Self.applyProxySettings(to: config.websiteDataStore)
+
         /// Load Popup Blocking
         if Defaults[.enablePopupBlocking] {
             do {
@@ -196,6 +204,8 @@ final class WebViewModel: Identifiable {
         startObserving()
 
         if !ProcessInfo.isSwiftUIPreview {
+            observeProxyConfig()
+            observeEnableProxy()
             observeBlockingAds()
             observeEnableNetworkBlocking()
             observeEnablePopupBlocking()
@@ -212,6 +222,8 @@ final class WebViewModel: Identifiable {
         func remove(_ observer: NSObjectProtocol) {
             NotificationCenter.default.removeObserver(observer)
         }
+        if let enableProxyObserver { remove(enableProxyObserver) }
+        if let proxyConfigObserver { remove(proxyConfigObserver) }
         if let enablePopupBlockingObserver { remove(enablePopupBlockingObserver) }
         if let blockingAdsObserver { remove(blockingAdsObserver) }
         if let enableNetworkBlockingObserver { remove(enableNetworkBlockingObserver) }
@@ -396,6 +408,41 @@ extension WebViewModel {
 // MARK: - Observation
 extension WebViewModel {
 
+    public static func postEnableProxyServer() {
+        NotificationCenter.default.post(
+            name: WebViewModel.enableProxyDidChange,
+            object: self
+        )
+    }
+
+    public func observeProxyConfig() {
+        proxyConfigObserver = NotificationCenter.default.addObserver(
+            forName: Self.proxyConfigDidChange,
+            object: nil,
+            queue: .main)
+        { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.proxyConfig = Defaults[.proxyConfig]
+                self.applyProxySettings()
+            }
+        }
+    }
+
+    public func observeEnableProxy() {
+        enableProxyObserver = NotificationCenter.default.addObserver(
+            forName: Self.enableProxyDidChange,
+            object: nil,
+            queue: .main)
+        { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.enableProxy = Defaults[.enableProxy]
+                self.applyProxySettings()
+            }
+        }
+    }
+
     public func observeBlockingAds() {
         blockingAdsObserver = NotificationCenter.default.addObserver(
             forName: Self.blockingAdsDidChange,
@@ -508,6 +555,28 @@ extension WebViewModel {
                 self.searchEngine = Defaults[.searchEngine]
             }
         }
+    }
+}
+
+// MARK: - Proxy Related
+extension WebViewModel {
+    private static func applyProxySettings(to dataStore: WKWebsiteDataStore) {
+        guard Defaults[.enableProxy],
+              let config = Defaults[.proxyConfig], config.isValid,
+              let portNumber = UInt16(config.port),
+              let port = NWEndpoint.Port(rawValue: portNumber) else {
+            dataStore.proxyConfigurations = []
+            return
+        }
+
+        let host = NWEndpoint.Host(config.ip.trimmingCharacters(in: .whitespacesAndNewlines))
+        dataStore.proxyConfigurations = [
+            ProxyConfiguration(socksv5Proxy: .hostPort(host: host, port: port))
+        ]
+    }
+
+    private func applyProxySettings() {
+        Self.applyProxySettings(to: webView.configuration.websiteDataStore)
     }
 }
 

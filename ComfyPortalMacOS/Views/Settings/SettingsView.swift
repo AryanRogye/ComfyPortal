@@ -8,26 +8,26 @@
 import SwiftUI
 
 enum SettingsTab: String, Hashable {
-    case general
-    case privacySecurity
-    case passwords
-
-    var title: String {
-        switch self {
-        case .general: return "General"
-        case .privacySecurity: return "Privacy"
-        case .passwords: return "Passwords"
-        }
-    }
+    case general = "General"
+    case privacySecurity = "Privacy"
+    case passwords = "Passwords"
+    case network = "Network"
 
     var symbol: String {
         switch self {
         case .general: return "gearshape"
         case .privacySecurity: return "lock.shield"
         case .passwords: return "key"
+        case .network: return "network"
         }
     }
 
+}
+
+enum SettingsRouter {
+    static func open(_ tab: SettingsTab) {
+        UserDefaults.standard.set(tab.rawValue, forKey: SettingsView.selectedTabDefaultsKey)
+    }
 }
 
 struct SettingsView: View {
@@ -46,20 +46,26 @@ struct SettingsView: View {
     var body: some View {
         SwiftUI.TabView(selection: selection) {
             GeneralSettingsView()
-                .tabItem { Label(SettingsTab.general.title, systemImage: SettingsTab.general.symbol) }
+                .tabItem { Label(SettingsTab.general.rawValue, systemImage: SettingsTab.general.symbol) }
                 .tag(SettingsTab.general)
 
             PrivacySecuritySettingsView()
                 .tabItem {
-                    Label(SettingsTab.privacySecurity.title, systemImage: SettingsTab.privacySecurity.symbol)
+                    Label(SettingsTab.privacySecurity.rawValue, systemImage: SettingsTab.privacySecurity.symbol)
                 }
                 .tag(SettingsTab.privacySecurity)
 
             PasswordSettings()
                 .tabItem {
-                    Label(SettingsTab.passwords.title, systemImage: SettingsTab.passwords.symbol)
+                    Label(SettingsTab.passwords.rawValue, systemImage: SettingsTab.passwords.symbol)
                 }
                 .tag(SettingsTab.passwords)
+
+            NetworkSettings()
+                .tabItem {
+                    Label(SettingsTab.network.rawValue, systemImage: SettingsTab.network.symbol)
+                }
+                .tag(SettingsTab.network)
         }
         .tabViewStyle(.automatic)
         .frame(width: 860, height: 600)
