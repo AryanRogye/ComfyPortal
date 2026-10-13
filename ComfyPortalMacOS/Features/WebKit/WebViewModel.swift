@@ -71,11 +71,11 @@ final class WebViewModel: Identifiable {
     /// `desktopMode`, `customUserAgent`, `autoRetryEnabled`, and `retryDelay`
     /// are all initially getting their values from the `Defaults` Framework
     /// since the `SettingsView` does not get each `WebViewModel` it sends out:
-    /// [desktopModeDidChange](x-source-tag://settingsView_desktopModeDidChange)
-    /// [customUserAgentDidChange](x-source-tag://settingsView_customUserAgentDidChange)
-    /// [autoRetryEnabledDidChange](x-source-tag://settingsView_autoRetryEnabledDidChange)
-    /// [retryDelayDidChange](x-source-tag://settingsView_retryDelayDidChange)
-    /// [searchEngineDidChange](x-source-tag://settingsView_searchEngineDidChange)
+    /// [desktopModeDidChange](x-source-tag://settingsView_desktopModeDidChange_ns)
+    /// [customUserAgentDidChange](x-source-tag://settingsView_customUserAgentDidChange_ns)
+    /// [autoRetryEnabledDidChange](x-source-tag://settingsView_autoRetryEnabledDidChange_ns)
+    /// [retryDelayDidChange](x-source-tag://settingsView_retryDelayDidChange_ns)
+    /// [searchEngineDidChange](x-source-tag://settingsView_searchEngineDidChange_ns)
     public static let desktopModeDidChange = Notification.Name("WebViewModel.desktopModeDidChange")
     public static let customUserAgentDidChange = Notification.Name("WebViewModel.customUserAgentDidChange")
     public static let autoRetryEnabledDidChange = Notification.Name("WebViewModel.autoRetryEnabledDidChange")

@@ -9,6 +9,20 @@ import SwiftUI
 import Defaults
 
 struct NetworkSettings: View {
+    var body: some View {
+        ScrollView {
+            Form {
+                VStack(alignment: .leading, spacing: 32) {
+                    EnableProxyNetworkSettings()
+                    ProxyConfigNetworkSettings()
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Enable Proxy
+private struct EnableProxyNetworkSettings: View {
 
     @Default(.enableProxy)
     private var enableProxy
@@ -16,8 +30,26 @@ struct NetworkSettings: View {
     @Default(.proxyConfig)
     private var proxyConfig
 
+    var body: some View {
+        HStack {
+            Spacer()
+            Toggle("Enable Proxy", isOn: $enableProxy)
+                .disabled(!enableProxy && proxyConfig?.isValid != true)
+                .onChange(of: enableProxy) {
+                    WebViewModel.postEnableProxyServer()
+                }
+            Spacer()
+        }
+    }
+}
+
+private struct ProxyConfigNetworkSettings: View {
+
     @State private var ip = ""
     @State private var port = ""
+
+    @Default(.proxyConfig)
+    private var proxyConfig
 
     private var enteredConfig: ProxyConfig {
         ProxyConfig(
@@ -27,37 +59,44 @@ struct NetworkSettings: View {
     }
 
     var body: some View {
-        ScrollView {
-            Form {
-                Section {
-                    Toggle("Enable Proxy", isOn: $enableProxy)
-                        .disabled(!enableProxy && proxyConfig?.isValid != true)
-                        .onChange(of: enableProxy) {
-                            WebViewModel.postEnableProxyServer()
-                        }
-                    Text("Use a SOCKS5 proxy for browser traffic. Save a server before enabling it.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+        HStack {
+            Spacer()
+
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    TextField(
+                        "Host:",
+                        text: $ip,
+                        prompt: Text("example.com or 127.0.0.1")
+                    )
+                    .textFieldStyle(.roundedBorder)
                 }
 
-                Section("Proxy Server") {
-                    TextField("Host", text: $ip, prompt: Text("example.com or 127.0.0.1"))
-                    TextField("Port", text: $port, prompt: Text("1080"))
+                HStack {
+                    TextField(
+                        "Port:",
+                        text: $port,
+                        prompt: Text("1080")
+                    )
+                    .textFieldStyle(.roundedBorder)
                 }
 
-                Section {
-                    HStack {
-                        Spacer()
-                        Button("Save Proxy Server") {
-                            proxyConfig = enteredConfig
-                            postProxyConfigDidChange()
-                        }
-                        .disabled(!enteredConfig.isValid || enteredConfig == proxyConfig)
+                HStack {
+                    Spacer()
+
+                    Button("Save Proxy Server") {
+                        proxyConfig = enteredConfig
+                        postProxyConfigDidChange()
                     }
+                    .disabled(
+                        !enteredConfig.isValid ||
+                        enteredConfig == proxyConfig
+                    )
                 }
             }
-            .formStyle(.grouped)
-            .padding()
+            .frame(width: 400)
+
+            Spacer()
         }
         .task {
             if let proxyConfig {
