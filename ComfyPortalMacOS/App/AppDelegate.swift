@@ -15,6 +15,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public let faviconService = FaviconService()
     public let comfyPortalVM = ComfyPortalViewModel()
     public let passwordManager = PasswordManager()
+    public let blockedStatsStore = BlockStatsStore()
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
@@ -27,7 +28,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             tabManager: tabManager,
             faviconService: faviconService,
             comfyPortalVM: comfyPortalVM,
-            passwordManager: passwordManager
+            passwordManager: passwordManager,
+            blockedStatsStore: blockedStatsStore
         )
     }
 
@@ -56,6 +58,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     faviconService: faviconService,
                     comfyPortalVM: comfyPortalVM,
                     passwordManager: passwordManager,
+                    blockedStatsStore: blockedStatsStore,
                     thenLoad: url
                 )
             } else {

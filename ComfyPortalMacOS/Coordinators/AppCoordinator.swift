@@ -17,6 +17,7 @@ class AppCoordinator {
     private let faviconService : FaviconService
     private let comfyPortalVM : ComfyPortalViewModel
     private let passwordManager : PasswordManager
+    private let blockedStatsStore: BlockStatsStore
 
     private let windowCoordinator = WindowCoordinator()
 
@@ -28,6 +29,7 @@ class AppCoordinator {
         faviconService : FaviconService,
         comfyPortalVM : ComfyPortalViewModel,
         passwordManager : PasswordManager,
+        blockedStatsStore: BlockStatsStore,
         thenLoad url: URL
     ) {
         self.shortcuts = shortcuts
@@ -35,6 +37,7 @@ class AppCoordinator {
         self.faviconService = faviconService
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
+        self.blockedStatsStore = blockedStatsStore
         disableTracking()
         openApp()
         registerShortcuts()
@@ -47,12 +50,14 @@ class AppCoordinator {
         faviconService : FaviconService,
         comfyPortalVM : ComfyPortalViewModel,
         passwordManager : PasswordManager,
+        blockedStatsStore: BlockStatsStore,
     ) {
         self.shortcuts = shortcuts
         self.tabManager = tabManager
         self.faviconService = faviconService
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
+        self.blockedStatsStore = blockedStatsStore
         disableTracking()
         openApp()
         registerShortcuts()
@@ -104,7 +109,8 @@ class AppCoordinator {
                 tabManager: tabManager,
                 comfyPortalVM: comfyPortalVM,
                 passwordManager: passwordManager,
-                faviconService: faviconService
+                faviconService: faviconService,
+                blockStatsStore: blockedStatsStore
             ).environment(windowCoordinator),
             size: size,
             isMiniaturizable: true,

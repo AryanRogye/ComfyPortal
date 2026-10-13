@@ -13,6 +13,7 @@ struct WebView: NSViewRepresentable {
 
     @Bindable var tabManager: TabManager
     @Bindable var passwordManager: PasswordManager
+    @Bindable var blockStatsStore: BlockStatsStore
     let viewModel: WebViewModel
 
     func makeNSView(context: Context) -> NSView {
@@ -42,6 +43,7 @@ struct WebView: NSViewRepresentable {
                 tabManager.addTab(switchTo: true, loadingUrl: url)
             },
             passwordManager: passwordManager,
+            blockStatsStore: blockStatsStore,
             viewModel: viewModel
         )
     }
@@ -70,15 +72,18 @@ struct WebView: NSViewRepresentable {
         var isPlayingVideo: Bool = false
         let onOpenLinkInNewTab: (URL) -> Void
         let passwordManager: PasswordManager
+        let blockStatsStore: BlockStatsStore
         private var videoFrame: WKFrameInfo?
 
         init(
             onOpenLinkInNewTab: @escaping (URL) -> Void,
             passwordManager: PasswordManager,
+            blockStatsStore: BlockStatsStore,
             viewModel: WebViewModel
         ) {
             self.onOpenLinkInNewTab = onOpenLinkInNewTab
             self.passwordManager = passwordManager
+            self.blockStatsStore = blockStatsStore
             self.viewModel = viewModel
             super.init()
         }
@@ -90,7 +95,7 @@ struct WebView: NSViewRepresentable {
         }
 
         func webView(_ webView: WKWebView, didJustBlock blockedURL: URL) {
-//            print("WEB VIEW DID JUST BLOCK: \(blockedURL.absoluteString)")
+            blockStatsStore.add(blockedURL)
         }
 
         /// Turns user-tapped universal links into programmatic web view loads.

@@ -14,6 +14,7 @@ struct ComfyPortalRoot: View {
     @Bindable var comfyPortalVM: ComfyPortalViewModel
     @Bindable var passwordManager: PasswordManager
     @Bindable var faviconService: FaviconService
+    @Bindable var blockStatsStore: BlockStatsStore
 
     var body: some View {
         ZStack {
@@ -22,7 +23,8 @@ struct ComfyPortalRoot: View {
                 tabManager: tabManager,
                 comfyPortalVM: comfyPortalVM,
                 passwordManager: passwordManager,
-                faviconService: faviconService
+                faviconService: faviconService,
+                blockStatsStore: blockStatsStore
             )
             .clipShape(.rect(cornerRadius: 12))
             .padding(6)
@@ -45,12 +47,14 @@ struct ComfyPortalRoot: View {
     @Previewable @State var faviconService = FaviconService()
     @Previewable @State var passwordManager = PasswordManager()
     @Previewable @State var windowCoordinator = WindowCoordinator()
+    @Previewable @State var blockStatsStore = BlockStatsStore()
 
     ComfyPortalRoot(
         tabManager: tabManager,
         comfyPortalVM: comfyPortalVM,
         passwordManager: passwordManager,
-        faviconService: faviconService
+        faviconService: faviconService,
+        blockStatsStore: blockStatsStore
     )
     .environment(windowCoordinator)
 }
