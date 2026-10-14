@@ -7,3 +7,6 @@
 - [ ] View Logs in App
 - [ ] Load UBlock through a Extensions System
 - [ ] Create TaskManager like Helium Browser
+- [ ] Control Tab Behavior
+- [ ] Command F Feature
+- [x] Add Files Support
