@@ -20,9 +20,7 @@ struct BrowserContentView: View {
                 passwordManager: passwordManager,
                 blockStatsStore: blockStatsStore,
                 viewModel: tab,
-                onFocus: { isFocused in
-                    tab.isWebViewFocused = isFocused
-                }
+                onFocus: onFocus
             )
             .id(tab.id)
             .safeAreaInset(edge: .top) {
@@ -49,6 +47,11 @@ struct BrowserContentView: View {
         .onDisappear {
             passwordManager.dismissFillSuggestion(for: tab.id)
         }
+    }
+
+    /// - Tag: BrowserContentView_isSearchFocused
+    private func onFocus(_ value: Bool) {
+        tab.isWebViewFocused = value
     }
 
     @ViewBuilder

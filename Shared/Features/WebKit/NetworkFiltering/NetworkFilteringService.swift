@@ -87,6 +87,7 @@ final class NetworkFilteringService {
         return try await compileRuleList(rules)
     }
 
+    /// - Tag: NetworkFilteringService_compileRuleList
     private func compileRuleList(_ rules: String) async throws -> WKContentRuleList {
         try await withCheckedThrowingContinuation { continuation in
             WKContentRuleListStore.default().compileContentRuleList(

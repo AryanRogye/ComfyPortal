@@ -233,7 +233,7 @@ extension WebView.Coordinator {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         passwordManager.dismissFillSuggestion(for: viewModel.id)
         Task { @MainActor in
-            viewModel.showError = false
+            viewModel.clearError()
             viewModel.refreshFaviconURL()
             viewModel.attachOutlookScripts()
             viewModel.attachFillFocusedFieldScript()

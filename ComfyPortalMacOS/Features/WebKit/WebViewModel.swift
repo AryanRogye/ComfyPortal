@@ -30,42 +30,112 @@ final class WebViewModel: Identifiable {
 
     // MARK: – Public State
 
+    /// ID of the WebViewModel
     let id: UUID
+
+    /// Flag to know if the WebViewModel has been created with a isPrivate flag
     let isPrivate: Bool
 
+    /// Contains Services the WebViewModel needs like networkFiltering, popupFiltering, and the searchCoordinator
+    /// which is used when searching and storing into the internal history
     let services: WebViewModelServices
 
+    /// Currently isnt used much but for each webview there would be a AI sidebar that could possibly show up
     var showAISidebar: Bool = false
-    var canGoBack = false
-    var canGoForward = false
-    var isLoading = false
-    var pageTitle: String
-    private(set) var currentURL: URL?
-    private(set) var faviconURL: URL?
-    var estimatedProgress: Double = 0
-    var showError = false
 
+    /// Flag to know if we can go back on the `WKWebView`
+    private(set) var canGoBack = false
+
+    /// Flag to know if we can go forward on the `WKWebView`
+    private(set) var canGoForward = false
+
+    /// Flag to know if we currently are loading inside of a `WKWebView`
+    private(set) var isLoading = false
+
+    /// Current PageTitle on the `WKWebView`
+    private(set) var pageTitle: String
+
+    /// Current `URL` of the `WKWebView` can be used for the favicon icon or copying
+    private(set) var currentURL: URL?
+
+    /// Current Favicon icon `URL`
+    private(set) var faviconURL: URL?
+
+    /// Current Estimated Progress while loading inside of a `WKWebView`
+    private(set) var estimatedProgress: Double = 0
+
+    /// Errors from loading a `WKWebView`
+    private(set) var errorMessage: String = ""
+
+    /// Error that can show up while loading inside of a `WKWebView`
+    private(set) var showError = false
+
+    /// Debug Text inside of a `WKWebView` this only works on our custom build of
+    /// `ComfyWebKit` though this does not currently work
     private(set) var debugTextCall: String?
 
-    var isCompilingNetworkFiltering: Bool = false
-    var appliedNetworkFiltering = false
-    var hasAttemptedNetworkFiltering = false
-    var networkFilterError: String? = nil
-    var networkFilterTask: Task<Void, Never>?
-    private var networkFilterGeneration = 0
+    /// Network filtering state flags
+    private(set) var networkingState = WebViewNetworkFilteringState()
 
-    var appliedPopupBlocking = false
-    var popupBlockingError: String? = nil
-    private var popupBlockingScript: WKUserScript?
+    @Observable
+    @MainActor
+    final class WebViewNetworkFilteringState {
 
-    var errorMessage: String = ""
+        /// Flag to know if we're currently running `WKContentRuleListStore.default().compileContentRuleList`
+        /// see [compileRuleList](x-source-tag://NetworkFilteringService_compileRuleList)
+        fileprivate(set) var isCompilingNetworkFiltering: Bool = false
 
-    var dominantColorInPage: NSColor?
-    var iconColor: Color?
+        /// Flag to know if we have applied NetworkFiltering rulelist or not
+        fileprivate(set) var appliedNetworkFiltering = false
 
+        /// Flag has been set when we have attempted to apply rulelist even if anything has failed
+        fileprivate(set) var hasAttemptedNetworkFiltering = false
+
+        /// Error with network filtering
+        fileprivate(set) var networkFilterError: String? = nil
+
+        /// Compiling and attaching a network rulelist is done on a seperate `Task`
+        /// this makes sure that we can cancel if we ever call back
+        @ObservationIgnored fileprivate var networkFilterTask: Task<Void, Never>?
+        /// makes sures mutliple triggers dont overlap
+        @ObservationIgnored fileprivate var networkFilterGeneration = 0
+    }
+
+    /// Popup Blocking State flags
+    private(set) var popupBlockingState = PopupBlockingState()
+
+    @Observable
+    @MainActor
+    final class PopupBlockingState {
+
+        /// Flag to know if we have applied popup blocking or not
+        fileprivate(set) var appliedPopupBlocking = false
+
+        /// Errors when we try to apply popupblocking
+        fileprivate(set) var popupBlockingError: String? = nil
+
+        /// When we remove the popupblocking, for example lets say the user turns it off in the setting
+        /// we need to retain the script so that we can call:
+        /// `webView.configuration.userContentController.removeUserScript(popupBlockingScript)`
+        fileprivate var popupBlockingScript: WKUserScript?
+    }
+
+    /// This is applied when we load a page, we can take a snapshot and extract the most dominant color
+    /// in page
+    private(set) var dominantColorInPage: NSColor?
+
+    /// Icon Color is applied based on the shade of the `dominantColorInPage`
+    private(set) var iconColor: Color?
+
+    /// what is typed in the search field of the `WKWebView`
     var search: String = ""
+
+    /// Flag to know if the search field is currently focused or not
+    /// see: [searchViewIsFocused](x-source-tag://SearchView_isSearchFocused)
     var isSearchFocused: Bool = false
 
+    /// Flag to know if the `WKWebView` is focused or not
+    /// see: [browserContentViewFocused](x-source-tag://BrowserContentView_isSearchFocused)
     var isWebViewFocused: Bool = false
 
     // MARK: – Settings (read Defaults Framework)
@@ -160,6 +230,11 @@ final class WebViewModel: Identifiable {
 
         Self.applyProxySettings(to: config.websiteDataStore)
 
+        /// Apply these flags on finish
+        var popupBlockingScript: WKUserScript? = nil
+        var popupBlockingError: String? = nil
+        var appliedPopupBlocking: Bool = false
+
         /// Load Popup Blocking
         if Defaults[.enablePopupBlocking] {
             do {
@@ -174,7 +249,7 @@ final class WebViewModel: Identifiable {
                 popupBlockingScript = script
                 appliedPopupBlocking = true
             } catch {
-                self.popupBlockingError = error.localizedDescription
+                popupBlockingError = error.localizedDescription
                 appliedPopupBlocking = false
             }
         }
@@ -192,6 +267,11 @@ final class WebViewModel: Identifiable {
 #endif
 
         self.webView = wv
+
+        self.popupBlockingState.popupBlockingScript = popupBlockingScript
+        self.popupBlockingState.popupBlockingError = popupBlockingError
+        self.popupBlockingState.appliedPopupBlocking = appliedPopupBlocking
+
         if Defaults[.blockingAds] {
             UBOLWebExtensionSpikeHost.shared.register(wv)
         }
@@ -252,6 +332,10 @@ final class WebViewModel: Identifiable {
             title: title,
             isPrivate: isPrivate
         )
+    }
+
+    public func clearError() {
+        self.showError = false
     }
 
     /// Navigates to a URL string or performs a Google search.
@@ -585,7 +669,7 @@ extension WebViewModel {
 // MARK: - Popup Blocking
 extension WebViewModel {
     private func attachPopupBlocking(to configuration: WKWebViewConfiguration) {
-        guard popupBlockingScript == nil else { return }
+        guard popupBlockingState.popupBlockingScript == nil else { return }
         /// Load Popup Blocking
         do {
             let javascript = try services.popupFilteringService.getJavascript()
@@ -596,20 +680,20 @@ extension WebViewModel {
                 in: .defaultClient
             )
             configuration.userContentController.addUserScript(script)
-            popupBlockingScript = script
-            appliedPopupBlocking = true
-            popupBlockingError = nil
+            self.popupBlockingState.popupBlockingScript = script
+            self.popupBlockingState.appliedPopupBlocking = true
+            self.popupBlockingState.popupBlockingError = nil
         } catch {
-            self.popupBlockingError = error.localizedDescription
-            appliedPopupBlocking = false
+            self.popupBlockingState.popupBlockingError = error.localizedDescription
+            self.popupBlockingState.appliedPopupBlocking = false
         }
     }
 
     private func detachPopupBlocking() {
-        guard let popupBlockingScript else { return }
+        guard let popupBlockingScript = self.popupBlockingState.popupBlockingScript else { return }
         webView.configuration.userContentController.removeUserScript(popupBlockingScript)
-        self.popupBlockingScript = nil
-        appliedPopupBlocking = false
+        self.popupBlockingState.popupBlockingScript = nil
+        self.popupBlockingState.appliedPopupBlocking = false
     }
 }
 
@@ -628,18 +712,18 @@ extension WebViewModel {
 // MARK: - Network Filtering
 extension WebViewModel {
     func retryNetworkFilters() {
-        networkFilterError = nil
-        hasAttemptedNetworkFiltering = false
+        networkingState.networkFilterError = nil
+        networkingState.hasAttemptedNetworkFiltering = false
         attachNetworkFilters()
     }
 
     private func detachNetworkFilters() {
-        networkFilterGeneration += 1
-        networkFilterTask?.cancel()
-        networkFilterTask = nil
-        isCompilingNetworkFiltering = false
-        appliedNetworkFiltering = false
-        hasAttemptedNetworkFiltering = false
+        networkingState.networkFilterGeneration += 1
+        networkingState.networkFilterTask?.cancel()
+        networkingState.networkFilterTask = nil
+        networkingState.isCompilingNetworkFiltering = false
+        networkingState.appliedNetworkFiltering = false
+        networkingState.hasAttemptedNetworkFiltering = false
 
         if let ruleList = services.networkFilteringService.ruleList {
             webView.configuration.userContentController.remove(ruleList)
@@ -649,49 +733,49 @@ extension WebViewModel {
     // Function Attaches Network Filtering Rules to the webview
     private func attachNetworkFilters() {
         guard enableNetworkBlocking else { return }
-        if appliedNetworkFiltering || hasAttemptedNetworkFiltering {
+        if networkingState.appliedNetworkFiltering || networkingState.hasAttemptedNetworkFiltering {
             return
         }
 
         /// Check Cache first
         if let cachedRuleList = services.networkFilteringService.ruleList {
             self.webView.configuration.userContentController.add(cachedRuleList)
-            appliedNetworkFiltering = true
-            hasAttemptedNetworkFiltering = true
-            networkFilterError = nil
+            networkingState.appliedNetworkFiltering = true
+            networkingState.hasAttemptedNetworkFiltering = true
+            networkingState.networkFilterError = nil
             return
         }
 
-        isCompilingNetworkFiltering = true
-        networkFilterError = nil
+        networkingState.isCompilingNetworkFiltering = true
+        networkingState.networkFilterError = nil
 
         /// Cancel an older attachment attempt before starting a new one.
-        networkFilterTask?.cancel()
-        networkFilterGeneration += 1
-        let generation = networkFilterGeneration
-        networkFilterTask = Task {
+        networkingState.networkFilterTask?.cancel()
+        networkingState.networkFilterGeneration += 1
+        let generation = networkingState.networkFilterGeneration
+        networkingState.networkFilterTask = Task {
             defer {
-                if self.networkFilterGeneration == generation {
-                    self.isCompilingNetworkFiltering = false
-                    self.networkFilterTask = nil
+                if self.networkingState.networkFilterGeneration == generation {
+                    self.networkingState.isCompilingNetworkFiltering = false
+                    self.networkingState.networkFilterTask = nil
                 }
             }
             do {
                 let ruleList = try await services.networkFilteringService.compileNetworkRules()
                 try Task.checkCancellation()
-                guard networkFilterGeneration == generation, enableNetworkBlocking else { return }
+                guard networkingState.networkFilterGeneration == generation, enableNetworkBlocking else { return }
                 webView.configuration.userContentController.add(ruleList)
-                appliedNetworkFiltering = true
-                hasAttemptedNetworkFiltering = true
+                networkingState.appliedNetworkFiltering = true
+                networkingState.hasAttemptedNetworkFiltering = true
             } catch is CancellationError {
                 /// Ignore
                 return
             } catch {
-                guard networkFilterGeneration == generation, enableNetworkBlocking else { return }
+                guard networkingState.networkFilterGeneration == generation, enableNetworkBlocking else { return }
                 /// Ignore Error
                 /// we dont want to block the users flow
-                networkFilterError = error.localizedDescription
-                hasAttemptedNetworkFiltering = true
+                networkingState.networkFilterError = error.localizedDescription
+                networkingState.hasAttemptedNetworkFiltering = true
             }
         }
     }

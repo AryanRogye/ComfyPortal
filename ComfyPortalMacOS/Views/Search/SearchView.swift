@@ -202,11 +202,11 @@ private struct SearchTextField: View {
                     isSearchFieldFocused = false
                 },
                 onFocusRequest: {
-                    target.isSearchFocused = true
+                    markSearchFieldFocused(true)
                 },
                 onFocusChange: { focused in
                     if !focused {
-                        target.isSearchFocused = false
+                        markSearchFieldFocused(false)
                         onSearching("")
                     }
                 },
@@ -246,6 +246,11 @@ private struct SearchTextField: View {
         }
         .animation(.bouncy, value: hoveringOverSearch)
 
+    }
+
+    /// - Tag: SearchView_isSearchFocused
+    private func markSearchFieldFocused(_ value: Bool) {
+        target.isSearchFocused = value
     }
 
     private func search(_ search: String) {
