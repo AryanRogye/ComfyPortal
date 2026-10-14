@@ -231,6 +231,10 @@ final class WebViewModel: Identifiable {
         config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
 
         Self.applyProxySettings(to: config.websiteDataStore)
+        if !ProcessInfo.isSwiftUIPreview {
+            Self.attachOutlookScripts(to: config.userContentController)
+            Self.attachFillFocusedFieldScript(to: config.userContentController)
+        }
 
         /// Apply these flags on finish
         var popupBlockingScript: WKUserScript? = nil
@@ -280,8 +284,6 @@ final class WebViewModel: Identifiable {
 
         if !ProcessInfo.isSwiftUIPreview {
             attachNetworkFilters()
-            attachOutlookScripts()
-            attachFillFocusedFieldScript()
         }
 
         applyUserAgent()
@@ -797,7 +799,7 @@ extension WebViewModel {
 // MARK: - Scripts
 extension WebViewModel {
 
-    public func attachFillFocusedFieldScript() {
+    private static func attachFillFocusedFieldScript(to controller: WKUserContentController) {
         guard let url = Bundle.main.url(
             forResource: "fillFocusedField",
             withExtension: "js"
@@ -806,11 +808,16 @@ extension WebViewModel {
         }
 
         if let js = try? String(contentsOf: url, encoding: .utf8) {
-            webView.evaluateJavaScript(js)
+            controller.addUserScript(WKUserScript(
+                source: js,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
         }
     }
 
-    public func attachOutlookScripts() {
+    private static func attachOutlookScripts(to controller: WKUserContentController) {
         guard let url = Bundle.main.url(
             forResource: "outlook-notification",
             withExtension: "js"
@@ -819,7 +826,12 @@ extension WebViewModel {
         }
 
         if let outlookJS = try? String(contentsOf: url, encoding: .utf8) {
-            webView.evaluateJavaScript(outlookJS)
+            controller.addUserScript(WKUserScript(
+                source: outlookJS,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
         }
     }
 

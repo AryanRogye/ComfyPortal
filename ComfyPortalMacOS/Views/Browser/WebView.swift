@@ -235,8 +235,6 @@ extension WebView.Coordinator {
         Task { @MainActor in
             viewModel.clearError()
             viewModel.refreshFaviconURL()
-            viewModel.attachOutlookScripts()
-            viewModel.attachFillFocusedFieldScript()
             viewModel.loadPageColor()
             viewModel.loadPID()
 
