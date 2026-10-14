@@ -66,6 +66,8 @@ final class WebViewModel: Identifiable {
     var search: String = ""
     var isSearchFocused: Bool = false
 
+    var isWebViewFocused: Bool = false
+
     // MARK: – Settings (read Defaults Framework)
 
     /// `desktopMode`, `customUserAgent`, `autoRetryEnabled`, and `retryDelay`
@@ -112,7 +114,7 @@ final class WebViewModel: Identifiable {
 
     // MARK: – Internal
 
-    let webView: WKWebView
+    let webView: WebViewContainer
     @ObservationIgnored let popupPresenter = WebPopupPresenter()
     var pid: pid_t?
 
@@ -177,7 +179,7 @@ final class WebViewModel: Identifiable {
             }
         }
 
-        let wv = WKWebView(frame: .zero, configuration: config)
+        let wv = WebViewContainer(frame: .zero, configuration: config)
         wv.allowsBackForwardNavigationGestures = true
 
         // GPU rendering optimizations

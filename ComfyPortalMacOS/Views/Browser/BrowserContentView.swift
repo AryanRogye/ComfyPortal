@@ -19,7 +19,10 @@ struct BrowserContentView: View {
                 tabManager: tabManager,
                 passwordManager: passwordManager,
                 blockStatsStore: blockStatsStore,
-                viewModel: tab
+                viewModel: tab,
+                onFocus: { isFocused in
+                    tab.isWebViewFocused = isFocused
+                }
             )
             .id(tab.id)
             .safeAreaInset(edge: .top) {

@@ -15,10 +15,13 @@ struct WebView: NSViewRepresentable {
     @Bindable var passwordManager: PasswordManager
     @Bindable var blockStatsStore: BlockStatsStore
     let viewModel: WebViewModel
+    let onFocus: (Bool) -> Void
 
     func makeNSView(context: Context) -> NSView {
         let container = NSView()
         let webView = viewModel.webView
+
+        webView.onFocus = onFocus
 
         context.coordinator.attach(to: webView)
 
@@ -35,7 +38,9 @@ struct WebView: NSViewRepresentable {
         return container
     }
 
-    func updateNSView(_ uiView: NSView, context: Context) {}
+    func updateNSView(_ uiView: NSView, context: Context) {
+        viewModel.webView.onFocus = onFocus
+    }
 
     func makeCoordinator() -> Coordinator {
         Coordinator(
@@ -58,6 +63,7 @@ struct WebView: NSViewRepresentable {
         // Detaching it must preserve navigation, title, and page state.
         webView.navigationDelegate = nil
         webView.uiDelegate = nil
+        webView.onFocus = nil
 
         let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
 
@@ -88,129 +94,159 @@ struct WebView: NSViewRepresentable {
             super.init()
         }
 
-        func attach(to webView: WKWebView) {
-            webView.navigationDelegate = self
-            webView.uiDelegate = self
-            attachUserScripts(to: webView)
+    }
+}
+
+class WebViewContainer: WKWebView {
+
+    var onFocus: ((Bool) -> Void)?
+
+    /// Triggers when a webview is active
+    override func becomeFirstResponder() -> Bool {
+        let success = super.becomeFirstResponder()
+
+        if success {
+            onFocus?(true)
         }
 
-        func webView(_ webView: WKWebView, didJustBlock blockedURL: URL) {
-            blockStatsStore.add(blockedURL)
+        return success
+    }
+
+    /// Triggers when a webview is not active anymore
+    override func resignFirstResponder() -> Bool {
+        let success = super.resignFirstResponder()
+
+        if success {
+            onFocus?(false)
         }
 
-        /// Turns user-tapped universal links into programmatic web view loads.
-        /// This keeps associated links, such as x.com, from opening their app.
-        func webView(
-            _ webView: WKWebView,
-            decidePolicyFor navigationAction: WKNavigationAction,
-            decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
-        ) {
-            // Let eligible new-window requests reach the UI delegate. WebKit
-            // checks user interaction for window.open() because this web view
-            // has javaScriptCanOpenWindowsAutomatically disabled.
-            if navigationAction.targetFrame == nil {
-                decisionHandler(WebPopupPresenter.canOpen(navigationAction) ? .allow : .cancel)
-                return
-            }
+        return success
+    }
+}
 
-            guard navigationAction.navigationType == .linkActivated,
-                  navigationAction.targetFrame?.isMainFrame == true,
-                  Self.isWebRequest(navigationAction.request) else {
-                decisionHandler(.allow)
-                return
-            }
+extension WebView.Coordinator {
+    func attach(to webView: WKWebView) {
+        webView.navigationDelegate = self
+        webView.uiDelegate = self
+        attachUserScripts(to: webView)
+    }
 
-            decisionHandler(.cancel)
-            webView.load(navigationAction.request)
+    func webView(_ webView: WKWebView, didJustBlock blockedURL: URL) {
+        blockStatsStore.add(blockedURL)
+    }
+
+    /// Turns user-tapped universal links into programmatic web view loads.
+    /// This keeps associated links, such as x.com, from opening their app.
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationAction: WKNavigationAction,
+        decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+    ) {
+        // Let eligible new-window requests reach the UI delegate. WebKit
+        // checks user interaction for window.open() because this web view
+        // has javaScriptCanOpenWindowsAutomatically disabled.
+        if navigationAction.targetFrame == nil {
+            decisionHandler(WebPopupPresenter.canOpen(navigationAction) ? .allow : .cancel)
+            return
         }
 
+        guard navigationAction.navigationType == .linkActivated,
+              navigationAction.targetFrame?.isMainFrame == true,
+              Self.isWebRequest(navigationAction.request) else {
+            decisionHandler(.allow)
+            return
+        }
 
-        /// Keep ordinary target=_blank links in this tab while preserving
-        /// separate browsing contexts for scripted sign-in windows.
-        func webView(
-            _ webView: WKWebView,
-            createWebViewWith configuration: WKWebViewConfiguration,
-            for navigationAction: WKNavigationAction,
-            windowFeatures: WKWindowFeatures
-        ) -> WKWebView? {
-            viewModel.popupPresenter.handleNewWindow(
-                from: webView,
-                configuration: configuration,
-                navigationAction: navigationAction,
-                windowFeatures: windowFeatures
+        decisionHandler(.cancel)
+        webView.load(navigationAction.request)
+    }
+
+
+    /// Keep ordinary target=_blank links in this tab while preserving
+    /// separate browsing contexts for scripted sign-in windows.
+    func webView(
+        _ webView: WKWebView,
+        createWebViewWith configuration: WKWebViewConfiguration,
+        for navigationAction: WKNavigationAction,
+        windowFeatures: WKWindowFeatures
+    ) -> WKWebView? {
+        viewModel.popupPresenter.handleNewWindow(
+            from: webView,
+            configuration: configuration,
+            navigationAction: navigationAction,
+            windowFeatures: windowFeatures
+        )
+    }
+
+    private static func isWebRequest(_ request: URLRequest) -> Bool {
+        guard let scheme = request.url?.scheme?.lowercased() else { return false }
+        return scheme == "http" || scheme == "https"
+    }
+
+    /// Errors
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        Task { @MainActor in
+            viewModel.handleLoadFailure(error)
+        }
+    }
+
+    /// Private API For adding Context Menu to WebKit
+    @MainActor
+    func _webView(
+        _ webView: WKWebView!,
+        getContextMenuFromProposedMenu menu: NSMenu!,
+        forElement element: _WKContextMenuElementInfo!,
+        userInfo: (any NSSecureCoding)!
+    ) async -> NSMenu? {
+        guard let menu else { return nil }
+
+        if let openLinkItem = menu.items.first(where: { $0.title == "Open Link"}) {
+            let index = menu.index(of: openLinkItem)
+
+            let item = NSMenuItem(
+                title: "Open Link In New Tab",
+                action: #selector(openLinkInNewTab(_:)),
+                keyEquivalent: ""
             )
+            item.target = self
+            item.representedObject = element?.hitTestResult.absoluteLinkURL
+
+            menu.insertItem(item, at: index + 1)
         }
 
-        private static func isWebRequest(_ request: URLRequest) -> Bool {
-            guard let scheme = request.url?.scheme?.lowercased() else { return false }
-            return scheme == "http" || scheme == "https"
-        }
+        return menu
+    }
 
-        /// Errors
-        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            Task { @MainActor in
-                viewModel.handleLoadFailure(error)
+    @objc private func openLinkInNewTab(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL else { return }
+        onOpenLinkInNewTab(url)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        Task { @MainActor in
+            viewModel.handleLoadFailure(error)
+        }
+    }
+
+    /// Navigation Did Finish
+    /// - Tag: WKNavigationDelegate_didFinishNavigation_ns
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        passwordManager.dismissFillSuggestion(for: viewModel.id)
+        Task { @MainActor in
+            viewModel.showError = false
+            viewModel.refreshFaviconURL()
+            viewModel.attachOutlookScripts()
+            viewModel.attachFillFocusedFieldScript()
+            viewModel.loadPageColor()
+            viewModel.loadPID()
+
+            guard let url = webView.url else { return }
+            let title = webView.title ?? url.host() ?? url.absoluteString
+
+            if !viewModel.isSearchFocused  {
+                viewModel.search = url.absoluteString
             }
-        }
-
-        /// Private API For adding Context Menu to WebKit
-        @MainActor
-        func _webView(
-            _ webView: WKWebView!,
-            getContextMenuFromProposedMenu menu: NSMenu!,
-            forElement element: _WKContextMenuElementInfo!,
-            userInfo: (any NSSecureCoding)!
-        ) async -> NSMenu? {
-            guard let menu else { return nil }
-
-            if let openLinkItem = menu.items.first(where: { $0.title == "Open Link"}) {
-                let index = menu.index(of: openLinkItem)
-
-                let item = NSMenuItem(
-                    title: "Open Link In New Tab",
-                    action: #selector(openLinkInNewTab(_:)),
-                    keyEquivalent: ""
-                )
-                item.target = self
-                item.representedObject = element?.hitTestResult.absoluteLinkURL
-
-                menu.insertItem(item, at: index + 1)
-            }
-
-            return menu
-        }
-
-        @objc private func openLinkInNewTab(_ sender: NSMenuItem) {
-            guard let url = sender.representedObject as? URL else { return }
-            onOpenLinkInNewTab(url)
-        }
-
-        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            Task { @MainActor in
-                viewModel.handleLoadFailure(error)
-            }
-        }
-
-        /// Navigation Did Finish
-        /// - Tag: WKNavigationDelegate_didFinishNavigation_ns
-        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            passwordManager.dismissFillSuggestion(for: viewModel.id)
-            Task { @MainActor in
-                viewModel.showError = false
-                viewModel.refreshFaviconURL()
-                viewModel.attachOutlookScripts()
-                viewModel.attachFillFocusedFieldScript()
-                viewModel.loadPageColor()
-                viewModel.loadPID()
-
-                guard let url = webView.url else { return }
-                let title = webView.title ?? url.host() ?? url.absoluteString
-
-                if !viewModel.isSearchFocused  {
-                    viewModel.search = url.absoluteString
-                }
-                viewModel.recordHistory(url: url, title: title)
-            }
+            viewModel.recordHistory(url: url, title: title)
         }
     }
 }
