@@ -13,10 +13,12 @@ struct NetworkSettings: View {
     var body: some View {
         ScrollView {
             Form {
-                VStack(alignment: .leading, spacing: 32) {
+                VStack(alignment: .leading, spacing: 8) {
                     EnableProxyNetworkSettings()
                     ProxyConfigNetworkSettings()
                 }
+                .padding(.horizontal)
+                .padding(.top)
             }
         }
     }

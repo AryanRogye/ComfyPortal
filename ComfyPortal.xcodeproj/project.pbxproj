@@ -41,6 +41,7 @@
 		9B54B35C307EDC2A00C78191 /* ProxyConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B35A307EDC2700C78191 /* ProxyConfig.swift */; };
 		9B54B368308002F300C78191 /* AppLogging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B367308002F100C78191 /* AppLogging.swift */; };
 		9B54B3D4308008A700C78191 /* View+destroyViewWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B3D3308008A700C78191 /* View+destroyViewWindow.swift */; };
+		9B54B3FC30802F2D00C78191 /* TODO.md in Resources */ = {isa = PBXBuildFile; fileRef = 9B54B3FB30802F2A00C78191 /* TODO.md */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
 		9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F85CD304A091A00F6148E /* FaviconFinder */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
@@ -216,6 +217,7 @@
 		9B54B35A307EDC2700C78191 /* ProxyConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyConfig.swift; sourceTree = "<group>"; };
 		9B54B367308002F100C78191 /* AppLogging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogging.swift; sourceTree = "<group>"; };
 		9B54B3D3308008A700C78191 /* View+destroyViewWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+destroyViewWindow.swift"; sourceTree = "<group>"; };
+		9B54B3FB30802F2A00C78191 /* TODO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TODO.md; sourceTree = "<group>"; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -664,6 +666,7 @@
 		9B8E280E306C674B00190F1C /* ComfyPortalMacOS */ = {
 			isa = PBXGroup;
 			children = (
+				9B54B3FB30802F2A00C78191 /* TODO.md */,
 				9B36384B307ABAB70066AB62 /* ComfyPortalMacOS.entitlements */,
 				9B65167F307612DF00B0DEBE /* Info.plist */,
 				9B8E286F306C6D3200190F1C /* App */,
@@ -1128,6 +1131,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B54B3FC30802F2D00C78191 /* TODO.md in Resources */,
 				9B8E2854306C6C2300190F1C /* PopupFilters.json in Resources */,
 				9B8E2927306CA2FA00190F1C /* outlook-notification.js in Resources */,
 				9B363909307C15A30066AB62 /* README.md in Resources */,

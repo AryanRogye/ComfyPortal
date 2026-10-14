@@ -267,7 +267,6 @@ final class WebViewModel: Identifiable {
         wv.layer?.isOpaque = true
         wv.layer?.drawsAsynchronously = true
         wv.layer?.shouldRasterize = false          // let the GPU composite live
-//        wv.scrollView.decelerationRate = .normal
 #if DEBUG
         wv.isInspectable = true
 #endif

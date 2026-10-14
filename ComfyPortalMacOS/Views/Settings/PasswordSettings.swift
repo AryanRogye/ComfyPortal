@@ -71,26 +71,30 @@ struct PasswordSettings: View {
     }
 
     private var passwordView: some View {
-        ForEach(passwords, id: \.self) { passInfo in
-            PasswordRow(
-                passInfo: passInfo,
-                deleteAction: {
-                    let status = passwordManager.delete(
-                        host: passInfo.host,
-                        account: passInfo.username ?? ""
-                    )
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(passwords, id: \.self) { passInfo in
+                PasswordRow(
+                    passInfo: passInfo,
+                    deleteAction: {
+                        let status = passwordManager.delete(
+                            host: passInfo.host,
+                            account: passInfo.username ?? ""
+                        )
 
-                    if status == errSecSuccess {
-                        withAnimation(.smooth) {
-                            passwords.removeAll {
-                                $0.host == passInfo.host &&
-                                ($0.username ?? "") == (passInfo.username ?? "")
+                        if status == errSecSuccess {
+                            withAnimation(.smooth) {
+                                passwords.removeAll {
+                                    $0.host == passInfo.host &&
+                                    ($0.username ?? "") == (passInfo.username ?? "")
+                                }
                             }
                         }
                     }
-                }
-            )
+                )
+            }
         }
+        .padding(.horizontal)
+        .padding(.top)
     }
 }
 

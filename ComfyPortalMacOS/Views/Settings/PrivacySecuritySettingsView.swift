@@ -23,15 +23,15 @@ struct PrivacySecuritySettingsView: View {
     var body: some View {
         ScrollView {
             Form {
-                VStack(alignment: .leading, spacing: 32) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Section {
-                            Toggle("Block Popups", isOn: $enablePopupBlocking)
-                            Toggle("Enable Network Blocking", isOn: $enableNetworkBlocking)
-                            Toggle("Block Ads", isOn: $blockingAds)
-                        }
+                VStack(alignment: .leading, spacing: 8) {
+                    Section {
+                        Toggle("Block Popups", isOn: $enablePopupBlocking)
+                        Toggle("Enable Network Blocking", isOn: $enableNetworkBlocking)
+                        Toggle("Block Ads", isOn: $blockingAds)
                     }
                 }
+                .padding(.horizontal)
+                .padding(.top)
             }
         }
         .onChange(of: enablePopupBlocking) {

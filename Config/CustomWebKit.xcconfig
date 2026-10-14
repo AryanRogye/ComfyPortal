@@ -1,6 +1,8 @@
 // Local custom WebKit configuration for the macOS Debug build.
 // Override these roots here if your checkout or build products move.
 
+// This only works on the macOS Build
+
 // DEBUG
 //CUSTOM_WEBKIT_ROOT = $(SRCROOT)/references/WebKit
 //CUSTOM_WEBKIT_PRODUCTS = $(CUSTOM_WEBKIT_ROOT)/WebKitBuild/Debug

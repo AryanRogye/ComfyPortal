@@ -101,6 +101,14 @@ class WebViewContainer: WKWebView {
 
     var onFocus: ((Bool) -> Void)?
 
+    override init(frame: CGRect, configuration: WKWebViewConfiguration) {
+        super.init(frame: frame, configuration: configuration)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("Not Yet Implemented")
+    }
+
     /// Triggers when a webview is active
     override func becomeFirstResponder() -> Bool {
         let success = super.becomeFirstResponder()

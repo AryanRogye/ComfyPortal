@@ -12,7 +12,7 @@ struct GeneralSettingsView: View {
     var body: some View {
         ScrollView {
             Form {
-                VStack(alignment: .leading, spacing: 32) {
+                VStack(alignment: .leading, spacing: 8) {
                     /// Search Engine
                     SearchEngineGeneralSettings()
 
@@ -25,9 +25,9 @@ struct GeneralSettingsView: View {
                     /// Retry Related
                     AutoRetryGeneralSettings()
 
-
                 }
                 .padding(.horizontal)
+                .padding(.top)
             }
         }
     }
