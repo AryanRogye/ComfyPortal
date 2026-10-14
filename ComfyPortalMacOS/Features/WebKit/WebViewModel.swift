@@ -197,6 +197,8 @@ final class WebViewModel: Identifiable {
 
     private let maxRetries = 3
 
+    @ObservationIgnored private var retryTask: Task<Void, Never>?
+
     private static let privateDataStore = WKWebsiteDataStore.nonPersistent()
 
     private var perfMonitor: Task<Void, Never>?
@@ -366,6 +368,7 @@ final class WebViewModel: Identifiable {
 
     /// this is required because apple requires openUrl to work
     private func load(_ url: URL) {
+        retryTask?.cancel(); retryTask = nil
         pendingLoadTask?.cancel()
         pendingLoadTask = nil
         requestedURL = url
@@ -381,10 +384,17 @@ final class WebViewModel: Identifiable {
         }
     }
 
-    func goBack() { webView.goBack() }
-    func goForward() { webView.goForward() }
+    func goBack() {
+        retryTask?.cancel(); retryTask = nil
+        webView.goBack()
+    }
+    func goForward() {
+        retryTask?.cancel(); retryTask = nil
+        webView.goForward()
+    }
 
     func reload() {
+        retryTask?.cancel(); retryTask = nil
         retryCount = 0
         showError = false
         if pendingLoadTask != nil, let requestedURL {
@@ -395,6 +405,7 @@ final class WebViewModel: Identifiable {
     }
 
     func stopLoading() {
+        retryTask?.cancel(); retryTask = nil
         pendingLoadTask?.cancel()
         pendingLoadTask = nil
         webView.stopLoading()
@@ -418,9 +429,11 @@ final class WebViewModel: Identifiable {
             return
         }
         retryCount += 1
-        Task {
+        retryTask?.cancel()
+        retryTask = Task { [weak self, retryDelay] in
             try? await Task.sleep(for: .seconds(retryDelay))
-            webView.reload()
+            guard !Task.isCancelled, let self else { return }
+            self.webView.reload()
         }
     }
 }
