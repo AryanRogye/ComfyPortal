@@ -15,13 +15,16 @@ final class MicrosoftSessionStore: NSObject {
     private var clearingTask: Task<Void, Error>?
     private var restorationComplete = false
     private var snapshotGeneration = 0
+    private var keychainWriteFailed = false
+    private var lastWrittenSnapshot: Data?
+    private var hasWrittenSnapshot = false
 
     var isReady: Bool { restorationComplete && clearingTask == nil }
 
     init(
         dataStore: WKWebsiteDataStore,
-        readArchive: @escaping () throws -> Data? = MicrosoftSessionKeychain.read,
-        writeArchive: @escaping (Data?) throws -> Void = MicrosoftSessionKeychain.write
+        readArchive: @escaping @MainActor () throws -> Data? = MicrosoftSessionKeychain.read,
+        writeArchive: @escaping @MainActor (Data?) throws -> Void = MicrosoftSessionKeychain.write
     ) {
         self.dataStore = dataStore
         self.readArchive = readArchive
@@ -52,7 +55,7 @@ extension MicrosoftSessionStore {
 
     /// Saves Cookie Snapshot into keychain
     public func saveSnapshot() async {
-        guard isReady, dataStore.isPersistent else { return }
+        guard isReady, dataStore.isPersistent, !keychainWriteFailed else { return }
 
         snapshotGeneration += 1
         let generation = snapshotGeneration
@@ -62,8 +65,18 @@ extension MicrosoftSessionStore {
         guard let snapshot = try? MicrosoftSessionSnapshot(cookies: cookies) else { return }
         /// save into keychain the current snapshot of cookies, or if no cookies, this means we cleared it
         /// so we write nil
-        let data = try? snapshot.cookies.isEmpty ? nil : JSONEncoder().encode(snapshot)
-        try? writeArchive(data)
+        do {
+            let data = try snapshot.cookies.isEmpty ? nil : JSONEncoder().encode(snapshot)
+            guard !hasWrittenSnapshot || data != lastWrittenSnapshot else { return }
+            try writeArchive(data)
+            lastWrittenSnapshot = data
+            hasWrittenSnapshot = true
+        } catch {
+            // A denied Keychain request must not recur for every cookie change.
+            keychainWriteFailed = true
+            Logger(subsystem: "com.aryanrogye.ComfyPortalMacOS", category: "MicrosoftSession")
+                .error("Cookie snapshot could not be saved: \(error.localizedDescription)")
+        }
     }
 }
 

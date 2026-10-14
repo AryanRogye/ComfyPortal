@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import os
 
 class AppDelegate: NSObject, NSApplicationDelegate {
 
@@ -20,9 +21,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public func applicationDidFinishLaunching(_ notification: Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
 
-        // URL delivery may have already created the coordinator during launch.
-        guard appCoordinator == nil else { return }
+        AppLogging[.startup].log("[AppDelegate]: applicationDidFinishLaunching")
 
+        // URL delivery may have already created the coordinator during launch.
+        guard appCoordinator == nil else {
+            AppLogging[.startup].log("[AppDelegate]: appCoordinator did fail, already exists")
+            return
+        }
+
+        AppLogging[.startup].log("[AppDelegate]: Before AppCoordinator init")
         appCoordinator = AppCoordinator(
             shortcuts: shortcuts,
             tabManager: tabManager,
@@ -31,9 +38,27 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             passwordManager: passwordManager,
             blockedStatsStore: blockedStatsStore
         )
+        AppLogging[.startup].log("[AppDelegate]: Created AppCoordinator")
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        AppLogging[.startup].log("[AppDelegate]: applicationShouldHandleReopen")
+        if !hasVisibleWindows {
+            if let appCoordinator {
+                AppLogging[.startup].log("[AppDelegate]: reopening main window")
+                appCoordinator.reopenMainWindow()
+            } else {
+                AppLogging[.startup].log("[AppDelegate]: creating AppCoordinator")
+                appCoordinator = AppCoordinator(
+                    shortcuts: shortcuts,
+                    tabManager: tabManager,
+                    faviconService: faviconService,
+                    comfyPortalVM: comfyPortalVM,
+                    passwordManager: passwordManager,
+                    blockedStatsStore: blockedStatsStore
+                )
+            }
+        }
         return true
     }
 
@@ -44,6 +69,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         _ application: NSApplication,
         open urls: [URL]
     ) {
+        AppLogging[.startup].log("[AppDelegate]: application open url[URL]")
         for url in urls {
             print("Received URL:", url)
 
@@ -70,8 +96,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(
         _ sender: NSApplication
     ) -> NSApplication.TerminateReply {
-
-        print("Called Terminate, Saving")
+        AppLogging[.startup].log("[AppDelegate]: applicationShouldTerminate")
 
         appCoordinator?.saveTabs()
 

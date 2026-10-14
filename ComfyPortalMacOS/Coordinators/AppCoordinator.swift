@@ -8,6 +8,7 @@
 import AppKit
 import Foundation
 import SwiftUI
+import os
 
 @MainActor
 class AppCoordinator {
@@ -38,6 +39,7 @@ class AppCoordinator {
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
         self.blockedStatsStore = blockedStatsStore
+        AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
         openApp()
         registerShortcuts()
@@ -58,6 +60,7 @@ class AppCoordinator {
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
         self.blockedStatsStore = blockedStatsStore
+        AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
         openApp()
         registerShortcuts()
@@ -69,6 +72,10 @@ class AppCoordinator {
 
     public func saveTabs() {
         tabManager.saveTabs()
+    }
+
+    func reopenMainWindow() {
+        openApp()
     }
 
     /**
@@ -87,12 +94,16 @@ class AppCoordinator {
     }
 #endif
 
+    /// Disable Tracking seems to not work in a release build
     private func disableTracking() {
-        WebViewModel.setTrackingPreventionEnabled(true)
+//        AppLogging.startupLog.log("[AppCoordinator]: Disabling WebView Tracking")
+//        WebViewModel.setTrackingPreventionEnabled(true)
+//        AppLogging.startupLog.log("[AppCoordinator]: WebView Tracking Disabled")
     }
 
     private func openApp() {
 
+        AppLogging[.startup].log("[AppCoordinator]: Before Opening Window")
         let targetScreen = AppCoordinator.screenUnderMouse() ?? NSScreen.main
 
         let size: NSSize
@@ -116,6 +127,7 @@ class AppCoordinator {
             isMiniaturizable: true,
             alwaysActiveFocusedLook: true,
         )
+        AppLogging[.startup].log("[AppCoordinator]: Showed Window")
 
         if let targetScreen {
             let frame = targetScreen.visibleFrame
@@ -128,7 +140,7 @@ class AppCoordinator {
     }
 
     private func registerShortcuts() {
-
+        AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut")
         shortcuts.register(
             onNewTab: { [weak self] in
                 guard let self else { return }
@@ -151,5 +163,6 @@ class AppCoordinator {
                 tabManager.reloadActiveTab()
             }
         )
+        AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut Done")
     }
 }

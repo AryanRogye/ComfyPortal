@@ -66,11 +66,12 @@ struct ComfyPortalMacOSApp: App {
                 }
                 .keyboardShortcut(",", modifiers: .command)
             }
-#if DEBUG
             CommandMenu("Privacy") {
+#if DEBUG
                 Button("Create Test Prompt", systemImage: "key.viewfinder") {
                     appDelegate.appCoordinator?.createTestPasswordPrompt()
                 }
+#endif
                 Button("View Blocked Requests") {
                     openWindow(id: "blocked-requests")
                 }
@@ -97,7 +98,6 @@ struct ComfyPortalMacOSApp: App {
                     }
                 }
             }
-#endif
         }
     }
 }
