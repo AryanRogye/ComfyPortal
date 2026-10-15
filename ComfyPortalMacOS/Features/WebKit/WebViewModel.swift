@@ -155,6 +155,9 @@ final class WebViewModel: Identifiable {
             if isWebViewFocused && pid == nil {
                 self.loadPID()
             }
+            if isWebViewFocused {
+                self.loadPageColor()
+            }
         }
     }
 
