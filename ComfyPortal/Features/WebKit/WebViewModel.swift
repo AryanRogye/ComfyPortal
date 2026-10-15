@@ -429,26 +429,67 @@ extension WebViewModel {
 extension WebViewModel {
 
     func refreshFaviconURL() {
-        let pageURL = webView.url
+        guard let pageURL = webView.url else { return }
+        let targetOrigin = Self.originIdentifier(for: pageURL)
+
         let script = """
             (() => {
+                const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
                 const links = Array.from(document.querySelectorAll(
-                    'link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"]'
+                    'link[rel~="icon" i], link[rel="apple-touch-icon" i], link[rel="apple-touch-icon-precomposed" i], link[rel="shortcut icon" i]'
                 ));
 
-                const candidates = links.map(link => {
-                    const sizes = (link.getAttribute('sizes') || '')
+                const scored = links.map(link => {
+                    const rel = (link.getAttribute('rel') || '').toLowerCase();
+                    const href = link.href || '';
+                    const type = (link.getAttribute('type') || '').toLowerCase();
+                    const media = (link.getAttribute('media') || '').toLowerCase();
+                    const hrefLower = href.toLowerCase();
+
+                    // Heavily penalize icons intended for the opposite color scheme
+                    if (media.includes('prefers-color-scheme')) {
+                        const wantsDark = media.includes('dark');
+                        if (wantsDark !== isDark) {
+                            return { href, score: -100 };
+                        }
+                    }
+
+                    let score = 0;
+                    const isSvg = type.includes('svg') || hrefLower.includes('.svg');
+                    const isPng = type.includes('png') || hrefLower.includes('.png');
+                    const isIco = type.includes('icon') || hrefLower.includes('.ico');
+                    const isApple = rel.includes('apple-touch-icon');
+
+                    // Prefer raster formats over SVG because native image renderers
+                    // often lack support for CSS variables, :root styling, and prefers-color-scheme.
+                    if (isApple) score += 90;
+                    else if (isPng) score += 80;
+                    else if (isIco) score += 70;
+                    else if (isSvg) score += 20;
+                    else score += 30;
+
+                    // Size scoring: standard tab/retina sizes (32x32 to 256x256) get bonus points
+                    const sizesAttr = (link.getAttribute('sizes') || '').toLowerCase();
+                    const sizes = sizesAttr
                         .split(/\\s+/)
-                        .map(size => Number(size.split('x')[0]))
+                        .map(s => Number(s.split('x')[0]))
                         .filter(Number.isFinite);
-                    return {
-                        href: link.href,
-                        size: sizes.length ? Math.max(...sizes) : 0
-                    };
+
+                    const maxSize = sizes.length ? Math.max(...sizes) : 0;
+                    if (maxSize >= 32 && maxSize <= 256) {
+                        score += 25;
+                    } else if (maxSize > 256) {
+                        score += 10;
+                    } else if (maxSize === 16) {
+                        score += 5;
+                    }
+
+                    return { href, score };
                 });
 
-                candidates.sort((lhs, rhs) => rhs.size - lhs.size);
-                return candidates[0]?.href || null;
+                scored.sort((a, b) => b.score - a.score);
+                const valid = scored.filter(s => s.score > 0 && s.href);
+                return valid.map(s => s.href);
             })();
             """
 
@@ -456,13 +497,16 @@ extension WebViewModel {
             guard let self else { return }
 
             Task { @MainActor in
-                guard self.webView.url == pageURL else { return }
+                // Check that origin hasn't navigated away during evaluation
+                guard Self.originIdentifier(for: self.webView.url) == targetOrigin else { return }
 
-                if let value = result as? String,
-                   let discoveredURL = URL(string: value) {
+                if let candidates = result as? [String],
+                   let bestURL = candidates.compactMap({ URL(string: $0) }).first {
+                    self.faviconURL = bestURL
+                } else if let single = result as? String, let discoveredURL = URL(string: single) {
                     self.faviconURL = discoveredURL
                 } else {
-                    self.faviconURL = pageURL.flatMap(Self.defaultFaviconURL(for:))
+                    self.faviconURL = Self.defaultFaviconURL(for: pageURL)
                 }
             }
         }
@@ -475,11 +519,18 @@ extension WebViewModel {
                 let url = change.newValue ?? nil
 
                 Task { @MainActor in
-                    if Self.originIdentifier(for: self.currentURL)
-                        != Self.originIdentifier(for: url) {
-                        self.faviconURL = nil
-                    }
+                    let oldOrigin = Self.originIdentifier(for: self.currentURL)
+                    let newOrigin = Self.originIdentifier(for: url)
                     self.currentURL = url
+
+                    if oldOrigin != newOrigin {
+                        self.faviconURL = nil
+                        if url != nil {
+                            self.refreshFaviconURL()
+                        }
+                    } else if self.faviconURL == nil, url != nil {
+                        self.refreshFaviconURL()
+                    }
                 }
             }
         )
