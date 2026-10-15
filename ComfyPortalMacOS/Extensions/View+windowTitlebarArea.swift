@@ -109,6 +109,8 @@ private class WindowTitlebarAreaView: NSView {
     }
 
     private var frameObs: NSObjectProtocol?
+    private var titlebarFrameObs: NSObjectProtocol?
+    private weak var observedTitlebarContainer: NSView?
     private var lastHidden: Bool?
 
     /// Setting up Titlebar
@@ -132,9 +134,8 @@ private class WindowTitlebarAreaView: NSView {
     }
 
     deinit {
-        NotificationCenter.default.removeObserver(NSWindow.didResizeNotification)
-        NotificationCenter.default.removeObserver(NSWindow.didEnterFullScreenNotification)
-        NotificationCenter.default.removeObserver(NSWindow.didExitFullScreenNotification)
+        if let frameObs { NotificationCenter.default.removeObserver(frameObs) }
+        if let titlebarFrameObs { NotificationCenter.default.removeObserver(titlebarFrameObs) }
     }
 
     /// Observe the Window
@@ -147,9 +148,7 @@ private class WindowTitlebarAreaView: NSView {
             object: window,
             queue: .main
         ) { [weak self] _ in
-            DispatchQueue.main.async {
-                self?.attachIfNeededAndRefresh()
-            }
+            self?.attachIfNeededAndRefresh()
         }
 
         /// Entered Fullscreen
@@ -184,15 +183,7 @@ private class WindowTitlebarAreaView: NSView {
         /// 🔴 🟡 🟢 |<- 8px ->| [your icon]
         let height       : CGFloat = 24
 
-        if didAttach {
-            leadingC?.isActive = false
-            centerYC?.isActive = false
-
-            leadingC = hosting.leadingAnchor.constraint(equalTo: zoom.trailingAnchor, constant: leftSpacing)
-            centerYC = hosting.centerYAnchor.constraint(equalTo: zoom.centerYAnchor)
-
-            NSLayoutConstraint.activate([leadingC!, centerYC!])
-        } else {
+        if !didAttach {
             self.didAttach = true
             hosting.translatesAutoresizingMaskIntoConstraints = false
             container.addSubview(hosting)
@@ -203,7 +194,25 @@ private class WindowTitlebarAreaView: NSView {
 
             NSLayoutConstraint.activate([leadingC!, centerYC!, heightC!])
         }
+        observeTitlebarContainer(in: window)
         moveTrafficLights(in: window, completion: completion)
+    }
+
+    private func observeTitlebarContainer(in window: NSWindow) {
+        guard let container = unsafe window.standardWindowButton(.closeButton)?.superview?.superview,
+              observedTitlebarContainer !== container else { return }
+
+        if let titlebarFrameObs { NotificationCenter.default.removeObserver(titlebarFrameObs) }
+        observedTitlebarContainer = container
+        container.postsFrameChangedNotifications = true
+        titlebarFrameObs = NotificationCenter.default.addObserver(
+            forName: NSView.frameDidChangeNotification,
+            object: container,
+            queue: .main
+        ) { [weak self, weak window] _ in
+            guard let self, let window else { return }
+            self.positionTitlebarContainer(in: window)
+        }
     }
 
     /// Update the hosting view
@@ -230,19 +239,11 @@ private class WindowTitlebarAreaView: NSView {
     }
 
     /// Adjust Traffic Light Positions, based on constant values and NSWindow
-    private func moveTrafficLights(in window: NSWindow, animated: Bool = true, completion: (@Sendable () -> Void)? = nil) {
+    private func moveTrafficLights(in window: NSWindow, completion: (@Sendable () -> Void)? = nil) {
         // Keep the buttons inside their native titlebar bounds. Moving only
         // their Y origins draws them outside the parent and leaves the visible
         // controls unreachable by AppKit hit-testing and hover tracking.
-        if let button = window.standardWindowButton(.closeButton),
-           let titlebar = unsafe button.superview,
-           let container = unsafe titlebar.superview,
-           let frame = unsafe container.superview {
-            container.setFrameOrigin(NSPoint(
-                x: container.frame.minX,
-                y: frame.bounds.maxY - container.frame.height - moveDown
-            ))
-        }
+        positionTitlebarContainer(in: window)
 
         func move(_ type: NSWindow.ButtonType) {
             guard let btn = window.standardWindowButton(type) else { return }
@@ -254,40 +255,26 @@ private class WindowTitlebarAreaView: NSView {
 
             let new = NSPoint(x: base.x + moveRight, y: base.y)
 
-            if animated {
-                btn.animator().setFrameOrigin(new)
-            } else {
-                btn.setFrameOrigin(new)
-            }
+            btn.setFrameOrigin(new)
         }
 
-        if animated {
-            animate({
-                move(.closeButton)
-                move(.miniaturizeButton)
-                move(.zoomButton)
-            }, completion: completion)
-        } else {
-            move(.closeButton)
-            move(.miniaturizeButton)
-            move(.zoomButton)
-            completion?()
-        }
+        move(.closeButton)
+        move(.miniaturizeButton)
+        move(.zoomButton)
+        completion?()
     }
 
-    @MainActor
-    func animate(
-        duration: TimeInterval = 0.18,
-        timing: CAMediaTimingFunctionName = .easeInEaseOut,
-        _ changes: @escaping () -> Void,
-        completion: (@Sendable () -> Void)? = nil
-    ) {
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = duration
-            ctx.timingFunction = CAMediaTimingFunction(name: timing)
-            changes()
-        } completionHandler: {
-            completion?()
+    private func positionTitlebarContainer(in window: NSWindow) {
+        if let button = window.standardWindowButton(.closeButton),
+           let titlebar = unsafe button.superview,
+           let container = unsafe titlebar.superview,
+           let frame = unsafe container.superview {
+            let targetY = frame.bounds.maxY - container.frame.height - moveDown
+            guard abs(container.frame.minY - targetY) > 0.5 else { return }
+            container.setFrameOrigin(NSPoint(
+                x: container.frame.minX,
+                y: targetY
+            ))
         }
     }
 }
