@@ -41,6 +41,16 @@ final class WebViewModel: Identifiable {
     /// which is used when searching and storing into the internal history
     let services: WebViewModelServices
 
+    /// Find Controller holds the controls to allow finding in a page and marking it
+    let findController: FindController
+
+    /// Flag to know if find on page is shown or not
+    private(set) var isFindOnPageShown: Bool = false
+
+    private(set) var findFocusRequestID = 0
+
+    var findInScreenText: String = ""
+
     /// Currently isnt used much but for each webview there would be a AI sidebar that could possibly show up
     var showAISidebar: Bool = false
 
@@ -244,6 +254,7 @@ final class WebViewModel: Identifiable {
         if !ProcessInfo.isSwiftUIPreview {
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
+            Self.attachMarkJS(to: config.userContentController)
         }
 
         /// Apply these flags on finish
@@ -282,6 +293,7 @@ final class WebViewModel: Identifiable {
 #endif
 
         self.webView = wv
+        self.findController = .init(webView: wv)
 
         self.popupBlockingState.popupBlockingScript = popupBlockingScript
         self.popupBlockingState.popupBlockingError = popupBlockingError
@@ -805,8 +817,37 @@ extension WebViewModel {
     }
 }
 
+// MARK: - Find
+extension WebViewModel {
+    public func activateFindOnPage() {
+        isFindOnPageShown = true
+        findFocusRequestID += 1
+    }
+    public func deactivateFindOnPage() {
+        isFindOnPageShown = false
+    }
+}
+
 // MARK: - Scripts
 extension WebViewModel {
+
+    private static func attachMarkJS(to controller: WKUserContentController) {
+        guard let url = Bundle.main.url(
+            forResource: "mark",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing mark.js")
+        }
+
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            controller.addUserScript(WKUserScript(
+                source: js,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
+        }
+    }
 
     private static func attachFillFocusedFieldScript(to controller: WKUserContentController) {
         guard let url = Bundle.main.url(

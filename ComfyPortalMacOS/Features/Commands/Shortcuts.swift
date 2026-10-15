@@ -14,7 +14,9 @@ final class Shortcuts {
         onNewTab: @escaping () -> Void,
         onCloseTab: @escaping () -> Void,
         onToggleTabs: @escaping () -> Void,
-        onReload: @escaping () -> Void
+        onReload: @escaping () -> Void,
+        onFindInPage: @escaping () -> Void,
+        onQuitApp: @escaping () -> Void
     ) {
         LocalShortcuts.Name.onKeyDown(for: .newTab, consumesEvent: true) {
             onNewTab()
@@ -27,6 +29,12 @@ final class Shortcuts {
         }
         LocalShortcuts.Name.onKeyDown(for: .reload) {
             onReload()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .findInPage, consumesEvent: true) {
+            onFindInPage()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .quitApp, consumesEvent: true) {
+            onQuitApp()
         }
     }
 }

@@ -77,7 +77,12 @@ struct ComfyPortalView: View {
                             tab: activeTab,
                         )
                         .overlay(alignment: .topTrailing) {
-                            PasswordPromptView(passwordManager: passwordManager)
+                            VStack(alignment: .trailing) {
+                                if activeTab.isFindOnPageShown {
+                                    FindView(tab: activeTab)
+                                }
+                                PasswordPromptView(passwordManager: passwordManager)
+                            }
                         }
                     } else {
                         Text("No Active Tab")

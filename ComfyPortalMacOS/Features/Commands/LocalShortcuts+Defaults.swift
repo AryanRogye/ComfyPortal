@@ -32,4 +32,16 @@ extension LocalShortcuts.Name {
             keys: [.r]
         )
     )
+    static let findInPage = LocalShortcuts.Name(
+        "FindInPage", .init(
+            modifier: [.command],
+            keys: [.f]
+        )
+    )
+    static let quitApp = LocalShortcuts.Name(
+        "QuitApp", .init(
+            modifier: [.command],
+            keys: [.q]
+        )
+    )
 }

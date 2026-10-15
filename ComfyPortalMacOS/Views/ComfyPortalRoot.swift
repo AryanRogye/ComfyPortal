@@ -28,6 +28,11 @@ struct ComfyPortalRoot: View {
             )
             .clipShape(.rect(cornerRadius: 12))
             .padding(6)
+
+            if comfyPortalVM.isRequestingQuit {
+                Color.secondary.opacity(0.4).ignoresSafeArea()
+                QuitView(comfyPortalVM: comfyPortalVM)
+            }
         }
         .ignoresSafeArea(edges: .top)
         .windowTitlebarArea(

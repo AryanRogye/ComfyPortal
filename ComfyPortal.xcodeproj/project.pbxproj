@@ -43,6 +43,12 @@
 		9B54B3D4308008A700C78191 /* View+destroyViewWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B3D3308008A700C78191 /* View+destroyViewWindow.swift */; };
 		9B54B3FC30802F2D00C78191 /* TODO.md in Resources */ = {isa = PBXBuildFile; fileRef = 9B54B3FB30802F2A00C78191 /* TODO.md */; };
 		9B54B3FE3080480600C78191 /* TabViewLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B3FD3080480400C78191 /* TabViewLayout.swift */; };
+		9B54B41030807A5400C78191 /* FindController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B40F30807A5100C78191 /* FindController.swift */; };
+		9B54B41130807A5400C78191 /* FindController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B40F30807A5100C78191 /* FindController.swift */; };
+		9B54B41430807B8E00C78191 /* FindView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B41330807B8E00C78191 /* FindView.swift */; };
+		9B54B4183080809200C78191 /* FindCloseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4173080809200C78191 /* FindCloseButton.swift */; };
+		9B54B41A3080815900C78191 /* FindNavigatorButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4193080815900C78191 /* FindNavigatorButtons.swift */; };
+		9B54B41E30808C4F00C78191 /* QuitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B41D30808C4D00C78191 /* QuitView.swift */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
 		9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F85CD304A091A00F6148E /* FaviconFinder */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
@@ -175,6 +181,8 @@
 		9BA3D4EB307489A2006CCCC0 /* WebKitSuspendPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4E6307489A2006CCCC0 /* WebKitSuspendPage.swift */; };
 		9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */; };
 		9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */; };
+		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
+		A1B2C3D40000000000000004 /* FindMatchCounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000003 /* FindMatchCounter.swift */; };
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		ACF100000000000000000002 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B6516803076269A00B0DEBE /* WebKit.framework */; };
 		B0A100010000000000000001 /* UBOLWebExtensionSpikeHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */; };
@@ -231,6 +239,11 @@
 		9B54B3FB30802F2A00C78191 /* TODO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TODO.md; sourceTree = "<group>"; };
 		9B54B3FD3080480400C78191 /* TabViewLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabViewLayout.swift; sourceTree = "<group>"; };
 		9B54B403308061E700C78191 /* ComfyPortalMacOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ComfyPortalMacOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9B54B40F30807A5100C78191 /* FindController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindController.swift; sourceTree = "<group>"; };
+		9B54B41330807B8E00C78191 /* FindView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindView.swift; sourceTree = "<group>"; };
+		9B54B4173080809200C78191 /* FindCloseButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindCloseButton.swift; sourceTree = "<group>"; };
+		9B54B4193080815900C78191 /* FindNavigatorButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindNavigatorButtons.swift; sourceTree = "<group>"; };
+		9B54B41D30808C4D00C78191 /* QuitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitView.swift; sourceTree = "<group>"; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -342,6 +355,8 @@
 		9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitProcessLocator.swift; sourceTree = "<group>"; };
 		9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitHiddenPageThrottling.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D40000000000000001 /* FindSearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindSearchTextField.swift; sourceTree = "<group>"; };
+		A1B2C3D40000000000000003 /* FindMatchCounter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindMatchCounter.swift; sourceTree = "<group>"; };
 		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/CustomWebKit.xcconfig; sourceTree = SOURCE_ROOT; };
 		B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UBOLWebExtensionSpikeHost.swift; sourceTree = "<group>"; };
@@ -463,6 +478,26 @@
 				9B54B35A307EDC2700C78191 /* ProxyConfig.swift */,
 			);
 			path = Proxy;
+			sourceTree = "<group>";
+		};
+		9B54B40E30807A4F00C78191 /* Find */ = {
+			isa = PBXGroup;
+			children = (
+				9B54B40F30807A5100C78191 /* FindController.swift */,
+			);
+			path = Find;
+			sourceTree = "<group>";
+		};
+		9B54B41230807B8A00C78191 /* Find */ = {
+			isa = PBXGroup;
+			children = (
+				9B54B4193080815900C78191 /* FindNavigatorButtons.swift */,
+				9B54B4173080809200C78191 /* FindCloseButton.swift */,
+				9B54B41330807B8E00C78191 /* FindView.swift */,
+				A1B2C3D40000000000000003 /* FindMatchCounter.swift */,
+				A1B2C3D40000000000000001 /* FindSearchTextField.swift */,
+			);
+			path = Find;
 			sourceTree = "<group>";
 		};
 		9B65167A3075BC3B00B0DEBE /* Recovered References */ = {
@@ -746,6 +781,7 @@
 		9B8E2853306C6BE400190F1C /* WebKit */ = {
 			isa = PBXGroup;
 			children = (
+				9B54B40E30807A4F00C78191 /* Find */,
 				9B54B359307EDC2500C78191 /* Proxy */,
 				9B3638C3307C0DA70066AB62 /* Password */,
 				9BA3D11C3074250C006CCCC0 /* RAM */,
@@ -806,6 +842,8 @@
 		9B8E286D306C6D1500190F1C /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				9B54B41D30808C4D00C78191 /* QuitView.swift */,
+				9B54B41230807B8A00C78191 /* Find */,
 				9B363613307846570066AB62 /* Settings */,
 				9B36360E30782FDD0066AB62 /* Password */,
 				9BA3D418307450D6006CCCC0 /* Tab */,
@@ -1250,6 +1288,7 @@
 				9B8E2914306C862300190F1C /* WindowCoordinator.swift in Sources */,
 				9B8E2936306DAF9200190F1C /* OutlookController.swift in Sources */,
 				9B8E2810306C674B00190F1C /* ComfyPortalRoot.swift in Sources */,
+				9B54B41A3080815900C78191 /* FindNavigatorButtons.swift in Sources */,
 				9B8E2813306C678700190F1C /* WebViewModel.swift in Sources */,
 				B0A100010000000000000001 /* UBOLWebExtensionSpikeHost.swift in Sources */,
 				9B54B3FE3080480600C78191 /* TabViewLayout.swift in Sources */,
@@ -1268,6 +1307,7 @@
 				EAA200000000000000000001 /* EmailRow.swift in Sources */,
 				9BA3D45930745B00006CCCC0 /* ComfyPortalViewModel.swift in Sources */,
 				9B54B35C307EDC2A00C78191 /* ProxyConfig.swift in Sources */,
+				9B54B41E30808C4F00C78191 /* QuitView.swift in Sources */,
 				EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */,
 				9B54B368308002F300C78191 /* AppLogging.swift in Sources */,
 				9B3636153078465B0066AB62 /* SettingsView.swift in Sources */,
@@ -1282,6 +1322,9 @@
 				9B363617307849B80066AB62 /* GeneralSettingsView.swift in Sources */,
 				9B8E2857306C6C2300190F1C /* MicrosoftSessionStore.swift in Sources */,
 				9B8E2858306C6C2300190F1C /* SearchCoordinator.swift in Sources */,
+				9B54B41430807B8E00C78191 /* FindView.swift in Sources */,
+				A1B2C3D40000000000000004 /* FindMatchCounter.swift in Sources */,
+				A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */,
 				9B8E2859306C6C2300190F1C /* HistoryStore.swift in Sources */,
 				9B363946307C165D0066AB62 /* FloatingOverlayPanel.swift in Sources */,
 				9B8E28FD306C772B00190F1C /* ComfyTextField.swift in Sources */,
@@ -1312,12 +1355,14 @@
 				9B8E28A4306C6E6500190F1C /* View+windowTitlebarArea.swift in Sources */,
 				9B8E2861306C6C2300190F1C /* UserSearchResolver.swift in Sources */,
 				9B8E2862306C6C2300190F1C /* SearchSuggestionProvider.swift in Sources */,
+				9B54B4183080809200C78191 /* FindCloseButton.swift in Sources */,
 				9B36390A307C15A30066AB62 /* SearchSuggestionsList.swift in Sources */,
 				9B36390B307C15A30066AB62 /* SearchSuggestionCollectionCoordinator.swift in Sources */,
 				9B36390C307C15A30066AB62 /* SearchSuggestionCollectionView.swift in Sources */,
 				9B36390D307C15A30066AB62 /* SearchSuggestionItem.swift in Sources */,
 				9B36390E307C15A30066AB62 /* SearchSuggestionItemView.swift in Sources */,
 				9B36390F307C15A30066AB62 /* SearchSuggestionScrollView.swift in Sources */,
+				9B54B41030807A5400C78191 /* FindController.swift in Sources */,
 				9B363910307C15A30066AB62 /* SearchSuggestionRowViewModel.swift in Sources */,
 				9B363911307C15A30066AB62 /* SearchSuggestionRow.swift in Sources */,
 				9B8E28FB306C771E00190F1C /* HoverBackground.swift in Sources */,
@@ -1344,6 +1389,7 @@
 				9B6F8B28304E4E3D00F6148E /* TabGroupView.swift in Sources */,
 				9B6F8B02304E4E3000F6148E /* TabRestoration.swift in Sources */,
 				9B6F8B03304E4E3000F6148E /* PinnedTab.swift in Sources */,
+				9B54B41130807A5400C78191 /* FindController.swift in Sources */,
 				9B6F8B04304E4E3000F6148E /* RegularTab.swift in Sources */,
 				9B6F8B05304E4E3000F6148E /* ReorderableTab.swift in Sources */,
 				9B6F8B06304E4E3000F6148E /* Tab.swift in Sources */,

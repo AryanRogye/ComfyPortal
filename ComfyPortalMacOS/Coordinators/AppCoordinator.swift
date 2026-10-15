@@ -161,6 +161,14 @@ class AppCoordinator {
             onReload: { [weak self] in
                 guard let self else { return }
                 tabManager.reloadActiveTab()
+            },
+            onFindInPage: { [weak self] in
+                guard let self else { return }
+                tabManager.activeTab?.activateFindOnPage()
+            },
+            onQuitApp: { [weak self] in
+                guard let self else { return }
+                comfyPortalVM.isRequestingQuit = true
             }
         )
         AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut Done")
