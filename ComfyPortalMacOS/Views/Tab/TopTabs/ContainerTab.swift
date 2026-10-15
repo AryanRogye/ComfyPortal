@@ -1,0 +1,248 @@
+//
+//  ContainerTab.swift
+//  ComfyPortal
+//
+//  Created by Aryan Rogye on 10/15/26.
+//
+
+import AppKit
+import SwiftUI
+
+final class ContainerTab: NSView {
+
+    /// Information the SwiftUI View needs to update its flags for the `TabRowRoot`
+    @Observable
+    @MainActor
+    fileprivate class TabRowRootVM {
+        let tab: any Tab
+        var isActive: Bool
+        var tabCount: Int
+        var iconColor: Color?
+        var faviconService: FaviconService
+        var onCloseTab: (any Tab) -> Void
+
+        public init(tab: any Tab, isActive: Bool, tabCount: Int, iconColor: Color?, faviconService: FaviconService, onCloseTab: @escaping (any Tab) -> Void) {
+            self.tab = tab
+            self.isActive = isActive
+            self.tabCount = tabCount
+            self.iconColor = iconColor
+            self.faviconService = faviconService
+            self.onCloseTab = onCloseTab
+        }
+    }
+
+    /// This is a wrapper we use on the NSTabRow so that
+    /// we can store it in a `NSHostingView`
+    private struct NSTabRowRoot: View {
+
+        @Bindable var vm: TabRowRootVM
+
+        var body: some View {
+            NSTabRow(
+                tab: vm.tab,
+                isActive: vm.isActive,
+                isDisabled: vm.tabCount == 1,
+                color: vm.iconColor,
+                faviconService: vm.faviconService,
+                onCloseTab: vm.onCloseTab
+            )
+            .ignoresSafeArea()
+        }
+    }
+
+    private let vm: TabRowRootVM
+    private let hostingView: NSHostingView<NSTabRowRoot>
+
+    private let tab: any Tab
+    private let onClick: (any Tab) -> Void
+
+    /// Hover Information
+    /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
+    private let onHoverAreaForTab: (HoverTabInfo?) -> Void
+    private var hoverTask: Task<Void, Never>?
+    private var isPreviewVisible = false
+
+    init(
+        tab: any Tab,
+        tabCount: Int,
+        isActive: Bool,
+        iconColor: Color?,
+        faviconService: FaviconService,
+        onCloseTab: @escaping (any Tab) -> Void,
+        onClick: @escaping (any Tab) -> Void,
+        onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void,
+        frame: NSRect
+    ) {
+        self.tab = tab
+        self.onClick = onClick
+        self.onHoverAreaForTab = onHoverAreaForTab
+
+        let vm = TabRowRootVM(
+            tab: tab, isActive: isActive, tabCount: tabCount,
+            iconColor: iconColor, faviconService: faviconService,
+            onCloseTab: onCloseTab
+        )
+        self.vm = vm
+        self.hostingView = NSHostingView(rootView: NSTabRowRoot(vm: vm))
+
+        super.init(frame: frame)
+
+        vm.onCloseTab = { [weak self] tab in
+            self?.cancelHover()
+            onCloseTab(tab)
+        }
+
+        wantsLayer = true
+
+        hostingView.sizingOptions = []
+        hostingView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(hostingView)
+        NSLayoutConstraint.activate([
+            hostingView.topAnchor.constraint(equalTo: topAnchor),
+            hostingView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            hostingView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            hostingView.trailingAnchor.constraint(equalTo: trailingAnchor)
+        ])
+
+        /// Accessibility related
+        setAccessibilityElement(true)
+        setAccessibilityRole(.group)
+        setAccessibilityIdentifier("browser.tab")
+    }
+
+    override func viewWillMove(toSuperview newSuperview: NSView?) {
+        if newSuperview == nil {
+            cancelHover()
+        }
+
+        super.viewWillMove(toSuperview: newSuperview)
+    }
+
+    func cancelHover() {
+        hoverTask?.cancel()
+        hoverTask = nil
+        isPreviewVisible = false
+        onHoverAreaForTab(nil)
+    }
+
+    /// Update only what changed so Observation doesn't invalidate for nothing
+    func update(isActive: Bool, tabCount: Int, iconColor: Color?) {
+        if vm.isActive != isActive { vm.isActive = isActive }
+        if vm.tabCount != tabCount { vm.tabCount = tabCount }
+        if vm.iconColor != iconColor { vm.iconColor = iconColor }
+    }
+
+    /// Clicking on the tab
+    override func mouseDown(with event: NSEvent) {
+        onClick(tab)
+    }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("Not Yet Implemented")
+    }
+}
+
+// MARK: - Hover Related
+extension ContainerTab {
+
+    /// Allow Hover
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+
+        trackingAreas.forEach { removeTrackingArea($0) }
+
+        let area = NSTrackingArea(
+            rect: .zero,
+            options: [
+                .mouseEnteredAndExited,
+                .activeAlways,
+                .inVisibleRect
+            ],
+            owner: self,
+            userInfo: nil
+        )
+
+        addTrackingArea(area)
+    }
+
+    /// What happens when we do hover
+    override func mouseEntered(with event: NSEvent) {
+        guard !isPreviewVisible else { return }
+        guard hoverTask == nil else { return }
+        guard let superview else { return }
+
+        hoverTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            isPreviewVisible = true
+            let point = superview.convert(
+                event.locationInWindow,
+                from: nil
+            )
+            onHoverAreaForTab(.init(tab: tab, point: point))
+        }
+    }
+
+    /// What happens when we exit hover
+    override func mouseExited(with event: NSEvent) {
+        hoverTask?.cancel()
+        hoverTask = nil
+        isPreviewVisible = false
+        onHoverAreaForTab(nil)
+    }
+
+}
+
+// MARK: - Context Menu
+extension ContainerTab {
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let menu = NSMenu()
+
+        let suspend = NSMenuItem (
+            title: tab.webViewModel.isFrozen ? "Resume" : "Suspend",
+            action: #selector(toggleSuspend),
+            keyEquivalent: ""
+        )
+        let nowPlaying = NSMenuItem(
+            title: "Get Now Playing Info",
+            action: #selector(getNowPlayingInfo),
+            keyEquivalent: ""
+        )
+        let debugText = NSMenuItem(
+            title: "Debug Visible Text",
+            action: #selector(debugVisibleText),
+            keyEquivalent: ""
+        )
+
+        [suspend, nowPlaying, debugText].forEach {
+            $0.target = self
+            menu.addItem($0)
+        }
+        return menu
+    }
+
+    @objc private func toggleSuspend() { tab.webViewModel.toggleSuspend() }
+    @objc private func getNowPlayingInfo() { tab.webViewModel.getNowPlayingInfo() }
+    @objc private func debugVisibleText() { tab.webViewModel.debugText() }
+}
+
+// MARK: - Accessibility
+/// Accessibility Related
+/// this is for MacOS UI Testing
+extension ContainerTab {
+    override func accessibilityLabel() -> String? {
+        tab.webViewModel.pageTitle
+    }
+
+    override func isAccessibilitySelected() -> Bool {
+        vm.isActive
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        onClick(tab)
+        return true
+    }
+}

@@ -52,7 +52,7 @@ struct ComfyPortalView: View {
                     }
                 VStack(spacing: 0) {
                     if comfyPortalVM.isTabBarShowing {
-                        TabView(
+                        TopTabContainer(
                             tabManager: tabManager,
                             faviconService: faviconService,
                             isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused,

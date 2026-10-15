@@ -43,7 +43,7 @@ final class ComfyPortalMacOSUITests: XCTestCase {
         let tabs = app.descendants(matching: .any).matching(identifier: "browser.tab")
         let count = tabs.count
 
-        XCTAssert(count == 100)
+        XCTAssert(count == 100, "Count Was: \(count)")
 
         let window = app.windows.firstMatch
         let frame = window.frame
