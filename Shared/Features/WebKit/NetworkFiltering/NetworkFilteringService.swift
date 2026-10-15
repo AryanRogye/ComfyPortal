@@ -7,6 +7,7 @@
 
 import Foundation
 import WebKit
+import os
 
 @MainActor
 final class NetworkFilteringService {
@@ -75,6 +76,7 @@ final class NetworkFilteringService {
     private func loadOrCompileRuleList() async throws -> WKContentRuleList {
         do {
             if let existing = try await existingRuleList() {
+                AppLogging[.networkFiltering].log("[NetworkFiltering] Loaded cached rule list")
                 return existing
             }
         } catch {
@@ -82,8 +84,8 @@ final class NetworkFilteringService {
             /// Fall through and rebuild it.
         }
 
+        AppLogging[.networkFiltering].log("[NetworkFiltering] Compiling NEW rule list")
         let rules = try self.rulesJson()
-
         return try await compileRuleList(rules)
     }
 

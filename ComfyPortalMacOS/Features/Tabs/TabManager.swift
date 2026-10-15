@@ -40,7 +40,11 @@ final class TabManager {
     )
 
     init() {
-        tabs = tabRestoration.restoreRegularTabs(services: services) ?? []
+        /// if we're ui testing dont restore
+        if ProcessInfo.processInfo.environment["UI_TESTING"] != "1" {
+            tabs = tabRestoration.restoreRegularTabs(services: services) ?? []
+        }
+
 
         if allTabs.isEmpty {
             addTab(switchTo: true)
@@ -53,6 +57,7 @@ final class TabManager {
 
     /// Function Saves Tabs to `TabRestoration`
     func saveTabs() {
+        guard ProcessInfo.processInfo.environment["UI_TESTING"] != "1" else { return }
         tabRestoration.saveTabs(
             tabs: tabs.filter { !$0.isPrivate },
             activeTabID: activeTab?.isPrivate == false ? activeTabID : nil

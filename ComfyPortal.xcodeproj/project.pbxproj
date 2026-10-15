@@ -42,6 +42,7 @@
 		9B54B368308002F300C78191 /* AppLogging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B367308002F100C78191 /* AppLogging.swift */; };
 		9B54B3D4308008A700C78191 /* View+destroyViewWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B3D3308008A700C78191 /* View+destroyViewWindow.swift */; };
 		9B54B3FC30802F2D00C78191 /* TODO.md in Resources */ = {isa = PBXBuildFile; fileRef = 9B54B3FB30802F2A00C78191 /* TODO.md */; };
+		9B54B3FE3080480600C78191 /* TabViewLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B3FD3080480400C78191 /* TabViewLayout.swift */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
 		9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F85CD304A091A00F6148E /* FaviconFinder */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
@@ -186,6 +187,16 @@
 		FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADE10103000000000000002 /* WebPopupPresenter.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		9B54B407308061E700C78191 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 9BC8E5AB2F5E2B58004C4DCD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9B8E27FF306C674300190F1C;
+			remoteInfo = ComfyPortalMacOS;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		9B3635E53078205B0066AB62 /* mark.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = mark.js; sourceTree = "<group>"; };
 		9B3635EB307821220066AB62 /* passwordManager.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = passwordManager.js; sourceTree = "<group>"; };
@@ -218,6 +229,8 @@
 		9B54B367308002F100C78191 /* AppLogging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogging.swift; sourceTree = "<group>"; };
 		9B54B3D3308008A700C78191 /* View+destroyViewWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+destroyViewWindow.swift"; sourceTree = "<group>"; };
 		9B54B3FB30802F2A00C78191 /* TODO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TODO.md; sourceTree = "<group>"; };
+		9B54B3FD3080480400C78191 /* TabViewLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabViewLayout.swift; sourceTree = "<group>"; };
+		9B54B403308061E700C78191 /* ComfyPortalMacOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ComfyPortalMacOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -341,7 +354,22 @@
 		FADE10103000000000000002 /* WebPopupPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPopupPresenter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		9B54B404308061E700C78191 /* ComfyPortalMacOSUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ComfyPortalMacOSUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXFrameworksBuildPhase section */
+		9B54B400308061E700C78191 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9B8E27FD306C674300190F1C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -959,6 +987,7 @@
 		9BA3D418307450D6006CCCC0 /* Tab */ = {
 			isa = PBXGroup;
 			children = (
+				9B54B3FD3080480400C78191 /* TabViewLayout.swift */,
 				9B54B346307DB71300C78191 /* HoverTabInfoView.swift */,
 				9BA3D3C3307438E0006CCCC0 /* TabShape.swift */,
 				9B8E28B2306C75BD00190F1C /* TabView.swift */,
@@ -1002,6 +1031,7 @@
 				9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */,
 				9B6F8AFC304E4E3000F6148E /* ComfyPortal */,
 				9B8E280E306C674B00190F1C /* ComfyPortalMacOS */,
+				9B54B404308061E700C78191 /* ComfyPortalMacOSUITests */,
 				9B8E2814306C67B100190F1C /* Frameworks */,
 				9BC8E5B42F5E2B58004C4DCD /* Products */,
 				9B65167A3075BC3B00B0DEBE /* Recovered References */,
@@ -1013,6 +1043,7 @@
 			children = (
 				9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */,
 				9B8E2800306C674300190F1C /* ComfyPortalMacOS.app */,
+				9B54B403308061E700C78191 /* ComfyPortalMacOSUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -1038,6 +1069,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		9B54B402308061E700C78191 /* ComfyPortalMacOSUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9B54B409308061E700C78191 /* Build configuration list for PBXNativeTarget "ComfyPortalMacOSUITests" */;
+			buildPhases = (
+				9B54B3FF308061E700C78191 /* Sources */,
+				9B54B400308061E700C78191 /* Frameworks */,
+				9B54B401308061E700C78191 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9B54B408308061E700C78191 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				9B54B404308061E700C78191 /* ComfyPortalMacOSUITests */,
+			);
+			name = ComfyPortalMacOSUITests;
+			packageProductDependencies = (
+			);
+			productName = ComfyPortalMacOSUITests;
+			productReference = 9B54B403308061E700C78191 /* ComfyPortalMacOSUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		9B8E27FF306C674300190F1C /* ComfyPortalMacOS */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 9B8E2808306C674500190F1C /* Build configuration list for PBXNativeTarget "ComfyPortalMacOS" */;
@@ -1091,6 +1145,10 @@
 				LastSwiftUpdateCheck = 2700;
 				LastUpgradeCheck = 2700;
 				TargetAttributes = {
+					9B54B402308061E700C78191 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 9B8E27FF306C674300190F1C;
+					};
 					9B8E27FF306C674300190F1C = {
 						CreatedOnToolsVersion = 27.0;
 						LastSwiftMigration = 2700;
@@ -1122,11 +1180,19 @@
 			targets = (
 				9BC8E5B22F5E2B58004C4DCD /* ComfyPortal */,
 				9B8E27FF306C674300190F1C /* ComfyPortalMacOS */,
+				9B54B402308061E700C78191 /* ComfyPortalMacOSUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		9B54B401308061E700C78191 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9B8E27FE306C674300190F1C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1165,6 +1231,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		9B54B3FF308061E700C78191 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9B8E27FC306C674300190F1C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1179,6 +1252,7 @@
 				9B8E2810306C674B00190F1C /* ComfyPortalRoot.swift in Sources */,
 				9B8E2813306C678700190F1C /* WebViewModel.swift in Sources */,
 				B0A100010000000000000001 /* UBOLWebExtensionSpikeHost.swift in Sources */,
+				9B54B3FE3080480600C78191 /* TabViewLayout.swift in Sources */,
 				FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */,
 				9BA3D27730742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift in Sources */,
 				9B8E2867306C6CBE00190F1C /* DefaultsManager.swift in Sources */,
@@ -1331,7 +1405,57 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		9B54B408308061E700C78191 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9B8E27FF306C674300190F1C /* ComfyPortalMacOS */;
+			targetProxy = 9B54B407308061E700C78191 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		9B54B40A308061E700C78191 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B9P888266K;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aryanrogye.ComfyPortalMacOSUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = ComfyPortalMacOS;
+			};
+			name = Debug;
+		};
+		9B54B40B308061E700C78191 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = B9P888266K;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aryanrogye.ComfyPortalMacOSUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = ComfyPortalMacOS;
+			};
+			name = Release;
+		};
 		9B8E2809306C674500190F1C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */;
@@ -1632,6 +1756,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		9B54B409308061E700C78191 /* Build configuration list for PBXNativeTarget "ComfyPortalMacOSUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9B54B40A308061E700C78191 /* Debug */,
+				9B54B40B308061E700C78191 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		9B8E2808306C674500190F1C /* Build configuration list for PBXNativeTarget "ComfyPortalMacOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

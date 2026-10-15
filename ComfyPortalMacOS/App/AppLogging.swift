@@ -38,4 +38,6 @@ extension AppLogging {
 
 extension AppLogging.Key {
     static let startup = AppLogging.Key("Startup")
+    static let networkFiltering = AppLogging.Key("NetworkFiltering")
+    static let webModel = AppLogging.Key("WebModel")
 }

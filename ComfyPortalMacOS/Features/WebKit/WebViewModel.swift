@@ -9,6 +9,7 @@ import SwiftUI
 import WebKit
 import Combine
 import Defaults
+import os
 
 final class WebViewModelServices {
     let networkFilteringService: NetworkFilteringService
@@ -136,7 +137,16 @@ final class WebViewModel: Identifiable {
 
     /// Flag to know if the `WKWebView` is focused or not
     /// see: [browserContentViewFocused](x-source-tag://BrowserContentView_isSearchFocused)
-    var isWebViewFocused: Bool = false
+    var isWebViewFocused: Bool = false {
+        /// if webview becomes focused and pid hasnt been set we load it again
+        /// this is because if we restore tabs then when we hover these pid's havnt been
+        /// loaded yet
+        didSet {
+            if isWebViewFocused && pid == nil {
+                self.loadPID()
+            }
+        }
+    }
 
     // MARK: – Settings (read Defaults Framework)
 
@@ -898,6 +908,14 @@ extension WebViewModel {
 
     public func loadPID() {
         self.pid = WebKitProcessLocator.webProcessIdentifier(for: webView)
+
+        let host = webView.url?.host ?? "Unknown"
+        let pidString = pid.map(String.init) ?? "NIL"
+
+        AppLogging[.webModel].log(
+            "Host: \(host, privacy: .private) PID: \(pidString, privacy: .public)"
+        )
+
         beginMonitoringPID()
     }
 

@@ -36,82 +36,95 @@ struct TabView: View {
     @State private var latestHoverInfo: HoverTabInfo?
     @State private var isPreviewVisible = false
 
+    var height: CGFloat {
+        50
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
             HStack {
                 addButton
                 aiButton
-                ForEach(tabManager.tabs) { tab in
-                    let isActive = tabManager.activeTabID == tab.id
 
-                    TabRow(tab: tab, isActive: isActive, tabManager: tabManager, faviconService: faviconService)
-                        .frame(height: 45)
-                        .padding(.horizontal, isActive ? 6 : 4)
-                        .background {
-                            if isActive {
-                                TabShape()
-                                    .fill(selectedTabBackgroundColor)
-                                    .matchedGeometryEffect(id: "active-tab", in: nm)
-                                    .shadow(
-                                        color: .black.opacity(0.2),
-                                        radius: 6,
-                                        x: -3,
-                                        y: 3
-                                    )
-                                    .shadow(
-                                        color: .black.opacity(0.2),
-                                        radius: 6,
-                                        x: 3,
-                                        y: 3
-                                    )
-                            }
-                        }
-                        .contentShape(.rect)
-                        .onContinuousHover(coordinateSpace: .named("browser")) { phase in
-                            switch phase {
-                            case .active(let point):
-                                if latestHoverInfo?.tab.id != tab.id {
-                                    clearHover()
-                                }
-                                // Freeze the anchor once the delayed preview appears.
-                                guard !isPreviewVisible else { return }
-                                latestHoverInfo = .init(tab: tab, point: point)
-                                if hoverTask == nil {
-                                    hoverTask = Task { @MainActor in
-                                        try? await Task.sleep(for: .seconds(1))
-                                        guard !Task.isCancelled else { return }
-                                        isPreviewVisible = true
-                                        onHoverAreaForTab(latestHoverInfo)
+                GeometryReader { geo in
+                    TabViewLayout(
+                        width: geo.size.width,
+                        height: height,
+                        activeIndex: tabManager.tabs.firstIndex(where: { $0.id == tabManager.activeTabID }) ?? 0
+                    ) {
+                        ForEach(tabManager.tabs) { tab in
+                            let isActive = tabManager.activeTabID == tab.id
+
+                            TabRow(tab: tab, isActive: isActive, tabManager: tabManager, faviconService: faviconService)
+                                .frame(height: 45)
+                                .padding(.horizontal, /*isActive ?*/ 6 /*: 4*/)
+                                .background {
+                                    if isActive {
+                                        TabShape()
+                                            .fill(selectedTabBackgroundColor)
+                                            .matchedGeometryEffect(id: "active-tab", in: nm)
+                                            .shadow(
+                                                color: .black.opacity(0.2),
+                                                radius: 6,
+                                                x: -3,
+                                                y: 3
+                                            )
+                                            .shadow(
+                                                color: .black.opacity(0.2),
+                                                radius: 6,
+                                                x: 3,
+                                                y: 3
+                                            )
                                     }
                                 }
+                                .contentShape(.rect)
+                                .onContinuousHover(coordinateSpace: .named("browser")) { phase in
+                                    switch phase {
+                                    case .active(let point):
+                                        if latestHoverInfo?.tab.id != tab.id {
+                                            clearHover()
+                                        }
+                                        // Freeze the anchor once the delayed preview appears.
+                                        guard !isPreviewVisible else { return }
+                                        latestHoverInfo = .init(tab: tab, point: point)
+                                        if hoverTask == nil {
+                                            hoverTask = Task { @MainActor in
+                                                try? await Task.sleep(for: .seconds(1))
+                                                guard !Task.isCancelled else { return }
+                                                isPreviewVisible = true
+                                                onHoverAreaForTab(latestHoverInfo)
+                                            }
+                                        }
 
-                            case .ended:
-                                // An exit from another row must not clear the current tab.
-                                guard latestHoverInfo?.tab.id == tab.id else { return }
-                                clearHover()
-                            }
+                                    case .ended:
+                                        // An exit from another row must not clear the current tab.
+                                        guard latestHoverInfo?.tab.id == tab.id else { return }
+                                        clearHover()
+                                    }
+                                }
+                                .contextMenu {
+                                    if let activeTab = tabManager.activeTab {
+                                        Button(activeTab.isFrozen ? "Resume" : "Suspend") { tabManager.activeTab?.toggleSuspend() }
+                                        Button("Get Now Playing Info") { tabManager.activeTab?.getNowPlayingInfo() }
+                                        Button("Debug Visible Text"){ tabManager.activeTab?.debugText() }
+                                    }
+                                }
+                                .onTapGesture {
+                                    withAnimation(.snappy(duration: 0.1)) {
+                                        tabManager.switchTo(tab: tab)
+                                    }
+                                }
+                                .accessibilityElement(children: .contain)
+                                .accessibilityIdentifier("browser.tab")
                         }
-                        .contextMenu {
-                            if let activeTab = tabManager.activeTab {
-                                Button(activeTab.isFrozen ? "Resume" : "Suspend") { tabManager.activeTab?.toggleSuspend() }
-                                Button("Get Now Playing Info") { tabManager.activeTab?.getNowPlayingInfo() }
-                                Button("Debug Visible Text"){ tabManager.activeTab?.debugText() }
-                            }
-                        }
-                        .onTapGesture {
-                            withAnimation(.snappy(duration: 0.1)) {
-                                tabManager.switchTo(tab: tab)
-                            }
-                        }
-
-                    tabSeperator(tab: tab)
+                    }
                 }
             }
             .padding(.trailing)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 50)
+        .frame(height: height)
         .background(Color(hex: "#E0E0E0")!)
         .onDisappear { clearHover() }
     }
@@ -189,16 +202,28 @@ private struct TabRow: View {
     }
 
     var body: some View {
-        if isActive {
-            expandedTab(tab)
-                .frame(width: 180)
-        } else {
-            ViewThatFits(in: .horizontal) {
-                expandedTab(tab)
-                    .frame(maxWidth: 180)
-
-                TabIcon(tab: tab.webViewModel, faviconService: faviconService)
+        GeometryReader { geometry in
+            Group {
+                if geometry.size.width < 80 {
+                    if geometry.size.width >= 15 {
+                        TabIcon(
+                            tab: tab.webViewModel,
+                            faviconService: faviconService
+                        )
+                    } else if geometry.size.width >= 8 {
+                        Circle()
+                            .fill(.secondary)
+                            .frame(width: 4, height: 4)
+                    }
+                } else {
+                    expandedTab(tab)
+                }
             }
+            .frame(
+                width: geometry.size.width,
+                height: geometry.size.height,
+                alignment: .center
+            )
         }
     }
 
