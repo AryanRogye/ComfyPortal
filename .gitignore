@@ -28,6 +28,7 @@ buildServer.json
 references/
 Docs/
 ComfyPortalMacOS/Resources/uBOLite/
+ComfyPortalMacOS/Resources/dist
 
 updates/ComfyPortalMacOS.app/
 updates/ComfyPortal-Installer.dmg

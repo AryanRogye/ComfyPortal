@@ -21,6 +21,8 @@ struct ComfyPortalView: View {
     @Bindable var faviconService: FaviconService
     @Bindable var blockStatsStore: BlockStatsStore
 
+    @State private var showMoreInfoContextMenu: Bool = false
+    @State private var openNotes: Bool = false
     @State private var searchSuggestions: [SearchSuggestion] = []
     @State private var highlightedSuggestionID: SearchSuggestion.ID?
 
@@ -63,6 +65,7 @@ struct ComfyPortalView: View {
                     }
                     SearchView(
                         tabManager: tabManager,
+                        showMoreInfoContextMenu: $showMoreInfoContextMenu,
                         isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused,
                         searchSuggestions: $searchSuggestions,
                         highlightedSuggestionID: $highlightedSuggestionID,
@@ -70,18 +73,29 @@ struct ComfyPortalView: View {
                     )
 
                     if let activeTab = tabManager.activeTab {
-                        BrowserContentView(
-                            tabManager: tabManager,
-                            passwordManager: passwordManager,
-                            blockStatsStore: blockStatsStore,
-                            tab: activeTab,
-                        )
-                        .overlay(alignment: .topTrailing) {
-                            VStack(alignment: .trailing) {
-                                if activeTab.isFindOnPageShown {
-                                    FindView(tab: activeTab)
+                        HSplitView {
+                            BrowserContentView(
+                                tabManager: tabManager,
+                                passwordManager: passwordManager,
+                                blockStatsStore: blockStatsStore,
+                                tab: activeTab,
+                            )
+                            .overlay(alignment: .topTrailing) {
+                                VStack(alignment: .trailing) {
+                                    if activeTab.isFindOnPageShown {
+                                        FindView(tab: activeTab)
+                                    }
+                                    if showMoreInfoContextMenu {
+                                        BrowserContextMenu(
+                                            showMoreInfoContextMenu: $showMoreInfoContextMenu,
+                                            openNotes: $openNotes
+                                        )
+                                    }
+                                    PasswordPromptView(passwordManager: passwordManager)
                                 }
-                                PasswordPromptView(passwordManager: passwordManager)
+                            }
+                            if openNotes {
+                                NotesView()
                             }
                         }
                     } else {

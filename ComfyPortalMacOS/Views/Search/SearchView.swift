@@ -11,6 +11,7 @@ import Defaults
 struct SearchView: View {
 
     @Bindable var tabManager: TabManager
+    @Binding var showMoreInfoContextMenu: Bool
     @Binding var isSearchFieldFocused: Bool
     @Binding var searchSuggestions: [SearchSuggestion]
     @Binding var highlightedSuggestionID: SearchSuggestion.ID?
@@ -66,6 +67,10 @@ struct SearchView: View {
                     },
                     onSelectSuggestion: onSelectSuggestion
                 )
+            }
+
+            SearchViewButton("ellipsis", color: target?.iconColor) {
+                showMoreInfoContextMenu = true
             }
         }
         .padding(.leading, 8)
@@ -294,6 +299,7 @@ private struct SearchViewButton: View {
 #Preview {
     SearchView(
         tabManager: TabManager(),
+        showMoreInfoContextMenu: .constant(false),
         isSearchFieldFocused: .constant(false),
         searchSuggestions: .constant([]),
         highlightedSuggestionID: .constant(nil),

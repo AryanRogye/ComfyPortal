@@ -10,4 +10,6 @@ if [[ ! -f "$rules_json" ]]; then
   exit 1
 fi
 
+"$project_root/ComfyPortalMacOS/Features/NotesEditor/Web/move_dist_to_resources.sh"
+
 echo "Setup complete. Open ComfyPortal.xcodeproj and build ComfyPortalMacOS."

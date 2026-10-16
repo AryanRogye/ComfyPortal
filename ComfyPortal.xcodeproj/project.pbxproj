@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9B252BA03081FC18007EA10E /* BrowserContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B252B9F3081FC17007EA10E /* BrowserContextMenu.swift */; };
+		9B252BA33081FD25007EA10E /* NotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B252BA23081FD24007EA10E /* NotesView.swift */; };
 		9B3635E63078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
 		9B3635E73078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
 		9B3635EC307821220066AB62 /* passwordManager.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635EB307821220066AB62 /* passwordManager.js */; };
@@ -41,7 +43,6 @@
 		9B54B35C307EDC2A00C78191 /* ProxyConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B35A307EDC2700C78191 /* ProxyConfig.swift */; };
 		9B54B368308002F300C78191 /* AppLogging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B367308002F100C78191 /* AppLogging.swift */; };
 		9B54B3D4308008A700C78191 /* View+destroyViewWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B3D3308008A700C78191 /* View+destroyViewWindow.swift */; };
-		9B54B3FC30802F2D00C78191 /* TODO.md in Resources */ = {isa = PBXBuildFile; fileRef = 9B54B3FB30802F2A00C78191 /* TODO.md */; };
 		9B54B41030807A5400C78191 /* FindController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B40F30807A5100C78191 /* FindController.swift */; };
 		9B54B41130807A5400C78191 /* FindController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B40F30807A5100C78191 /* FindController.swift */; };
 		9B54B41430807B8E00C78191 /* FindView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B41330807B8E00C78191 /* FindView.swift */; };
@@ -193,6 +194,7 @@
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
 		CA2000000000000000000001 /* MicrosoftSessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */; };
 		CA2000000000000000000002 /* MicrosoftSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000002 /* MicrosoftSessionStore.swift */; };
+		CF1000000000000000000001 /* dist in Resources */ = {isa = PBXBuildFile; fileRef = CF1000000000000000000002 /* dist */; };
 		EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000000 /* EmailRevealLayout.swift */; };
 		EAA200000000000000000001 /* EmailRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000001 /* EmailRow.swift */; };
 		FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADE10103000000000000002 /* WebPopupPresenter.swift */; };
@@ -209,6 +211,28 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		CF1000000000000000000003 /* inline-module.mjs */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "inline-module.mjs"; sourceTree = "<group>"; };
+		CF1000000000000000000005 /* move_dist_to_resources.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = move_dist_to_resources.sh; sourceTree = "<group>"; };
+		9B2502F03081F8C5007EA10E /* eslint.config.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = eslint.config.js; sourceTree = "<group>"; };
+		9B2502F13081F8C5007EA10E /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = index.html; sourceTree = "<group>"; };
+		9B251C0D3081F8C5007EA10E /* package.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = package.json; sourceTree = "<group>"; };
+		9B251C0E3081F8C5007EA10E /* package-lock.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "package-lock.json"; sourceTree = "<group>"; };
+		9B251C0F3081F8C5007EA10E /* favicon.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = favicon.svg; sourceTree = "<group>"; };
+		9B251C103081F8C5007EA10E /* icons.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = icons.svg; sourceTree = "<group>"; };
+		9B251C123081F8C5007EA10E /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		9B251C133081F8C5007EA10E /* hero.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = hero.png; sourceTree = "<group>"; };
+		9B251C143081F8C5007EA10E /* react.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = react.svg; sourceTree = "<group>"; };
+		9B251C153081F8C5007EA10E /* vite.svg */ = {isa = PBXFileReference; lastKnownFileType = text; path = vite.svg; sourceTree = "<group>"; };
+		9B251C173081F8C5007EA10E /* App.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = App.css; sourceTree = "<group>"; };
+		9B251C183081F8C5007EA10E /* App.tsx */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.typescript; path = App.tsx; sourceTree = "<group>"; };
+		9B251C193081F8C5007EA10E /* index.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = index.css; sourceTree = "<group>"; };
+		9B251C1A3081F8C5007EA10E /* main.tsx */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.typescript; path = main.tsx; sourceTree = "<group>"; };
+		9B251C1C3081F8C5007EA10E /* tsconfig.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = tsconfig.json; sourceTree = "<group>"; };
+		9B251C1D3081F8C5007EA10E /* tsconfig.app.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = tsconfig.app.json; sourceTree = "<group>"; };
+		9B251C1E3081F8C5007EA10E /* tsconfig.node.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = tsconfig.node.json; sourceTree = "<group>"; };
+		9B251C1F3081F8C5007EA10E /* vite.config.ts */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.typescript; path = vite.config.ts; sourceTree = "<group>"; };
+		9B252B9F3081FC17007EA10E /* BrowserContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserContextMenu.swift; sourceTree = "<group>"; };
+		9B252BA23081FD24007EA10E /* NotesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesView.swift; sourceTree = "<group>"; };
 		9B3635E53078205B0066AB62 /* mark.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = mark.js; sourceTree = "<group>"; };
 		9B3635EB307821220066AB62 /* passwordManager.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = passwordManager.js; sourceTree = "<group>"; };
 		9B3635F7307826520066AB62 /* fillFocusedField.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = fillFocusedField.js; sourceTree = "<group>"; };
@@ -305,7 +329,7 @@
 		9B6F8B40304E98D700F6148E /* DebugSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugSettingsView.swift; sourceTree = "<group>"; };
 		9B6F8B4C304F3D3F00F6148E /* BrowserSplitLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserSplitLayout.swift; sourceTree = "<group>"; };
 		9B6F8B51304F4EB500F6148E /* SavePhotosUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavePhotosUI.swift; sourceTree = "<group>"; };
-		9B8E2800306C674300190F1C /* ComfyPortalMacOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortalMacOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9B8E2800306C674300190F1C /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B8E280B306C674B00190F1C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalMacOSApp.swift; sourceTree = "<group>"; };
 		9B8E280D306C674B00190F1C /* ComfyPortalRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalRoot.swift; sourceTree = "<group>"; };
@@ -370,6 +394,7 @@
 		CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionSnapshot.swift; sourceTree = "<group>"; };
 		CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionKeychain.swift; sourceTree = "<group>"; };
 		CA1000000000000000000002 /* MicrosoftSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionStore.swift; sourceTree = "<group>"; };
+		CF1000000000000000000002 /* dist */ = {isa = PBXFileReference; lastKnownFileType = folder; path = dist; sourceTree = "<group>"; };
 		EAA100000000000000000000 /* EmailRevealLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailRevealLayout.swift; sourceTree = "<group>"; };
 		EAA100000000000000000001 /* EmailRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailRow.swift; sourceTree = "<group>"; };
 		FADE10103000000000000002 /* WebPopupPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPopupPresenter.swift; sourceTree = "<group>"; };
@@ -414,6 +439,81 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		9B2502EE3081F831007EA10E /* Web */ = {
+			isa = PBXGroup;
+			children = (
+				9B2502F03081F8C5007EA10E /* eslint.config.js */,
+				9B2502F13081F8C5007EA10E /* index.html */,
+				9B251C0D3081F8C5007EA10E /* package.json */,
+				9B251C0E3081F8C5007EA10E /* package-lock.json */,
+				CF1000000000000000000005 /* move_dist_to_resources.sh */,
+				9B251C113081F8C5007EA10E /* public */,
+				9B251C123081F8C5007EA10E /* README.md */,
+				CF1000000000000000000004 /* scripts */,
+				9B251C1B3081F8C5007EA10E /* src */,
+				9B251C1C3081F8C5007EA10E /* tsconfig.json */,
+				9B251C1D3081F8C5007EA10E /* tsconfig.app.json */,
+				9B251C1E3081F8C5007EA10E /* tsconfig.node.json */,
+				9B251C1F3081F8C5007EA10E /* vite.config.ts */,
+			);
+			path = Web;
+			sourceTree = "<group>";
+		};
+		9B2502EF3081F831007EA10E /* NotesEditor */ = {
+			isa = PBXGroup;
+			children = (
+				9B2502EE3081F831007EA10E /* Web */,
+			);
+			path = NotesEditor;
+			sourceTree = "<group>";
+		};
+		9B251C113081F8C5007EA10E /* public */ = {
+			isa = PBXGroup;
+			children = (
+				9B251C0F3081F8C5007EA10E /* favicon.svg */,
+				9B251C103081F8C5007EA10E /* icons.svg */,
+			);
+			path = public;
+			sourceTree = "<group>";
+		};
+		9B251C163081F8C5007EA10E /* assets */ = {
+			isa = PBXGroup;
+			children = (
+				9B251C133081F8C5007EA10E /* hero.png */,
+				9B251C143081F8C5007EA10E /* react.svg */,
+				9B251C153081F8C5007EA10E /* vite.svg */,
+			);
+			path = assets;
+			sourceTree = "<group>";
+		};
+		CF1000000000000000000004 /* scripts */ = {
+			isa = PBXGroup;
+			children = (
+				CF1000000000000000000003 /* inline-module.mjs */,
+			);
+			path = scripts;
+			sourceTree = "<group>";
+		};
+		9B251C1B3081F8C5007EA10E /* src */ = {
+			isa = PBXGroup;
+			children = (
+				9B251C163081F8C5007EA10E /* assets */,
+				9B251C173081F8C5007EA10E /* App.css */,
+				9B251C183081F8C5007EA10E /* App.tsx */,
+				9B251C193081F8C5007EA10E /* index.css */,
+				9B251C1A3081F8C5007EA10E /* main.tsx */,
+			);
+			path = src;
+			sourceTree = "<group>";
+		};
+		9B252BA13081FD21007EA10E /* Notes */ = {
+			isa = PBXGroup;
+			children = (
+				9B252BA23081FD24007EA10E /* NotesView.swift */,
+			);
+			path = Notes;
+			sourceTree = "<group>";
+		};
 		9B36360E30782FDD0066AB62 /* Password */ = {
 			isa = PBXGroup;
 			children = (
@@ -827,6 +927,7 @@
 		9B8E2869306C6CD900190F1C /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				9B2502EF3081F831007EA10E /* NotesEditor */,
 				9BA3D46330746950006CCCC0 /* Process */,
 				9BA3D419307450ED006CCCC0 /* Commands */,
 				9B8E2904306C853C00190F1C /* Persistance */,
@@ -861,6 +962,7 @@
 		9B8E286D306C6D1500190F1C /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				9B252BA13081FD21007EA10E /* Notes */,
 				9B54B41230807B8A00C78191 /* Find */,
 				9B363613307846570066AB62 /* Settings */,
 				9B36360E30782FDD0066AB62 /* Password */,
@@ -873,6 +975,7 @@
 				9BA3D456307458F5006CCCC0 /* ComfyPortalView.swift */,
 				9BA3D45830745AFB006CCCC0 /* ComfyPortalViewModel.swift */,
 				9B54B41D30808C4D00C78191 /* QuitView.swift */,
+				9B252B9F3081FC17007EA10E /* BrowserContextMenu.swift */,
 				9B8E28AE306C719000190F1C /* VisualEffectView.swift */,
 			);
 			path = Views;
@@ -1097,7 +1200,7 @@
 			isa = PBXGroup;
 			children = (
 				9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */,
-				9B8E2800306C674300190F1C /* ComfyPortalMacOS.app */,
+				9B8E2800306C674300190F1C /* ComfyPortal.app */,
 				9B54B403308061E700C78191 /* ComfyPortalMacOSUITests.xctest */,
 			);
 			name = Products;
@@ -1116,6 +1219,7 @@
 		B0A100010000000000000006 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				CF1000000000000000000002 /* dist */,
 				B0A100010000000000000005 /* uBOLite */,
 			);
 			path = Resources;
@@ -1166,7 +1270,7 @@
 				9BA3D45230745288006CCCC0 /* LocalShortcuts */,
 			);
 			productName = ComfyPortalMacOS;
-			productReference = 9B8E2800306C674300190F1C /* ComfyPortalMacOS.app */;
+			productReference = 9B8E2800306C674300190F1C /* ComfyPortal.app */;
 			productType = "com.apple.product-type.application";
 		};
 		9BC8E5B22F5E2B58004C4DCD /* ComfyPortal */ = {
@@ -1252,7 +1356,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9B54B3FC30802F2D00C78191 /* TODO.md in Resources */,
+				CF1000000000000000000001 /* dist in Resources */,
 				9B8E2854306C6C2300190F1C /* PopupFilters.json in Resources */,
 				9B8E2927306CA2FA00190F1C /* outlook-notification.js in Resources */,
 				9B363909307C15A30066AB62 /* README.md in Resources */,
@@ -1314,6 +1418,7 @@
 				9B8E28AF306C719000190F1C /* VisualEffectView.swift in Sources */,
 				9B8E2868306C6CBE00190F1C /* DefaultKeys.swift in Sources */,
 				9B8E2844306C688400190F1C /* RegularTab.swift in Sources */,
+				9B252BA33081FD25007EA10E /* NotesView.swift in Sources */,
 				9B8E2901306C7CF100190F1C /* SearchView.swift in Sources */,
 				9B8E2952306DBDF600190F1C /* EmailView.swift in Sources */,
 				9B8E284C306C693700190F1C /* BrowserContentView.swift in Sources */,
@@ -1338,6 +1443,7 @@
 				9B8E2921306C866900190F1C /* AppCoordinator.swift in Sources */,
 				9B363617307849B80066AB62 /* GeneralSettingsView.swift in Sources */,
 				9B8E2857306C6C2300190F1C /* MicrosoftSessionStore.swift in Sources */,
+				9B252BA03081FC18007EA10E /* BrowserContextMenu.swift in Sources */,
 				9B8E2858306C6C2300190F1C /* SearchCoordinator.swift in Sources */,
 				9B54B41430807B8E00C78191 /* FindView.swift in Sources */,
 				A1B2C3D40000000000000004 /* FindMatchCounter.swift in Sources */,
