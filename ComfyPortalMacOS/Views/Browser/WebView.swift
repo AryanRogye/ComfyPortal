@@ -170,7 +170,6 @@ extension WebView.Coordinator {
         webView.load(navigationAction.request)
     }
 
-
     /// Keep ordinary target=_blank links in this tab while preserving
     /// separate browsing contexts for scripted sign-in windows.
     func webView(
@@ -357,5 +356,52 @@ extension WebView.Coordinator: WKScriptMessageHandler {
         }) else { return }
 
         controller.addUserScript(script)
+    }
+}
+
+extension WebView.Coordinator: WKDownloadDelegate {
+
+    func webView(
+        _ webView: WKWebView,
+        navigationAction: WKNavigationAction,
+        didBecome download: WKDownload
+    ) {
+        download.delegate = self
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        navigationResponse: WKNavigationResponse,
+        didBecome download: WKDownload
+    ) {
+        download.delegate = self
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        download.delegate = nil
+    }
+
+    func download(
+        _ download: WKDownload,
+        didFailWithError error: Error,
+        resumeData: Data?
+    ) {
+        download.delegate = nil
+    }
+
+    func download(
+        _ download: WKDownload,
+        decideDestinationUsing response: URLResponse,
+        suggestedFilename: String
+    ) async -> URL? {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = suggestedFilename
+        panel.canCreateDirectories = true
+
+        guard await panel.begin() == .OK else {
+            return nil
+        }
+
+        return panel.url
     }
 }
