@@ -39,94 +39,71 @@ struct ComfyPortalView: View {
 
     @State private var hoverTabInfo: HoverTabInfo? = nil
 
+    let topTabBarHeight: CGFloat = 50
+    let searchBarHeight: CGFloat = 50
+    let browserPanelWidth: CGFloat = 50
+
+    private var backgroundView: some View {
+        Rectangle()
+            .fill(Color(hex: "#EBEBEB")!)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .if(isShowingAISidebar && target != nil) {
+                $0.shadow(
+                    color: .black.opacity(0.22),
+                    radius: 12,
+                    x: 4
+                )
+            }
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             ZStack {
-                Rectangle()
-                    .fill(Color(hex: "#EBEBEB")!)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .if(isShowingAISidebar && target != nil) {
-                        $0.shadow(
-                            color: .black.opacity(0.22),
-                            radius: 12,
-                            x: 4
-                        )
-                    }
+                backgroundView
+
                 VStack(spacing: 0) {
                     if comfyPortalVM.isTabBarShowing {
-                        TopTabContainer(
-                            tabManager: tabManager,
-                            faviconService: faviconService,
-                            isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused,
-                            onHoverAreaForTab: { info in
-                                hoverTabInfo = info
-                            }
-                        )
+                        topTabBar
                     }
-                    SearchView(
-                        tabManager: tabManager,
-                        showMoreInfoContextMenu: $showMoreInfoContextMenu,
-                        isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused,
-                        searchSuggestions: $searchSuggestions,
-                        highlightedSuggestionID: $highlightedSuggestionID,
-                        onSelectSuggestion: selectSuggestion
-                    )
+                    searchView
 
                     if let activeTab = tabManager.activeTab {
-                        HSplitView {
-                            BrowserContentView(
-                                tabManager: tabManager,
-                                passwordManager: passwordManager,
-                                blockStatsStore: blockStatsStore,
-                                tab: activeTab,
-                            )
-                            .overlay(alignment: .topTrailing) {
-                                VStack(alignment: .trailing) {
-                                    if activeTab.isFindOnPageShown {
-                                        FindView(tab: activeTab)
+                        HStack(spacing: 0) {
+                            HSplitView {
+                                BrowserContentView(
+                                    tabManager: tabManager,
+                                    passwordManager: passwordManager,
+                                    blockStatsStore: blockStatsStore,
+                                    tab: activeTab,
+                                )
+                                .overlay(alignment: .topTrailing) {
+                                    VStack(alignment: .trailing) {
+                                        /// Find On Page
+                                        if activeTab.isFindOnPageShown {
+                                            FindView(tab: activeTab)
+                                        }
+                                        /// Password Prompt View
+                                        PasswordPromptView(passwordManager: passwordManager)
                                     }
-                                    if showMoreInfoContextMenu {
-                                        BrowserContextMenu(
-                                            showMoreInfoContextMenu: $showMoreInfoContextMenu,
-                                            openNotes: $openNotes
-                                        )
-                                    }
-                                    PasswordPromptView(passwordManager: passwordManager)
                                 }
+//                                if openNotes {
+//                                    NotesView()
+//                                }
                             }
-                            if openNotes {
-                                NotesView()
-                            }
+                            BrowserPanel(
+                                target: activeTab,
+                                width: browserPanelWidth,
+                                onClickOption: panelOptionSelected
+                            )
                         }
-                    } else {
-                        Text("No Active Tab")
                     }
                 }
+
+                /// render selected panel tab here
 
                 if !searchSuggestions.isEmpty {
-                    VStack {
-                        /// we use 100 for the length of the tabbar and the searchview
-                        Color.clear
-                            .frame(height: 100)
-
-                        FloatingOverlayPanel(
-                            overlayHeight: min(20 + CGFloat(searchSuggestions.count) * 48, 308)
-                        ) {
-                            SearchSuggestionsList(
-                                faviconService: faviconService,
-                                suggestions: searchSuggestions,
-                                highlightedID: highlightedSuggestionID
-                            ) { suggestion in
-                                selectSuggestion(suggestion)
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-
-                        Spacer()
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    searchSuggestionsView
                 }
-
             }
             .coordinateSpace(name: "browser")
             .overlay(alignment: .topLeading) {
@@ -148,6 +125,60 @@ struct ComfyPortalView: View {
                 AIChatView(target: target)
             }
         }
+    }
+
+    // MARK: - Top Tab Bar
+    private var topTabBar: some View {
+        TopTabContainer(
+            height: topTabBarHeight,
+            tabManager: tabManager,
+            faviconService: faviconService,
+            isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused,
+            onHoverAreaForTab: { info in
+                hoverTabInfo = info
+            }
+        )
+    }
+
+    // MARK: - Search View
+    private var searchView: some View {
+        SearchView(
+            height: searchBarHeight,
+            tabManager: tabManager,
+            isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused,
+            searchSuggestions: $searchSuggestions,
+            highlightedSuggestionID: $highlightedSuggestionID,
+            onSelectSuggestion: selectSuggestion
+        )
+    }
+
+    // MARK: - Search Suggestions View
+    private var searchSuggestionsView: some View {
+        VStack {
+            /// we use combination of the height for the tabbar and the searchview
+            Color.clear
+                .frame(height: searchBarHeight + topTabBarHeight)
+
+            FloatingOverlayPanel(
+                overlayHeight: min(20 + CGFloat(searchSuggestions.count) * 48, 308)
+            ) {
+                SearchSuggestionsList(
+                    faviconService: faviconService,
+                    suggestions: searchSuggestions,
+                    highlightedID: highlightedSuggestionID
+                ) { suggestion in
+                    selectSuggestion(suggestion)
+                }
+            }
+            .frame(maxWidth: .infinity)
+
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func panelOptionSelected(_ option: PanelOptions) {
+
     }
 
     private func selectSuggestion(_ suggestion: SearchSuggestion) {

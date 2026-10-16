@@ -10,8 +10,8 @@ import SwiftUI
 /// Container for the TopTabBar, we set its leading padding to 90 so it doesnt
 /// clash with the traffic lights
 struct TopTabContainer: View {
-    @Environment(WindowCoordinator.self) private var windowCoordinator
 
+    let height: CGFloat
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     @Binding var isSearchFieldFocused: Bool
@@ -31,7 +31,7 @@ struct TopTabContainer: View {
             )
         }
         .padding(.leading, 90)
-        .frame(height: 50)
+        .frame(height: height)
         .background(Color(hex: "#E0E0E0")!)
     }
 
@@ -77,8 +77,6 @@ struct TopTabContainer: View {
 }
 
 private struct NSTopBarContainer: NSViewRepresentable {
-    @Environment(WindowCoordinator.self) private var windowCoordinator
-
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     @Binding var isSearchFieldFocused: Bool

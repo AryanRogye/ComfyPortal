@@ -23,10 +23,12 @@ struct BrowserContentView: View {
                 onFocus: onFocus
             )
             .id(tab.id)
-            .safeAreaInset(edge: .top) {
-                loadingProgress
-            }
             .ignoresSafeArea(edges: .bottom)
+
+            VStack(spacing: 0) {
+                loadingProgress
+                Spacer()
+            }
 
             if tab.showError {
                 errorBanner

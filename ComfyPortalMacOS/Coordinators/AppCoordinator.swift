@@ -122,7 +122,7 @@ class AppCoordinator {
                 passwordManager: passwordManager,
                 faviconService: faviconService,
                 blockStatsStore: blockedStatsStore
-            ).environment(windowCoordinator),
+            ),
             size: size,
             isMiniaturizable: true,
             alwaysActiveFocusedLook: true,

@@ -51,7 +51,6 @@ struct ComfyPortalRoot: View {
     @Previewable @State var comfyPortalVM = ComfyPortalViewModel()
     @Previewable @State var faviconService = FaviconService()
     @Previewable @State var passwordManager = PasswordManager()
-    @Previewable @State var windowCoordinator = WindowCoordinator()
     @Previewable @State var blockStatsStore = BlockStatsStore()
 
     ComfyPortalRoot(
@@ -61,5 +60,4 @@ struct ComfyPortalRoot: View {
         faviconService: faviconService,
         blockStatsStore: blockStatsStore
     )
-    .environment(windowCoordinator)
 }
