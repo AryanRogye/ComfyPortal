@@ -18,3 +18,4 @@
   - I want to experiment with using react or something with a editor with vim motions or something
 - [x] Command F Feature
 - [x] Add Files Support
+- [ ] Enable Downloading
