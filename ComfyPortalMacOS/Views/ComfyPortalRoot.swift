@@ -15,6 +15,7 @@ struct ComfyPortalRoot: View {
     @Bindable var passwordManager: PasswordManager
     @Bindable var faviconService: FaviconService
     @Bindable var blockStatsStore: BlockStatsStore
+    @State private var notesManager = NotesManager()
 
     var body: some View {
         ZStack {
@@ -24,7 +25,8 @@ struct ComfyPortalRoot: View {
                 comfyPortalVM: comfyPortalVM,
                 passwordManager: passwordManager,
                 faviconService: faviconService,
-                blockStatsStore: blockStatsStore
+                blockStatsStore: blockStatsStore,
+                notesManager: notesManager,
             )
             .clipShape(.rect(cornerRadius: 12))
             .padding(6)

@@ -66,6 +66,14 @@ struct ComfyPortalMacOSApp: App {
                 }
                 .keyboardShortcut(",", modifiers: .command)
             }
+            CommandGroup(after: .toolbar) {
+                Button("Toggle Sidebar") {
+                    withAnimation(.snappy(duration: 0.3)) {
+                        appDelegate.comfyPortalVM.toggleTabBar()
+                    }
+                }
+                .keyboardShortcut("s", modifiers: .command)
+            }
             CommandMenu("Privacy") {
 #if DEBUG
                 Button("Create Test Prompt", systemImage: "key.viewfinder") {

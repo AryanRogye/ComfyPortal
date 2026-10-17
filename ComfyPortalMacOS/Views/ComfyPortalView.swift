@@ -20,6 +20,7 @@ struct ComfyPortalView: View {
     @Bindable var passwordManager: PasswordManager
     @Bindable var faviconService: FaviconService
     @Bindable var blockStatsStore: BlockStatsStore
+    @Bindable var notesManager: NotesManager
 
     @State private var showMoreInfoContextMenu: Bool = false
     @State private var openNotes: Bool = false
@@ -38,6 +39,7 @@ struct ComfyPortalView: View {
     }
 
     @State private var hoverTabInfo: HoverTabInfo? = nil
+    @State private var currentOptionSelected: PanelOptions?
 
     let topTabBarHeight: CGFloat = 50
     let searchBarHeight: CGFloat = 50
@@ -69,27 +71,44 @@ struct ComfyPortalView: View {
 
                     if let activeTab = tabManager.activeTab {
                         HStack(spacing: 0) {
-                            HSplitView {
-                                BrowserContentView(
-                                    tabManager: tabManager,
-                                    passwordManager: passwordManager,
-                                    blockStatsStore: blockStatsStore,
-                                    tab: activeTab,
-                                )
-                                .overlay(alignment: .topTrailing) {
-                                    VStack(alignment: .trailing) {
-                                        /// Find On Page
-                                        if activeTab.isFindOnPageShown {
-                                            FindView(tab: activeTab)
-                                        }
-                                        /// Password Prompt View
-                                        PasswordPromptView(passwordManager: passwordManager)
+                            BrowserContentView(
+                                tabManager: tabManager,
+                                passwordManager: passwordManager,
+                                blockStatsStore: blockStatsStore,
+                                tab: activeTab,
+                            )
+                            .overlay(alignment: .topTrailing) {
+                                VStack(alignment: .trailing) {
+                                    /// Find On Page
+                                    if activeTab.isFindOnPageShown {
+                                        FindView(tab: activeTab)
                                     }
+                                    /// Password Prompt View
+                                    PasswordPromptView(passwordManager: passwordManager)
                                 }
-//                                if openNotes {
-//                                    NotesView()
-//                                }
                             }
+
+                            if let currentOptionSelected {
+                                switch currentOptionSelected {
+                                case .notes:
+                                    NotesView(notesManager: notesManager)
+                                        .frame(width: 300)
+                                        .transition(.move(edge: .trailing))
+                                }
+                            }
+
+                            Rectangle()
+                                .frame(width: browserPanelWidth)
+                        }
+                        .animation(.smooth(duration: 0.3), value: currentOptionSelected)
+                    }
+                }
+
+                if let activeTab = tabManager.activeTab {
+                    VStack(spacing: 0) {
+                        topSpacer
+                        HStack(spacing: 0) {
+                            Spacer()
                             BrowserPanel(
                                 target: activeTab,
                                 width: browserPanelWidth,
@@ -155,10 +174,7 @@ struct ComfyPortalView: View {
     // MARK: - Search Suggestions View
     private var searchSuggestionsView: some View {
         VStack {
-            /// we use combination of the height for the tabbar and the searchview
-            Color.clear
-                .frame(height: searchBarHeight + topTabBarHeight)
-
+            topSpacer
             FloatingOverlayPanel(
                 overlayHeight: min(20 + CGFloat(searchSuggestions.count) * 48, 308)
             ) {
@@ -177,8 +193,21 @@ struct ComfyPortalView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func panelOptionSelected(_ option: PanelOptions) {
+    private var topSpacer: some View {
+        /// we use combination of the height for the tabbar and the searchview
+        Color.clear
+            .frame(
+                height: searchBarHeight +
+                (comfyPortalVM.isTabBarShowing ? topTabBarHeight : 0)
+            )
+    }
 
+    private func panelOptionSelected(_ option: PanelOptions) {
+        if option == currentOptionSelected {
+            self.currentOptionSelected = nil
+            return
+        }
+        self.currentOptionSelected = option
     }
 
     private func selectSuggestion(_ suggestion: SearchSuggestion) {

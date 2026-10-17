@@ -10,7 +10,11 @@ import Foundation
 @Observable
 @MainActor
 final class ComfyPortalViewModel {
-    var isTabBarShowing = true
+    private(set) var isTabBarShowing = true
     var isSearchFieldFocused: Bool = false
     var isRequestingQuit: Bool = false
+
+    public func toggleTabBar() {
+        isTabBarShowing.toggle()
+    }
 }
