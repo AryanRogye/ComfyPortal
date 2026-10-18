@@ -3,3 +3,4 @@
 //
 
 #include "ProccesInfo.h"
+#include "NotesStore.h"

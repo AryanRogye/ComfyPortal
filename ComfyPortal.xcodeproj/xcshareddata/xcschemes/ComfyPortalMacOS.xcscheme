@@ -39,6 +39,16 @@
                ReferencedContainer = "container:ComfyPortal.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "9BCC342C308423170043FCE2"
+               BuildableName = "ComfyPortalTests.xctest"
+               ReferencedContainer = "container:ComfyPortal.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

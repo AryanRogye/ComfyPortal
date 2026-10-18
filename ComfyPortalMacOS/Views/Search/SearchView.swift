@@ -10,6 +10,7 @@ import Defaults
 
 struct SearchView: View {
 
+    let height: CGFloat
     @Bindable var tabManager: TabManager
     @Binding var isSearchFieldFocused: Bool
     @Binding var searchSuggestions: [SearchSuggestion]
@@ -34,44 +35,52 @@ struct SearchView: View {
     }
 
     var body: some View {
-        HStack {
-            SearchViewButton("chevron.left", color: target?.iconColor) {
-                target?.goBack()
-            }
-            .disabled(target?.canGoBack != true)
+        VStack(spacing: 0) {
+            HStack {
+                SearchViewButton("chevron.left", color: target?.iconColor) {
+                    target?.goBack()
+                }
+                .disabled(target?.canGoBack != true)
 
-            SearchViewButton("chevron.right", color: target?.iconColor) {
-                target?.goForward()
-            }
-            .disabled(target?.canGoForward != true)
+                SearchViewButton("chevron.right", color: target?.iconColor) {
+                    target?.goForward()
+                }
+                .disabled(target?.canGoForward != true)
 
-            SearchViewButton("arrow.clockwise", color: target?.iconColor) {
-                tabManager.reloadActiveTab()
-            }
+                SearchViewButton("arrow.clockwise", color: target?.iconColor) {
+                    tabManager.reloadActiveTab()
+                }
 
-            if let target {
-                SearchTextField(
-                    target: target,
-                    isSearchFieldFocused: $isSearchFieldFocused,
-                    searchSuggestions: $searchSuggestions,
-                    highlightedSuggestionID: $highlightedSuggestionID,
-                    onSearching: { str in
-                        guard !str.isEmpty else {
-                            searchSuggestions = []
+                if let target {
+                    SearchTextField(
+                        target: target,
+                        isSearchFieldFocused: $isSearchFieldFocused,
+                        searchSuggestions: $searchSuggestions,
+                        highlightedSuggestionID: $highlightedSuggestionID,
+                        onSearching: { str in
+                            guard !str.isEmpty else {
+                                searchSuggestions = []
+                                highlightedSuggestionID = nil
+                                return
+                            }
+                            self.searchSuggestions = self.searching(str)
                             highlightedSuggestionID = nil
-                            return
-                        }
-                        self.searchSuggestions = self.searching(str)
-                        highlightedSuggestionID = nil
-                    },
-                    onSelectSuggestion: onSelectSuggestion
-                )
+                        },
+                        onSelectSuggestion: onSelectSuggestion
+                    )
+                }
             }
+            .padding(.leading, 8)
+            .padding(.trailing)
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+
+            Rectangle()
+                .fill(.gray.opacity(0.3))
+                .frame(maxWidth: .infinity)
+                .frame(height: 1)
+
         }
-        .padding(.leading, 8)
-        .padding(.trailing)
-        .frame(maxWidth: .infinity)
-        .frame(height: 50)
         .background {
             if let target, let nsColor = target.dominantColorInPage {
                 Color(nsColor: nsColor)
@@ -79,6 +88,7 @@ struct SearchView: View {
                 VisualEffectView()
             }
         }
+            
     }
 }
 
@@ -293,6 +303,7 @@ private struct SearchViewButton: View {
 
 #Preview {
     SearchView(
+        height: 50,
         tabManager: TabManager(),
         isSearchFieldFocused: .constant(false),
         searchSuggestions: .constant([]),

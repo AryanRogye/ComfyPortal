@@ -62,6 +62,8 @@ final class ContainerTab: NSView {
     private var hoverTask: Task<Void, Never>?
     private var isPreviewVisible = false
 
+    private let onHover: (Bool, NSRect) -> Void
+
     init(
         tab: any Tab,
         tabCount: Int,
@@ -70,11 +72,13 @@ final class ContainerTab: NSView {
         faviconService: FaviconService,
         onCloseTab: @escaping (any Tab) -> Void,
         onClick: @escaping (any Tab) -> Void,
+        onHover: @escaping (Bool, NSRect) -> Void,
         onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void,
         frame: NSRect
     ) {
         self.tab = tab
         self.onClick = onClick
+        self.onHover = onHover
         self.onHoverAreaForTab = onHoverAreaForTab
 
         let vm = TabRowRootVM(
@@ -174,6 +178,8 @@ extension ContainerTab {
         guard hoverTask == nil else { return }
         guard let superview else { return }
 
+        onHover(true, frame)
+
         hoverTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
@@ -188,6 +194,7 @@ extension ContainerTab {
 
     /// What happens when we exit hover
     override func mouseExited(with event: NSEvent) {
+        onHover(false, frame)
         hoverTask?.cancel()
         hoverTask = nil
         isPreviewVisible = false

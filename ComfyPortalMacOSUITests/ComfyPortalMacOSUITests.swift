@@ -84,4 +84,45 @@ final class ComfyPortalMacOSUITests: XCTestCase {
         XCTAssert(countAfter > countBefore)
         XCTAssert(countAfter == 10)
     }
+
+    @MainActor
+    func testRepeatedCommandSTogglesTabsAroundWebView() async throws {
+        let app = XCUIApplication()
+        app.launch()
+        app.activate()
+        XCTAssertEqual(app.state, .runningForeground)
+
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 10))
+        XCTAssertTrue(window.isHittable, "The browser window must be visible for keyboard input")
+        let tabs = app.descendants(matching: .any).matching(identifier: "browser.tab")
+        XCTAssertTrue(tabs.firstMatch.waitForExistence(timeout: 10))
+
+        for press in 1...12 {
+            app.activate()
+            XCTAssertEqual(app.state, .runningForeground, "Browser lost foreground before press \(press)")
+            XCTAssertTrue(window.isHittable, "Browser window lost focus before press \(press)")
+            app.typeKey("s", modifierFlags: .command)
+            XCTAssertEqual(app.state, .runningForeground, "Browser lost foreground after press \(press)")
+
+            let shouldShowTabs = press.isMultiple(of: 2)
+            let expectedState = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "exists == %@", NSNumber(value: shouldShowTabs)),
+                object: tabs.firstMatch
+            )
+            XCTAssertEqual(
+                XCTWaiter.wait(for: [expectedState], timeout: 5),
+                .completed,
+                "Tab visibility did not change on Command-S press \(press)"
+            )
+
+            // Catch a second, delayed toggle after the expected state appears.
+            try await Task.sleep(for: .milliseconds(500))
+            XCTAssertEqual(
+                tabs.firstMatch.exists,
+                shouldShowTabs,
+                "Tab visibility reversed after Command-S press \(press)"
+            )
+        }
+    }
 }

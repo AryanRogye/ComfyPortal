@@ -14,7 +14,8 @@
 - [ ] Control Tab (like the key) Behavior
   - Next thing to work on
 - [ ] Add sparkle
-- [ ] Add Notes Support to take notes in the browser itself
+- [x] Add Notes Support to take notes in the browser itself
   - I want to experiment with using react or something with a editor with vim motions or something
 - [x] Command F Feature
 - [x] Add Files Support
+- [ ] Enable Downloading

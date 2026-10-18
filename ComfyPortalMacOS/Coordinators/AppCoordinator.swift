@@ -122,7 +122,7 @@ class AppCoordinator {
                 passwordManager: passwordManager,
                 faviconService: faviconService,
                 blockStatsStore: blockedStatsStore
-            ).environment(windowCoordinator),
+            ),
             size: size,
             isMiniaturizable: true,
             alwaysActiveFocusedLook: true,
@@ -152,12 +152,6 @@ class AppCoordinator {
                 if tabManager.tabs.count == 1 { return }
                 tabManager.closeActiveTab()
             },
-            onToggleTabs: { [weak self] in
-                guard let self else { return }
-                withAnimation(.snappy(duration: 0.3)) {
-                    self.comfyPortalVM.isTabBarShowing.toggle()
-                }
-            },
             onReload: { [weak self] in
                 guard let self else { return }
                 tabManager.reloadActiveTab()
@@ -169,6 +163,10 @@ class AppCoordinator {
             onQuitApp: { [weak self] in
                 guard let self else { return }
                 comfyPortalVM.isRequestingQuit = true
+            },
+            onTabsSwitcher: { [weak self] in
+                guard let self else { return }
+                /// a bit complicated we'll get to this later
             }
         )
         AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut Done")

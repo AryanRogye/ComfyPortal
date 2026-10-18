@@ -5,27 +5,29 @@
 //  Created by Aryan Rogye on 10/5/26.
 //
 
+import AppKit
 import LocalShortcuts
 
 final class Shortcuts {
+
     init() {}
 
     func register(
         onNewTab: @escaping () -> Void,
         onCloseTab: @escaping () -> Void,
-        onToggleTabs: @escaping () -> Void,
         onReload: @escaping () -> Void,
         onFindInPage: @escaping () -> Void,
-        onQuitApp: @escaping () -> Void
+        onQuitApp: @escaping () -> Void,
+        onTabsSwitcher: @escaping () -> Void
     ) {
+        LocalShortcuts.Name.onKeyDown(for: .tabsSwitcher, consumesEvent: true) {
+            onTabsSwitcher()
+        }
         LocalShortcuts.Name.onKeyDown(for: .newTab, consumesEvent: true) {
             onNewTab()
         }
         LocalShortcuts.Name.onKeyDown(for: .closeTab, consumesEvent: true) {
             onCloseTab()
-        }
-        LocalShortcuts.Name.onKeyDown(for: .toggleTabs, consumesEvent: true) {
-            onToggleTabs()
         }
         LocalShortcuts.Name.onKeyDown(for: .reload) {
             onReload()
