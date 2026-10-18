@@ -97,12 +97,14 @@ struct WebView: NSViewRepresentable {
     }
 }
 
+// MARK: - WebViewContainer
 class WebViewContainer: WKWebView {
 
     var onFocus: ((Bool) -> Void)?
 
     override init(frame: CGRect, configuration: WKWebViewConfiguration) {
         super.init(frame: frame, configuration: configuration)
+        /// Private API exposed through WebKit Fork
         _setShouldSuppressFirstResponderChanges(true)
         allowsMagnification = true
     }
@@ -152,6 +154,11 @@ extension WebView.Coordinator {
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
+        if navigationAction.shouldPerformDownload {
+            decisionHandler(.download)
+            return
+        }
+
         // Let eligible new-window requests reach the UI delegate. WebKit
         // checks user interaction for window.open() because this web view
         // has javaScriptCanOpenWindowsAutomatically disabled.
@@ -169,6 +176,17 @@ extension WebView.Coordinator {
 
         decisionHandler(.cancel)
         webView.load(navigationAction.request)
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationResponse: WKNavigationResponse
+    ) async -> WKNavigationResponsePolicy {
+        if !navigationResponse.canShowMIMEType {
+            return .download
+        }
+
+        return .allow
     }
 
     /// Keep ordinary target=_blank links in this tab while preserving
@@ -270,6 +288,7 @@ extension WebView.Coordinator {
     }
 }
 
+// MARK: - Scriping
 extension WebView.Coordinator: WKScriptMessageHandler {
 
     func userContentController(
@@ -360,8 +379,11 @@ extension WebView.Coordinator: WKScriptMessageHandler {
     }
 }
 
+// MARK: - Downloads
 extension WebView.Coordinator: WKDownloadDelegate {
 
+    /// Download initiated by a navigation action
+    /// assigns download delegate to itself
     func webView(
         _ webView: WKWebView,
         navigationAction: WKNavigationAction,
@@ -370,6 +392,8 @@ extension WebView.Coordinator: WKDownloadDelegate {
         download.delegate = self
     }
 
+    /// Download initiated after getting a response
+    /// assigns download delegate to itself
     func webView(
         _ webView: WKWebView,
         navigationResponse: WKNavigationResponse,
@@ -378,10 +402,12 @@ extension WebView.Coordinator: WKDownloadDelegate {
         download.delegate = self
     }
 
+    /// Download finished clear download delegate
     func downloadDidFinish(_ download: WKDownload) {
         download.delegate = nil
     }
 
+    /// Download failed clear download delegate
     func download(
         _ download: WKDownload,
         didFailWithError error: Error,
