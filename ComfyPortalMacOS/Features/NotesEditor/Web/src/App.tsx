@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Editor from '@monaco-editor/react'
 import './App.css'
 import { useEffect } from 'react'
@@ -21,22 +21,33 @@ declare global {
 function App() {
     const [code, setCode] = useState<string>("")
 
+    const codeRef = useRef("")
+
     useEffect(() => {
+        const loadHandler = (event: Event) => {
+            const customEvent = event as CustomEvent<{ content: string }>
+            const content = customEvent.detail.content
+
+            codeRef.current = content
+            setCode(content)
+        }
+        const requestSaveHandler = () => {
+            window.webkit?.messageHandlers.notes.postMessage({
+                action: 'save',
+                content: codeRef.current
+            })
+        }
+        window.addEventListener('loadNote', loadHandler)
+        window.addEventListener('requestSave', requestSaveHandler)
+
         window.webkit?.messageHandlers.notes.postMessage({
             action: 'ready',
             content: 'ready'
         })
-    }, [])
-
-    useEffect(() => {
-        const handler = (event: Event) => {
-            const customEvent = event as CustomEvent<{ content: string }>
-            setCode(customEvent.detail.content)
-        }
-        window.addEventListener('loadNote', handler)
 
         return () => {
-            window.removeEventListener('loadNote', handler)
+            window.removeEventListener('loadNote', loadHandler)
+            window.removeEventListener('requestSave', requestSaveHandler)
         }
     }, [])
 
@@ -47,7 +58,11 @@ function App() {
                 language="markdown"
                 theme="vs"
                 value={code}
-                onChange={(value) => setCode(value ?? '')}
+                onChange={(value) => {
+                    const updatedCode = value ?? ''
+                    codeRef.current = updatedCode
+                    setCode(updatedCode)
+                }}
                  onMount={(editor, monaco) => {
                      editor.addCommand(
                          monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS,

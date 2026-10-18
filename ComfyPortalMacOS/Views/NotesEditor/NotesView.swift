@@ -8,32 +8,87 @@
 import SwiftUI
 import WebKit
 
+@Observable
+@MainActor
+final class NotesViewModel {
+    var notesController: NotesController?
+}
+
 struct NotesView: View {
 
     @Bindable var notesManager: NotesManager
+    @State private var selectedNote: UserNote?
+    @State private var isCreating = false
+    @State private var vm = NotesViewModel()
 
     var body: some View {
-        VStack {
-            notesView
+        VStack(spacing: 0) {
+            NotesHeader(
+                isCreating: $isCreating,
+                selectedNote: $selectedNote,
+                vm: vm
+            )
+            .padding(.horizontal, 20)
+            .padding(.vertical, 18)
+
+            divider
+
+            if let selectedNote {
+                notesView(selectedNote: selectedNote)
+            } else {
+                NotesListsView(
+                    notesManager: notesManager,
+                    isCreating: $isCreating,
+                    onSelect: { note in
+                        self.selectedNote = note
+                    },
+                )
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(nsColor: .textBackgroundColor))
+    }
+
+    // MARK: - Dividier
+    private var divider: some View {
+        Rectangle()
+            .fill(.gray.opacity(0.3))
+            .frame(maxWidth: .infinity)
+            .frame(height: 1)
     }
 
     @ViewBuilder
-    private var notesView: some View {
-        if let v = WebNotesView() {
-            v
-        } else {
-            Text("Cant Load Notes View")
+    private func notesView(selectedNote: UserNote) -> some View {
+        Group {
+            if let v = WebNotesView(
+                userNote: selectedNote,
+                onSave: { userNote in
+                    self.notesManager.updateUserNote(note: userNote)
+                },
+                onReady: { controller in
+                    vm.notesController = controller
+                }
+            ) {
+                v
+            } else {
+                Text("Cant Load Notes View")
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
 private struct WebNotesView: NSViewRepresentable {
 
     let htmlUrl: URL
+    var userNote: UserNote
+    let onSave: (UserNote) -> Void
+    let onReady: (NotesController) -> Void
 
-    init?() {
+    init?(
+        userNote: UserNote,
+        onSave: @escaping (UserNote) -> Void,
+        onReady: @escaping (NotesController) -> Void
+    ) {
         guard let url = Bundle.main.url(
             forResource: "index",
             withExtension: "html",
@@ -41,54 +96,50 @@ private struct WebNotesView: NSViewRepresentable {
         ) else {
             return nil
         }
-        htmlUrl = url
+        self.htmlUrl = url
+        self.userNote = userNote
+        self.onSave = onSave
+        self.onReady = onReady
     }
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
     }
 
-    private func getScriptKeys() -> WebViewScriptMessageHandler.Keys {
-        return WebViewScriptMessageHandler.Keys(
-            keys: [
-                WebViewScriptMessageHandler.Key(
-                    name: "notes",
-                    javascriptIdentifier: "action",
-                    identifierBodyKey: "content",
-                    actions: [
-                        .init(
-                            name: "ready",
-                            action: { webView, _ in
-                                webView.evaluateJavaScript("""
-                                window.dispatchEvent(
-                                    new CustomEvent('loadNote', {
-                                        detail: { content: 'Hello from Swift!' }
-                                    })
-                                )
-                                """
-                                )
-                            }
-                        ),
-                        .init(
-                            name: "save",
-                            action: { _, body in
-                                print("Called Save With: \(body)")
-                            }
+    private func getScript() -> WebViewScriptMessageHandler.Script {
+        return WebViewScriptMessageHandler.Script(
+            name: "notes",
+            javascriptIdentifier: "action",
+            identifierBodyKey: "content",
+            actions: [
+                .init(
+                    name: "ready",
+                    action: { (webView: WKWebView, _: String) in
+                        webView.callAsyncJavaScript(
+                            "window.dispatchEvent(new CustomEvent('loadNote', { detail: { content } }))",
+                            arguments: ["content": userNote.content],
+                            in: nil,
+                            in: .page,
+                            completionHandler: nil
                         )
-                    ]
+                    }
+                ),
+                .init(
+                    name: "save",
+                    action: { (_: WKWebView, body: String) in
+                        userNote.content = body
+                        self.onSave(userNote)
+                    }
                 )
             ]
         )
-
     }
 
     func makeNSView(context: Context) -> WKWebView {
+        onReady(context.coordinator)
         let config = WKWebViewConfiguration()
-        let scripting = WebViewScriptMessageHandler.WebScriptMessageHandler(keys: getScriptKeys().keys)
-        config.userContentController.add(
-            scripting,
-            name: "notes"
-        )
+        let scriptProxy = WebViewScriptMessageHandler.ScriptMessageProxy(script: getScript())
+        scriptProxy.addScript(to: config)
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
@@ -96,8 +147,7 @@ private struct WebNotesView: NSViewRepresentable {
         config.websiteDataStore = WKWebsiteDataStore.default()
 
         let wv = WKWebView(frame: .zero, configuration: config)
-        scripting.assignWebView(wv)
-        context.coordinator.assign(wv, scripting)
+        context.coordinator.assign(wv)
         wv.navigationDelegate = context.coordinator
         wv.allowsBackForwardNavigationGestures = false
 
@@ -119,8 +169,6 @@ private struct WebNotesView: NSViewRepresentable {
         nsView.configuration.userContentController
             .removeScriptMessageHandler(forName: "notes")
 
-        coordinator.scripting?.webView = nil
-        coordinator.scripting = nil
         coordinator.webView = nil
 
         nsView.navigationDelegate = nil
@@ -128,17 +176,30 @@ private struct WebNotesView: NSViewRepresentable {
 
     func updateNSView(_ nsView: WKWebView, context: Context) {}
 
-    class Coordinator: NSObject, WKNavigationDelegate {
+    class Coordinator: NSObject, WKNavigationDelegate, NotesController {
 
-        var scripting: WebViewScriptMessageHandler.WebScriptMessageHandler?
         var webView: WKWebView?
 
         public func assign(
             _ webView: WKWebView,
-            _ scripting: WebViewScriptMessageHandler.WebScriptMessageHandler
         ) {
             self.webView = webView
-            self.scripting = scripting
+        }
+
+        public func requestSave() {
+            guard let webView else { return }
+            webView.evaluateJavaScript("""
+                window.dispatchEvent(
+                    new CustomEvent('requestSave', {
+                        detail: { content: '' }
+                    })
+                )
+                """
+            )
         }
     }
+}
+
+protocol NotesController: AnyObject {
+    func requestSave()
 }

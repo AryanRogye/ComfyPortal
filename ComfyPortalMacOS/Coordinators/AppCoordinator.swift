@@ -163,6 +163,10 @@ class AppCoordinator {
             onQuitApp: { [weak self] in
                 guard let self else { return }
                 comfyPortalVM.isRequestingQuit = true
+            },
+            onTabsSwitcher: { [weak self] in
+                guard let self else { return }
+                /// a bit complicated we'll get to this later
             }
         )
         AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut Done")

@@ -14,8 +14,9 @@
 
 @property (nonatomic, nonnull, copy) NSString* name;
 @property (nonatomic, nonnull, strong) NSURL* url;
+@property (nonatomic, nonnull, copy) NSString* content;
 
-- (nonnull instancetype)initWithName:(nonnull NSString *)name atUrl:(nonnull NSURL *) url;
+- (nonnull instancetype)initWithName:(nonnull NSString *)name atUrl:(nonnull NSURL *) url withContent:(nonnull NSString *)content;
 
 @end
 
@@ -25,8 +26,8 @@
 - (nonnull instancetype)initWithFolderName:(nonnull NSString *)name inUrl:(nonnull NSURL *)url;
 - (void)ensureFolderExists;
 - (nonnull NSArray<UserNote *>*) getNotes;
-- (nullable UserNote*) createNewNoteWithName:(nonnull NSString *)name;
-- (BOOL) updateUserNote:(nonnull UserNote*)note withContent:(nonnull NSString *)content;
+- (nullable UserNote*) createNewNoteWithName:(nonnull NSString *)name error:(NSError *_Nullable*_Nullable)error;
+- (BOOL) updateUserNote:(nonnull UserNote*)note;
 
 @end
 

@@ -89,6 +89,9 @@ struct ComfyPortalView: View {
                             }
 
                             if let currentOptionSelected {
+
+                                divider
+
                                 switch currentOptionSelected {
                                 case .notes:
                                     NotesView(notesManager: notesManager)
@@ -193,6 +196,15 @@ struct ComfyPortalView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    // MARK: - Dividier
+    private var divider: some View {
+        Rectangle()
+            .fill(.gray.opacity(0.3))
+            .frame(width: 1)
+            .frame(maxHeight: .infinity)
+    }
+
+    // MARK: - Top Spacer
     private var topSpacer: some View {
         /// we use combination of the height for the tabbar and the searchview
         Color.clear

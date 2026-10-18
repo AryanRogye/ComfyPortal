@@ -5,9 +5,11 @@
 //  Created by Aryan Rogye on 10/5/26.
 //
 
+import AppKit
 import LocalShortcuts
 
 final class Shortcuts {
+
     init() {}
 
     func register(
@@ -15,8 +17,12 @@ final class Shortcuts {
         onCloseTab: @escaping () -> Void,
         onReload: @escaping () -> Void,
         onFindInPage: @escaping () -> Void,
-        onQuitApp: @escaping () -> Void
+        onQuitApp: @escaping () -> Void,
+        onTabsSwitcher: @escaping () -> Void
     ) {
+        LocalShortcuts.Name.onKeyDown(for: .tabsSwitcher, consumesEvent: true) {
+            onTabsSwitcher()
+        }
         LocalShortcuts.Name.onKeyDown(for: .newTab, consumesEvent: true) {
             onNewTab()
         }

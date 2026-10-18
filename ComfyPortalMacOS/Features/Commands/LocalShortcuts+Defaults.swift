@@ -44,4 +44,10 @@ extension LocalShortcuts.Name {
             keys: [.q]
         )
     )
+    static let tabsSwitcher = LocalShortcuts.Name(
+        "TabsSwitcher", .init(
+            modifier: [.control],
+            keys: [.tab]
+        )
+    )
 }

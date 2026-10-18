@@ -23,7 +23,6 @@ struct BrowserContentView: View {
                 onFocus: onFocus
             )
             .id(tab.id)
-            .ignoresSafeArea(edges: .bottom)
 
             VStack(spacing: 0) {
                 loadingProgress

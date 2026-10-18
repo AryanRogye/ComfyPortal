@@ -19,6 +19,12 @@ enum NotesError: LocalizedError {
     }
 }
 
+extension UserNote: Identifiable {
+    public var id: URL {
+        url
+    }
+}
+
 @Observable
 @MainActor
 public final class NotesManager {
@@ -32,20 +38,22 @@ public final class NotesManager {
         self.applicationSupportUrl = url
         self.notesStore = .init(folderName: folderName, in: applicationSupportUrl)
         self.notesStore.ensureFolderExists()
+        sync()
     }
 
     public func sync() {
         notes = notesStore.getNotes()
     }
 
-    public func createNote(named name: String) throws {
-        guard let note = notesStore.createNewNote(withName: name) else {
-            throw NotesError.errorCreatingNote("Unkown Error")
-        }
+    @discardableResult
+    public func createNote(named name: String) throws -> UserNote {
+        let note = try notesStore.createNewNote(withName: name)
         notes.append(note)
+        return note
     }
 
-    public func updateUserNote(note: UserNote, with content: String) -> Bool {
-        return notesStore.update(note, withContent: content)
+    @discardableResult
+    public func updateUserNote(note: UserNote) -> Bool {
+        return notesStore.update(note)
     }
 }
