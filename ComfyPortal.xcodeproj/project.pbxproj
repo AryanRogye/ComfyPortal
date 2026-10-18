@@ -204,7 +204,7 @@
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
 		CA2000000000000000000001 /* MicrosoftSessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */; };
 		CA2000000000000000000002 /* MicrosoftSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000002 /* MicrosoftSessionStore.swift */; };
-		CF1000000000000000000001 /* dist in Resources */ = {isa = PBXBuildFile; fileRef = CF1000000000000000000002 /* dist */; };
+		CF1000000000000000000001 /* NotesEditorDist in Resources */ = {isa = PBXBuildFile; fileRef = CF1000000000000000000002 /* NotesEditorDist */; };
 		EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000000 /* EmailRevealLayout.swift */; };
 		EAA200000000000000000001 /* EmailRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000001 /* EmailRow.swift */; };
 		FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADE10103000000000000002 /* WebPopupPresenter.swift */; };
@@ -420,7 +420,7 @@
 		CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionSnapshot.swift; sourceTree = "<group>"; };
 		CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionKeychain.swift; sourceTree = "<group>"; };
 		CA1000000000000000000002 /* MicrosoftSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionStore.swift; sourceTree = "<group>"; };
-		CF1000000000000000000002 /* dist */ = {isa = PBXFileReference; lastKnownFileType = folder; path = dist; sourceTree = "<group>"; };
+		CF1000000000000000000002 /* NotesEditorDist */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NotesEditorDist; sourceTree = "<group>"; };
 		CF1000000000000000000003 /* inline-module.mjs */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "inline-module.mjs"; sourceTree = "<group>"; };
 		CF1000000000000000000005 /* move_dist_to_resources.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = move_dist_to_resources.sh; sourceTree = "<group>"; };
 		EAA100000000000000000000 /* EmailRevealLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailRevealLayout.swift; sourceTree = "<group>"; };
@@ -1279,7 +1279,7 @@
 		B0A100010000000000000006 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				CF1000000000000000000002 /* dist */,
+				CF1000000000000000000002 /* NotesEditorDist */,
 				B0A100010000000000000005 /* uBOLite */,
 			);
 			path = Resources;
@@ -1453,7 +1453,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CF1000000000000000000001 /* dist in Resources */,
+				CF1000000000000000000001 /* NotesEditorDist in Resources */,
 				9B8E2854306C6C2300190F1C /* PopupFilters.json in Resources */,
 				9B8E2927306CA2FA00190F1C /* outlook-notification.js in Resources */,
 				9B363909307C15A30066AB62 /* README.md in Resources */,

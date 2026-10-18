@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
 
 const outputDirectory = fileURLToPath(
-  new URL('../../../../Resources/dist/', import.meta.url),
+  new URL('../../../../Resources/NotesEditorDist/', import.meta.url),
 )
 const htmlPath = join(outputDirectory, 'index.html')
 const html = await readFile(htmlPath, 'utf8')

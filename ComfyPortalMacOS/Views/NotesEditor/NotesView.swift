@@ -128,7 +128,7 @@ private struct WebNotesView: NSViewRepresentable {
         guard let url = Bundle.main.url(
             forResource: "index",
             withExtension: "html",
-            subdirectory: "dist"
+            subdirectory: "NotesEditorDist"
         ) else {
             return nil
         }
