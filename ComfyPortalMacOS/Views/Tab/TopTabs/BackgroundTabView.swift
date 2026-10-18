@@ -47,15 +47,25 @@ final class BackgroundTabView: NSView {
         }
     }
 
+    fileprivate struct TabHoverShape: View {
+        var body: some View {
+            TabShape()
+                .fill(.secondary.opacity(0.15))
+                .ignoresSafeArea()
+        }
+    }
+
     /// View for the `TabShapeContainer`
     private var hostingView: NSHostingView<TabShapeContainer>?
+    private var hoverView: NSHostingView<TabHoverShape>?
 
     private var vm: TabShapeContainerVM?
 
     /// Active tab frame of the currently selected tab
     private var activeTabFrame: NSRect?
-
     private var selectedTabBackgroundColor: Color
+
+    private var hoverTabFrame: NSRect?
 
     init(
         selectedTabBackgroundColor: Color,
@@ -84,11 +94,45 @@ final class BackgroundTabView: NSView {
         self.vm?.backgroundColor = selectedTabBackgroundColor
     }
 
+    public func clearHoverFrame() {
+        self.hoverTabFrame = nil
+        self.hoverView?.isHidden = true
+    }
+    public func setHoverFrame(_ frame: NSRect) {
+        guard frame != hoverTabFrame else { return }
+        hoverTabFrame = frame
+        placeHover(frame)
+    }
+
     /// Public api to set the current tab view frame
     public func setActiveFrame(_ frame: NSRect, animated: Bool) {
         guard frame != activeTabFrame else { return }
         activeTabFrame = frame
         place(frame, animated: animated)
+    }
+
+    private func placeHover(_ frame: NSRect) {
+        if let hoverView {
+            hoverView.isHidden = false
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = 0.3
+                ctx.timingFunction = CAMediaTimingFunction(
+                    controlPoints: 0.2, 0.8, 0.2, 1.0
+                )
+
+                hoverView.animator().frame = frame
+            }
+        } else {
+
+            let hostingView = NSHostingView(
+                rootView: TabHoverShape()
+            )
+            hostingView.sizingOptions = []
+            hostingView.frame = frame
+            hostingView.layer?.zPosition = 1
+            addSubview(hostingView)
+            self.hoverView = hostingView
+        }
     }
 
     private func place(_ frame: NSRect, animated: Bool) {
@@ -117,6 +161,7 @@ final class BackgroundTabView: NSView {
             )
             hostingView.sizingOptions = []
             hostingView.frame = frame
+            hostingView.layer?.zPosition = 2
             addSubview(hostingView)
             self.hostingView = hostingView
             self.vm = vm

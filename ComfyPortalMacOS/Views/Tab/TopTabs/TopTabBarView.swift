@@ -119,6 +119,14 @@ final class TopTabBarView: NSView {
                     faviconService: state.faviconService,
                     onCloseTab: state.onCloseTab,
                     onClick: state.onClick,
+                    onHover: { [weak self] hovering, frame in
+                        guard let self else { return }
+                        if hovering {
+                            self.backgroundTabView?.setHoverFrame(frame)
+                        } else {
+                            self.backgroundTabView?.clearHoverFrame()
+                        }
+                    },
                     onHoverAreaForTab: state.onHoverAreaForTab,
                     frame: frame
                 )

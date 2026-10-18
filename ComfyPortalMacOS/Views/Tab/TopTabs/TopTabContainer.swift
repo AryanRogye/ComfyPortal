@@ -22,7 +22,6 @@ struct TopTabContainer: View {
     var body: some View {
         HStack {
             addButton
-            aiButton
             NSTopBarContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
