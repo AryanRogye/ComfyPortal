@@ -13,6 +13,7 @@ struct BrowserContentView: View {
     @Bindable var webDownloadManager: WebDownloadManager
     @Bindable var blockStatsStore: BlockStatsStore
     @Bindable var tab: WebViewModel
+    let onFinishDownload: (CGPoint, URL) -> Void
 
     var body: some View {
         ZStack {
@@ -22,7 +23,8 @@ struct BrowserContentView: View {
                 webDownloadManager: webDownloadManager,
                 blockStatsStore: blockStatsStore,
                 viewModel: tab,
-                onFocus: onFocus
+                onFocus: onFocus,
+                onFinishDownload: onFinishDownload
             )
             .id(tab.id)
 

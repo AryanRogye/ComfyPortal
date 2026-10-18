@@ -7,8 +7,21 @@
 
 import SwiftUI
 
+struct DownloadPanelPositionPreferenceKey: PreferenceKey {
+    static var defaultValue: CGRect = .zero
+
+    static func reduce(
+        value: inout CGRect,
+        nextValue: () -> CGRect
+    ) {
+        value = nextValue()
+    }
+}
+
 struct BrowserPanel: View {
 
+    @Bindable var webDownloadManager: WebDownloadManager
+    @Binding var downloadsPanelButton: CGPoint
     let target: WebViewModel
     let width: CGFloat
     let onClickOption: (PanelOptions) async -> Void
@@ -33,17 +46,26 @@ struct BrowserPanel: View {
                 .frame(width: 1)
                 .frame(maxHeight: .infinity)
             VStack {
-                ForEach(PanelOptions.allCases, id: \.self) { option in
-                    BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: option.symbol) {
-                        if isSelecting { return }
-                        Task {
-                            isSelecting = true
-                            defer { isSelecting = false }
-                            await onClickOption(option)
-                        }
+                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.notes.symbol) {
+                    select(.notes)
+                }
+                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.downloads.symbol) {
+                    select(.downloads)
+                }
+                .background {
+                    GeometryReader { geometry in
+                        Color.clear
+                            .preference(
+                                key: DownloadPanelPositionPreferenceKey.self,
+                                value: geometry.frame(in: .global)
+                            )
                     }
                 }
+                .onPreferenceChange(DownloadPanelPositionPreferenceKey.self) { frame in
+                    downloadsPanelButton = frame.origin
+                }
             }
+            .padding(.vertical)
             .frame(width: width)
             .frame(maxHeight: .infinity, alignment: .top)
         }
@@ -55,10 +77,21 @@ struct BrowserPanel: View {
             }
         }
     }
+
+    private func select(_ option: PanelOptions) {
+        if isSelecting { return }
+        Task {
+            isSelecting = true
+            defer { isSelecting = false }
+            await onClickOption(option)
+        }
+    }
 }
 
 #Preview {
     BrowserPanel(
+        webDownloadManager: WebDownloadManager(),
+        downloadsPanelButton: .constant(.zero),
         target: .init(services: WebViewModelServices(
             networkFilteringService: NetworkFilteringService(),
             popupFilteringService: PopupFilteringService(),

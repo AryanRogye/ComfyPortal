@@ -17,6 +17,7 @@ struct WebView: NSViewRepresentable {
     @Bindable var blockStatsStore: BlockStatsStore
     let viewModel: WebViewModel
     let onFocus: (Bool) -> Void
+    let onFinishDownload: (CGPoint, URL) -> Void
 
     func makeNSView(context: Context) -> NSView {
         let container = NSView()
@@ -48,6 +49,7 @@ struct WebView: NSViewRepresentable {
             onOpenLinkInNewTab: { url in
                 tabManager.addTab(switchTo: true, loadingUrl: url)
             },
+            onFinishDownload: onFinishDownload,
             passwordManager: passwordManager,
             webDownloadManager: webDownloadManager,
             blockStatsStore: blockStatsStore,
@@ -79,19 +81,25 @@ struct WebView: NSViewRepresentable {
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
         let onOpenLinkInNewTab: (URL) -> Void
+        let onFinishDownload: (CGPoint, URL) -> Void
         let passwordManager: PasswordManager
         let webDownloadManager: WebDownloadManager
         let blockStatsStore: BlockStatsStore
         private var videoFrame: WKFrameInfo?
 
+        private var locationWhereDownloadRequested: CGPoint?
+        private var downloadDestinations: [ObjectIdentifier: URL] = [:]
+
         init(
             onOpenLinkInNewTab: @escaping (URL) -> Void,
+            onFinishDownload: @escaping (CGPoint, URL) -> Void,
             passwordManager: PasswordManager,
             webDownloadManager: WebDownloadManager,
             blockStatsStore: BlockStatsStore,
             viewModel: WebViewModel
         ) {
             self.onOpenLinkInNewTab = onOpenLinkInNewTab
+            self.onFinishDownload = onFinishDownload
             self.passwordManager = passwordManager
             self.webDownloadManager = webDownloadManager
             self.blockStatsStore = blockStatsStore
@@ -159,6 +167,7 @@ extension WebView.Coordinator {
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
+        /// download requested
         if navigationAction.shouldPerformDownload {
             decisionHandler(.download)
             return
@@ -394,6 +403,12 @@ extension WebView.Coordinator: WKDownloadDelegate {
         navigationAction: WKNavigationAction,
         didBecome download: WKDownload
     ) {
+        if let window = webView.window {
+            locationWhereDownloadRequested = window.convertPoint(
+                fromScreen: NSEvent.mouseLocation
+            )
+        }
+
         download.delegate = self
     }
 
@@ -404,11 +419,35 @@ extension WebView.Coordinator: WKDownloadDelegate {
         navigationResponse: WKNavigationResponse,
         didBecome download: WKDownload
     ) {
+        if let window = webView.window {
+            let point = window.convertPoint(
+                fromScreen: NSEvent.mouseLocation
+            )
+
+            let height = window.contentView?.bounds.height ?? 0
+
+            locationWhereDownloadRequested = CGPoint(
+                x: point.x,
+                y: height - point.y
+            )
+        }
+
         download.delegate = self
     }
 
     /// Download finished clear download delegate
     func downloadDidFinish(_ download: WKDownload) {
+        let id = ObjectIdentifier(download)
+
+        if let url = downloadDestinations.removeValue(forKey: id) {
+            if let locationWhereDownloadRequested {
+                onFinishDownload(locationWhereDownloadRequested, url)
+                self.locationWhereDownloadRequested = nil
+            }
+
+            webDownloadManager.storeSessionUrl(url)
+        }
+
         download.delegate = nil
     }
 
@@ -418,7 +457,27 @@ extension WebView.Coordinator: WKDownloadDelegate {
         didFailWithError error: Error,
         resumeData: Data?
     ) {
+
+        downloadDestinations.removeValue(
+            forKey: ObjectIdentifier(download)
+        )
+
         download.delegate = nil
+    }
+
+    func download(
+        _ download: WKDownload,
+        didReceiveFinalURL url: URL
+    ) {
+        downloadDestinations.removeValue(
+            forKey: ObjectIdentifier(download)
+        )
+
+        if let locationWhereDownloadRequested {
+            onFinishDownload(locationWhereDownloadRequested, url)
+            self.locationWhereDownloadRequested = nil
+        }
+        webDownloadManager.storeSessionUrl(url)
     }
 
     func download(
@@ -427,22 +486,58 @@ extension WebView.Coordinator: WKDownloadDelegate {
         suggestedFilename: String
     ) async -> URL? {
 
+        let destination: URL?
+
         if let downloadURL = webDownloadManager.downloadURL {
-            return downloadURL.appendingPathComponent(
-                suggestedFilename,
-                isDirectory: false
+            destination = uniqueDownloadURL(
+                in: downloadURL,
+                filename: suggestedFilename
             )
+        } else {
+
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = suggestedFilename
+            panel.canCreateDirectories = true
+
+            destination = await panel.begin() == .OK ? panel.url : nil
         }
 
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = suggestedFilename
-        panel.canCreateDirectories = true
-
-        guard await panel.begin() == .OK else {
-            return nil
+        if let destination {
+            downloadDestinations[ObjectIdentifier(download)] = destination
         }
 
-        return panel.url
+        return destination
 
+    }
+
+    private func uniqueDownloadURL(
+        in directory: URL,
+        filename: String
+    ) -> URL {
+        let fileManager = FileManager.default
+
+        let original = directory.appendingPathComponent(filename)
+        guard fileManager.fileExists(atPath: original.path) else {
+            return original
+        }
+
+        let name = original.deletingPathExtension().lastPathComponent
+        let ext = original.pathExtension
+
+        var index = 1
+
+        while true {
+            let newName = ext.isEmpty
+            ? "\(name) (\(index))"
+            : "\(name) (\(index)).\(ext)"
+
+            let candidate = directory.appendingPathComponent(newName)
+
+            if !fileManager.fileExists(atPath: candidate.path) {
+                return candidate
+            }
+
+            index += 1
+        }
     }
 }

@@ -11,6 +11,7 @@ import Foundation
 @MainActor
 final class WebDownloadManager {
     private(set) var downloadURL: URL?
+    private(set) var sessionDownloads: [URL] = []
 
     static let downloadKey: String = "web-download-key"
 
@@ -23,6 +24,10 @@ final class WebDownloadManager {
             ).first
             self.downloadURL = url
         }
+    }
+
+    public func storeSessionUrl(_ url: URL) {
+        self.sessionDownloads.append(url)
     }
 
     public func storeURL(_ url: URL) {

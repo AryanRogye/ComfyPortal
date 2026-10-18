@@ -26,6 +26,5 @@ struct BrowserPanelButton: View {
                 .foregroundStyle(iconColor)
         }
         .buttonStyle(BrowserPanelButtonStyle(background: background))
-        .padding(.vertical)
     }
 }
