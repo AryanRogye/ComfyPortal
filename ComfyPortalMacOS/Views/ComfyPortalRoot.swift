@@ -15,6 +15,7 @@ struct ComfyPortalRoot: View {
     @Bindable var passwordManager: PasswordManager
     @Bindable var faviconService: FaviconService
     @Bindable var blockStatsStore: BlockStatsStore
+    @Bindable var webDownloadManager: WebDownloadManager
     @State private var notesManager = NotesManager()
 
     var body: some View {
@@ -27,6 +28,7 @@ struct ComfyPortalRoot: View {
                 faviconService: faviconService,
                 blockStatsStore: blockStatsStore,
                 notesManager: notesManager,
+                webDownloadManager: webDownloadManager
             )
             .clipShape(.rect(cornerRadius: 12))
             .padding(6)
@@ -53,6 +55,7 @@ struct ComfyPortalRoot: View {
     @Previewable @State var comfyPortalVM = ComfyPortalViewModel()
     @Previewable @State var faviconService = FaviconService()
     @Previewable @State var passwordManager = PasswordManager()
+    @Previewable @State var webDownloadManager = WebDownloadManager()
     @Previewable @State var blockStatsStore = BlockStatsStore()
 
     ComfyPortalRoot(
@@ -60,6 +63,7 @@ struct ComfyPortalRoot: View {
         comfyPortalVM: comfyPortalVM,
         passwordManager: passwordManager,
         faviconService: faviconService,
-        blockStatsStore: blockStatsStore
+        blockStatsStore: blockStatsStore,
+        webDownloadManager: webDownloadManager
     )
 }

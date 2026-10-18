@@ -10,6 +10,7 @@ import SwiftUI
 struct BrowserContentView: View {
     @Bindable var tabManager: TabManager
     @Bindable var passwordManager: PasswordManager
+    @Bindable var webDownloadManager: WebDownloadManager
     @Bindable var blockStatsStore: BlockStatsStore
     @Bindable var tab: WebViewModel
 
@@ -18,6 +19,7 @@ struct BrowserContentView: View {
             WebView(
                 tabManager: tabManager,
                 passwordManager: passwordManager,
+                webDownloadManager: webDownloadManager,
                 blockStatsStore: blockStatsStore,
                 viewModel: tab,
                 onFocus: onFocus

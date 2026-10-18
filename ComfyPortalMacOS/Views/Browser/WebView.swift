@@ -13,6 +13,7 @@ struct WebView: NSViewRepresentable {
 
     @Bindable var tabManager: TabManager
     @Bindable var passwordManager: PasswordManager
+    @Bindable var webDownloadManager: WebDownloadManager
     @Bindable var blockStatsStore: BlockStatsStore
     let viewModel: WebViewModel
     let onFocus: (Bool) -> Void
@@ -48,6 +49,7 @@ struct WebView: NSViewRepresentable {
                 tabManager.addTab(switchTo: true, loadingUrl: url)
             },
             passwordManager: passwordManager,
+            webDownloadManager: webDownloadManager,
             blockStatsStore: blockStatsStore,
             viewModel: viewModel
         )
@@ -78,17 +80,20 @@ struct WebView: NSViewRepresentable {
         var isPlayingVideo: Bool = false
         let onOpenLinkInNewTab: (URL) -> Void
         let passwordManager: PasswordManager
+        let webDownloadManager: WebDownloadManager
         let blockStatsStore: BlockStatsStore
         private var videoFrame: WKFrameInfo?
 
         init(
             onOpenLinkInNewTab: @escaping (URL) -> Void,
             passwordManager: PasswordManager,
+            webDownloadManager: WebDownloadManager,
             blockStatsStore: BlockStatsStore,
             viewModel: WebViewModel
         ) {
             self.onOpenLinkInNewTab = onOpenLinkInNewTab
             self.passwordManager = passwordManager
+            self.webDownloadManager = webDownloadManager
             self.blockStatsStore = blockStatsStore
             self.viewModel = viewModel
             super.init()
@@ -421,6 +426,14 @@ extension WebView.Coordinator: WKDownloadDelegate {
         decideDestinationUsing response: URLResponse,
         suggestedFilename: String
     ) async -> URL? {
+
+        if let downloadURL = webDownloadManager.downloadURL {
+            return downloadURL.appendingPathComponent(
+                suggestedFilename,
+                isDirectory: false
+            )
+        }
+
         let panel = NSSavePanel()
         panel.nameFieldStringValue = suggestedFilename
         panel.canCreateDirectories = true
@@ -430,5 +443,6 @@ extension WebView.Coordinator: WKDownloadDelegate {
         }
 
         return panel.url
+
     }
 }

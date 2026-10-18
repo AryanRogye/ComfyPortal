@@ -6,30 +6,131 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 import Defaults
 
 struct GeneralSettingsView: View {
     var body: some View {
         ScrollView {
             Form {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 16) {
+                    /// Downloads Location
+                    DownloadsLocation()
+
                     /// Search Engine
                     SearchEngineGeneralSettings()
+                        .padding(.vertical, 12)
 
                     /// Desktop Mode
                     DesktopModeGeneralSettings()
+                        .padding(.vertical, 12)
 
                     /// User Agent
                     UserAgentGeneralSettings()
+                        .padding(.vertical, 12)
 
                     /// Retry Related
                     AutoRetryGeneralSettings()
+                        .padding(.vertical, 12)
 
                 }
                 .padding(.horizontal)
                 .padding(.top)
             }
         }
+    }
+}
+
+private struct GeneralSettingsOption<Content: View>: View {
+
+    let header: String
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(header)
+                .font(.headline)
+
+            content
+        }
+    }
+}
+
+private struct GeneralSettingsRow<Content: View>: View {
+
+    let header: String
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        HStack(alignment: .center) {
+            Text(header)
+                .font(.headline)
+
+            Spacer()
+
+            content
+        }
+    }
+}
+
+private struct DownloadsLocation: View {
+
+    @Environment(WebDownloadManager.self) var downloader
+    @State private var pickLocation = false
+
+    @State private var error: String?
+    @State private var showError: Bool = false
+
+    var body: some View {
+        GeneralSettingsOption(header: "Downloads") {
+            if let downloadLocation = downloader.downloadURL {
+                HStack {
+                    Image(systemName: "folder")
+                        .font(.system(size: 22))
+                        .foregroundStyle(.secondary)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(downloadLocation.lastPathComponent)
+                            .font(.system(size: 13, weight: .medium))
+
+                        Text(downloadLocation.path())
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                            .help(downloadLocation.path())
+                    }
+
+                    Spacer()
+
+                    Button("Open") {
+                        NSWorkspace.shared.open(downloadLocation)
+                    }
+                    Button("Change...") {
+                        pickLocation = true
+                    }
+
+                }
+            }
+        }
+        .alert(isPresented: $showError) {
+            Alert(
+                title: Text("Error"),
+                message: Text("\(error, default: "Unknown Error")")
+            )
+        }
+        .fileImporter(
+            isPresented: $pickLocation,
+            allowedContentTypes: [.folder]) { result in
+                switch result {
+                case .success(let success):
+                    downloader.storeURL(success)
+                case .failure(let failure):
+                    self.error = failure.localizedDescription
+                    self.showError = true
+                }
+            }
+
     }
 }
 
@@ -40,21 +141,17 @@ private struct SearchEngineGeneralSettings: View {
     private var searchEngine
 
     var body: some View {
-        HStack(alignment: .top) {
-
-            Spacer()
-
+        GeneralSettingsOption(header: "Search Engine") {
             Picker("Search Engine:", selection: $searchEngine) {
                 ForEach(SearchEngine.allCases, id: \.self) { engine in
                     Text(engine.rawValue).tag(engine)
                 }
             }
-            .pickerStyle(.radioGroup)
+            .labelsHidden()
+            .pickerStyle(.segmented)
             .onChange(of: searchEngine) {
                 postSearchEngineDidChange()
             }
-
-            Spacer()
         }
     }
     /// - Tag: settingsView_searchEngineDidChange_ns
@@ -73,14 +170,12 @@ private struct DesktopModeGeneralSettings: View {
     private var desktopMode
 
     var body: some View {
-        HStack {
-            Spacer()
-
+        GeneralSettingsRow(header: "Desktop Mode") {
             Toggle("Desktop Mode", isOn: $desktopMode)
+                .toggleStyle(.switch)
                 .onChange(of: desktopMode) {
                     postDesktopModeDidChange()
                 }
-            Spacer()
         }
     }
 
@@ -104,30 +199,20 @@ private struct UserAgentGeneralSettings: View {
 
     var body: some View {
         if desktopMode {
-            HStack {
-                Spacer()
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("User Agent")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
-                    TextField(
-                        "Custom User Agent",
-                        text: $customUserAgent,
-                        axis: .vertical
-                    )
-                    .textFieldStyle(.roundedBorder)
-                    .font(.system(size: 12, design: .monospaced))
-                    .lineLimit(2...4)
-                    .autocorrectionDisabled()
-                    .onSubmit {
-                        postCustomUserAgentDidChange()
-                    }
+            GeneralSettingsOption(header: "Custom User Agent") {
+                TextField(
+                    "",
+                    text: $customUserAgent,
+                    axis: .vertical
+                )
+                .labelsHidden()
+                .textFieldStyle(.roundedBorder)
+                .font(.system(size: 12, design: .monospaced))
+                .lineLimit(2...4)
+                .autocorrectionDisabled()
+                .onSubmit {
+                    postCustomUserAgentDidChange()
                 }
-                .frame(width: 500)
-
-                Spacer()
             }
         }
     }
@@ -147,15 +232,13 @@ private struct AutoRetryGeneralSettings: View {
     private var autoRetryEnabled
 
     var body: some View {
-        HStack {
-            Spacer()
-
+        GeneralSettingsRow(header: "Auto-Retry on Error") {
             Toggle("Auto-Retry on Error", isOn: $autoRetryEnabled)
+                .toggleStyle(.switch)
                 .onChange(of: autoRetryEnabled) {
                     postAutoRetryEnabledDidChange()
                 }
 
-            Spacer()
         }
     }
 
@@ -202,4 +285,11 @@ private struct RetryDelayGeneralSettings: View {
             object: self
         )
     }
+}
+
+
+#Preview {
+    @Previewable @State var webDownloads = WebDownloadManager()
+    GeneralSettingsView()
+        .environment(webDownloads)
 }

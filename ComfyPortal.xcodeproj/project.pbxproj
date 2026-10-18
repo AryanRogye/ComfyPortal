@@ -46,6 +46,8 @@
 		9B363911307C15A30066AB62 /* SearchSuggestionRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363904307C15A30066AB62 /* SearchSuggestionRow.swift */; };
 		9B363946307C165D0066AB62 /* FloatingOverlayPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B363945307C165D0066AB62 /* FloatingOverlayPanel.swift */; };
 		9B3E83AB308535BB00CF5125 /* NotesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E83AA308535BB00CF5125 /* NotesViewModel.swift */; };
+		9B3E84F1308561BA00CF5125 /* WebDownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E84F0308561B400CF5125 /* WebDownloadManager.swift */; };
+		9B3E84F2308561BA00CF5125 /* WebDownloadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E84F0308561B400CF5125 /* WebDownloadManager.swift */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -283,6 +285,7 @@
 		9B363907307C15A30066AB62 /* SearchSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionsList.swift; sourceTree = "<group>"; };
 		9B363945307C165D0066AB62 /* FloatingOverlayPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingOverlayPanel.swift; sourceTree = "<group>"; };
 		9B3E83AA308535BB00CF5125 /* NotesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesViewModel.swift; sourceTree = "<group>"; };
+		9B3E84F0308561B400CF5125 /* WebDownloadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDownloadManager.swift; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -629,6 +632,14 @@
 			path = SearchSuggestions;
 			sourceTree = "<group>";
 		};
+		9B3E84EF308561A600CF5125 /* Download */ = {
+			isa = PBXGroup;
+			children = (
+				9B3E84F0308561B400CF5125 /* WebDownloadManager.swift */,
+			);
+			path = Download;
+			sourceTree = "<group>";
+		};
 		9B54B34B307DB73000C78191 /* Blocked */ = {
 			isa = PBXGroup;
 			children = (
@@ -959,6 +970,7 @@
 		9B8E2853306C6BE400190F1C /* WebKit */ = {
 			isa = PBXGroup;
 			children = (
+				9B3E84EF308561A600CF5125 /* Download */,
 				9B0031AD3084279B00D360DE /* Scripting */,
 				9B54B40E30807A4F00C78191 /* Find */,
 				9B54B359307EDC2500C78191 /* Proxy */,
@@ -1509,6 +1521,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B8E2955306DC86700190F1C /* AIChatView.swift in Sources */,
+				9B3E84F1308561BA00CF5125 /* WebDownloadManager.swift in Sources */,
 				9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */,
 				9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */,
 				9B8E284A306C690F00190F1C /* WebView.swift in Sources */,
@@ -1659,6 +1672,7 @@
 				9B922A5730527C85006D97F5 /* SearchSuggestionsList.swift in Sources */,
 				9B9229B130524ACC006D97F5 /* SearchQueryIntent.swift in Sources */,
 				9B9229B230524ACC006D97F5 /* SearchSuggestionKind.swift in Sources */,
+				9B3E84F2308561BA00CF5125 /* WebDownloadManager.swift in Sources */,
 				9B9229B330524ACC006D97F5 /* SearchSuggestion.swift in Sources */,
 				9B9229B430524ACC006D97F5 /* HistoryStore.swift in Sources */,
 				9B9229B530524ACC006D97F5 /* HistoryRecord.swift in Sources */,

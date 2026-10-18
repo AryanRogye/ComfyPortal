@@ -26,6 +26,7 @@ struct ComfyPortalMacOSApp: App {
         Settings {
             SettingsView()
                 .environment(appDelegate.passwordManager)
+                .environment(appDelegate.webDownloadManager)
         }
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
@@ -50,6 +51,7 @@ struct ComfyPortalMacOSApp: App {
                             comfyPortalVM: appDelegate.comfyPortalVM,
                             passwordManager: appDelegate.passwordManager,
                             blockedStatsStore: appDelegate.blockedStatsStore,
+                            webDownloadManager: appDelegate.webDownloadManager,
                             thenLoad: url
                         )
                     } else {

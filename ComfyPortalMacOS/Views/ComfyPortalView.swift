@@ -21,6 +21,7 @@ struct ComfyPortalView: View {
     @Bindable var faviconService: FaviconService
     @Bindable var blockStatsStore: BlockStatsStore
     @Bindable var notesManager: NotesManager
+    @Bindable var webDownloadManager: WebDownloadManager
 
     @State private var showMoreInfoContextMenu: Bool = false
     @State private var openNotes: Bool = false
@@ -78,6 +79,7 @@ struct ComfyPortalView: View {
                             BrowserContentView(
                                 tabManager: tabManager,
                                 passwordManager: passwordManager,
+                                webDownloadManager: webDownloadManager,
                                 blockStatsStore: blockStatsStore,
                                 tab: activeTab,
                             )
