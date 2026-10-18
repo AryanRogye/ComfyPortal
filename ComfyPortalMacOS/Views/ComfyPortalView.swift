@@ -26,6 +26,10 @@ struct ComfyPortalView: View {
     @State private var openNotes: Bool = false
     @State private var searchSuggestions: [SearchSuggestion] = []
     @State private var highlightedSuggestionID: SearchSuggestion.ID?
+    @State private var notesViewModel = NotesViewModel()
+
+    @State private var error: String?
+    @State private var showError: Bool = false
 
     var isShowingAISidebar: Bool {
         if let activeTab = tabManager.activeTab, let url = activeTab.currentURL, let host = url.host, host.contains("outlook"), activeTab.showAISidebar {
@@ -94,9 +98,12 @@ struct ComfyPortalView: View {
 
                                 switch currentOptionSelected {
                                 case .notes:
-                                    NotesView(notesManager: notesManager)
-                                        .frame(width: 300)
-                                        .transition(.move(edge: .trailing))
+                                    NotesView(
+                                        notesManager: notesManager,
+                                        vm: notesViewModel
+                                    )
+                                    .frame(width: 300)
+                                    .transition(.move(edge: .trailing))
                                 }
                             }
 
@@ -146,6 +153,12 @@ struct ComfyPortalView: View {
             if isShowingAISidebar, let target {
                 AIChatView(target: target)
             }
+        }
+        .alert(isPresented: $showError) {
+            Alert(
+                title: Text("Error"),
+                message: Text("\(error, default: "Unknown Error")")
+            )
         }
     }
 
@@ -214,9 +227,24 @@ struct ComfyPortalView: View {
             )
     }
 
-    private func panelOptionSelected(_ option: PanelOptions) {
+    private func panelOptionSelected(_ option: PanelOptions) async {
         if option == currentOptionSelected {
-            self.currentOptionSelected = nil
+            if option == .notes, let controller = notesViewModel.notesController {
+                guard !notesViewModel.isSaving else { return }
+                notesViewModel.isSaving = true
+                defer { notesViewModel.isSaving = false }
+                do {
+                    try await controller.requestSave()
+                    self.notesViewModel.notesController = nil
+                    self.currentOptionSelected = nil
+                } catch {
+                    self.error = error.localizedDescription
+                    self.showError = true
+                }
+            } else {
+                self.currentOptionSelected = nil
+            }
+
             return
         }
         self.currentOptionSelected = option

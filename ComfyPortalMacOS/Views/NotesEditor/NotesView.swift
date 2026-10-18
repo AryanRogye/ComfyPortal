@@ -8,18 +8,12 @@
 import SwiftUI
 import WebKit
 
-@Observable
-@MainActor
-final class NotesViewModel {
-    var notesController: NotesController?
-}
-
 struct NotesView: View {
 
     @Bindable var notesManager: NotesManager
+    @Bindable var vm = NotesViewModel()
     @State private var selectedNote: UserNote?
     @State private var isCreating = false
-    @State private var vm = NotesViewModel()
 
     @State private var error: String?
     @State private var showError: Bool = false
@@ -100,6 +94,10 @@ struct NotesView: View {
                 onSave: { userNote in
                     self.notesManager.updateUserNote(note: userNote)
                 },
+                onSaveFailure: {
+                    self.error = "Could not save the note. Your changes are still open."
+                    self.showError = true
+                },
                 onReady: { controller in
                     vm.notesController = controller
                 }
@@ -110,6 +108,9 @@ struct NotesView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .alert(isPresented: $showError) {
+            Alert(title: Text("Save Failed"), message: Text(error ?? "Could not save the note."))
+        }
     }
 }
 
@@ -117,12 +118,14 @@ private struct WebNotesView: NSViewRepresentable {
 
     let htmlUrl: URL
     var userNote: UserNote
-    let onSave: (UserNote) -> Void
+    let onSave: (UserNote) -> Bool
+    let onSaveFailure: () -> Void
     let onReady: (NotesController) -> Void
 
     init?(
         userNote: UserNote,
-        onSave: @escaping (UserNote) -> Void,
+        onSave: @escaping (UserNote) -> Bool,
+        onSaveFailure: @escaping () -> Void,
         onReady: @escaping (NotesController) -> Void
     ) {
         guard let url = Bundle.main.url(
@@ -135,6 +138,7 @@ private struct WebNotesView: NSViewRepresentable {
         self.htmlUrl = url
         self.userNote = userNote
         self.onSave = onSave
+        self.onSaveFailure = onSaveFailure
         self.onReady = onReady
     }
 
@@ -164,7 +168,9 @@ private struct WebNotesView: NSViewRepresentable {
                     name: "save",
                     action: { (_: WKWebView, body: String) in
                         userNote.content = body
-                        self.onSave(userNote)
+                        if !self.onSave(userNote) {
+                            self.onSaveFailure()
+                        }
                     }
                 )
             ]
@@ -173,6 +179,10 @@ private struct WebNotesView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> WKWebView {
         onReady(context.coordinator)
+        context.coordinator.onSave = { content in
+            userNote.content = content
+            return onSave(userNote)
+        }
         let config = WKWebViewConfiguration()
         let scriptProxy = WebViewScriptMessageHandler.ScriptMessageProxy(script: getScript())
         scriptProxy.addScript(to: config)
@@ -215,6 +225,7 @@ private struct WebNotesView: NSViewRepresentable {
     class Coordinator: NSObject, WKNavigationDelegate, NotesController {
 
         var webView: WKWebView?
+        var onSave: ((String) -> Bool)?
 
         public func assign(
             _ webView: WKWebView,
@@ -222,20 +233,36 @@ private struct WebNotesView: NSViewRepresentable {
             self.webView = webView
         }
 
-        public func requestSave() {
-            guard let webView else { return }
-            webView.evaluateJavaScript("""
-                window.dispatchEvent(
-                    new CustomEvent('requestSave', {
-                        detail: { content: '' }
-                    })
-                )
+        public func requestSave() async throws {
+            guard let webView, let onSave else { throw NotesSaveError.editorUnavailable }
+            let result = try await webView.evaluateJavaScript("""
+                (() => {
+                    const detail = { content: null };
+                    window.dispatchEvent(new CustomEvent('requestSave', { detail }));
+                    return detail.content;
+                })()
                 """
             )
+            guard let content = result as? String else { throw NotesSaveError.editorUnavailable }
+            guard onSave(content) else { throw NotesSaveError.writeFailed }
         }
     }
 }
 
 protocol NotesController: AnyObject {
-    func requestSave()
+    func requestSave() async throws
+}
+
+private enum NotesSaveError: LocalizedError {
+    case editorUnavailable
+    case writeFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .editorUnavailable:
+            "The note editor is unavailable. Your changes have not been saved."
+        case .writeFailed:
+            "Could not save the note. Your changes are still open."
+        }
+    }
 }

@@ -35,11 +35,9 @@ function App() {
             codeRef.current = content
             setCode(content)
         }
-        const requestSaveHandler = () => {
-            window.webkit?.messageHandlers.notes.postMessage({
-                action: 'save',
-                content: codeRef.current
-            })
+        const requestSaveHandler = (event: Event) => {
+            const customEvent = event as CustomEvent<{ content: string | null }>
+            customEvent.detail.content = codeRef.current
         }
         window.addEventListener('loadNote', loadHandler)
         window.addEventListener('requestSave', requestSaveHandler)

@@ -14,13 +14,14 @@ struct NotesHeader: View {
     @Binding var selectedNote: UserNote?
     @Bindable var vm: NotesViewModel
 
-    @State private var isSaving: Bool = false
+    @State private var error: String?
+    @State private var showError: Bool = false
 
     var body: some View {
         HStack {
-            Text(isSaving ? "Saving" : "Your notes").font(.title3.weight(.semibold))
+            Text(vm.isSaving ? "Saving" : "Your notes").font(.title3.weight(.semibold))
 
-            if isSaving {
+            if vm.isSaving {
                 ProgressView()
                     .controlSize(.small)
             }
@@ -29,11 +30,18 @@ struct NotesHeader: View {
 
             if selectedNote != nil, let notesController = vm.notesController {
                 Button {
-                    self.isSaving = true
-                    notesController.requestSave()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        self.selectedNote = nil
-                        self.isSaving = false
+                    if vm.isSaving { return }
+                    Task {
+                        self.vm.isSaving = true
+                        defer { vm.isSaving = false }
+                        do {
+                            try await notesController.requestSave()
+                            self.selectedNote = nil
+                            self.vm.notesController = nil
+                        } catch {
+                            self.error = error.localizedDescription
+                            self.showError = true
+                        }
                     }
                 } label: {
                     Image(systemName: "xmark")
@@ -53,6 +61,12 @@ struct NotesHeader: View {
                 .accessibilityLabel("Create a note")
             }
         }
-        .animation(.spring, value: isSaving)
+        .animation(.spring, value: vm.isSaving)
+        .alert(isPresented: $showError) {
+            Alert(
+                title: Text("Error"),
+                message: Text("\(error, default: "Unknown Error")")
+            )
+        }
     }
 }

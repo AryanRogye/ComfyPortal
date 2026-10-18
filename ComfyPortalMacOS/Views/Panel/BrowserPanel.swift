@@ -11,7 +11,9 @@ struct BrowserPanel: View {
 
     let target: WebViewModel
     let width: CGFloat
-    let onClickOption: (PanelOptions) -> Void
+    let onClickOption: (PanelOptions) async -> Void
+
+    @State private var isSelecting: Bool = false
 
     var iconColor: Color {
         return target.iconColor ?? .black
@@ -33,7 +35,12 @@ struct BrowserPanel: View {
             VStack {
                 ForEach(PanelOptions.allCases, id: \.self) { option in
                     BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: option.symbol) {
-                        onClickOption(option)
+                        if isSelecting { return }
+                        Task {
+                            isSelecting = true
+                            defer { isSelecting = false }
+                            await onClickOption(option)
+                        }
                     }
                 }
             }

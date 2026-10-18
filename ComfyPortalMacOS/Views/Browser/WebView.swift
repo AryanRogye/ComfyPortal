@@ -103,6 +103,7 @@ class WebViewContainer: WKWebView {
 
     override init(frame: CGRect, configuration: WKWebViewConfiguration) {
         super.init(frame: frame, configuration: configuration)
+        _setShouldSuppressFirstResponderChanges(true)
         allowsMagnification = true
     }
 
