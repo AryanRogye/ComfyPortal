@@ -9,7 +9,7 @@
 /* Begin PBXBuildFile section */
 		9B0031AF308427AC00D360DE /* WebViewScriptMessageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */; };
 		9B0031B0308427AC00D360DE /* WebViewScriptMessageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */; };
-		9B0031B230843C7700D360DE /* NotesMockupListsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031B130843C7700D360DE /* NotesMockupListsView.swift */; };
+		9B0031B230843C7700D360DE /* NotesListsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031B130843C7700D360DE /* NotesListsView.swift */; };
 		9B0031B4308472E400D360DE /* NotesHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031B3308472E400D360DE /* NotesHeader.swift */; };
 		9B06F89330828457007663F1 /* BrowserPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F89230828457007663F1 /* BrowserPanel.swift */; };
 		9B06F8953082A1A4007663F1 /* Color+lighten_darken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F8943082A1A0007663F1 /* Color+lighten_darken.swift */; };
@@ -229,7 +229,7 @@
 
 /* Begin PBXFileReference section */
 		9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewScriptMessageHandler.swift; sourceTree = "<group>"; };
-		9B0031B130843C7700D360DE /* NotesMockupListsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesMockupListsView.swift; sourceTree = "<group>"; };
+		9B0031B130843C7700D360DE /* NotesListsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesListsView.swift; sourceTree = "<group>"; };
 		9B0031B3308472E400D360DE /* NotesHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesHeader.swift; sourceTree = "<group>"; };
 		9B06F89230828457007663F1 /* BrowserPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserPanel.swift; sourceTree = "<group>"; };
 		9B06F8943082A1A0007663F1 /* Color+lighten_darken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+lighten_darken.swift"; sourceTree = "<group>"; };
@@ -563,7 +563,7 @@
 		9B252BA13081FD21007EA10E /* NotesEditor */ = {
 			isa = PBXGroup;
 			children = (
-				9B0031B130843C7700D360DE /* NotesMockupListsView.swift */,
+				9B0031B130843C7700D360DE /* NotesListsView.swift */,
 				9B252BA23081FD24007EA10E /* NotesView.swift */,
 				9B0031B3308472E400D360DE /* NotesHeader.swift */,
 			);
@@ -1611,7 +1611,7 @@
 				9B3638C5307C0EFB0066AB62 /* PasswordKeychainManager.swift in Sources */,
 				9B8E2865306C6C2300190F1C /* SuggestionIndex.swift in Sources */,
 				9B54B358307E76D200C78191 /* NetworkSettings.swift in Sources */,
-				9B0031B230843C7700D360DE /* NotesMockupListsView.swift in Sources */,
+				9B0031B230843C7700D360DE /* NotesListsView.swift in Sources */,
 				9B06F8973082A3EE007663F1 /* BrowserPanelButtonStyle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

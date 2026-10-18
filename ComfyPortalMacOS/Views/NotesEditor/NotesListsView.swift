@@ -1,5 +1,5 @@
 //
-//  NotesMockupListsView.swift
+//  NotesListsView.swift
 //  ComfyPortal
 //
 //  Created by Aryan Rogye on 10/17/26.
@@ -12,12 +12,12 @@ struct NotesListsView: View {
     @Bindable var notesManager: NotesManager
     @Binding var isCreating: Bool
     let onSelect: (UserNote) -> Void
+    let onDelete: (UserNote) -> Void
 
     var notes: [UserNote] {
         notesManager.notes
     }
 
-    
     @State private var search = ""
 
     @State private var error: String?
@@ -35,7 +35,8 @@ struct NotesListsView: View {
                 NotesPickerPane(
                     notes: matches,
                     search: $search,
-                    onSelect: onSelect
+                    onSelect: onSelect,
+                    onDelete: onDelete
                 )
             }
         }
@@ -67,6 +68,7 @@ private struct NotesPickerPane: View {
     let notes: [UserNote]
     @Binding var search: String
     let onSelect: (UserNote) -> Void
+    let onDelete: (UserNote) -> Void
 
     var body: some View {
         VStack(spacing: 0) {
@@ -80,7 +82,9 @@ private struct NotesPickerPane: View {
                 LazyVStack(spacing: 2) {
                     ForEach(notes) { note in
                         Button { onSelect(note) } label: {
-                            MockNoteRow(note: note)
+                            NoteRow(note: note) {
+                                onDelete(note)
+                            }
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(note.name)
@@ -99,8 +103,9 @@ private struct NotesPickerPane: View {
     }
 }
 
-private struct MockNoteRow: View {
+private struct NoteRow: View {
     let note: UserNote
+    let onDelete: () -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -109,7 +114,13 @@ private struct MockNoteRow: View {
                     Text(note.name)
                         .font(.body.weight(.medium))
                         .lineLimit(1)
-                    Spacer(minLength: 8)
+                    Spacer()
+
+                    Button {
+                        onDelete()
+                    } label: {
+                        Image(systemName: "trash")
+                    }
                 }
                 Text(note.content)
                     .font(.subheadline)

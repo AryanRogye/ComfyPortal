@@ -28,6 +28,7 @@
 - (nonnull NSArray<UserNote *>*) getNotes;
 - (nullable UserNote*) createNewNoteWithName:(nonnull NSString *)name error:(NSError *_Nullable*_Nullable)error;
 - (BOOL) updateUserNote:(nonnull UserNote*)note;
+- (BOOL) deleteUserNote:(nonnull UserNote*)note error:(NSError *_Nullable*_Nullable)error;
 
 @end
 

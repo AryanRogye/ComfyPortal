@@ -56,4 +56,9 @@ public final class NotesManager {
     public func updateUserNote(note: UserNote) -> Bool {
         return notesStore.update(note)
     }
+
+    public func deleteNote(note: UserNote) throws {
+        try notesStore.delete(note)
+        notes.removeAll(where: { $0.id == note.id })
+    }
 }

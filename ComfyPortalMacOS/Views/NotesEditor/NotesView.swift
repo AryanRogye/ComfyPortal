@@ -21,6 +21,12 @@ struct NotesView: View {
     @State private var isCreating = false
     @State private var vm = NotesViewModel()
 
+    @State private var error: String?
+    @State private var showError: Bool = false
+
+    @State private var deleteNote: UserNote?
+    @State private var showDeletePrompt: Bool = false
+
     var body: some View {
         VStack(spacing: 0) {
             NotesHeader(
@@ -42,7 +48,37 @@ struct NotesView: View {
                     onSelect: { note in
                         self.selectedNote = note
                     },
+                    onDelete: { note in
+                        self.deleteNote = note
+                        self.showDeletePrompt = true
+                    }
                 )
+                .alert("Delete Note?", isPresented: $showDeletePrompt) {
+                    Button("Cancel", role: .cancel) {
+                        deleteNote = nil
+                    }
+
+                    Button("Delete", role: .destructive) {
+                        guard let note = deleteNote else { return }
+
+                        do {
+                            try notesManager.deleteNote(note: note)
+                        } catch {
+                            self.error = error.localizedDescription
+                            self.showError = true
+                        }
+
+                        deleteNote = nil
+                    }
+                } message: {
+                    Text("Are you sure you want to delete this note? This action cannot be undone.")
+                }
+                .alert(isPresented: $showError) {
+                    Alert(
+                        title: Text("Error"),
+                        message: Text("\(error, default: "Unknown Error")")
+                    )
+                }
             }
         }
         .background(Color(nsColor: .textBackgroundColor))

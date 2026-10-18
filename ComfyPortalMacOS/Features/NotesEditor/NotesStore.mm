@@ -229,4 +229,10 @@ namespace fs = std::filesystem;
     return success;
 }
 
+- (BOOL) deleteUserNote:(nonnull UserNote*)note error:(NSError *_Nullable*_Nullable)error
+{
+    NSURL* url = [note url];
+    return [[NSFileManager defaultManager] removeItemAtURL:url error:error];
+}
+
 @end
