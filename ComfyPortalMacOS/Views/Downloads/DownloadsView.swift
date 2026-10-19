@@ -41,7 +41,7 @@ struct DownloadsView: View {
                 ScrollView {
                     LazyVStack(spacing: 4) {
                         ForEach(
-                            webDownloadManager.sessionDownloads,
+                            webDownloadManager.sessionDownloads.reversed(),
                             id: \.self
                         ) { url in
                             downloadRow(url)

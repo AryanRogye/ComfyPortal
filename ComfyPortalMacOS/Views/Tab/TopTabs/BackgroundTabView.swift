@@ -50,7 +50,7 @@ final class BackgroundTabView: NSView {
     fileprivate struct TabHoverShape: View {
         var body: some View {
             TabShape()
-                .fill(.secondary.opacity(0.15))
+                .fill(.gray.opacity(0.15))
                 .ignoresSafeArea()
         }
     }

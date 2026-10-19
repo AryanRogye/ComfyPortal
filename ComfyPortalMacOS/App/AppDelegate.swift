@@ -74,8 +74,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     ) {
         AppLogging[.startup].log("[AppDelegate]: application open url[URL]")
         for url in urls {
-            print("Received URL:", url)
-
             guard url.scheme == "http" || url.scheme == "https" else {
                 continue
             }

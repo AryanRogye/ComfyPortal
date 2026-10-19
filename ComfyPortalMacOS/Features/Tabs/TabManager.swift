@@ -94,8 +94,17 @@ final class TabManager {
                 }
             }
         }
+
         tabs[index].webViewModel.webView.stopLoading()
         tabs[index].webViewModel.webView.loadHTMLString("", baseURL: nil)
+        tabs[index].webViewModel.webView.navigationDelegate = nil
+        tabs[index].webViewModel.webView.uiDelegate = nil
+        tabs[index].webViewModel.webView.onFocus = nil
+
+        let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
+        tabs[index].webViewModel.webView.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
+
+
         tabs[index].webViewModel.popupPresenter.closeAll()
         tabs[index].webViewModel.closeExtension()
         tabs.remove(at: index)

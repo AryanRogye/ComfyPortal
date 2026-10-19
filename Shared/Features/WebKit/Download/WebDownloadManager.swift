@@ -6,12 +6,16 @@
 //
 
 import Foundation
+import WebKit
 
 @Observable
 @MainActor
 final class WebDownloadManager {
     private(set) var downloadURL: URL?
     private(set) var sessionDownloads: [URL] = []
+    private var reservedURLs = Set<URL>()
+    var activeDownloads: [ObjectIdentifier: WKDownload] = [:]
+    var delegates: [ObjectIdentifier: WKDownloadDelegate] = [:]
 
     static let downloadKey: String = "web-download-key"
 
@@ -40,5 +44,47 @@ final class WebDownloadManager {
     }
     private static func getStoredURL() -> URL? {
         return UserDefaults.standard.url(forKey: downloadKey)
+    }
+
+    func retain(_ download: WKDownload, delegate: WKDownloadDelegate) {
+        let id = ObjectIdentifier(download)
+        activeDownloads[id] = download
+        delegates[id] = delegate
+    }
+
+    func release(_ download: WKDownload) {
+        let id = ObjectIdentifier(download)
+        activeDownloads.removeValue(forKey: id)
+        delegates.removeValue(forKey: id)
+    }
+
+    func reserveDestination(
+        in directory: URL,
+        filename: String
+    ) -> URL {
+        let original = directory.appendingPathComponent(filename)
+        let name = original.deletingPathExtension().lastPathComponent
+        let ext = original.pathExtension
+
+        var candidate = original
+        var index = 1
+
+        while FileManager.default.fileExists(atPath: candidate.path)
+                || reservedURLs.contains(candidate) {
+
+            let newName = ext.isEmpty
+            ? "\(name) (\(index))"
+            : "\(name) (\(index)).\(ext)"
+
+            candidate = directory.appendingPathComponent(newName)
+            index += 1
+        }
+
+        reservedURLs.insert(candidate)
+        return candidate
+    }
+
+    func releaseDestination(_ url: URL) {
+        reservedURLs.remove(url)
     }
 }
