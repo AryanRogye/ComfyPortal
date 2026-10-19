@@ -21,21 +21,19 @@ struct TopTabContainer: View {
 
     var body: some View {
         HStack {
-            addButton
             PinnedTabsTopBarContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
                 isSearchFieldFocused: $isSearchFieldFocused,
                 onHoverAreaForTab: onHoverAreaForTab
             )
-            .border(.black)
+            addButton
             RegularTabsTopBarContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
                 isSearchFieldFocused: $isSearchFieldFocused,
                 onHoverAreaForTab: onHoverAreaForTab
             )
-            .border(.black)
         }
         .padding(.leading, 90)
         .frame(height: height)
@@ -54,7 +52,7 @@ struct TopTabContainer: View {
                 HoverBackground(outerColor: .clear) {
                     Image(systemName: "plus")
                         .frame(width: 35, height: 35)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(.black)
                         .fontWeight(.medium)
                 }
             }

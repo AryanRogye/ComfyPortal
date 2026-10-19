@@ -10,11 +10,11 @@ import SwiftUI
 
 /// This is the background that will hold the tabshape and animate it
 /// towards the currently selected tab frame
-final class RegularBackgroundTabView: NSView {
+final class RegularBackgroundTabView: TopTabBarBackgroundProviding {
 
     @Observable
     @MainActor
-    fileprivate final class TabShapeContainerVM {
+    fileprivate final class TabShapeContainerVM: TopTabBarBackgroundViewModelProviding {
         var backgroundColor: Color
 
         init(backgroundColor: Color) {
@@ -59,21 +59,16 @@ final class RegularBackgroundTabView: NSView {
     private var hostingView: NSHostingView<TabShapeContainer>?
     private var hoverView: NSHostingView<TabHoverShape>?
 
-    private var vm: TabShapeContainerVM?
-
-    /// Active tab frame of the currently selected tab
-    private var activeTabFrame: NSRect?
-    private var selectedTabBackgroundColor: Color
-
-    private var hoverTabFrame: NSRect?
-
     init(
         selectedTabBackgroundColor: Color,
         frame: NSRect
     ) {
-        self.selectedTabBackgroundColor = selectedTabBackgroundColor
-        super.init(frame: frame)
+        super.init(frame: frame, selectedTabBackgroundColor: selectedTabBackgroundColor)
         self.translatesAutoresizingMaskIntoConstraints = false
+    }
+
+    @MainActor required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 
     /// we set its bounds to constraint to the `TopTabBarView`
@@ -89,11 +84,6 @@ final class RegularBackgroundTabView: NSView {
         ])
     }
 
-    public func updateBackgroundColor(backgroundColor: Color) {
-        self.selectedTabBackgroundColor = backgroundColor
-        self.vm?.backgroundColor = selectedTabBackgroundColor
-    }
-
     public func clearHoverFrame() {
         self.hoverTabFrame = nil
         self.hoverView?.isHidden = true
@@ -102,6 +92,11 @@ final class RegularBackgroundTabView: NSView {
         guard frame != hoverTabFrame else { return }
         hoverTabFrame = frame
         placeHover(frame)
+    }
+
+    public func clearActiveFrame() {
+        activeTabFrame = nil
+        hostingView?.isHidden = true
     }
 
     /// Public api to set the current tab view frame
@@ -170,8 +165,4 @@ final class RegularBackgroundTabView: NSView {
 
     /// we dont want to click on the BackgroundView we just want to move it
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
-
-    required init?(coder: NSCoder) {
-        fatalError("Not Yet Implemented")
-    }
 }

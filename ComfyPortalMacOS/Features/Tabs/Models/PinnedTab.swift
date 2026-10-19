@@ -69,6 +69,10 @@ struct PinnedTab: Tab {
 
 /// This is used for reordering
 extension [PinnedTab] {
+    mutating func removeAndGetRegular(at index: Int) -> RegularTab {
+        return .init(vm: self.remove(at: index).webViewModel)
+    }
+
     func index(tabID: UUID) -> Int? {
         firstIndex(where: { $0.id == tabID })
     }

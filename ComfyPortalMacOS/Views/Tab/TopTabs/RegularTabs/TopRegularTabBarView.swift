@@ -10,7 +10,7 @@ import SwiftUI
 
 struct TopBarState {
     var tabs: [any Tab]
-    var activeIndex: Int
+    var activeID: WebViewModel.ID?
     var iconColor: Color?
     var selectedTabBackgroundColor: Color
     let faviconService: FaviconService
@@ -74,7 +74,7 @@ final class TopRegularTabBarView: NSView {
         let widths = RegularTabLayoutMath.tabWidths(
             availableWidth: bounds.width,
             tabCount: state.tabs.count,
-            activeIndex: state.activeIndex
+            activeIndex: state.tabs.firstIndex(where: { $0.id == state.activeID })
         )
 
         /// x starts at the left side
@@ -86,6 +86,7 @@ final class TopRegularTabBarView: NSView {
         /// Height of the tab
         let tabHeight = bounds.height - 5
 
+        var containsActiveTab: Bool = false
         for (i, tab) in state.tabs.enumerated() {
 
             /// insert into the seen
@@ -103,7 +104,7 @@ final class TopRegularTabBarView: NSView {
             x += widths[i]
 
             /// set isActive Flag
-            let isActive = i == state.activeIndex
+            let isActive = tab.id == state.activeID
 
             /// see if the tab[id] is in the map already, if it is
             /// we just update the ContainerTab
@@ -129,7 +130,11 @@ final class TopRegularTabBarView: NSView {
                         }
                     },
                     onHoverAreaForTab: state.onHoverAreaForTab,
-                    onPinTab: state.onPinTab,
+                    onPinTab: { [weak self] tab in
+                        guard let self else { return }
+                        backgroundTabView?.clearHoverFrame()
+                        state.onPinTab(tab)
+                    },
                     frame: frame
                 )
 
@@ -143,9 +148,14 @@ final class TopRegularTabBarView: NSView {
             /// if this current index is active, we tell the backgroundTabView to move
             /// but only animate if it has not been set before
             if isActive {
+                containsActiveTab = true
                 backgroundTabView?.setActiveFrame(frame, animated: tab.id != lastActiveID)
                 lastActiveID = tab.id
             }
+        }
+
+        if !containsActiveTab {
+            backgroundTabView?.clearActiveFrame()
         }
 
         /// remove unseen views

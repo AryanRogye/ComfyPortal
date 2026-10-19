@@ -18,9 +18,30 @@ struct PinnedTabsTopBarContainer: NSViewRepresentable {
 
 extension PinnedTabsTopBarContainer {
     func makeNSView(context: Context) -> TopPinnedTabBarView {
+        let selectedTabBackgroundColor: Color
+        if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
+            selectedTabBackgroundColor = Color(nsColor: nsColor)
+        } else {
+            selectedTabBackgroundColor = .white
+        }
+
         let v = TopPinnedTabBarView(
             state: .init(
-                pinnedTabs: tabManager.pinnedTabs
+                pinnedTabs: tabManager.pinnedTabs,
+                activeID: tabManager.activeTabID,
+                iconColor: tabManager.activeTab?.iconColor,
+                selectedTabBackgroundColor: selectedTabBackgroundColor,
+                faviconService: faviconService,
+                onCloseTab: tabManager.closeTab,
+                onClick: { tab in
+                    withAnimation(.snappy(duration: 0.1)) {
+                        tabManager.switchTo(tab: tab)
+                    }
+                },
+                onUnPinTab: { tab in
+                    tabManager.unPinTab(tab)
+                },
+                onHoverAreaForTab: onHoverAreaForTab
             )
         )
 
@@ -30,21 +51,40 @@ extension PinnedTabsTopBarContainer {
 
 extension PinnedTabsTopBarContainer {
     func updateNSView(_ nsView: TopPinnedTabBarView, context: Context) {
+        let selectedTabBackgroundColor: Color
+        if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
+            selectedTabBackgroundColor = Color(nsColor: nsColor)
+        } else {
+            selectedTabBackgroundColor = .white
+        }
+
         nsView.state.pinnedTabs = tabManager.pinnedTabs
+        nsView.state.activeID = tabManager.activeTabID
+        nsView.state.iconColor = tabManager.activeTab?.iconColor
+        nsView.state.selectedTabBackgroundColor = selectedTabBackgroundColor
 
         nsView.invalidateIntrinsicContentSize()
+        nsView.changeTabBackgroundIfNeeded()
         nsView.layout()
     }
 }
 
 
 enum PinnedTabLayoutMath {
-    static let padding: CGFloat = 6
+    public static let padding: CGFloat = 6
     static let width: CGFloat = 30
+
+    public static func tabWidths(
+        tabCount: Int,
+    ) -> [CGFloat] {
+        guard tabCount > 0 else { return [] }
+        return Array(repeating: width + padding, count: tabCount)
+    }
 
     public static func determineWidthForPinnedTabs(
         withCount count: Int
     ) -> CGFloat {
-        return CGFloat(count) * (width + padding)
+        /// add padding to the left and right
+        return CGFloat(count) * (width + padding) + (padding * 2)
     }
 }

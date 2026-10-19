@@ -19,8 +19,6 @@ struct RegularTabsTopBarContainer: NSViewRepresentable {
 
 extension RegularTabsTopBarContainer {
     func makeNSView(context: Context) -> TopRegularTabBarView {
-        let activeIndex = tabManager.tabs.firstIndex(where: { $0.id == tabManager.activeTabID }) ?? 0
-
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
             selectedTabBackgroundColor = Color(nsColor: nsColor)
@@ -31,7 +29,7 @@ extension RegularTabsTopBarContainer {
         let v = TopRegularTabBarView(
             topBarState: .init(
                 tabs: tabManager.tabs,
-                activeIndex: activeIndex,
+                activeID: tabManager.activeTabID,
                 iconColor: tabManager.activeTab?.iconColor,
                 selectedTabBackgroundColor: selectedTabBackgroundColor,
                 faviconService: faviconService,
@@ -62,7 +60,7 @@ extension RegularTabsTopBarContainer {
         }
 
         nsView.state.tabs = tabManager.tabs
-        nsView.state.activeIndex = tabManager.tabs.firstIndex(where: { $0.id == tabManager.activeTabID }) ?? 0
+        nsView.state.activeID = tabManager.activeTabID
         nsView.state.iconColor = tabManager.activeTab?.iconColor
         nsView.state.selectedTabBackgroundColor = selectedTabBackgroundColor
         nsView.layout()
@@ -78,7 +76,7 @@ enum RegularTabLayoutMath {
     static func tabWidths(
         availableWidth: CGFloat,
         tabCount: Int,
-        activeIndex: Int
+        activeIndex: Int?
     ) -> [CGFloat] {
         guard tabCount > 0 else { return [] }
 
@@ -119,7 +117,9 @@ enum RegularTabLayoutMath {
         guard remainingTabs > 0 else { return widths }
 
         let remainingWidth = availableWidth - widths.reduce(0, +)
-        let activeInRemaining = activeIndex >= shrunkCount && activeIndex < tabCount
+        let activeInRemaining = activeIndex.map {
+            $0 >= shrunkCount && $0 < tabCount
+        } ?? false
 
         let flexibleCount = CGFloat(activeInRemaining ? remainingTabs - 1 : remainingTabs)
         let availableForFlexible = activeInRemaining ? remainingWidth - full : remainingWidth
