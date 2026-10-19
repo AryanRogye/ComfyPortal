@@ -52,6 +52,15 @@ extension Defaults.Keys {
         default: nil
     )
 
+    static let enableLLMProvider = Key<Bool>(
+        "enableLLMProvider",
+        default: false
+    )
+    static let llmProvider = Key<LLMProviderModel?>(
+        "llmProvider",
+        default: nil
+    )
+
     #if DEBUG
     static let showTopBarBorder = Key<Bool>(
         "showTopBarBorder",
