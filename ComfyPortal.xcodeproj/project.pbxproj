@@ -501,6 +501,8 @@
 		9B06F89130828454007663F1 /* Panel */ = {
 			isa = PBXGroup;
 			children = (
+				9B3E84F73085789100CF5125 /* Downloads */,
+				9B252BA13081FD21007EA10E /* NotesEditor */,
 				9B06F89A3082A599007663F1 /* PanelOptions.swift */,
 				9B06F89230828457007663F1 /* BrowserPanel.swift */,
 				9B06F8983082A3FB007663F1 /* BrowserPanelButton.swift */,
@@ -1050,8 +1052,6 @@
 			isa = PBXGroup;
 			children = (
 				9B06F89130828454007663F1 /* Panel */,
-				9B3E84F73085789100CF5125 /* Downloads */,
-				9B252BA13081FD21007EA10E /* NotesEditor */,
 				9B54B41230807B8A00C78191 /* Find */,
 				9B363613307846570066AB62 /* Settings */,
 				9B36360E30782FDD0066AB62 /* Password */,
