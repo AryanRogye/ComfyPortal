@@ -18,10 +18,16 @@ final class TabRestoration {
 
     func saveTabs(
         tabs: [RegularTab],
+        pinnedTabs: [PinnedTab],
         activeTabID: WebViewModel.ID?
     ) {
+        savePinned(tabs: pinnedTabs)
         saveRegular(tabs: tabs)
         UserDefaults.standard.set(activeTabID?.uuidString, forKey: activeTabIDKey)
+    }
+
+    func restorePinnedTabs(services: WebViewModelServices) -> [PinnedTab]? {
+        restorePinnedTabsFromDefaults(services: services)
     }
 
     func restoreRegularTabs(services: WebViewModelServices) -> [RegularTab]? {
@@ -29,9 +35,10 @@ final class TabRestoration {
     }
 
     func restoreActiveTabID(
+        pinnedTabs: [PinnedTab],
         tabs: [RegularTab],
     ) -> WebViewModel.ID? {
-        let allTabs = tabs.map(\.webViewModel)
+        let allTabs = tabs.map(\.webViewModel) + pinnedTabs.map(\.webViewModel)
 
         if let savedValue = UserDefaults.standard.string(forKey: activeTabIDKey),
            let savedID = UUID(uuidString: savedValue),
@@ -45,6 +52,15 @@ final class TabRestoration {
 
 // MARK: - Saving
 extension TabRestoration {
+    private func savePinned(tabs: [PinnedTab]) {
+        let savedTabs = tabs.map {
+            SavedPinnedTab(id: $0.id, intialUrl: $0.initialUrl, title: $0.initialPageTitle)
+        }
+        if let data = try? JSONEncoder().encode(savedTabs) {
+            UserDefaults.standard.set(data, forKey: pinnedTabsKey)
+        }
+    }
+
     private func saveRegular(tabs: [RegularTab]) {
         let savedTabs = tabs.map {
             SavedTab(id: $0.id, url: $0.webViewModel.webView.url ?? $0.webViewModel.requestedURL, title: $0.webViewModel.pageTitle)
@@ -58,6 +74,27 @@ extension TabRestoration {
 
 // MARK: - Restoring
 extension TabRestoration {
+
+    private func restorePinnedTabsFromDefaults(
+        services: WebViewModelServices
+    ) -> [PinnedTab]? {
+        guard let data = UserDefaults.standard.data(forKey: pinnedTabsKey),
+              let pinnedTabs = try? JSONDecoder().decode([SavedPinnedTab].self, from: data)
+                else {
+            return nil
+        }
+
+        return pinnedTabs.compactMap { pinned in
+            let vm = WebViewModel(
+                id: pinned.id,
+                pageTitle: pinned.title,
+                services: services
+            )
+            vm.loadURL(pinned.intialUrl.absoluteString)
+            return PinnedTab(vm: vm)
+        }
+    }
+
     private func restoreRegularTabsFromDefaults(
         services: WebViewModelServices
     ) -> [RegularTab]? {

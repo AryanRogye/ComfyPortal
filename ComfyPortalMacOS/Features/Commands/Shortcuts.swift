@@ -18,10 +18,14 @@ final class Shortcuts {
         onReload: @escaping () -> Void,
         onFindInPage: @escaping () -> Void,
         onQuitApp: @escaping () -> Void,
-        onTabsSwitcher: @escaping () -> Void
+        onTabsSwitcher: @escaping () -> Void,
+        onTabsSwitcherReleased: @escaping () -> Void
     ) {
         LocalShortcuts.Name.onKeyDown(for: .tabsSwitcher, consumesEvent: true) {
             onTabsSwitcher()
+        }
+        LocalShortcuts.Name.onKeyUp(for: .tabsSwitcher) {
+            onTabsSwitcherReleased()
         }
         LocalShortcuts.Name.onKeyDown(for: .newTab, consumesEvent: true) {
             onNewTab()

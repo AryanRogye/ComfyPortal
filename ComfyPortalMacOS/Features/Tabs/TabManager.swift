@@ -12,13 +12,22 @@ import WebKit
 @MainActor
 final class TabManager {
 
+    var isTabSwitcherShown: Bool = false
+    var tabSwitcherIndex: Int = 0
+
+    public func nextTabSwitcher() {
+
+    }
+
     private(set) var tabs: [RegularTab] = []
+    private(set) var pinnedTabs: [PinnedTab] = []
+
     private(set) var activeTabID: WebViewModel.ID?
 
     private var lastAddedTab: Date? = nil
 
     var activeRawTab: any Tab? {
-        tabs.first(where: { $0.id == activeTab?.id })
+        tabs.first(where: { $0.id == activeTab?.id }) ?? pinnedTabs.first(where: { $0.id == activeTab?.id })
     }
 
     /// The currently visible tab's view model.
@@ -30,7 +39,7 @@ final class TabManager {
     private let tabRestoration = TabRestoration()
 
     var allTabs: [WebViewModel] {
-        tabs.map(\.webViewModel)
+        tabs.map(\.webViewModel) + pinnedTabs.map(\.webViewModel)
     }
 
     let services = WebViewModelServices(
@@ -43,6 +52,7 @@ final class TabManager {
         /// if we're ui testing dont restore
         if ProcessInfo.processInfo.environment["UI_TESTING"] != "1" {
             tabs = tabRestoration.restoreRegularTabs(services: services) ?? []
+            pinnedTabs = tabRestoration.restorePinnedTabs(services: services) ?? []
         }
 
 
@@ -50,6 +60,7 @@ final class TabManager {
             addTab(switchTo: true)
         } else {
             activeTabID = tabRestoration.restoreActiveTabID(
+                pinnedTabs: pinnedTabs,
                 tabs: tabs,
             ) ?? allTabs.first?.id
         }
@@ -60,12 +71,17 @@ final class TabManager {
         guard ProcessInfo.processInfo.environment["UI_TESTING"] != "1" else { return }
         tabRestoration.saveTabs(
             tabs: tabs.filter { !$0.isPrivate },
+            pinnedTabs: pinnedTabs,
             activeTabID: activeTab?.isPrivate == false ? activeTabID : nil
         )
     }
 
     /// Function is triggered by clicking on another tab
     func switchTo(tab: any Tab) {
+        guard allTabs.contains(where: { $0.id == tab.id }) else { return }
+        /// re-tapping the active tab is a no-op
+        guard tab.id != activeTabID else { return }
+
         self.activeTabID = tab.webViewModel.id
         self.activeTab?.loadPageColor()
         tab.webViewModel.activateExtension()
@@ -79,6 +95,7 @@ final class TabManager {
     }
 
     /// Function is called to close a tab
+    /// will never show up on a pinned tab so we dont have to check this case
     func closeTab(tab: any Tab) {
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else {
             return
