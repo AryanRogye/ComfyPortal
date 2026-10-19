@@ -14,6 +14,9 @@ struct PasswordSettings: View {
     @State private var isAuthenticated = false
     @State private var passwords: [UserWebsitePassword] = []
 
+    @State private var error: String?
+    @State private var showError: Bool = false
+
     var body: some View {
         ScrollView {
             Form {
@@ -26,6 +29,12 @@ struct PasswordSettings: View {
         }
         .onDisappear {
             isAuthenticated = false
+        }
+        .alert(isPresented: $showError) {
+            Alert(
+                title: Text("Error"),
+                message: Text("\(error, default: "Unknown Error")")
+            )
         }
     }
 
@@ -63,9 +72,9 @@ struct PasswordSettings: View {
                 }
 
                 passwords = passwordManager.loadAllCredentials()
-                print("Loaded: \(passwords.count)")
             } catch {
-                print(error)
+                self.error = error.localizedDescription
+                self.showError = true
             }
         }
     }

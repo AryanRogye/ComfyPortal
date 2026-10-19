@@ -382,11 +382,9 @@ extension WebView.Coordinator: WKScriptMessageHandler {
             forResource: resource,
             withExtension: `extension`,
         ) else {
-            print("Couldnt Find \(resource).\(`extension`)")
             return nil
         }
         guard let text = try? String(contentsOf: url, encoding: .utf8) else {
-            print("Couldnt convert \(resource).\(`extension`) to text")
             return nil
         }
         return text

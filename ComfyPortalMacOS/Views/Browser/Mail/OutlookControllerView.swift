@@ -76,8 +76,6 @@ struct OutlookControllerView: View {
         \(emails)
         """
 
-        print("PROMPT: \n\(prompt)")
-
         session = LanguageModelSession()
         guard let session else { return }
 
