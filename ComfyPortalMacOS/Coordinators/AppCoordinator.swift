@@ -19,6 +19,7 @@ class AppCoordinator {
     private let comfyPortalVM : ComfyPortalViewModel
     private let passwordManager : PasswordManager
     private let blockedStatsStore: BlockStatsStore
+    private let webDownloadManager: WebDownloadManager
 
     private let windowCoordinator = WindowCoordinator()
 
@@ -31,6 +32,7 @@ class AppCoordinator {
         comfyPortalVM : ComfyPortalViewModel,
         passwordManager : PasswordManager,
         blockedStatsStore: BlockStatsStore,
+        webDownloadManager: WebDownloadManager,
         thenLoad url: URL
     ) {
         self.shortcuts = shortcuts
@@ -39,6 +41,7 @@ class AppCoordinator {
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
         self.blockedStatsStore = blockedStatsStore
+        self.webDownloadManager = webDownloadManager
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
         openApp()
@@ -53,6 +56,7 @@ class AppCoordinator {
         comfyPortalVM : ComfyPortalViewModel,
         passwordManager : PasswordManager,
         blockedStatsStore: BlockStatsStore,
+        webDownloadManager: WebDownloadManager
     ) {
         self.shortcuts = shortcuts
         self.tabManager = tabManager
@@ -60,6 +64,7 @@ class AppCoordinator {
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
         self.blockedStatsStore = blockedStatsStore
+        self.webDownloadManager = webDownloadManager
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
         openApp()
@@ -121,7 +126,8 @@ class AppCoordinator {
                 comfyPortalVM: comfyPortalVM,
                 passwordManager: passwordManager,
                 faviconService: faviconService,
-                blockStatsStore: blockedStatsStore
+                blockStatsStore: blockedStatsStore,
+                webDownloadManager: webDownloadManager
             ),
             size: size,
             isMiniaturizable: true,

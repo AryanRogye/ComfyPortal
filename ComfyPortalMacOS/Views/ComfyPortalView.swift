@@ -21,6 +21,7 @@ struct ComfyPortalView: View {
     @Bindable var faviconService: FaviconService
     @Bindable var blockStatsStore: BlockStatsStore
     @Bindable var notesManager: NotesManager
+    @Bindable var webDownloadManager: WebDownloadManager
 
     @State private var showMoreInfoContextMenu: Bool = false
     @State private var openNotes: Bool = false
@@ -42,25 +43,16 @@ struct ComfyPortalView: View {
         tabManager.activeRawTab
     }
 
+    @State private var downloadStartPosition: CGPoint? = nil
+    @State private var downloadURL: URL? = nil
+    @State private var downloadsPanelButton: CGPoint = .zero
+
     @State private var hoverTabInfo: HoverTabInfo? = nil
     @State private var currentOptionSelected: PanelOptions?
 
     let topTabBarHeight: CGFloat = 50
     let searchBarHeight: CGFloat = 50
     let browserPanelWidth: CGFloat = 50
-
-    private var backgroundView: some View {
-        Rectangle()
-            .fill(Color(hex: "#EBEBEB")!)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .if(isShowingAISidebar && target != nil) {
-                $0.shadow(
-                    color: .black.opacity(0.22),
-                    radius: 12,
-                    x: 4
-                )
-            }
-    }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -75,37 +67,9 @@ struct ComfyPortalView: View {
 
                     if let activeTab = tabManager.activeTab {
                         HStack(spacing: 0) {
-                            BrowserContentView(
-                                tabManager: tabManager,
-                                passwordManager: passwordManager,
-                                blockStatsStore: blockStatsStore,
-                                tab: activeTab,
-                            )
-                            .overlay(alignment: .topTrailing) {
-                                VStack(alignment: .trailing) {
-                                    /// Find On Page
-                                    if activeTab.isFindOnPageShown {
-                                        FindView(tab: activeTab)
-                                    }
-                                    /// Password Prompt View
-                                    PasswordPromptView(passwordManager: passwordManager)
-                                }
-                            }
+                            browserView(activeTab: activeTab)
 
-                            if let currentOptionSelected {
-
-                                divider
-
-                                switch currentOptionSelected {
-                                case .notes:
-                                    NotesView(
-                                        notesManager: notesManager,
-                                        vm: notesViewModel
-                                    )
-                                    .frame(width: 300)
-                                    .transition(.move(edge: .trailing))
-                                }
-                            }
+                            sidebarPanelContentView
 
                             Rectangle()
                                 .frame(width: browserPanelWidth)
@@ -114,41 +78,27 @@ struct ComfyPortalView: View {
                     }
                 }
 
-                if let activeTab = tabManager.activeTab {
-                    VStack(spacing: 0) {
-                        topSpacer
-                        HStack(spacing: 0) {
-                            Spacer()
-                            BrowserPanel(
-                                target: activeTab,
-                                width: browserPanelWidth,
-                                onClickOption: panelOptionSelected
-                            )
-                        }
-                    }
-                }
-
-                /// render selected panel tab here
+                browserPanel
 
                 if !searchSuggestions.isEmpty {
                     searchSuggestionsView
                 }
+
+                if let downloadStartPosition, let downloadURL {
+                    DownloadAnimationView(
+                        downloadLocationStart: downloadStartPosition,
+                        downloadLocationEnd: downloadsPanelButton,
+                        downloadLocationURL: downloadURL,
+                        onFinish: {
+                            self.downloadStartPosition = nil
+                            self.downloadURL = nil
+                        }
+                    )
+                }
             }
             .coordinateSpace(name: "browser")
             .overlay(alignment: .topLeading) {
-                GeometryReader { geometry in
-                    if let hoverTabInfo, let point = hoverTabInfo.point {
-                        let width = min(260, max(0, geometry.size.width - 24))
-                        HoverTabInfoView(info: hoverTabInfo)
-                            .id(hoverTabInfo.tab.id)
-                            .frame(width: width)
-                            .offset(
-                                x: max(12, min(point.x - width / 2, geometry.size.width - width - 12)),
-                                y: max(62, point.y + 12)
-                            )
-                    }
-                }
-                .allowsHitTesting(false)
+                HoverTabInfoContainer(hoverTabInfo: hoverTabInfo)
             }
             if isShowingAISidebar, let target {
                 AIChatView(target: target)
@@ -160,6 +110,19 @@ struct ComfyPortalView: View {
                 message: Text("\(error, default: "Unknown Error")")
             )
         }
+    }
+
+    private var backgroundView: some View {
+        Rectangle()
+            .fill(Color(hex: "#EBEBEB")!)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .if(isShowingAISidebar && target != nil) {
+                $0.shadow(
+                    color: .black.opacity(0.22),
+                    radius: 12,
+                    x: 4
+                )
+            }
     }
 
     // MARK: - Top Tab Bar
@@ -185,6 +148,76 @@ struct ComfyPortalView: View {
             highlightedSuggestionID: $highlightedSuggestionID,
             onSelectSuggestion: selectSuggestion
         )
+    }
+
+    // MARK: - Browser View
+    private func browserView(activeTab: WebViewModel) -> some View {
+        BrowserContentView(
+            tabManager: tabManager,
+            passwordManager: passwordManager,
+            webDownloadManager: webDownloadManager,
+            blockStatsStore: blockStatsStore,
+            tab: activeTab,
+            onFinishDownload: { point, url in
+                downloadStartPosition = point
+                downloadURL = url
+            }
+        )
+        .overlay(alignment: .topTrailing) {
+            VStack(alignment: .trailing) {
+                /// Find On Page
+                if activeTab.isFindOnPageShown {
+                    FindView(tab: activeTab)
+                }
+                /// Password Prompt View
+                PasswordPromptView(passwordManager: passwordManager)
+            }
+        }
+    }
+
+    // MARK: - Browser Panel
+    @ViewBuilder
+    private var browserPanel: some View {
+        if let activeTab = tabManager.activeTab {
+            VStack(spacing: 0) {
+                topSpacer
+                HStack(spacing: 0) {
+                    Spacer()
+                    BrowserPanel(
+                        webDownloadManager: webDownloadManager,
+                        downloadsPanelButton: $downloadsPanelButton,
+                        target: activeTab,
+                        width: browserPanelWidth,
+                        onClickOption: panelOptionSelected
+                    )
+                }
+            }
+        }
+    }
+
+    // MARK: - Browser Panel View
+    @ViewBuilder
+    private var sidebarPanelContentView: some View {
+        if let currentOptionSelected {
+
+            divider
+
+            switch currentOptionSelected {
+            case .downloads:
+                DownloadsView(
+                    webDownloadManager: webDownloadManager
+                )
+                .frame(width: 300)
+                .transition(.move(edge: .trailing))
+            case .notes:
+                NotesView(
+                    notesManager: notesManager,
+                    vm: notesViewModel
+                )
+                .frame(width: 300)
+                .transition(.move(edge: .trailing))
+            }
+        }
     }
 
     // MARK: - Search Suggestions View
@@ -228,25 +261,26 @@ struct ComfyPortalView: View {
     }
 
     private func panelOptionSelected(_ option: PanelOptions) async {
-        if option == currentOptionSelected {
-            if option == .notes, let controller = notesViewModel.notesController {
-                guard !notesViewModel.isSaving else { return }
-                notesViewModel.isSaving = true
-                defer { notesViewModel.isSaving = false }
-                do {
-                    try await controller.requestSave()
-                    self.notesViewModel.notesController = nil
-                    self.currentOptionSelected = nil
-                } catch {
-                    self.error = error.localizedDescription
-                    self.showError = true
-                }
-            } else {
-                self.currentOptionSelected = nil
-            }
 
+        if currentOptionSelected == .notes, let controller = notesViewModel.notesController {
+            guard !notesViewModel.isSaving else { return }
+            notesViewModel.isSaving = true
+            defer { notesViewModel.isSaving = false }
+            do {
+                try await controller.requestSave()
+                self.notesViewModel.notesController = nil
+            } catch {
+                self.error = error.localizedDescription
+                self.showError = true
+                return
+            }
+        }
+
+        if option == currentOptionSelected {
+            self.currentOptionSelected = nil
             return
         }
+
         self.currentOptionSelected = option
     }
 

@@ -17,6 +17,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public let comfyPortalVM = ComfyPortalViewModel()
     public let passwordManager = PasswordManager()
     public let blockedStatsStore = BlockStatsStore()
+    public let webDownloadManager = WebDownloadManager()
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
@@ -36,7 +37,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             faviconService: faviconService,
             comfyPortalVM: comfyPortalVM,
             passwordManager: passwordManager,
-            blockedStatsStore: blockedStatsStore
+            blockedStatsStore: blockedStatsStore,
+            webDownloadManager: webDownloadManager
         )
         AppLogging[.startup].log("[AppDelegate]: Created AppCoordinator")
     }
@@ -55,7 +57,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     faviconService: faviconService,
                     comfyPortalVM: comfyPortalVM,
                     passwordManager: passwordManager,
-                    blockedStatsStore: blockedStatsStore
+                    blockedStatsStore: blockedStatsStore,
+                    webDownloadManager: webDownloadManager
                 )
             }
         }
@@ -71,8 +74,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     ) {
         AppLogging[.startup].log("[AppDelegate]: application open url[URL]")
         for url in urls {
-            print("Received URL:", url)
-
             guard url.scheme == "http" || url.scheme == "https" else {
                 continue
             }
@@ -85,6 +86,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     comfyPortalVM: comfyPortalVM,
                     passwordManager: passwordManager,
                     blockedStatsStore: blockedStatsStore,
+                    webDownloadManager: webDownloadManager,
                     thenLoad: url
                 )
             } else {

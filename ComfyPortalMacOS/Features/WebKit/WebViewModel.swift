@@ -469,7 +469,7 @@ extension WebViewModel {
     public func loadPageColor() {
         self.webView.takeSnapshot(with: nil) { image, error in
             if let error {
-                print("Error Taking Snapshot: \(error.localizedDescription)")
+                /// silent error
                 return
             }
             if let image {

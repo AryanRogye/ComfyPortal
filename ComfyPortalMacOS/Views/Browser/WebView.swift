@@ -13,15 +13,18 @@ struct WebView: NSViewRepresentable {
 
     @Bindable var tabManager: TabManager
     @Bindable var passwordManager: PasswordManager
+    @Bindable var webDownloadManager: WebDownloadManager
     @Bindable var blockStatsStore: BlockStatsStore
     let viewModel: WebViewModel
     let onFocus: (Bool) -> Void
+    let onFinishDownload: (CGPoint, URL) -> Void
 
     func makeNSView(context: Context) -> NSView {
         let container = NSView()
         let webView = viewModel.webView
 
         webView.onFocus = onFocus
+        webView.pendingClick = context.coordinator.setPendingClick
 
         context.coordinator.attach(to: webView)
 
@@ -47,28 +50,15 @@ struct WebView: NSViewRepresentable {
             onOpenLinkInNewTab: { url in
                 tabManager.addTab(switchTo: true, loadingUrl: url)
             },
+            onFinishDownload: onFinishDownload,
             passwordManager: passwordManager,
+            webDownloadManager: webDownloadManager,
             blockStatsStore: blockStatsStore,
             viewModel: viewModel
         )
     }
 
-    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
-        let webView = coordinator.viewModel.webView
-        // Tab changes can mount a new wrapper around the same WKWebView
-        // before SwiftUI dismantles the old one. Only its current owner may
-        // remove delegates, message handlers, or the active video styling.
-        guard webView.navigationDelegate === coordinator else { return }
-        // The tab's model owns the page beyond this wrapper's lifetime.
-        // Detaching it must preserve navigation, title, and page state.
-        webView.navigationDelegate = nil
-        webView.uiDelegate = nil
-        webView.onFocus = nil
-
-        let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
-
-        webView.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
-    }
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {}
 
     // MARK: – Web View Delegates
 
@@ -77,32 +67,48 @@ struct WebView: NSViewRepresentable {
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
         let onOpenLinkInNewTab: (URL) -> Void
+        let onFinishDownload: (CGPoint, URL) -> Void
         let passwordManager: PasswordManager
+        let webDownloadManager: WebDownloadManager
         let blockStatsStore: BlockStatsStore
         private var videoFrame: WKFrameInfo?
 
+        private var downloadDestinations: [ObjectIdentifier: URL] = [:]
+        private var downloadLocations: [ObjectIdentifier: CGPoint] = [:]
+        private var pendingClick: CGPoint?
+
         init(
             onOpenLinkInNewTab: @escaping (URL) -> Void,
+            onFinishDownload: @escaping (CGPoint, URL) -> Void,
             passwordManager: PasswordManager,
+            webDownloadManager: WebDownloadManager,
             blockStatsStore: BlockStatsStore,
             viewModel: WebViewModel
         ) {
             self.onOpenLinkInNewTab = onOpenLinkInNewTab
+            self.onFinishDownload = onFinishDownload
             self.passwordManager = passwordManager
+            self.webDownloadManager = webDownloadManager
             self.blockStatsStore = blockStatsStore
             self.viewModel = viewModel
             super.init()
         }
 
+        public func setPendingClick(_ point: CGPoint) {
+            self.pendingClick = point
+        }
     }
 }
 
+// MARK: - WebViewContainer
 class WebViewContainer: WKWebView {
 
     var onFocus: ((Bool) -> Void)?
+    var pendingClick: ((CGPoint) -> Void)?
 
     override init(frame: CGRect, configuration: WKWebViewConfiguration) {
         super.init(frame: frame, configuration: configuration)
+        /// Private API exposed through WebKit Fork
         _setShouldSuppressFirstResponderChanges(true)
         allowsMagnification = true
     }
@@ -110,6 +116,28 @@ class WebViewContainer: WKWebView {
     required init?(coder: NSCoder) {
         fatalError("Not Yet Implemented")
     }
+
+    override func mouseDown(with event: NSEvent) {
+        super.mouseDown(with: event)
+        guard let window = window else { return }
+        let point = window.convertPoint(
+            fromScreen: NSEvent.mouseLocation
+        )
+
+        let height = window.contentView?.bounds.height ?? 0
+
+        let p = CGPoint(
+            x: point.x,
+            y: height - point.y
+        )
+
+        pendingClick?(p)
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+
 
     /// Triggers when a webview is active
     override func becomeFirstResponder() -> Bool {
@@ -152,6 +180,12 @@ extension WebView.Coordinator {
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
+        /// download requested
+        if navigationAction.shouldPerformDownload {
+            decisionHandler(.download)
+            return
+        }
+
         // Let eligible new-window requests reach the UI delegate. WebKit
         // checks user interaction for window.open() because this web view
         // has javaScriptCanOpenWindowsAutomatically disabled.
@@ -171,6 +205,16 @@ extension WebView.Coordinator {
         webView.load(navigationAction.request)
     }
 
+    func webView(
+        _ webView: WKWebView,
+        decidePolicyFor navigationResponse: WKNavigationResponse
+    ) async -> WKNavigationResponsePolicy {
+        if !navigationResponse.canShowMIMEType {
+            return .download
+        }
+
+        return .allow
+    }
 
     /// Keep ordinary target=_blank links in this tab while preserving
     /// separate browsing contexts for scripted sign-in windows.
@@ -271,6 +315,7 @@ extension WebView.Coordinator {
     }
 }
 
+// MARK: - Scriping
 extension WebView.Coordinator: WKScriptMessageHandler {
 
     func userContentController(
@@ -358,5 +403,123 @@ extension WebView.Coordinator: WKScriptMessageHandler {
         }) else { return }
 
         controller.addUserScript(script)
+    }
+}
+
+// MARK: - Downloads
+extension WebView.Coordinator: WKDownloadDelegate {
+    /// Download initiated by a navigation action
+    /// assigns download delegate to itself
+    /// we assign `locationWhereDownloadRequested`
+    /// so we know where the download started from
+    func webView(
+        _ webView: WKWebView,
+        navigationAction: WKNavigationAction,
+        didBecome download: WKDownload
+    ) {
+        if let point = pendingClick {
+            let id = ObjectIdentifier(download)
+            self.downloadLocations[id] = point
+            self.pendingClick = nil
+        }
+
+        download.delegate = self
+        webDownloadManager.retain(download, delegate: self)
+    }
+
+    /// Download initiated after getting a response
+    /// assigns download delegate to itself
+    /// we assign `locationWhereDownloadRequested`
+    /// so we know where the download started from
+    /// This is the first thing that gets called when a download is pressed
+    func webView(
+        _ webView: WKWebView,
+        navigationResponse: WKNavigationResponse,
+        didBecome download: WKDownload
+    ) {
+        if let point = pendingClick {
+            let id = ObjectIdentifier(download)
+            self.downloadLocations[id] = point
+            self.pendingClick = nil
+        }
+
+        download.delegate = self
+        webDownloadManager.retain(download, delegate: self)
+    }
+
+    private func markDownloadFinished(for download: WKDownload) {
+        let id = ObjectIdentifier(download)
+
+        let url = downloadDestinations.removeValue(forKey: id)
+        let point = downloadLocations.removeValue(forKey: id)
+
+        guard let url else { return }
+
+        webDownloadManager.releaseDestination(url)
+
+        if let point {
+            onFinishDownload(point, url)
+        }
+
+        /// store the url so we can see it in the list
+        webDownloadManager.storeSessionUrl(url)
+    }
+
+    /// Download finished clear download delegate
+    func downloadDidFinish(_ download: WKDownload) {
+        markDownloadFinished(for: download)
+
+        download.delegate = nil
+        webDownloadManager.release(download)
+    }
+
+    /// Download failed clear download delegate
+    func download(
+        _ download: WKDownload,
+        didFailWithError error: Error,
+        resumeData: Data?
+    ) {
+        let id = ObjectIdentifier(download)
+        if let url = downloadDestinations.removeValue(forKey: id) {
+            webDownloadManager.releaseDestination(url)
+        }
+        downloadLocations.removeValue(forKey: id)
+
+        download.delegate = nil
+        webDownloadManager.release(download)
+    }
+
+    func download(
+        _ download: WKDownload,
+        decideDestinationUsing response: URLResponse,
+        suggestedFilename: String
+    ) async -> URL? {
+        let destination: URL?
+
+        if let downloadURL = webDownloadManager.downloadURL {
+            destination = webDownloadManager.reserveDestination(
+                in: downloadURL,
+                filename: suggestedFilename
+            )
+        } else {
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = suggestedFilename
+            panel.canCreateDirectories = true
+
+            if await panel.begin() == .OK, let selectedURL = panel.url {
+                destination = webDownloadManager.reserveDestination(
+                    in: selectedURL.deletingLastPathComponent(),
+                    filename: selectedURL.lastPathComponent
+                )
+            } else {
+                destination = nil
+            }
+        }
+
+        if let destination {
+            downloadDestinations[ObjectIdentifier(download)] = destination
+        }
+
+        return destination
     }
 }
