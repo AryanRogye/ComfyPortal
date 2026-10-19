@@ -60,15 +60,35 @@ struct QuitView: View {
                                 )
                             )
                             .foregroundStyle(.black)
-                            .padding(.vertical, 7)
-                            .padding(.horizontal)
+
+                        Text("esc")
+                            .font(.system(size: 10, weight: .medium, design: .rounded))
+                            .foregroundStyle(.black.opacity(0.5))
+                            .frame(width: 30, height: 20)
                             .background {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(.gray.opacity(0.2))
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(.black.opacity(0.08))
                             }
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 4)
+                                    .strokeBorder(.black.opacity(0.12), lineWidth: 0.5)
+                            }
+                    }
+                    .padding(.vertical, 7)
+                    .padding(.horizontal)
+                    .background {
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color(red: 0.92, green: 0.92, blue: 0.92))
+                            .shadow(
+                                color: .black.opacity(0.2),
+                                radius: 3,
+                                x: -3,
+                                y: 3
+                            )
                     }
                 }
                 .buttonStyle(.plain)
+                .keyboardShortcut(.cancelAction)
 
                 Spacer()
 
@@ -84,16 +104,35 @@ struct QuitView: View {
                                 )
                             )
                             .foregroundStyle(.white)
-                            .padding(.vertical, 7)
-                            .padding(.horizontal, 20)
+
+                        Text("↩")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.8))
+                            .frame(width: 30, height: 20)
                             .background {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(.red)
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(.white.opacity(0.15))
                             }
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 4)
+                                    .strokeBorder(.white.opacity(0.2), lineWidth: 0.5)
+                            }
+                    }
+                    .padding(.vertical, 7)
+                    .padding(.horizontal, 20)
+                    .background {
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(.red)
+                            .shadow(
+                                color: .red.opacity(0.6),
+                                radius: 3,
+                                x: -3,
+                                y: 3
+                            )
                     }
                 }
                 .buttonStyle(.plain)
-
+                .keyboardShortcut(.defaultAction)
             }
         }
         .padding()

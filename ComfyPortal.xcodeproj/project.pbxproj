@@ -1052,12 +1052,8 @@
 			isa = PBXGroup;
 			children = (
 				9B06F89130828454007663F1 /* Panel */,
-				9B54B41230807B8A00C78191 /* Find */,
 				9B363613307846570066AB62 /* Settings */,
-				9B36360E30782FDD0066AB62 /* Password */,
 				9BA3D418307450D6006CCCC0 /* Tab */,
-				9B8E2953306DC86200190F1C /* AI */,
-				9B8E294C306DB05300190F1C /* Components */,
 				9B8E2902306C7D4A00190F1C /* Search */,
 				9B8E286E306C6D2200190F1C /* Browser */,
 				9B8E280D306C674B00190F1C /* ComfyPortalRoot.swift */,
@@ -1072,11 +1068,13 @@
 		9B8E286E306C6D2200190F1C /* Browser */ = {
 			isa = PBXGroup;
 			children = (
+				9B54B41230807B8A00C78191 /* Find */,
+				9B36360E30782FDD0066AB62 /* Password */,
 				9B54B34B307DB73000C78191 /* Blocked */,
+				9B8E2953306DC86200190F1C /* AI */,
 				9B8E2950306DBDE600190F1C /* Mail */,
 				9B8E284B306C693700190F1C /* BrowserContentView.swift */,
 				9B8E2849306C690F00190F1C /* WebView.swift */,
-				9B8E2923306CA26900190F1C /* OutlookControllerView.swift */,
 			);
 			path = Browser;
 			sourceTree = "<group>";
@@ -1151,20 +1149,14 @@
 			path = Outlook;
 			sourceTree = "<group>";
 		};
-		9B8E294C306DB05300190F1C /* Components */ = {
-			isa = PBXGroup;
-			children = (
-				9B8E294D306DB05500190F1C /* AsyncButton.swift */,
-			);
-			path = Components;
-			sourceTree = "<group>";
-		};
 		9B8E2950306DBDE600190F1C /* Mail */ = {
 			isa = PBXGroup;
 			children = (
+				9B8E294D306DB05500190F1C /* AsyncButton.swift */,
 				9B8E2951306DBDF600190F1C /* EmailView.swift */,
 				EAA100000000000000000001 /* EmailRow.swift */,
 				EAA100000000000000000000 /* EmailRevealLayout.swift */,
+				9B8E2923306CA26900190F1C /* OutlookControllerView.swift */,
 			);
 			path = Mail;
 			sourceTree = "<group>";
