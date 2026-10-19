@@ -172,7 +172,17 @@ class AppCoordinator {
             },
             onTabsSwitcher: { [weak self] in
                 guard let self else { return }
-                /// a bit complicated we'll get to this later
+                if tabManager.isTabSwitcherShown {
+                    tabManager.nextTabSwitcher()
+                } else {
+                    tabManager.isTabSwitcherShown = true
+                    tabManager.nextTabSwitcher()
+                }
+            },
+            onTabsSwitcherReleased: { [weak self] in
+                guard let self, tabManager.isTabSwitcherShown else { return }
+                tabManager.isTabSwitcherShown = false
+                // Commit the highlighted tab here when switcher selection is implemented.
             }
         )
         AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut Done")

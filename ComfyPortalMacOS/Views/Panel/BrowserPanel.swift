@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Defaults
 
 struct DownloadPanelPositionPreferenceKey: PreferenceKey {
     static var defaultValue: CGRect = .zero
@@ -28,6 +29,12 @@ struct BrowserPanel: View {
 
     @State private var isSelecting: Bool = false
 
+    @Default(.enableLLMProvider)
+    private var enableLLMProvider
+
+    @Default(.llmProvider)
+    private var llmProvider
+
     var iconColor: Color {
         return target.iconColor ?? .black
     }
@@ -48,6 +55,11 @@ struct BrowserPanel: View {
             VStack {
                 BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.notes.symbol) {
                     select(.notes)
+                }
+                if enableLLMProvider, llmProvider != nil {
+                    BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.llm.symbol) {
+                        select(.llm)
+                    }
                 }
                 BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.taskManager.symbol) {
                     select(.taskManager)
