@@ -30,3 +30,20 @@ struct RegularTab: Tab {
         return duplicate
     }
 }
+
+extension [RegularTab] {
+    mutating func removeAndGetPinned(at index: Int) -> PinnedTab? {
+
+        guard self.indices.contains(index) else {
+            return nil
+        }
+        let vm: WebViewModel = self[index].webViewModel
+        let pinned: PinnedTab? = .init(vm: vm)
+
+        /// Only remove if we have a pinned
+        if pinned != nil {
+            self.remove(at: index)
+        }
+        return pinned
+    }
+}

@@ -10,7 +10,7 @@ import SwiftUI
 
 /// This is the background that will hold the tabshape and animate it
 /// towards the currently selected tab frame
-final class BackgroundTabView: NSView {
+final class RegularBackgroundTabView: NSView {
 
     @Observable
     @MainActor

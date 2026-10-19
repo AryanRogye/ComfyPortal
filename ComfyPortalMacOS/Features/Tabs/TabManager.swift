@@ -172,4 +172,12 @@ final class TabManager {
         lastAddedTab = .now
         return vm
     }
+
+    func pinTab(_ tab: any Tab) {
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+        if let pinned = tabs.removeAndGetPinned(at: index) {
+            pinnedTabs.append(pinned)
+        }
+        saveTabs()
+    }
 }

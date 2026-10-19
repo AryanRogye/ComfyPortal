@@ -11,8 +11,8 @@ import AppKit
 
 struct TabShape: Shape {
     var topRadius: CGFloat = 7
-    var startingOffset: CGFloat = 7
-    var bottomRadiusYOffset: CGFloat = 30
+    var startingOffset: CGFloat = 12
+    var bottomRadiusYOffset: CGFloat = 20
 
     func path(in rect: CGRect) -> Path {
         return Path { path in

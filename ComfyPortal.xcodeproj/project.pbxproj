@@ -53,6 +53,9 @@
 		9B3E84F9308578A700CF5125 /* DownloadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E84F8308578A400CF5125 /* DownloadsView.swift */; };
 		9B3E85043085C7BA00CF5125 /* TaskManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85033085C7B700CF5125 /* TaskManagerView.swift */; };
 		9B3E85083085E15C00CF5125 /* PinnedTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85073085E15C00CF5125 /* PinnedTab.swift */; };
+		9B3E851D3086B67300CF5125 /* RegularTabsTopBarContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E851C3086B67300CF5125 /* RegularTabsTopBarContainer.swift */; };
+		9B3E85213086B7B900CF5125 /* PinnedTabsTopBarContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85203086B7B400CF5125 /* PinnedTabsTopBarContainer.swift */; };
+		9B3E85233086B81500CF5125 /* TopPinnedTabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85223086B81500CF5125 /* TopPinnedTabBarView.swift */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -68,9 +71,9 @@
 		9B54B41A3080815900C78191 /* FindNavigatorButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4193080815900C78191 /* FindNavigatorButtons.swift */; };
 		9B54B41E30808C4F00C78191 /* QuitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B41D30808C4D00C78191 /* QuitView.swift */; };
 		9B54B4253080A6CE00C78191 /* TopTabContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4243080A6C700C78191 /* TopTabContainer.swift */; };
-		9B54B4273081339000C78191 /* TopTabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4263081339000C78191 /* TopTabBarView.swift */; };
-		9B54B4293081356F00C78191 /* BackgroundTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4283081356F00C78191 /* BackgroundTabView.swift */; };
-		9B54B42B3081390E00C78191 /* ContainerTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B42A3081390E00C78191 /* ContainerTab.swift */; };
+		9B54B4273081339000C78191 /* TopRegularTabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4263081339000C78191 /* TopRegularTabBarView.swift */; };
+		9B54B4293081356F00C78191 /* RegularBackgroundTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4283081356F00C78191 /* RegularBackgroundTabView.swift */; };
+		9B54B42B3081390E00C78191 /* RegularContainerTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B42A3081390E00C78191 /* RegularContainerTab.swift */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
 		9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F85CD304A091A00F6148E /* FaviconFinder */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
@@ -296,6 +299,9 @@
 		9B3E84F8308578A400CF5125 /* DownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadsView.swift; sourceTree = "<group>"; };
 		9B3E85033085C7B700CF5125 /* TaskManagerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskManagerView.swift; sourceTree = "<group>"; };
 		9B3E85073085E15C00CF5125 /* PinnedTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedTab.swift; sourceTree = "<group>"; };
+		9B3E851C3086B67300CF5125 /* RegularTabsTopBarContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabsTopBarContainer.swift; sourceTree = "<group>"; };
+		9B3E85203086B7B400CF5125 /* PinnedTabsTopBarContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedTabsTopBarContainer.swift; sourceTree = "<group>"; };
+		9B3E85223086B81500CF5125 /* TopPinnedTabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopPinnedTabBarView.swift; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -311,9 +317,9 @@
 		9B54B4193080815900C78191 /* FindNavigatorButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindNavigatorButtons.swift; sourceTree = "<group>"; };
 		9B54B41D30808C4D00C78191 /* QuitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitView.swift; sourceTree = "<group>"; };
 		9B54B4243080A6C700C78191 /* TopTabContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopTabContainer.swift; sourceTree = "<group>"; };
-		9B54B4263081339000C78191 /* TopTabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopTabBarView.swift; sourceTree = "<group>"; };
-		9B54B4283081356F00C78191 /* BackgroundTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundTabView.swift; sourceTree = "<group>"; };
-		9B54B42A3081390E00C78191 /* ContainerTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerTab.swift; sourceTree = "<group>"; };
+		9B54B4263081339000C78191 /* TopRegularTabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopRegularTabBarView.swift; sourceTree = "<group>"; };
+		9B54B4283081356F00C78191 /* RegularBackgroundTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularBackgroundTabView.swift; sourceTree = "<group>"; };
+		9B54B42A3081390E00C78191 /* RegularContainerTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularContainerTab.swift; sourceTree = "<group>"; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -670,6 +676,26 @@
 			path = TaskManager;
 			sourceTree = "<group>";
 		};
+		9B3E851E3086B7A600CF5125 /* RegularTabs */ = {
+			isa = PBXGroup;
+			children = (
+				9B3E851C3086B67300CF5125 /* RegularTabsTopBarContainer.swift */,
+				9B54B4263081339000C78191 /* TopRegularTabBarView.swift */,
+				9B54B42A3081390E00C78191 /* RegularContainerTab.swift */,
+				9B54B4283081356F00C78191 /* RegularBackgroundTabView.swift */,
+			);
+			path = RegularTabs;
+			sourceTree = "<group>";
+		};
+		9B3E851F3086B7B100CF5125 /* PinnedTabs */ = {
+			isa = PBXGroup;
+			children = (
+				9B3E85203086B7B400CF5125 /* PinnedTabsTopBarContainer.swift */,
+				9B3E85223086B81500CF5125 /* TopPinnedTabBarView.swift */,
+			);
+			path = PinnedTabs;
+			sourceTree = "<group>";
+		};
 		9B54B34B307DB73000C78191 /* Blocked */ = {
 			isa = PBXGroup;
 			children = (
@@ -709,10 +735,9 @@
 		9B54B4233080A6C300C78191 /* TopTabs */ = {
 			isa = PBXGroup;
 			children = (
+				9B3E851F3086B7B100CF5125 /* PinnedTabs */,
+				9B3E851E3086B7A600CF5125 /* RegularTabs */,
 				9B54B4243080A6C700C78191 /* TopTabContainer.swift */,
-				9B54B4263081339000C78191 /* TopTabBarView.swift */,
-				9B54B42A3081390E00C78191 /* ContainerTab.swift */,
-				9B54B4283081356F00C78191 /* BackgroundTabView.swift */,
 				9BA3D3C3307438E0006CCCC0 /* TabShape.swift */,
 				9B8E28B2306C75BD00190F1C /* NSTabRow.swift */,
 			);
@@ -1559,6 +1584,7 @@
 				B0A100010000000000000001 /* UBOLWebExtensionSpikeHost.swift in Sources */,
 				FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */,
 				9BA3D27730742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift in Sources */,
+				9B3E851D3086B67300CF5125 /* RegularTabsTopBarContainer.swift in Sources */,
 				9B8E2867306C6CBE00190F1C /* DefaultsManager.swift in Sources */,
 				9B8E28AF306C719000190F1C /* VisualEffectView.swift in Sources */,
 				9B8E2868306C6CBE00190F1C /* DefaultKeys.swift in Sources */,
@@ -1574,7 +1600,7 @@
 				EAA200000000000000000001 /* EmailRow.swift in Sources */,
 				9BA3D45930745B00006CCCC0 /* ComfyPortalViewModel.swift in Sources */,
 				9B54B35C307EDC2A00C78191 /* ProxyConfig.swift in Sources */,
-				9B54B4293081356F00C78191 /* BackgroundTabView.swift in Sources */,
+				9B54B4293081356F00C78191 /* RegularBackgroundTabView.swift in Sources */,
 				9B06F89B3082A599007663F1 /* PanelOptions.swift in Sources */,
 				9B54B41E30808C4F00C78191 /* QuitView.swift in Sources */,
 				9B3E84F4308572EF00CF5125 /* HoverTabInfoContainer.swift in Sources */,
@@ -1604,7 +1630,7 @@
 				9B3E85083085E15C00CF5125 /* PinnedTab.swift in Sources */,
 				9B54B4253080A6CE00C78191 /* TopTabContainer.swift in Sources */,
 				9B363946307C165D0066AB62 /* FloatingOverlayPanel.swift in Sources */,
-				9B54B42B3081390E00C78191 /* ContainerTab.swift in Sources */,
+				9B54B42B3081390E00C78191 /* RegularContainerTab.swift in Sources */,
 				9B8E28FD306C772B00190F1C /* ComfyTextField.swift in Sources */,
 				9B8E294E306DB05500190F1C /* AsyncButton.swift in Sources */,
 				9B8E28B1306C72A000190F1C /* FaviconService.swift in Sources */,
@@ -1644,8 +1670,9 @@
 				9B36390E307C15A30066AB62 /* SearchSuggestionItemView.swift in Sources */,
 				9B36390F307C15A30066AB62 /* SearchSuggestionScrollView.swift in Sources */,
 				9B54B41030807A5400C78191 /* FindController.swift in Sources */,
+				9B3E85233086B81500CF5125 /* TopPinnedTabBarView.swift in Sources */,
 				9B363910307C15A30066AB62 /* SearchSuggestionRowViewModel.swift in Sources */,
-				9B54B4273081339000C78191 /* TopTabBarView.swift in Sources */,
+				9B54B4273081339000C78191 /* TopRegularTabBarView.swift in Sources */,
 				9B363911307C15A30066AB62 /* SearchSuggestionRow.swift in Sources */,
 				9B8E28FB306C771E00190F1C /* HoverBackground.swift in Sources */,
 				9B3635FB307828610066AB62 /* PasswordManager.swift in Sources */,
@@ -1653,6 +1680,7 @@
 				9BA3D4EB307489A2006CCCC0 /* WebKitSuspendPage.swift in Sources */,
 				9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */,
 				9B8E2864306C6C2300190F1C /* HistoryRecord.swift in Sources */,
+				9B3E85213086B7B900CF5125 /* PinnedTabsTopBarContainer.swift in Sources */,
 				9B3638C5307C0EFB0066AB62 /* PasswordKeychainManager.swift in Sources */,
 				9B8E2865306C6C2300190F1C /* SuggestionIndex.swift in Sources */,
 				9B54B358307E76D200C78191 /* NetworkSettings.swift in Sources */,
