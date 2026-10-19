@@ -1242,8 +1242,8 @@
 		9BA3D418307450D6006CCCC0 /* Tab */ = {
 			isa = PBXGroup;
 			children = (
-				9B3E84F3308572EA00CF5125 /* HoverTabInfoContainer.swift */,
 				9B54B4233080A6C300C78191 /* TopTabs */,
+				9B3E84F3308572EA00CF5125 /* HoverTabInfoContainer.swift */,
 				9B54B346307DB71300C78191 /* HoverTabInfoView.swift */,
 			);
 			path = Tab;
