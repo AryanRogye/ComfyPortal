@@ -49,6 +49,9 @@ struct BrowserPanel: View {
                 BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.notes.symbol) {
                     select(.notes)
                 }
+                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.taskManager.symbol) {
+                    select(.taskManager)
+                }
                 BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.downloads.symbol) {
                     select(.downloads)
                 }

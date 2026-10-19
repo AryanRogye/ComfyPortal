@@ -54,6 +54,13 @@ struct ComfyPortalView: View {
     let searchBarHeight: CGFloat = 50
     let browserPanelWidth: CGFloat = 50
 
+    @State private var sidebarWidth: CGFloat = 500
+    @GestureState private var dragOffset: CGFloat = 0
+
+    private var effectiveSidebarWidth: CGFloat {
+        min(900, max(350, sidebarWidth - dragOffset))
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             ZStack {
@@ -203,18 +210,24 @@ struct ComfyPortalView: View {
             divider
 
             switch currentOptionSelected {
+            case .taskManager:
+                TaskManagerView(
+                    tabManager: tabManager
+                )
+                .frame(width: effectiveSidebarWidth)
+                .transition(.move(edge: .trailing))
             case .downloads:
                 DownloadsView(
                     webDownloadManager: webDownloadManager
                 )
-                .frame(width: 300)
+                .frame(width: effectiveSidebarWidth)
                 .transition(.move(edge: .trailing))
             case .notes:
                 NotesView(
                     notesManager: notesManager,
                     vm: notesViewModel
                 )
-                .frame(width: 300)
+                .frame(width: effectiveSidebarWidth)
                 .transition(.move(edge: .trailing))
             }
         }
@@ -248,6 +261,34 @@ struct ComfyPortalView: View {
             .fill(.gray.opacity(0.3))
             .frame(width: 1)
             .frame(maxHeight: .infinity)
+            .overlay {
+                Color.clear
+                    .frame(width: 8)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(
+                            minimumDistance: 1,
+                            coordinateSpace: .global
+                        )
+                        .updating($dragOffset) { value, state, _ in
+                            state = value.translation.width
+                        }
+                            .onEnded { value in
+                                sidebarWidth = min(
+                                    900,
+                                    max(350, sidebarWidth - value.translation.width)
+                                )
+                            }
+                    )
+                    .onContinuousHover { phase in
+                        switch phase {
+                        case .active:
+                            NSCursor.resizeLeftRight.set()
+                        case .ended:
+                            NSCursor.arrow.set()
+                        }
+                    }
+            }
     }
 
     // MARK: - Top Spacer

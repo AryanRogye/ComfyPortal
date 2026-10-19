@@ -40,7 +40,7 @@ struct NotesListsView: View {
                 )
             }
         }
-        .frame(width: 300)
+        .frame(maxWidth: .infinity)
         .frame(minHeight: 430)
         .alert(isPresented: $showError) {
             Alert(
