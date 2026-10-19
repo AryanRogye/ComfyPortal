@@ -9,6 +9,7 @@ enum PanelOptions: String, CaseIterable {
     case notes = "Notes"
     case downloads = "Downloads"
     case taskManager = "Task Manager"
+    case llm = "LLM"
 
     var symbol: String {
         switch self {
@@ -18,6 +19,8 @@ enum PanelOptions: String, CaseIterable {
             "arrow.down.circle"
         case .taskManager:
             "chart.bar.xaxis"
+        case .llm:
+            "sparkles"
         }
     }
 }

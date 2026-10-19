@@ -210,6 +210,10 @@ struct ComfyPortalView: View {
             divider
 
             switch currentOptionSelected {
+            case .llm:
+                LLMView()
+                    .frame(width: effectiveSidebarWidth)
+                    .transition(.move(edge: .trailing))
             case .taskManager:
                 TaskManagerView(
                     tabManager: tabManager

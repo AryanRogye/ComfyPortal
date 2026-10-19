@@ -19,3 +19,4 @@
 - [x] Command F Feature
 - [x] Add Files Support
 - [x] Enable Downloading
+- [ ] Zoom in and out with command + and -
