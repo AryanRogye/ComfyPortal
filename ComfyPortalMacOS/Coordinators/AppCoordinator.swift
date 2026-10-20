@@ -133,6 +133,7 @@ class AppCoordinator {
             isMiniaturizable: true,
             alwaysActiveFocusedLook: true,
         )
+        window.makeFirstResponder(window.contentView)
         AppLogging[.startup].log("[AppCoordinator]: Showed Window")
 
         if let targetScreen {

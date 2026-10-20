@@ -26,7 +26,6 @@ struct BrowserPanelButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .padding(8)
             .background {
                 RoundedRectangle(cornerRadius: 8)
                     .fill(

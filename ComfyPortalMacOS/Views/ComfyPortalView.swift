@@ -51,8 +51,8 @@ struct ComfyPortalView: View {
     @State private var currentOptionSelected: PanelOptions?
 
     let topTabBarHeight: CGFloat = 45
-    let searchBarHeight: CGFloat = 50
-    let browserPanelWidth: CGFloat = 50
+    let searchBarHeight: CGFloat = 40
+    let browserPanelWidth: CGFloat = 35
 
     @State private var sidebarWidth: CGFloat = 500
     @GestureState private var dragOffset: CGFloat = 0

@@ -12,6 +12,7 @@ struct BrowserPanelButton: View {
     let iconColor: Color
     let background: Color?
     let image: String
+    let size: CGFloat
     let action: () -> Void
 
     var body: some View {
@@ -19,11 +20,12 @@ struct BrowserPanelButton: View {
             Image(systemName: image)
                 .font(
                     .system(
-                        size: 16,
+                        size: size * 0.35,
                         weight: .regular
                     )
                 )
                 .foregroundStyle(iconColor)
+                .frame(width: size - 10, height: size - 10)
         }
         .buttonStyle(BrowserPanelButtonStyle(background: background))
     }

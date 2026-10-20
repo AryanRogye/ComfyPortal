@@ -37,17 +37,17 @@ struct SearchView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                SearchViewButton("chevron.left", color: target?.iconColor) {
+                SearchViewButton("chevron.left", color: target?.iconColor, size: height) {
                     target?.goBack()
                 }
                 .disabled(target?.canGoBack != true)
 
-                SearchViewButton("chevron.right", color: target?.iconColor) {
+                SearchViewButton("chevron.right", color: target?.iconColor, size: height) {
                     target?.goForward()
                 }
                 .disabled(target?.canGoForward != true)
 
-                SearchViewButton("arrow.clockwise", color: target?.iconColor) {
+                SearchViewButton("arrow.clockwise", color: target?.iconColor, size: height) {
                     tabManager.reloadActiveTab()
                 }
 
@@ -57,6 +57,7 @@ struct SearchView: View {
                         isSearchFieldFocused: $isSearchFieldFocused,
                         searchSuggestions: $searchSuggestions,
                         highlightedSuggestionID: $highlightedSuggestionID,
+                        height: height,
                         onSearching: { str in
                             guard !str.isEmpty else {
                                 searchSuggestions = []
@@ -66,7 +67,7 @@ struct SearchView: View {
                             self.searchSuggestions = self.searching(str)
                             highlightedSuggestionID = nil
                         },
-                        onSelectSuggestion: onSelectSuggestion
+                        onSelectSuggestion: onSelectSuggestion,
                     )
                 }
             }
@@ -99,6 +100,7 @@ private struct SearchTextField: View {
     @Binding var isSearchFieldFocused: Bool
     @Binding var searchSuggestions: [SearchSuggestion]
     @Binding var highlightedSuggestionID: SearchSuggestion.ID?
+    let height: CGFloat
 
     let onSearching: (String) -> Void
     let onSelectSuggestion: (SearchSuggestion) -> Void
@@ -108,6 +110,7 @@ private struct SearchTextField: View {
     }
 
     @State private var hoveringOverSearch: Bool = false
+    @FocusState private var textFieldFocused: Bool
 
     @Default(.searchEngine)
     private var searchEngine
@@ -143,19 +146,27 @@ private struct SearchTextField: View {
         }
     }
 
-    private var placeholderColor: NSColor {
+    private var placeholderColor: Color {
         if let iconColor {
-            return NSColor(iconColor)
+            return iconColor
         } else {
-            return .placeholderTextColor
+            if textFieldBackground.isDark() {
+                return .white
+            } else {
+                return .black
+            }
         }
     }
 
-    private var textColor: NSColor {
+    private var textColor: Color {
         if let iconColor {
-            return NSColor(iconColor.opacity(0.9))
+            return iconColor.opacity(0.9)
         } else {
-            return .black
+            if textFieldBackground.isDark() {
+                return .white
+            } else {
+                return .black
+            }
         }
     }
 
@@ -178,56 +189,66 @@ private struct SearchTextField: View {
             .buttonStyle(.plain)
             .frame(width: 18)
 
-            ComfyTextField(
-                placeholder: "Search with \(searchEngine.rawValue) or enter address",
+            TextField(
+                "",
                 text: $target.search,
-                isFocused: $isSearchFieldFocused,
-                placeholderColor: placeholderColor,
-                textColor: textColor,
-                selectAllOnFocus: true,
-                onSubmit: {
-                    if let highlightedSuggestionID,
-                       let suggestion = searchSuggestions.first(where: { $0.id == highlightedSuggestionID }) {
-                        onSelectSuggestion(suggestion)
-                        return
-                    }
-                    if target.search.isEmpty { return }
-                    search(target.search)
-                    isSearchFieldFocused = false
-                },
-                onMoveSelection: { direction in
-                    guard !searchSuggestions.isEmpty else { return }
-                    let currentIndex = searchSuggestions.firstIndex { $0.id == highlightedSuggestionID }
-                    let nextIndex: Int
-                    if let currentIndex {
-                        nextIndex = (currentIndex + direction + searchSuggestions.count) % searchSuggestions.count
-                    } else {
-                        nextIndex = direction > 0 ? 0 : searchSuggestions.count - 1
-                    }
-                    highlightedSuggestionID = searchSuggestions[nextIndex].id
-                },
-                onEscape: {
-                    highlightedSuggestionID = nil
-                    searchSuggestions = []
-                    isSearchFieldFocused = false
-                },
-                onFocusRequest: {
-                    markSearchFieldFocused(true)
-                },
-                onFocusChange: { focused in
-                    if !focused {
-                        markSearchFieldFocused(false)
-                        onSearching("")
-                    }
-                },
-                onTextChange: { str in
-                    onSearching(str)
-                }
+                prompt: Text("Search with \(searchEngine.rawValue) or enter address")
+                    .foregroundStyle(placeholderColor)
             )
+            .textFieldStyle(.plain)
+            .focused($textFieldFocused)
+            .onChange(of: isSearchFieldFocused) { _, focused in
+                if textFieldFocused != focused {
+                    textFieldFocused = focused
+                }
+            }
+            .onChange(of: textFieldFocused) { _, focused in
+                if isSearchFieldFocused != focused {
+                    isSearchFieldFocused = focused
+                }
+
+                markSearchFieldFocused(focused)
+
+                if !focused {
+                    onSearching("")
+                }
+            }
+            .onChange(of: target.search) { _, newValue in
+                guard textFieldFocused else { return }
+                onSearching(newValue)
+            }
+            .foregroundStyle(textColor)
+            .onSubmit {
+                if let highlightedSuggestionID,
+                   let suggestion = searchSuggestions.first(where: { $0.id == highlightedSuggestionID }) {
+                    onSelectSuggestion(suggestion)
+                    return
+                }
+                if target.search.isEmpty { return }
+                search(target.search)
+                isSearchFieldFocused = false
+            }
+            .onKeyPress(.downArrow) {
+                moveSelection(1)
+                return .handled
+            }
+            .onKeyPress(.upArrow) {
+                moveSelection(-1)
+                return .handled
+            }
+            .onKeyPress(.escape) {
+                highlightedSuggestionID = nil
+                searchSuggestions = []
+                isSearchFieldFocused = false
+                return .handled
+            }
+            .onAppear {
+                textFieldFocused = isSearchFieldFocused
+            }
         }
         .padding(.leading, 8)
         .frame(maxWidth: .infinity)
-        .frame(height: 40)
+        .frame(height: height - 2.5)
         .contentShape(Rectangle())
         .simultaneousGesture(
             TapGesture().onEnded {
@@ -258,6 +279,26 @@ private struct SearchTextField: View {
 
     }
 
+    private func moveSelection(_ direction: Int) {
+        guard !searchSuggestions.isEmpty else { return }
+
+        let currentIndex = searchSuggestions.firstIndex {
+            $0.id == highlightedSuggestionID
+        }
+
+        let nextIndex: Int
+
+        if let currentIndex {
+            nextIndex = (
+                currentIndex + direction + searchSuggestions.count
+            ) % searchSuggestions.count
+        } else {
+            nextIndex = direction > 0 ? 0 : searchSuggestions.count - 1
+        }
+
+        highlightedSuggestionID = searchSuggestions[nextIndex].id
+    }
+
     /// - Tag: SearchView_isSearchFocused
     private func markSearchFieldFocused(_ value: Bool) {
         target.isSearchFocused = value
@@ -274,9 +315,10 @@ private struct SearchTextField: View {
 private struct SearchViewButton: View {
     let systemName: String
     let color: Color
+    let size: CGFloat
     let action: () -> Void
 
-    init(_ systemName: String, color: Color?, action: @escaping () -> Void) {
+    init(_ systemName: String, color: Color?, size: CGFloat, action: @escaping () -> Void) {
         self.systemName = systemName
 
         if let color {
@@ -285,15 +327,16 @@ private struct SearchViewButton: View {
             self.color = .black.opacity(0.8)
         }
         self.action = action
+        self.size = size
     }
 
     var body: some View {
         Button(action: action) {
             HoverBackground(innerColor: .black.opacity(0.1)) {
                 Image(systemName: systemName)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: size * 0.31, weight: .medium))
                     .foregroundStyle(color)
-                    .frame(width: 34, height: 36)
+                    .frame(width: size - 10, height: size - 10)
                     .contentShape(Rectangle())
             }
         }

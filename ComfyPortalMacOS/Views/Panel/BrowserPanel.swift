@@ -52,19 +52,19 @@ struct BrowserPanel: View {
                 .fill(.gray.opacity(0.3))
                 .frame(width: 1)
                 .frame(maxHeight: .infinity)
-            VStack {
-                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.notes.symbol) {
+            VStack(spacing: 8) {
+                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.notes.symbol, size: width) {
                     select(.notes)
                 }
                 if enableLLMProvider, llmProvider != nil {
-                    BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.llm.symbol) {
+                    BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.llm.symbol, size: width) {
                         select(.llm)
                     }
                 }
-                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.taskManager.symbol) {
+                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.taskManager.symbol, size: width) {
                     select(.taskManager)
                 }
-                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.downloads.symbol) {
+                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.downloads.symbol, size: width) {
                     select(.downloads)
                 }
                 .background {
