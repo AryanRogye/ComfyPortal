@@ -21,12 +21,12 @@ struct TopBarState {
 
 /// This is the view that holds the Tabs and the the background view
 /// it mananges drawing the tabs and moving the background to the area where the tab is
-final class TopTabBarView: NSView {
+final class TopRegularTabBarView: NSView {
 
     var state: TopBarState
 
-    private var tabViews: [UUID: ContainerTab] = [:]
-    private var backgroundTabView: BackgroundTabView?
+    private var tabViews: [UUID: RegularContainerTab] = [:]
+    private var backgroundTabView: RegularBackgroundTabView?
     private var lastActiveID: WebViewModel.ID?
 
     init(
@@ -37,7 +37,7 @@ final class TopTabBarView: NSView {
 
         /// background sets its frame as the entire TopTabBarView's frame, because it has to move left and
         /// right between it
-        let background: BackgroundTabView = .init(
+        let background: RegularBackgroundTabView = .init(
             selectedTabBackgroundColor: state.selectedTabBackgroundColor,
             frame: self.bounds
         )
@@ -70,7 +70,7 @@ final class TopTabBarView: NSView {
         /// calculate widths of the count including the selected index
         /// this is because selectedIndex could be in the compact area
         /// and would need to show full width
-        let widths = TabLayoutMath.tabWidths(
+        let widths = RegularTabLayoutMath.tabWidths(
             availableWidth: bounds.width,
             tabCount: state.tabs.count,
             activeIndex: state.activeIndex
@@ -111,7 +111,7 @@ final class TopTabBarView: NSView {
                 containerTabView.update(isActive: isActive, tabCount: state.tabs.count, iconColor: state.iconColor)
             } else {
                 /// this would mean this is our first time creating the ContainerTab
-                let view = ContainerTab(
+                let view = RegularContainerTab(
                     tab: tab,
                     tabCount: state.tabs.count,
                     isActive: isActive,

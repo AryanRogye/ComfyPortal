@@ -1,0 +1,94 @@
+//
+//  PinnedTabsTopBarContainer.swift
+//  ComfyPortal
+//
+//  Created by Aryan Rogye on 10/19/26.
+//
+
+import SwiftUI
+
+struct PinnedTabsTopBarContainer: NSViewRepresentable {
+    @Bindable var tabManager: TabManager
+    @Bindable var faviconService: FaviconService
+    @Binding var isSearchFieldFocused: Bool
+
+    /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
+    let onHoverAreaForTab: (HoverTabInfo?) -> Void
+}
+
+extension PinnedTabsTopBarContainer {
+    func makeNSView(context: Context) -> TopPinnedTabBarView {
+        let selectedTabBackgroundColor: Color
+        if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
+            selectedTabBackgroundColor = Color(nsColor: nsColor)
+        } else {
+            selectedTabBackgroundColor = .white
+        }
+
+        let v = TopPinnedTabBarView(
+            state: .init(
+                pinnedTabs: tabManager.pinnedTabs,
+                activeID: tabManager.activeTabID,
+                iconColor: tabManager.activeTab?.iconColor,
+                selectedTabBackgroundColor: selectedTabBackgroundColor,
+                faviconService: faviconService,
+                onCloseTab: tabManager.closeTab,
+                onClick: { tab in
+                    withAnimation(.snappy(duration: 0.1)) {
+                        tabManager.switchTo(tab: tab)
+                    }
+                },
+                onHibernate: { tab in
+                    tabManager.hibernate(tab)
+                },
+                onUnPinTab: { tab in
+                    tabManager.unPinTab(tab)
+                },
+                onHoverAreaForTab: onHoverAreaForTab
+            )
+        )
+
+        return v
+    }
+}
+
+extension PinnedTabsTopBarContainer {
+    func updateNSView(_ nsView: TopPinnedTabBarView, context: Context) {
+        let selectedTabBackgroundColor: Color
+        if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
+            selectedTabBackgroundColor = Color(nsColor: nsColor)
+        } else {
+            selectedTabBackgroundColor = .white
+        }
+
+        nsView.state.pinnedTabs = tabManager.pinnedTabs
+        nsView.state.activeID = tabManager.activeTabID
+        nsView.state.iconColor = tabManager.activeTab?.iconColor
+        nsView.state.selectedTabBackgroundColor = selectedTabBackgroundColor
+
+        nsView.invalidateIntrinsicContentSize()
+        nsView.changeTabBackgroundIfNeeded()
+        nsView.layout()
+    }
+}
+
+
+enum PinnedTabLayoutMath {
+    public static let padding: CGFloat = 6
+    static let verticalInset: CGFloat = 8
+    static let width: CGFloat = 30
+
+    public static func tabWidths(
+        tabCount: Int,
+    ) -> [CGFloat] {
+        guard tabCount > 0 else { return [] }
+        return Array(repeating: width + padding, count: tabCount)
+    }
+
+    public static func determineWidthForPinnedTabs(
+        withCount count: Int
+    ) -> CGFloat {
+        /// add padding to the left and right
+        return CGFloat(count) * (width + padding)
+    }
+}

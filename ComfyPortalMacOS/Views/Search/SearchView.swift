@@ -169,7 +169,7 @@ private struct SearchTextField: View {
                     pasteboard.setString(url, forType: .string)
                 }
             }) {
-                HoverBackground(innerColor: .primary.opacity(0.1)) {
+                HoverBackground(innerColor: .black.opacity(0.1)) {
                     Image(systemName: "link")
                         .foregroundStyle(iconColor ?? .black)
                         .padding(3)
@@ -282,14 +282,14 @@ private struct SearchViewButton: View {
         if let color {
             self.color = color
         } else {
-            self.color = .primary.opacity(0.8)
+            self.color = .black.opacity(0.8)
         }
         self.action = action
     }
 
     var body: some View {
         Button(action: action) {
-            HoverBackground(innerColor: .primary.opacity(0.1)) {
+            HoverBackground(innerColor: .black.opacity(0.1)) {
                 Image(systemName: systemName)
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(color)

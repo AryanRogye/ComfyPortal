@@ -42,7 +42,7 @@ final class WebViewModel: Identifiable {
     let services: WebViewModelServices
 
     /// Find Controller holds the controls to allow finding in a page and marking it
-    let findController: FindController
+    var findController: FindController?
 
     /// Flag to know if find on page is shown or not
     private(set) var isFindOnPageShown: Bool = false
@@ -71,6 +71,8 @@ final class WebViewModel: Identifiable {
 
     /// Current Favicon icon `URL`
     private(set) var faviconURL: URL?
+    private(set) var lightFaviconURL: URL?
+    private(set) var darkFaviconURL: URL?
 
     /// Current Estimated Progress while loading inside of a `WKWebView`
     private(set) var estimatedProgress: Double = 0
@@ -207,7 +209,7 @@ final class WebViewModel: Identifiable {
 
     // MARK: – Internal
 
-    let webView: WebViewContainer
+    var webView: WebViewContainer?
     @ObservationIgnored let popupPresenter = WebPopupPresenter()
     var pid: pid_t?
 
@@ -215,6 +217,7 @@ final class WebViewModel: Identifiable {
     @ObservationIgnored private var kvoTokens: [NSKeyValueObservation] = []
     @ObservationIgnored private var retryCount = 0
     @ObservationIgnored private var pendingLoadTask: Task<Void, Never>?
+    @ObservationIgnored private var loadCompletion: (() -> Void)?
 
     private(set) var requestedURL: URL?
 
@@ -230,6 +233,7 @@ final class WebViewModel: Identifiable {
     private(set) var threadCount: Int?
     private(set) var cpu: Double?
     private(set) var isFrozen = false
+    private(set) var isHibernated = false
 
     // MARK: – Init
 
@@ -386,6 +390,18 @@ final class WebViewModel: Identifiable {
         }
     }
 
+    public func loadURL(_ url: URL, completionHandler: @escaping () -> Void) {
+        retryCount = 0
+        showError = false
+        loadCompletion = completionHandler
+        load(url)
+    }
+
+    func navigationDidFinish() {
+        loadCompletion?()
+        loadCompletion = nil
+    }
+
     public func loadURL(_ url: URL) {
         retryCount = 0
         showError = false
@@ -399,24 +415,24 @@ final class WebViewModel: Identifiable {
         pendingLoadTask = nil
         requestedURL = url
         if isPrivate || MicrosoftSessionStore.shared.isReady {
-            webView.load(URLRequest(url: url))
+            webView?.load(URLRequest(url: url))
             return
         }
         pendingLoadTask = Task { [weak self] in
             await MicrosoftSessionStore.shared.prepareForNavigation()
             guard !Task.isCancelled, let self else { return }
-            self.webView.load(URLRequest(url: url))
+            self.webView?.load(URLRequest(url: url))
             self.pendingLoadTask = nil
         }
     }
 
     func goBack() {
         retryTask?.cancel(); retryTask = nil
-        webView.goBack()
+        webView?.goBack()
     }
     func goForward() {
         retryTask?.cancel(); retryTask = nil
-        webView.goForward()
+        webView?.goForward()
     }
 
     func reload() {
@@ -427,18 +443,18 @@ final class WebViewModel: Identifiable {
             load(requestedURL)
             return
         }
-        webView.reload()
+        webView?.reload()
     }
 
     func stopLoading() {
         retryTask?.cancel(); retryTask = nil
         pendingLoadTask?.cancel()
         pendingLoadTask = nil
-        webView.stopLoading()
+        webView?.stopLoading()
     }
 
     func applyUserAgent() {
-        webView.customUserAgent = desktopMode ? customUserAgent : nil
+        webView?.customUserAgent = desktopMode ? customUserAgent : nil
     }
 
     // MARK: – Retry Logic
@@ -459,16 +475,147 @@ final class WebViewModel: Identifiable {
         retryTask = Task { [weak self, retryDelay] in
             try? await Task.sleep(for: .seconds(retryDelay))
             guard !Task.isCancelled, let self else { return }
-            self.webView.reload()
+            self.webView?.reload()
         }
+    }
+}
+
+// MARK: - Hibernation
+extension WebViewModel {
+    func hibernate() {
+        guard !isHibernated, let webView else { return }
+
+        stopLoading()
+        detachNetworkFilters()
+
+        perfMonitor?.cancel()
+        perfMonitor = nil
+
+        kvoTokens.removeAll()
+
+        webView.navigationDelegate = nil
+        webView.uiDelegate = nil
+
+        closeExtension()
+        webView.removeFromSuperview()
+
+        findController = nil
+        self.webView = nil
+
+        pid = nil
+        memory = nil
+        cpu = nil
+        threadCount = nil
+        isFrozen = false
+
+        canGoBack = false
+        canGoForward = false
+        isLoading = false
+        estimatedProgress = 0
+
+        isHibernated = true
+    }
+
+    func wake(initialUrl: URL) {
+        guard isHibernated else { return }
+
+        let wv = createWebView()
+
+        self.webView = wv
+        self.findController = FindController(webView: wv)
+
+        applyUserAgent()
+        startObserving()
+
+        if !ProcessInfo.isSwiftUIPreview {
+            attachNetworkFilters()
+        }
+
+        isHibernated = false
+
+        loadURL(initialUrl)
+    }
+
+    private func createWebView() -> WebViewContainer {
+        let config = WKWebViewConfiguration()
+
+        if Defaults[.blockingAds] {
+            UBOLWebExtensionSpikeHost.shared.configure(config)
+        }
+
+        config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        config.preferences.isElementFullscreenEnabled = true
+        config.mediaTypesRequiringUserActionForPlayback = []
+
+        config.websiteDataStore = isPrivate
+        ? Self.privateDataStore
+        : WKWebsiteDataStore.default()
+
+        Self.applyProxySettings(to: config.websiteDataStore)
+
+        if !ProcessInfo.isSwiftUIPreview {
+            Self.attachOutlookScripts(to: config.userContentController)
+            Self.attachFillFocusedFieldScript(to: config.userContentController)
+            Self.attachMarkJS(to: config.userContentController)
+        }
+
+        var popupBlockingScript: WKUserScript?
+        var popupBlockingError: String?
+        var appliedPopupBlocking = false
+
+        if Defaults[.enablePopupBlocking] {
+            do {
+                let javascript = try services.popupFilteringService.getJavascript()
+
+                let script = WKUserScript(
+                    source: javascript,
+                    injectionTime: .atDocumentEnd,
+                    forMainFrameOnly: false,
+                    in: .defaultClient
+                )
+
+                config.userContentController.addUserScript(script)
+
+                popupBlockingScript = script
+                appliedPopupBlocking = true
+            } catch {
+                popupBlockingError = error.localizedDescription
+            }
+        }
+
+        popupBlockingState.popupBlockingScript = popupBlockingScript
+        popupBlockingState.popupBlockingError = popupBlockingError
+        popupBlockingState.appliedPopupBlocking = appliedPopupBlocking
+
+        let wv = WebViewContainer(
+            frame: .zero,
+            configuration: config
+        )
+
+        wv.allowsBackForwardNavigationGestures = true
+
+        wv.layer?.isOpaque = true
+        wv.layer?.drawsAsynchronously = true
+        wv.layer?.shouldRasterize = false
+
+#if DEBUG
+        wv.isInspectable = true
+#endif
+
+        // MARK: - Register Extension
+        if Defaults[.blockingAds] {
+            UBOLWebExtensionSpikeHost.shared.register(wv)
+        }
+
+        return wv
     }
 }
 
 // MARK: - Appearance
 extension WebViewModel {
     public func loadPageColor() {
-        self.webView.takeSnapshot(with: nil) { image, error in
-            if let error {
+        self.webView?.takeSnapshot(with: nil) { image, error in
+            if error != nil {
                 /// silent error
                 return
             }
@@ -488,6 +635,7 @@ extension WebViewModel {
 // MARK: – KVO
 extension WebViewModel {
     private func startObserving() {
+        guard let webView else { return }
         kvoTokens.append(
             webView.observe(\.canGoBack, options: .new) { [weak self] _, change in
                 guard let self else { return }
@@ -606,10 +754,11 @@ extension WebViewModel {
             queue: .main)
         { [weak self] _ in
             guard let self else { return }
+            guard let webView else { return }
             Task { @MainActor in
                 self.enablePopupBlocking = Defaults[.enablePopupBlocking]
                 if self.enablePopupBlocking {
-                    self.attachPopupBlocking(to: self.webView.configuration)
+                    self.attachPopupBlocking(to: webView.configuration)
                 } else {
                     self.detachPopupBlocking()
                 }
@@ -701,6 +850,7 @@ extension WebViewModel {
     }
 
     private func applyProxySettings() {
+        guard let webView else { return }
         Self.applyProxySettings(to: webView.configuration.websiteDataStore)
     }
 }
@@ -730,7 +880,7 @@ extension WebViewModel {
 
     private func detachPopupBlocking() {
         guard let popupBlockingScript = self.popupBlockingState.popupBlockingScript else { return }
-        webView.configuration.userContentController.removeUserScript(popupBlockingScript)
+        webView?.configuration.userContentController.removeUserScript(popupBlockingScript)
         self.popupBlockingState.popupBlockingScript = nil
         self.popupBlockingState.appliedPopupBlocking = false
     }
@@ -740,10 +890,12 @@ extension WebViewModel {
 extension WebViewModel {
     public func activateExtension() {
         guard blockingAds else { return }
+        guard let webView else { return }
         UBOLWebExtensionSpikeHost.shared.activate(webView)
     }
     public func closeExtension() {
         guard blockingAds else { return }
+        guard let webView else { return }
         UBOLWebExtensionSpikeHost.shared.close(webView)
     }
 }
@@ -765,7 +917,7 @@ extension WebViewModel {
         networkingState.hasAttemptedNetworkFiltering = false
 
         if let ruleList = services.networkFilteringService.ruleList {
-            webView.configuration.userContentController.remove(ruleList)
+            webView?.configuration.userContentController.remove(ruleList)
         }
     }
 
@@ -778,7 +930,7 @@ extension WebViewModel {
 
         /// Check Cache first
         if let cachedRuleList = services.networkFilteringService.ruleList {
-            self.webView.configuration.userContentController.add(cachedRuleList)
+            self.webView?.configuration.userContentController.add(cachedRuleList)
             networkingState.appliedNetworkFiltering = true
             networkingState.hasAttemptedNetworkFiltering = true
             networkingState.networkFilterError = nil
@@ -803,7 +955,7 @@ extension WebViewModel {
                 let ruleList = try await services.networkFilteringService.compileNetworkRules()
                 try Task.checkCancellation()
                 guard networkingState.networkFilterGeneration == generation, enableNetworkBlocking else { return }
-                webView.configuration.userContentController.add(ruleList)
+                webView?.configuration.userContentController.add(ruleList)
                 networkingState.appliedNetworkFiltering = true
                 networkingState.hasAttemptedNetworkFiltering = true
             } catch is CancellationError {
@@ -895,7 +1047,7 @@ extension WebViewModel {
     public func debugText() {
         print("BEFORE")
 
-        webView._debugTextVisibleText { str in
+        webView?._debugTextVisibleText { str in
             print("CALLBACK")
             print("Debug Text:", str)
             self.debugTextCall = str
@@ -908,7 +1060,7 @@ extension WebViewModel {
 // MARK: - Playback
 extension WebViewModel {
     public func getNowPlayingInfo() {
-        webView._requestActiveNowPlayingSessionInfo {
+        webView?._requestActiveNowPlayingSessionInfo {
             allowsControlsVisibility,
             registeredAsNowPlayingApp,
             isPlaying,
@@ -951,6 +1103,7 @@ extension WebViewModel {
     }
 
     public func loadPID() {
+        guard let webView else { return }
         self.pid = WebKitProcessLocator.webProcessIdentifier(for: webView)
 
         let host = webView.url?.host ?? "Unknown"
@@ -1032,6 +1185,7 @@ extension WebViewModel {
 extension WebViewModel {
 
     func refreshFaviconURL() {
+        guard let webView else { return }
         guard let pageURL = webView.url else { return }
         let targetOrigin = Self.originIdentifier(for: pageURL)
 
@@ -1093,7 +1247,21 @@ extension WebViewModel {
 
                 scored.sort((a, b) => b.score - a.score);
                 const valid = scored.filter(s => s.score > 0 && s.href);
-                return valid.map(s => s.href);
+                const themed = (scheme) => links
+                    .filter(link => (link.getAttribute('media') || '').toLowerCase()
+                        .match(new RegExp('prefers-color-scheme\\\\s*:\\\\s*' + scheme + '\\\\b')))
+                    .map(link => link.href)
+                    .find(Boolean) || null;
+                // GitHub exposes the base URL and switches to a -dark asset in its own script.
+                // Prefer PNG here because AppKit does not reliably render every SVG favicon.
+                const baseHref = document.querySelector('link[rel~="icon" i][data-base-href]')
+                    ?.getAttribute('data-base-href');
+                const darkFromBase = baseHref ? new URL(baseHref + '-dark.png', document.baseURI).href : null;
+                return {
+                    candidates: valid.map(s => s.href),
+                    light: themed('light'),
+                    dark: themed('dark') || darkFromBase
+                };
             })();
             """
 
@@ -1102,9 +1270,15 @@ extension WebViewModel {
 
             Task { @MainActor in
                 // Check that origin hasn't navigated away during evaluation (allows SPA route changes within domain)
-                guard Self.originIdentifier(for: self.webView.url) == targetOrigin else { return }
+                guard Self.originIdentifier(for: webView.url) == targetOrigin else { return }
 
-                if let candidates = result as? [String],
+                if let icons = result as? [String: Any] {
+                    self.lightFaviconURL = (icons["light"] as? String).flatMap(URL.init(string:))
+                    self.darkFaviconURL = (icons["dark"] as? String).flatMap(URL.init(string:))
+                }
+
+                if let icons = result as? [String: Any],
+                   let candidates = icons["candidates"] as? [String],
                    let bestURL = candidates.compactMap({ URL(string: $0) }).first {
                     self.faviconURL = bestURL
                 } else if let single = result as? String, let discoveredURL = URL(string: single) {
@@ -1117,6 +1291,7 @@ extension WebViewModel {
     }
 
     private func startObservingFaviconURL() {
+        guard let webView else { return }
         kvoTokens.append(
             webView.observe(\.url, options: [.initial, .new]) { [weak self] _, change in
                 guard let self else { return }
@@ -1128,6 +1303,8 @@ extension WebViewModel {
                     self.currentURL = url
 
                     if oldOrigin != newOrigin {
+                        self.lightFaviconURL = nil
+                        self.darkFaviconURL = nil
                         self.faviconURL = nil
                         if url != nil {
                             self.refreshFaviconURL()

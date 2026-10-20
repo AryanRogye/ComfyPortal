@@ -14,6 +14,20 @@ typealias FaviconImage = UIImage
 typealias FaviconImage = NSImage
 #endif
 
+#if os(iOS)
+private extension Color {
+    func isDark() -> Bool {
+        let color = UIColor(self)
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+        guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return false }
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue <= 0.6
+    }
+}
+#endif
+
 @MainActor
 @Observable
 final class FaviconService {
@@ -25,7 +39,25 @@ final class FaviconService {
 
     private static let userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 
-    func favicon(for pageURL: URL?, declaredAt faviconURL: URL?) -> FaviconImage? {
+    func favicon(
+        for pageURL: URL?, declaredAt faviconURL: URL?,
+        backgroundColor: Color? = nil,
+        useColorOnTabIcon: Bool = false,
+        lightFaviconURL: URL? = nil,
+        darkFaviconURL: URL? = nil
+    ) -> FaviconImage? {
+        if useColorOnTabIcon, let backgroundColor {
+            // The dark variant is artwork intended to contrast with a dark surface.
+            let preferredURL = backgroundColor.isDark() ? darkFaviconURL : lightFaviconURL
+            if let preferredURL {
+                let themeKey = "themed:\(preferredURL.absoluteString)"
+                if let cached = favicons[themeKey] { return cached }
+                if !failedKeys.contains(themeKey) {
+                    fetchThemed(key: themeKey, url: preferredURL, pageURL: pageURL)
+                }
+            }
+        }
+
         // Fast-path: check cache by declared URL first
         if let faviconURL, let cached = favicons[faviconURL.absoluteString] {
             return cached
@@ -49,6 +81,20 @@ final class FaviconService {
 
         fetch(key: key, pageURL: pageURL, faviconURL: faviconURL)
         return nil
+    }
+
+    private func fetchThemed(key: String, url: URL, pageURL: URL?) {
+        guard !inFlight.contains(key) else { return }
+        inFlight.insert(key)
+
+        Task {
+            defer { inFlight.remove(key) }
+            do {
+                favicons[key] = try await fetchImage(from: url, referer: pageURL)
+            } catch {
+                failedKeys.insert(key)
+            }
+        }
     }
 
     private func fetch(key: String, pageURL: URL?, faviconURL: URL?) {

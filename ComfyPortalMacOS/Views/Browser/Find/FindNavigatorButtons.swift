@@ -38,7 +38,7 @@ struct FindNavigatorButtons: View {
     private var previousButton: some View {
         Button(action: {
             Task { @MainActor in
-                tab.findController.previousMatch()
+                tab.findController?.previousMatch()
                 onUpdateCurrentMatch()
             }
         }) {
@@ -59,7 +59,7 @@ struct FindNavigatorButtons: View {
     private var nextButton: some View {
         Button(action: {
             Task { @MainActor in
-                tab.findController.nextMatch()
+                tab.findController?.nextMatch()
                 onUpdateCurrentMatch()
             }
         }) {

@@ -27,11 +27,11 @@ struct FindView: View {
                 onSubmit: handleSearchSubmit,
                 onEscape: handleEscapeKey,
                 onPreviousMatch: {
-                    tab.findController.previousMatch()
+                    tab.findController?.previousMatch()
                     updateMatchCount()
                 },
                 onNextMatch: {
-                    tab.findController.nextMatch()
+                    tab.findController?.nextMatch()
                     updateMatchCount()
                 }
             )
@@ -110,29 +110,29 @@ struct FindView: View {
 
     private func handleSearchSubmit() {
         if !tab.findInScreenText.isEmpty {
-            tab.findController.nextMatch()
+            tab.findController?.nextMatch()
             updateMatchCount()
         }
     }
 
     private func handleEscapeKey() {
-        tab.findController.clearMatches()
+        tab.findController?.clearMatches()
         tab.deactivateFindOnPage()
     }
 
     private func handleSearchTextChange(_ newValue: String) {
         if !newValue.isEmpty {
-            tab.findController.highlight(newValue)
+            tab.findController?.highlight(newValue)
             updateMatchCount()
         } else {
-            tab.findController.clearMatches()
+            tab.findController?.clearMatches()
             matchCount = 0
             currentMatch = 0
         }
     }
 
     private func updateMatchCount() {
-        tab.findController.getMatchInfo { current, total in
+        tab.findController?.getMatchInfo { current, total in
             DispatchQueue.main.async {
                 self.currentMatch = current
                 self.matchCount = total

@@ -39,10 +39,12 @@ struct BrowserContentView: View {
             }
 
             if let suggestion = passwordManager.fillSuggestion,
-               suggestion.webViewID == tab.id {
+               suggestion.webViewID == tab.id,
+               let webView = tab.webView
+            {
                 PasswordFillPicker(suggestion: suggestion) { credential in
                     Task {
-                        await passwordManager.fill(credential, from: suggestion, in: tab.webView)
+                        await passwordManager.fill(credential, from: suggestion, in: webView)
                     }
                 } onDismiss: {
                     passwordManager.dismissFillSuggestion(for: tab.id)

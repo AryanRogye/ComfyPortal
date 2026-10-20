@@ -26,14 +26,14 @@ struct SearchSuggestionRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(vm.suggestion.title)
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.black)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 
                 if let subtitle = vm.suggestion.subtitle {
                     Text(subtitle)
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.gray)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -46,7 +46,7 @@ struct SearchSuggestionRow: View {
         .background {
             if vm.isHighlighted || vm.isHovering {
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(vm.isHighlighted ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.08))
+                    .fill(vm.isHighlighted ? Color.accentColor.opacity(0.16) : Color.black.opacity(0.08))
             }
         }
         .contentShape(Rectangle())

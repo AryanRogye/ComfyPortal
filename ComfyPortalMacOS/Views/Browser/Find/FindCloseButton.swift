@@ -13,7 +13,7 @@ struct FindCloseButton: View {
 
     var body: some View {
         Button(action: {
-            tab.findController.clearMatches()
+            tab.findController?.clearMatches()
             tab.deactivateFindOnPage()
         }) {
             Image(systemName: "xmark")

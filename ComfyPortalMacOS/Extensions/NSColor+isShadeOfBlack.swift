@@ -6,6 +6,13 @@
 //
 
 import AppKit
+import SwiftUI
+
+extension Color {
+    func isDark(threshold: CGFloat = 0.6) -> Bool {
+        NSColor(self).isDark(threshold: threshold)
+    }
+}
 
 extension NSColor {
     func isDark(threshold: CGFloat = 0.6) -> Bool {

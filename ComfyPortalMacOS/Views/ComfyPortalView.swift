@@ -50,7 +50,7 @@ struct ComfyPortalView: View {
     @State private var hoverTabInfo: HoverTabInfo? = nil
     @State private var currentOptionSelected: PanelOptions?
 
-    let topTabBarHeight: CGFloat = 50
+    let topTabBarHeight: CGFloat = 45
     let searchBarHeight: CGFloat = 50
     let browserPanelWidth: CGFloat = 50
 

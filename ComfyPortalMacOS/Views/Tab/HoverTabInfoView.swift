@@ -19,7 +19,7 @@ struct HoverTabInfoView: View {
     }
 
     private var host: String? {
-        info.tab.webViewModel.webView.url?.host()?
+        info.tab.webViewModel.webView?.url?.host()?
             .replacingOccurrences(of: "www.", with: "")
     }
 
@@ -87,7 +87,7 @@ struct HoverTabInfoView: View {
             let config = WKSnapshotConfiguration()
             config.snapshotWidth = 520   // 2x for retina
 
-            if let snap = try? await info.tab.webViewModel.webView.takeSnapshot(configuration: config) {
+            if let snap = try? await info.tab.webViewModel.webView?.takeSnapshot(configuration: config) {
                 withAnimation(.easeOut(duration: 0.2)) { image = snap }
             }
         }

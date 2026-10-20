@@ -8,7 +8,7 @@
 import AppKit
 import SwiftUI
 
-final class ContainerTab: NSView {
+final class RegularContainerTab: NSView {
 
     /// Information the SwiftUI View needs to update its flags for the `TabRowRoot`
     @Observable
@@ -150,7 +150,7 @@ final class ContainerTab: NSView {
 }
 
 // MARK: - Hover Related
-extension ContainerTab {
+extension RegularContainerTab {
 
     /// Allow Hover
     override func updateTrackingAreas() {
@@ -204,7 +204,7 @@ extension ContainerTab {
 }
 
 // MARK: - Context Menu
-extension ContainerTab {
+extension RegularContainerTab {
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = NSMenu()
 
@@ -239,7 +239,7 @@ extension ContainerTab {
 // MARK: - Accessibility
 /// Accessibility Related
 /// this is for MacOS UI Testing
-extension ContainerTab {
+extension RegularContainerTab {
     override func accessibilityLabel() -> String? {
         tab.webViewModel.pageTitle
     }

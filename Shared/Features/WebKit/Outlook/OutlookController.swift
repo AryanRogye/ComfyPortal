@@ -36,7 +36,7 @@ final class OutlookController {
         isLoadingMailList = true
         defer { isLoadingMailList = false }
 
-        _ = try await tab.webView.evaluateJavaScript("""
+        _ = try await tab.webView?.evaluateJavaScript("""
         window.collectedMailIds = new Set();
         window.pendingMailId = null;
         """)
@@ -46,7 +46,7 @@ final class OutlookController {
 
         while (currentCount <= maxCount) {
             do {
-                let result = try await tab.webView.evaluateJavaScript(
+                let result = try await tab.webView?.evaluateJavaScript(
                     "openNextMail()"
                 )
 
@@ -54,7 +54,7 @@ final class OutlookController {
                     emptyPasses += 1
                     if emptyPasses >= 5 { break }
 
-                    _ = try await tab.webView.evaluateJavaScript(
+                    _ = try await tab.webView?.evaluateJavaScript(
                         #"scrollMailList("down")"#
                     )
 
@@ -68,7 +68,7 @@ final class OutlookController {
                 /// Let Outlook load after clicking.
                 try await Task.sleep(for: .seconds(1.5))
 
-                if let body = try await tab.webView.evaluateJavaScript(
+                if let body = try await tab.webView?.evaluateJavaScript(
                     "readMail()"
                 ) as? String {
                     let cleanedBody = body
@@ -77,7 +77,7 @@ final class OutlookController {
 
                     mailList[currentCount] = .init(list: cleanedBody, senderEmail: senderEmail)
 
-                    try await tab.webView.evaluateJavaScript("markMailCollected()")
+                    try await tab.webView?.evaluateJavaScript("markMailCollected()")
                     currentCount += 1
                     continue
                 }

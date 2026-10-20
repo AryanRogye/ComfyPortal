@@ -63,6 +63,7 @@ final class TabManager {
                 pinnedTabs: pinnedTabs,
                 tabs: tabs,
             ) ?? allTabs.first?.id
+            hibernateAllPinned()
         }
     }
 
@@ -82,14 +83,29 @@ final class TabManager {
         /// re-tapping the active tab is a no-op
         guard tab.id != activeTabID else { return }
 
-        self.activeTabID = tab.webViewModel.id
-        self.activeTab?.loadPageColor()
-        tab.webViewModel.activateExtension()
+        let vm = tab.webViewModel
+
+        if vm.isHibernated {
+            if let pinnedTab = tab as? PinnedTab {
+                vm.wake(initialUrl: pinnedTab.initialUrl)
+            }
+        }
+
+        self.activeTabID = vm.id
+        vm.loadPageColor()
+        vm.activateExtension()
     }
 
     /// Function is called by `Command W` to close the tab
     func closeActiveTab() {
         guard let activeTabID else { return }
+        if let pinned = pinnedTabs.first(where: { $0.id == activeTabID }) {
+            /// this means that the tab is in the pinned tab
+            /// we can hibernate the tab
+            hibernate(pinned)
+            return
+        }
+
         guard let tab = tabs.first(where: { $0.id == activeTabID }) else { return }
         closeTab(tab: tab)
     }
@@ -97,6 +113,14 @@ final class TabManager {
     /// Function is called to close a tab
     /// will never show up on a pinned tab so we dont have to check this case
     func closeTab(tab: any Tab) {
+
+        if pinnedTabs.contains(where: { $0.id == tab.id }) {
+            /// this means that the tab is in the pinned tab
+            /// we can hibernate the tab
+            hibernate(tab)
+            return
+        }
+
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else {
             return
         }
@@ -112,14 +136,14 @@ final class TabManager {
             }
         }
 
-        tabs[index].webViewModel.webView.stopLoading()
-        tabs[index].webViewModel.webView.loadHTMLString("", baseURL: nil)
-        tabs[index].webViewModel.webView.navigationDelegate = nil
-        tabs[index].webViewModel.webView.uiDelegate = nil
-        tabs[index].webViewModel.webView.onFocus = nil
+        tabs[index].webViewModel.webView?.stopLoading()
+        tabs[index].webViewModel.webView?.loadHTMLString("", baseURL: nil)
+        tabs[index].webViewModel.webView?.navigationDelegate = nil
+        tabs[index].webViewModel.webView?.uiDelegate = nil
+        tabs[index].webViewModel.webView?.onFocus = nil
 
         let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
-        tabs[index].webViewModel.webView.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
+        tabs[index].webViewModel.webView?.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
 
 
         tabs[index].webViewModel.popupPresenter.closeAll()
@@ -144,7 +168,10 @@ final class TabManager {
         lastAddedTab = .now
     }
 
-    /// Tabs by their searches
+    /// Function creates a new tab
+    /// - isPrivate: Hanldes what to do if the tab we create is private or not
+    /// - switchTo: If set to true once done creating we switch to this tab
+    /// - loadingUrl: Only called by 1 function which is when browser is opened by url
     @discardableResult
     func addTab(isPrivate: Bool = false, switchTo: Bool = true, loadingUrl: URL? = nil) -> WebViewModel? {
 
@@ -171,5 +198,67 @@ final class TabManager {
         }
         lastAddedTab = .now
         return vm
+    }
+}
+
+// MARK: - Pinning
+extension TabManager {
+
+    /// Hibernates all pinned tabs
+    private func hibernateAllPinned() {
+        /// empty for now
+    }
+
+    /// Function handles hibernating the selected tab and switching to the next
+    /// best tab
+    /// will only work on Pinned Tabs
+    /// Hibernation means that we unload all the `WKWebView`s resources
+    /// when the `WKWebView` is woken up again, we load the url that we pinned with
+    func hibernate(_ tab: any Tab) {
+        guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else {
+            return
+        }
+
+        let vm = pinnedTabs[index].webViewModel
+
+        if activeTabID == vm.id {
+            if pinnedTabs.indices.contains(index - 1) && !pinnedTabs[index - 1].isHibernated {
+                switchTo(tab: pinnedTabs[index - 1])
+            } else if pinnedTabs.indices.contains(index + 1) && !pinnedTabs[index + 1].isHibernated {
+                switchTo(tab: pinnedTabs[index + 1])
+            } else if let firstRegularTab = tabs.first {
+                switchTo(tab: firstRegularTab)
+            } else {
+                return
+            }
+        }
+
+        vm.hibernate()
+    }
+
+    /// Function hanldes UnPinning a tab if the tab is marked as
+    /// hibernated then we make sure to wake it before adding it back to the tabs
+    func unPinTab(_ tab: any Tab) {
+        guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else { return }
+
+        let vm = tab.webViewModel
+
+        if vm.isHibernated {
+            if let pinnedTab = tab as? PinnedTab {
+                vm.wake(initialUrl: pinnedTab.initialUrl)
+            }
+        }
+
+        tabs.append(pinnedTabs.removeAndGetRegular(at: index))
+        saveTabs()
+    }
+
+    /// Function handles pinning a regular tab
+    func pinTab(_ tab: any Tab) {
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+        if let pinned = tabs.removeAndGetPinned(at: index) {
+            pinnedTabs.append(pinned)
+        }
+        saveTabs()
     }
 }
