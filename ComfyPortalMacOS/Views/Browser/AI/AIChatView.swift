@@ -9,17 +9,48 @@ import SwiftUI
 
 struct AIChatView: View {
 
-    let target: any Tab
+    @State private var service = CodexService()
+
+    @State private var error: String?
+    @State private var showError: Bool = false
 
     var body: some View {
         VStack(alignment: .leading) {
             header
+            ScrollView {
+                if let chat = service.sessions.first {
+                    ForEach(chat.chats, id: \.id) { chat in
+                        VStack {
+                            HStack {
+                                Spacer()
+                                Text(chat.userMessage)
+                            }
+                            HStack {
+                                Text(chat.codexMessage)
+                                Spacer()
+                            }
+                        }
+                    }
+                }
+            }
             Spacer()
-            AIChatMessageView()
+            AIChatMessageView { text in
+                do {
+                    try service.sessions.first?.send(text)
+                } catch {
+                    self.error = error.localizedDescription
+                    self.showError = true
+                }
+            }
         }
         .padding()
-        .frame(width: 390)
-        .frame(maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .alert(isPresented: $showError) {
+            Alert(
+                title: Text("Error"),
+                message: Text("\(error, default: "Unknown Error")")
+            )
+        }
     }
 
     private var header: some View {
@@ -43,6 +74,7 @@ struct AIChatView: View {
 struct AIChatMessageView: View {
 
     @State private var text: String = ""
+    var onSubmit: (String) -> Void
 
     var body: some View {
         VStack {
@@ -90,6 +122,9 @@ struct AIChatMessageView: View {
             )
         )
         .textFieldStyle(.plain)
+        .onSubmit {
+            onSubmit(text)
+        }
     }
 }
 
@@ -103,9 +138,7 @@ struct AIChatMessageView: View {
         )
     )
 
-    AIChatView(
-        target: RegularTab(vm: vm)
-    )
+    AIChatView()
     .task {
         vm.loadURL("youtube.com")
     }
