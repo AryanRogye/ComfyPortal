@@ -107,9 +107,6 @@ struct ComfyPortalView: View {
             .overlay(alignment: .topLeading) {
                 HoverTabInfoContainer(hoverTabInfo: hoverTabInfo)
             }
-            if isShowingAISidebar, let target {
-                AIChatView(target: target)
-            }
         }
         .alert(isPresented: $showError) {
             Alert(

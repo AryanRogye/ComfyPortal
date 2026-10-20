@@ -20,3 +20,4 @@
 - [x] Add Files Support
 - [x] Enable Downloading
 - [x] Zoom in and out with command + and -
+- [ ] Add Audio Permissions

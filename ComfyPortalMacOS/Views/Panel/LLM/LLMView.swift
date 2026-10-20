@@ -19,8 +19,12 @@ struct LLMView: View {
 
     var body: some View {
         if enableLLMProvider, let provider = llmProvider {
-            VStack(alignment: .leading, spacing: 0) {
-                LLMWebView(website: provider.website)
+            if provider == .codex {
+                AIChatView()
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    LLMWebView(website: provider.website)
+                }
             }
         }
     }
