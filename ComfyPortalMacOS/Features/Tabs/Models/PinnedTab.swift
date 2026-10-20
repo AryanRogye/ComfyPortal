@@ -14,7 +14,7 @@ struct PinnedTab: Tab {
     var webViewModel: WebViewModel
 
     init?(vm: WebViewModel) {
-        guard let initialUrl = vm.webView.url ?? vm.requestedURL else { return nil }
+        guard let initialUrl = vm.webView?.url ?? vm.requestedURL else { return nil }
         self.initialUrl = initialUrl
         self.initialPageTitle = vm.pageTitle
         self.webViewModel = vm

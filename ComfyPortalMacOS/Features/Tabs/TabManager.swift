@@ -82,9 +82,17 @@ final class TabManager {
         /// re-tapping the active tab is a no-op
         guard tab.id != activeTabID else { return }
 
-        self.activeTabID = tab.webViewModel.id
-        self.activeTab?.loadPageColor()
-        tab.webViewModel.activateExtension()
+        let vm = tab.webViewModel
+
+        if vm.isHibernated {
+            if let pinnedTab = tab as? PinnedTab {
+                vm.wake(initialUrl: pinnedTab.initialUrl)
+            }
+        }
+
+        self.activeTabID = vm.id
+        vm.loadPageColor()
+        vm.activateExtension()
     }
 
     /// Function is called by `Command W` to close the tab
@@ -112,14 +120,14 @@ final class TabManager {
             }
         }
 
-        tabs[index].webViewModel.webView.stopLoading()
-        tabs[index].webViewModel.webView.loadHTMLString("", baseURL: nil)
-        tabs[index].webViewModel.webView.navigationDelegate = nil
-        tabs[index].webViewModel.webView.uiDelegate = nil
-        tabs[index].webViewModel.webView.onFocus = nil
+        tabs[index].webViewModel.webView?.stopLoading()
+        tabs[index].webViewModel.webView?.loadHTMLString("", baseURL: nil)
+        tabs[index].webViewModel.webView?.navigationDelegate = nil
+        tabs[index].webViewModel.webView?.uiDelegate = nil
+        tabs[index].webViewModel.webView?.onFocus = nil
 
         let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
-        tabs[index].webViewModel.webView.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
+        tabs[index].webViewModel.webView?.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
 
 
         tabs[index].webViewModel.popupPresenter.closeAll()
@@ -173,8 +181,39 @@ final class TabManager {
         return vm
     }
 
+    func hibernate(_ tab: any Tab) {
+        guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else {
+            return
+        }
+
+        let vm = pinnedTabs[index].webViewModel
+
+        if activeTabID == vm.id {
+            if pinnedTabs.indices.contains(index - 1) {
+                switchTo(tab: pinnedTabs[index - 1])
+            } else if pinnedTabs.indices.contains(index + 1) {
+                switchTo(tab: pinnedTabs[index + 1])
+            } else if let firstRegularTab = tabs.first {
+                switchTo(tab: firstRegularTab)
+            } else {
+                return
+            }
+        }
+
+        vm.hibernate()
+    }
+
     func unPinTab(_ tab: any Tab) {
         guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else { return }
+
+        let vm = tab.webViewModel
+
+        if vm.isHibernated {
+            if let pinnedTab = tab as? PinnedTab {
+                vm.wake(initialUrl: pinnedTab.initialUrl)
+            }
+        }
+
         tabs.append(pinnedTabs.removeAndGetRegular(at: index))
         saveTabs()
     }

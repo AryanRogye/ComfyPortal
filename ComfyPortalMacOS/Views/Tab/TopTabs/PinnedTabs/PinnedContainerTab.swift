@@ -19,14 +19,24 @@ final class PinnedContainerTab: NSView {
         var tabCount: Int
         var iconColor: Color?
         var faviconService: FaviconService
+        var selectedBackgroundColor: Color
         var onCloseTab: (any Tab) -> Void
 
-        public init(tab: any Tab, isActive: Bool, tabCount: Int, iconColor: Color?, faviconService: FaviconService, onCloseTab: @escaping (any Tab) -> Void) {
+        public init(
+            tab: any Tab,
+            isActive: Bool,
+            tabCount: Int,
+            iconColor: Color?,
+            faviconService: FaviconService,
+            selectedBackgroundColor: Color,
+            onCloseTab: @escaping (any Tab) -> Void
+        ) {
             self.tab = tab
             self.isActive = isActive
             self.tabCount = tabCount
             self.iconColor = iconColor
             self.faviconService = faviconService
+            self.selectedBackgroundColor = selectedBackgroundColor
             self.onCloseTab = onCloseTab
         }
     }
@@ -44,7 +54,9 @@ final class PinnedContainerTab: NSView {
                 isDisabled: vm.tabCount == 1,
                 color: vm.iconColor,
                 faviconService: vm.faviconService,
-                onCloseTab: vm.onCloseTab
+                onCloseTab: vm.onCloseTab,
+                backgroundColor: vm.selectedBackgroundColor,
+                useColorOnTabIcon: true
             )
             .ignoresSafeArea()
         }
@@ -55,6 +67,7 @@ final class PinnedContainerTab: NSView {
 
     private let tab: any Tab
     private let onClick: (any Tab) -> Void
+    private let onHibernate: (any Tab) -> Void
     private let onUnPinTab: (any Tab) -> Void
 
     /// Hover Information
@@ -70,23 +83,27 @@ final class PinnedContainerTab: NSView {
         tabCount: Int,
         isActive: Bool,
         iconColor: Color?,
+        selectedBackgroundColor: Color,
         faviconService: FaviconService,
         onCloseTab: @escaping (any Tab) -> Void,
         onClick: @escaping (any Tab) -> Void,
         onHover: @escaping (Bool, NSRect) -> Void,
         onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void,
+        onHibernate: @escaping (any Tab) -> Void,
         onUnPinTab: @escaping (any Tab) -> Void,
         frame: NSRect
     ) {
         self.tab = tab
         self.onClick = onClick
         self.onHover = onHover
+        self.onHibernate = onHibernate
         self.onUnPinTab = onUnPinTab
         self.onHoverAreaForTab = onHoverAreaForTab
 
         let vm = TabRowRootVM(
             tab: tab, isActive: isActive, tabCount: tabCount,
             iconColor: iconColor, faviconService: faviconService,
+            selectedBackgroundColor: selectedBackgroundColor,
             onCloseTab: onCloseTab
         )
         self.vm = vm
@@ -133,10 +150,11 @@ final class PinnedContainerTab: NSView {
     }
 
     /// Update only what changed so Observation doesn't invalidate for nothing
-    func update(isActive: Bool, tabCount: Int, iconColor: Color?) {
+    func update(isActive: Bool, tabCount: Int, iconColor: Color?, selectedBackgroundColor: Color) {
         if vm.isActive != isActive { vm.isActive = isActive }
         if vm.tabCount != tabCount { vm.tabCount = tabCount }
         if vm.iconColor != iconColor { vm.iconColor = iconColor }
+        if vm.selectedBackgroundColor != selectedBackgroundColor { vm.selectedBackgroundColor = selectedBackgroundColor }
     }
 
     /// Clicking on the tab
@@ -211,9 +229,9 @@ extension PinnedContainerTab {
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = NSMenu()
 
-        let suspend = NSMenuItem (
-            title: tab.webViewModel.isFrozen ? "Resume" : "Suspend",
-            action: #selector(toggleSuspend),
+        let hibernate = NSMenuItem(
+            title: "Hibernate",
+            action: #selector(hibernate),
             keyEquivalent: ""
         )
         let pinTab = NSMenuItem (
@@ -221,28 +239,16 @@ extension PinnedContainerTab {
             action: #selector(unPinTab),
             keyEquivalent: ""
         )
-        let nowPlaying = NSMenuItem(
-            title: "Get Now Playing Info",
-            action: #selector(getNowPlayingInfo),
-            keyEquivalent: ""
-        )
-        let debugText = NSMenuItem(
-            title: "Debug Visible Text",
-            action: #selector(debugVisibleText),
-            keyEquivalent: ""
-        )
 
-        [pinTab, suspend, nowPlaying, debugText].forEach {
+        [hibernate, pinTab].forEach {
             $0.target = self
             menu.addItem($0)
         }
         return menu
     }
 
+    @objc private func hibernate() { onHibernate(tab) }
     @objc private func unPinTab() { onUnPinTab(tab) }
-    @objc private func toggleSuspend() { tab.webViewModel.toggleSuspend() }
-    @objc private func getNowPlayingInfo() { tab.webViewModel.getNowPlayingInfo() }
-    @objc private func debugVisibleText() { tab.webViewModel.debugText() }
 }
 
 // MARK: - Accessibility

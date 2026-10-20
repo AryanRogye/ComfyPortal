@@ -211,28 +211,13 @@ extension RegularContainerTab {
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = NSMenu()
 
-        let suspend = NSMenuItem (
-            title: tab.webViewModel.isFrozen ? "Resume" : "Suspend",
-            action: #selector(toggleSuspend),
-            keyEquivalent: ""
-        )
         let pinTab = NSMenuItem (
             title: "Pin Tab",
             action: #selector(pinTab),
             keyEquivalent: ""
         )
-        let nowPlaying = NSMenuItem(
-            title: "Get Now Playing Info",
-            action: #selector(getNowPlayingInfo),
-            keyEquivalent: ""
-        )
-        let debugText = NSMenuItem(
-            title: "Debug Visible Text",
-            action: #selector(debugVisibleText),
-            keyEquivalent: ""
-        )
 
-        [pinTab, suspend, nowPlaying, debugText].forEach {
+        [pinTab].forEach {
             $0.target = self
             menu.addItem($0)
         }
@@ -240,9 +225,6 @@ extension RegularContainerTab {
     }
 
     @objc private func pinTab() { onPinTab(tab) }
-    @objc private func toggleSuspend() { tab.webViewModel.toggleSuspend() }
-    @objc private func getNowPlayingInfo() { tab.webViewModel.getNowPlayingInfo() }
-    @objc private func debugVisibleText() { tab.webViewModel.debugText() }
 }
 
 // MARK: - Accessibility

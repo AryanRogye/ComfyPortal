@@ -85,13 +85,13 @@ extension SearchSuggestionProvider {
         tabs.compactMap { tab -> SearchSuggestion? in
             guard let title =
                     tab.webViewModel.pageTitle.nilIfBlank
-                    ?? tab.webViewModel.webView.url?.host(percentEncoded: false)
-                    ?? tab.webViewModel.webView.url?.absoluteString
+                    ?? tab.webViewModel.webView?.url?.host(percentEncoded: false)
+                    ?? tab.webViewModel.webView?.url?.absoluteString
             else {
                 return nil
             }
 
-            guard let subtitle = tab.webViewModel.webView.url?.absoluteString else {
+            guard let subtitle = tab.webViewModel.webView?.url?.absoluteString else {
                 return nil
             }
 
@@ -111,7 +111,7 @@ extension SearchSuggestionProvider {
                 kind: .openTab,
                 title: title,
                 subtitle: subtitle,
-                url: tab.webViewModel.webView.url,
+                url: tab.webViewModel.webView?.url,
                 tabID: tab.id,
                 score: score
             )

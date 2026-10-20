@@ -63,7 +63,7 @@ extension TabRestoration {
 
     private func saveRegular(tabs: [RegularTab]) {
         let savedTabs = tabs.map {
-            SavedTab(id: $0.id, url: $0.webViewModel.webView.url ?? $0.webViewModel.requestedURL, title: $0.webViewModel.pageTitle)
+            SavedTab(id: $0.id, url: $0.webViewModel.webView?.url ?? $0.webViewModel.requestedURL, title: $0.webViewModel.pageTitle)
         }
 
         if let data = try? JSONEncoder().encode(savedTabs) {

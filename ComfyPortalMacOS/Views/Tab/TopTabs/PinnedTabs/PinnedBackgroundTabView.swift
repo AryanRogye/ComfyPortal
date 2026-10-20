@@ -28,7 +28,7 @@ final class PinnedBackgroundTabView: TopTabBarBackgroundProviding {
 
         var body: some View {
             RoundedRectangle(cornerRadius: 12)
-                .fill(vm.backgroundColor.opacity(0.5))
+                .fill(vm.backgroundColor)
                 .shadow(
                     color: .black.opacity(0.2),
                     radius: 6,
@@ -78,8 +78,8 @@ final class PinnedBackgroundTabView: TopTabBarBackgroundProviding {
         guard let superview else { return }
 
         NSLayoutConstraint.activate([
-            topAnchor.constraint(equalTo: superview.topAnchor, constant: 5),
-            bottomAnchor.constraint(equalTo: superview.bottomAnchor, constant: -5),
+            topAnchor.constraint(equalTo: superview.topAnchor, constant: PinnedTabLayoutMath.verticalInset),
+            bottomAnchor.constraint(equalTo: superview.bottomAnchor, constant: -PinnedTabLayoutMath.verticalInset),
             leadingAnchor.constraint(equalTo: superview.leadingAnchor),
             trailingAnchor.constraint(equalTo: superview.trailingAnchor)
         ])

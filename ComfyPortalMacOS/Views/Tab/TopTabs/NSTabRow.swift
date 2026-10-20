@@ -15,6 +15,8 @@ struct NSTabRow: View {
     let color: Color?
     @Bindable var faviconService: FaviconService
     let onCloseTab: (any Tab) -> Void
+    var backgroundColor: Color? = nil
+    var useColorOnTabIcon: Bool = false
 
     var iconColor: Color {
         if !isActive {
@@ -30,7 +32,9 @@ struct NSTabRow: View {
                     if geometry.size.width >= 15 {
                         TabIcon(
                             tab: tab.webViewModel,
-                            faviconService: faviconService
+                            faviconService: faviconService,
+                            backgroundColor: backgroundColor,
+                            useColorOnTabIcon: useColorOnTabIcon
                         )
                     } else {
                         Circle()
@@ -81,11 +85,17 @@ private struct TabIcon: View {
 
     let tab: WebViewModel
     @Bindable var faviconService: FaviconService
+    var backgroundColor: Color? = nil
+    var useColorOnTabIcon: Bool = false
 
     var body: some View {
         if !tab.isPrivate, let favicon = faviconService.favicon(
             for: tab.currentURL,
-            declaredAt: tab.faviconURL
+            declaredAt: tab.faviconURL,
+            backgroundColor: backgroundColor,
+            useColorOnTabIcon: useColorOnTabIcon,
+            lightFaviconURL: tab.lightFaviconURL,
+            darkFaviconURL: tab.darkFaviconURL
         ) {
             Image(nsImage: favicon)
                 .resizable()

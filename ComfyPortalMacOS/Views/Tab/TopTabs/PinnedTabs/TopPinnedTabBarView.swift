@@ -16,6 +16,7 @@ struct TopPinnedState {
     let faviconService: FaviconService
     let onCloseTab: (any Tab) -> Void
     let onClick: (any Tab) -> Void
+    let onHibernate: (any Tab) -> Void
     let onUnPinTab: (any Tab) -> Void
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 }
@@ -63,14 +64,14 @@ final class TopPinnedTabBarView: NSView {
     private func updateTabs() {
         let widths = PinnedTabLayoutMath.tabWidths(tabCount: state.pinnedTabs.count)
 
-        /// x starts at the left side + padding for the x
-        var x = bounds.minX + PinnedTabLayoutMath.padding
+        /// x starts at the left side
+        var x = bounds.minX
 
         var seen = Set<UUID>()
 
-        // The background is inset 5 points from the bar. Leave another 5 points
-        // between that background and each tab at both the top and bottom.
-        let tabVerticalInset: CGFloat = 10
+        // Match the tab frames to the inset background so the active and hover
+        // highlights stay inside it.
+        let tabVerticalInset = PinnedTabLayoutMath.verticalInset
         let tabHeight = max(0, bounds.height - tabVerticalInset * 2)
 
         var containsActiveTab: Bool = false
@@ -96,7 +97,12 @@ final class TopPinnedTabBarView: NSView {
 
             if let containerTabView = tabViews[tab.id] {
                 containerTabView.frame = frame
-                containerTabView.update(isActive: isActive, tabCount: state.pinnedTabs.count, iconColor: state.iconColor)
+                containerTabView.update(
+                    isActive: isActive,
+                    tabCount: state.pinnedTabs.count,
+                    iconColor: state.iconColor,
+                    selectedBackgroundColor: state.selectedTabBackgroundColor
+                )
             } else {
                 /// this would mean this is our first time creating the ContainerTab
                 let view = PinnedContainerTab(
@@ -104,6 +110,7 @@ final class TopPinnedTabBarView: NSView {
                     tabCount: state.pinnedTabs.count,
                     isActive: isActive,
                     iconColor: state.iconColor,
+                    selectedBackgroundColor: state.selectedTabBackgroundColor,
                     faviconService: state.faviconService,
                     onCloseTab: state.onCloseTab,
                     onClick: state.onClick,
@@ -118,6 +125,11 @@ final class TopPinnedTabBarView: NSView {
                         }
                     },
                     onHoverAreaForTab: state.onHoverAreaForTab,
+                    onHibernate: { [weak self] tab in
+                        guard let self else { return }
+                        backgroundTabView?.clearHoverFrame()
+                        state.onHibernate(tab)
+                    },
                     onUnPinTab: { [weak self] tab in
                         guard let self else { return }
                         backgroundTabView?.clearHoverFrame()

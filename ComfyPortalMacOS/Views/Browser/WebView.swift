@@ -23,6 +23,8 @@ struct WebView: NSViewRepresentable {
         let container = NSView()
         let webView = viewModel.webView
 
+        guard let webView else { return NSView() }
+
         webView.onFocus = onFocus
         webView.pendingClick = context.coordinator.setPendingClick
 
@@ -42,7 +44,7 @@ struct WebView: NSViewRepresentable {
     }
 
     func updateNSView(_ uiView: NSView, context: Context) {
-        viewModel.webView.onFocus = onFocus
+        viewModel.webView?.onFocus = onFocus
     }
 
     func makeCoordinator() -> Coordinator {

@@ -38,6 +38,9 @@ extension PinnedTabsTopBarContainer {
                         tabManager.switchTo(tab: tab)
                     }
                 },
+                onHibernate: { tab in
+                    tabManager.hibernate(tab)
+                },
                 onUnPinTab: { tab in
                     tabManager.unPinTab(tab)
                 },
@@ -72,6 +75,7 @@ extension PinnedTabsTopBarContainer {
 
 enum PinnedTabLayoutMath {
     public static let padding: CGFloat = 6
+    static let verticalInset: CGFloat = 8
     static let width: CGFloat = 30
 
     public static func tabWidths(
@@ -85,6 +89,6 @@ enum PinnedTabLayoutMath {
         withCount count: Int
     ) -> CGFloat {
         /// add padding to the left and right
-        return CGFloat(count) * (width + padding) + (padding * 2)
+        return CGFloat(count) * (width + padding)
     }
 }
