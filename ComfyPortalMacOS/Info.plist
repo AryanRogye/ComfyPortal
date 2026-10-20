@@ -4,6 +4,13 @@
 <dict>
     <key>CFBundleName</key>
     <string>ComfyPortal</string>
+
+    <key>NSCameraUsageDescription</key>
+    <string>ComfyPortal allows websites to access your camera with your permission.</string>
+
+    <key>NSMicrophoneUsageDescription</key>
+    <string>ComfyPortal allows websites to access your microphone with your permission.</string>
+
     <!-- Apple requires declaring http:// and https:// -->
     <key>CFBundleURLTypes</key>
     <array>

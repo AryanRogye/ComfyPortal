@@ -20,3 +20,5 @@
 - [x] Add Files Support
 - [x] Enable Downloading
 - [x] Zoom in and out with command + and -
+- [x] Add Audio Permissions
+- [ ] Allow Picture In Picture

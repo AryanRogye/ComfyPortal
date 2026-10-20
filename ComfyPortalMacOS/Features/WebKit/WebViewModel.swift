@@ -272,6 +272,7 @@ final class WebViewModel: Identifiable {
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
+        config.allowsAirPlayForMediaPlayback = true
 
         config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
 
