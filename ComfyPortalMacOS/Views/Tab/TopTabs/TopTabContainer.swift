@@ -20,44 +20,42 @@ struct TopTabContainer: View {
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 
     var body: some View {
-        HStack {
+        HStack(spacing: 6) {
             PinnedTabsTopBarContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
                 isSearchFieldFocused: $isSearchFieldFocused,
                 onHoverAreaForTab: onHoverAreaForTab
             )
-            addButton
             RegularTabsTopBarContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
                 isSearchFieldFocused: $isSearchFieldFocused,
                 onHoverAreaForTab: onHoverAreaForTab
             )
+            addButton
+                .padding(.trailing, 8)
         }
         .padding(.leading, 90)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: height)
         .background(Color(hex: "#E0E0E0")!)
     }
 
     // MARK: - Tab Button
     private var addButton: some View {
-        VStack(spacing: 0) {
-            Color.clear
-                .frame(width: 0, height: 3.5)
-            Button(action: {
-                tabManager.addTab(switchTo: true)
-                isSearchFieldFocused = true
-            }) {
-                HoverBackground(outerColor: .clear) {
-                    Image(systemName: "plus")
-                        .frame(width: 35, height: 35)
-                        .foregroundStyle(.black)
-                        .fontWeight(.medium)
-                }
+        Button(action: {
+            tabManager.addTab(switchTo: true)
+            isSearchFieldFocused = true
+        }) {
+            HoverBackground(cornerRadius: 12, innerColor: .black.opacity(0.1)) {
+                Image(systemName: "plus")
+                    .frame(width: 35, height: 35)
+                    .foregroundStyle(.black)
+                    .fontWeight(.medium)
             }
-            .buttonStyle(.plain)
         }
+        .buttonStyle(.plain)
     }
 
     // MARK: - AI Button

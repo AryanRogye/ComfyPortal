@@ -46,7 +46,19 @@ final class TopRegularTabBarView: NSView {
         self.translatesAutoresizingMaskIntoConstraints = false
         addSubview(background)
 
+        setContentHuggingPriority(.defaultHigh, for: .horizontal)
+        setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
         self.backgroundTabView = background
+    }
+
+    override var intrinsicContentSize: NSSize {
+        NSSize(
+            width: RegularTabLayoutMath.determineWidthForRegularTabs(
+                withCount: state.tabs.count
+            ),
+            height: NSView.noIntrinsicMetric
+        )
     }
 
     override func layout() {

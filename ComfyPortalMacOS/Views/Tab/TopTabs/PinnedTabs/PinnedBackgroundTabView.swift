@@ -65,6 +65,8 @@ final class PinnedBackgroundTabView: TopTabBarBackgroundProviding {
         translatesAutoresizingMaskIntoConstraints = false
         wantsLayer = true
         layer?.backgroundColor = NSColor.gray.withAlphaComponent(0.2).cgColor
+        layer?.borderColor = NSColor.gray.withAlphaComponent(0.4).cgColor
+        layer?.borderWidth = 1
         layer?.cornerRadius = 12
     }
     

@@ -63,8 +63,10 @@ extension RegularTabsTopBarContainer {
         nsView.state.activeID = tabManager.activeTabID
         nsView.state.iconColor = tabManager.activeTab?.iconColor
         nsView.state.selectedTabBackgroundColor = selectedTabBackgroundColor
-        nsView.layout()
+
+        nsView.invalidateIntrinsicContentSize()
         nsView.changeTabBackgroundIfNeeded()
+        nsView.layout()
     }
 }
 
@@ -72,6 +74,12 @@ enum RegularTabLayoutMath {
     static let maxWidth: CGFloat = 180
     static let padding: CGFloat = 6
     static let minCap: CGFloat = 30
+
+    static func determineWidthForRegularTabs(
+        withCount count: Int
+    ) -> CGFloat {
+        CGFloat(count) * (maxWidth + padding)
+    }
 
     static func tabWidths(
         availableWidth: CGFloat,
