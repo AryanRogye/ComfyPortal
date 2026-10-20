@@ -9,7 +9,7 @@ import SwiftUI
 import AppKit
 
 struct TopPinnedState {
-    var pinnedTabs: [any Tab]
+    var pinnedTabs: [PinnedTab]
     var activeID: WebViewModel.ID?
     var iconColor: Color?
     var selectedTabBackgroundColor: Color

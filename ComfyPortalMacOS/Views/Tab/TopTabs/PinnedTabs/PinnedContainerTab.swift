@@ -14,7 +14,7 @@ final class PinnedContainerTab: NSView {
     @Observable
     @MainActor
     fileprivate class TabRowRootVM {
-        let tab: any Tab
+        let tab: PinnedTab
         var isActive: Bool
         var tabCount: Int
         var iconColor: Color?
@@ -23,7 +23,7 @@ final class PinnedContainerTab: NSView {
         var onCloseTab: (any Tab) -> Void
 
         public init(
-            tab: any Tab,
+            tab: PinnedTab,
             isActive: Bool,
             tabCount: Int,
             iconColor: Color?,
@@ -58,6 +58,7 @@ final class PinnedContainerTab: NSView {
                 backgroundColor: vm.selectedBackgroundColor,
                 useColorOnTabIcon: true
             )
+            .opacity(vm.tab.isHibernated ? 0.5 : 1)
             .ignoresSafeArea()
         }
     }
@@ -79,7 +80,7 @@ final class PinnedContainerTab: NSView {
     private let onHover: (Bool, NSRect) -> Void
 
     init(
-        tab: any Tab,
+        tab: PinnedTab,
         tabCount: Int,
         isActive: Bool,
         iconColor: Color?,

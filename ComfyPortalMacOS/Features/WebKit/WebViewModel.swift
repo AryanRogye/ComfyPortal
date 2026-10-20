@@ -217,6 +217,7 @@ final class WebViewModel: Identifiable {
     @ObservationIgnored private var kvoTokens: [NSKeyValueObservation] = []
     @ObservationIgnored private var retryCount = 0
     @ObservationIgnored private var pendingLoadTask: Task<Void, Never>?
+    @ObservationIgnored private var loadCompletion: (() -> Void)?
 
     private(set) var requestedURL: URL?
 
@@ -387,6 +388,18 @@ final class WebViewModel: Identifiable {
         case .search(_, let url):
             load(url)
         }
+    }
+
+    public func loadURL(_ url: URL, completionHandler: @escaping () -> Void) {
+        retryCount = 0
+        showError = false
+        loadCompletion = completionHandler
+        load(url)
+    }
+
+    func navigationDidFinish() {
+        loadCompletion?()
+        loadCompletion = nil
     }
 
     public func loadURL(_ url: URL) {

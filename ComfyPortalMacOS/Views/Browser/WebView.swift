@@ -305,6 +305,7 @@ extension WebView.Coordinator {
             viewModel.refreshFaviconURL()
             viewModel.loadPageColor()
             viewModel.loadPID()
+            viewModel.navigationDidFinish()
 
             guard let url = webView.url else { return }
             let title = webView.title ?? url.host() ?? url.absoluteString

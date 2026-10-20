@@ -13,6 +13,10 @@ struct PinnedTab: Tab {
     var initialPageTitle: String
     var webViewModel: WebViewModel
 
+    public var isHibernated: Bool {
+        webViewModel.isHibernated
+    }
+
     init?(vm: WebViewModel) {
         guard let initialUrl = vm.webView?.url ?? vm.requestedURL else { return nil }
         self.initialUrl = initialUrl
