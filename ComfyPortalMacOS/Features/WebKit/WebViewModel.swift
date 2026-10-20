@@ -44,6 +44,9 @@ final class WebViewModel: Identifiable {
     /// Find Controller holds the controls to allow finding in a page and marking it
     var findController: FindController?
 
+    /// handles decisions the `WKNavigationDelegate` makes
+    @ObservationIgnored let popupPresenter = WebPopupPresenter()
+
     /// Flag to know if find on page is shown or not
     private(set) var isFindOnPageShown: Bool = false
 
@@ -177,66 +180,81 @@ final class WebViewModel: Identifiable {
     public static let retryDelayDidChange = Notification.Name("WebViewModel.retryDelayDidChange")
     /// [searchEngineDidChange](x-source-tag://settingsView_searchEngineDidChange_ns)
     public static let searchEngineDidChange = Notification.Name("WebViewModel.searchEngineDidChange")
-
+    /// [enableNetworkBlockingDidChange](x-source-tag://settingsView_customUserAgentDidChange)
     public static let enableNetworkBlockingDidChange = Notification.Name("WebViewModel.enableNetworkBlockingDidChange")
+    /// [enablePopupBlockingDidChange](x-source-tag://settingsView_desktopModeDidChange)
     public static let enablePopupBlockingDidChange = Notification.Name("WebViewModel.enablePopupBlockingDidChange")
+    /// [blockingAdsDidChange](x-source-tag://settingsView_blockingAdsDidChange)
     public static let blockingAdsDidChange = Notification.Name("WebViewModel.blockingAdsDidChange")
+    /// This is called internally
     public static let enableProxyDidChange = Notification.Name("WebViewModel.enableProxyDidChange")
+    /// [proxyConfigDidChange](x-source-tag://settingsView_postProxyConfigDidChange)
     public static let proxyConfigDidChange = Notification.Name("WebViewModel.proxyConfigDidChange")
 
-    private var desktopModeObserver: NSObjectProtocol?
-    private var customUserAgentObserver: NSObjectProtocol?
-    private var autoRetryObserver: NSObjectProtocol?
-    private var retryDelayObserver: NSObjectProtocol?
-    private var searchEngineObserver: NSObjectProtocol?
-    private var enableNetworkBlockingObserver: NSObjectProtocol?
-    private var enablePopupBlockingObserver: NSObjectProtocol?
-    private var blockingAdsObserver: NSObjectProtocol?
-    private var enableProxyObserver: NSObjectProtocol?
-    private var proxyConfigObserver: NSObjectProtocol?
+    /// Observers we keep internally to view NotificationCenter changes
+    private var desktopModeObserver             : NSObjectProtocol?
+    private var customUserAgentObserver         : NSObjectProtocol?
+    private var autoRetryObserver               : NSObjectProtocol?
+    private var retryDelayObserver              : NSObjectProtocol?
+    private var searchEngineObserver            : NSObjectProtocol?
+    private var enableNetworkBlockingObserver   : NSObjectProtocol?
+    private var enablePopupBlockingObserver     : NSObjectProtocol?
+    private var blockingAdsObserver             : NSObjectProtocol?
+    private var enableProxyObserver             : NSObjectProtocol?
+    private var proxyConfigObserver             : NSObjectProtocol?
 
-    var desktopMode: Bool = Defaults[.desktopMode]
-    var customUserAgent: String = Defaults[.customUserAgent]
-    var autoRetryEnabled: Bool = Defaults[.autoRetryEnabled]
-    var retryDelay: Int = Defaults[.retryDelay]
-    var searchEngine: SearchEngine = Defaults[.searchEngine]
-
+    /// Default Values from above
+    var desktopMode: Bool           = Defaults[.desktopMode]
+    var customUserAgent: String     = Defaults[.customUserAgent]
+    var autoRetryEnabled: Bool      = Defaults[.autoRetryEnabled]
+    var retryDelay: Int             = Defaults[.retryDelay]
+    var searchEngine: SearchEngine  = Defaults[.searchEngine]
     var enableNetworkBlocking: Bool = Defaults[.enableNetworkBlocking]
-    var enablePopupBlocking: Bool = Defaults[.enablePopupBlocking]
-    var blockingAds: Bool = Defaults[.blockingAds]
-    var enableProxy: Bool = Defaults[.enableProxy]
-    var proxyConfig: ProxyConfig? = Defaults[.proxyConfig]
+    var enablePopupBlocking: Bool   = Defaults[.enablePopupBlocking]
+    var blockingAds: Bool           = Defaults[.blockingAds]
+    var enableProxy: Bool           = Defaults[.enableProxy]
+    var proxyConfig: ProxyConfig?   = Defaults[.proxyConfig]
 
-    // MARK: – Internal
-
-    var webView: WebViewContainer?
-    @ObservationIgnored let popupPresenter = WebPopupPresenter()
+    /// `WKWebView` Instance, if this is set to nil, that means we have hibernated
+    private(set) var webView: WebViewContainer?
     var pid: pid_t?
 
-    @ObservationIgnored private var observations: Set<AnyCancellable> = []
+
+    /// `WKWebView` observations we make
     @ObservationIgnored private var kvoTokens: [NSKeyValueObservation] = []
+
+    /// Retry Task so we can load up a max of `maxRetries`
+    @ObservationIgnored private var retryTask: Task<Void, Never>?
+    /// Current retry count, should be set to 0 when a new url is loaded
     @ObservationIgnored private var retryCount = 0
-    @ObservationIgnored private var pendingLoadTask: Task<Void, Never>?
-    @ObservationIgnored private var loadCompletion: (() -> Void)?
-
-    private(set) var requestedURL: URL?
-
+    /// max retries to use
     private let maxRetries = 3
 
-    @ObservationIgnored private var retryTask: Task<Void, Never>?
+    /// Current Loading `URL` Task
+    @ObservationIgnored private var pendingLoadTask: Task<Void, Never>?
 
+    /// When we load a url this is the completion that is called, can be set with a loadUrl
+    /// with a completion handler function
+    @ObservationIgnored private var loadCompletion: (() -> Void)?
+
+    /// Current requested url into the `WKWebView`
+    private(set) var requestedURL: URL?
+
+    /// Cookie handling for private tabs
     private static let privateDataStore = WKWebsiteDataStore.nonPersistent()
 
+    /// Performance Task, loads in a interval
     private var perfMonitor: Task<Void, Never>?
 
+    /// Performance Variables
     private(set) var memory: Double?
     private(set) var threadCount: Int?
     private(set) var cpu: Double?
     private(set) var isFrozen = false
     private(set) var isHibernated = false
 
-    // MARK: – Init
-
+    /// this is set internally by `WKWebView` imo this crashes in release in /Applications
+    /// but works in release in xcode and debug
     public static func setTrackingPreventionEnabled(_ value: Bool) {
         WKWebsiteDataStore.setTrackingPreventionEnabled(value)
     }

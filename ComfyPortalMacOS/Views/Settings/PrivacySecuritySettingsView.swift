@@ -45,6 +45,7 @@ struct PrivacySecuritySettingsView: View {
         }
     }
 
+    /// - Tag: settingsView_blockingAdsDidChange
     private func postBlockingAds() {
         NotificationCenter.default.post(
             name: WebViewModel.blockingAdsDidChange,

@@ -139,6 +139,7 @@ private struct ProxyConfigNetworkSettings: View {
         }
     }
 
+    /// - Tag: settingsView_postProxyConfigDidChange
     private func postProxyConfigDidChange() {
         NotificationCenter.default.post(
             name: WebViewModel.proxyConfigDidChange,
