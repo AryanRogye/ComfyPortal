@@ -41,7 +41,7 @@ struct ComfyPortalRoot: View {
         .ignoresSafeArea(edges: .top)
         .windowTitlebarArea(
             moveRight: 11,
-            moveDown: 18,
+            moveDown: 13,
             shouldShowContent: .constant(true),
             shouldHideTrafficLights: !comfyPortalVM.isTabBarShowing,
             content: { }
