@@ -50,4 +50,16 @@ extension LocalShortcuts.Name {
             keys: [.tab]
         )
     )
+    static let zoomIn = LocalShortcuts.Name(
+        "ZoomIn", .init(
+            modifier: [.command],
+            keys: [.equal]
+        )
+    )
+    static let zoomOut = LocalShortcuts.Name(
+        "ZoomOut", .init(
+            modifier: [.command],
+            keys: [.minus]
+        )
+    )
 }

@@ -183,6 +183,14 @@ class AppCoordinator {
                 guard let self, tabManager.isTabSwitcherShown else { return }
                 tabManager.isTabSwitcherShown = false
                 // Commit the highlighted tab here when switcher selection is implemented.
+            },
+            onZoomIn: { [weak self] in
+                guard let self else { return }
+                tabManager.zoomCurrentTabIn()
+            },
+            onZoomOut: { [weak self] in
+                guard let self else { return }
+                tabManager.zoomCurrentTabOut()
             }
         )
         AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut Done")

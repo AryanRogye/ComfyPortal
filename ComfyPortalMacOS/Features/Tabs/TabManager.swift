@@ -199,6 +199,16 @@ final class TabManager {
         lastAddedTab = .now
         return vm
     }
+
+    public func zoomCurrentTabIn() {
+        guard let activeTab else { return }
+        activeTab.webView?.pageZoom += 0.25
+    }
+    public func zoomCurrentTabOut() {
+        guard let activeTab else { return }
+        guard let webView = activeTab.webView else { return }
+        webView.pageZoom = max(0.25, webView.pageZoom - 0.25)
+    }
 }
 
 // MARK: - Pinning

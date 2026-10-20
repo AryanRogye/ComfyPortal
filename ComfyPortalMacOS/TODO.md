@@ -1,7 +1,7 @@
 # Todo
 
 - [ ] Javascript Runner so any user can paste in js to test in the code
-- [ ] Pinned Tabs
+- [x] Pinned Tabs
 - [ ] Split View Per Tab
   - Add this after Pinned Tabs
 - [ ] Sidebar to TopBar switch
@@ -19,4 +19,4 @@
 - [x] Command F Feature
 - [x] Add Files Support
 - [x] Enable Downloading
-- [ ] Zoom in and out with command + and -
+- [x] Zoom in and out with command + and -

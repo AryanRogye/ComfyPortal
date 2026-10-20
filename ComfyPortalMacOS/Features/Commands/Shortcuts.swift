@@ -19,7 +19,9 @@ final class Shortcuts {
         onFindInPage: @escaping () -> Void,
         onQuitApp: @escaping () -> Void,
         onTabsSwitcher: @escaping () -> Void,
-        onTabsSwitcherReleased: @escaping () -> Void
+        onTabsSwitcherReleased: @escaping () -> Void,
+        onZoomIn: @escaping () -> Void,
+        onZoomOut: @escaping () -> Void
     ) {
         LocalShortcuts.Name.onKeyDown(for: .tabsSwitcher, consumesEvent: true) {
             onTabsSwitcher()
@@ -41,6 +43,12 @@ final class Shortcuts {
         }
         LocalShortcuts.Name.onKeyDown(for: .quitApp, consumesEvent: true) {
             onQuitApp()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .zoomIn, consumesEvent: true) {
+            onZoomIn()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .zoomOut, consumesEvent: true) {
+            onZoomOut()
         }
     }
 }
