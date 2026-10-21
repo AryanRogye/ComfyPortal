@@ -91,7 +91,12 @@ final class TabManager {
             }
         }
 
+        if let activeTab {
+            activeTab.enterPictureInPicture()
+        }
+
         self.activeTabID = vm.id
+        vm.exitPictureInPicture()
         vm.loadPageColor()
         vm.activateExtension()
     }
@@ -99,6 +104,8 @@ final class TabManager {
     /// Function is called by `Command W` to close the tab
     func closeActiveTab() {
         guard let activeTabID else { return }
+        guard let activeTab else { return }
+        activeTab.exitPictureInPicture()
         if let pinned = pinnedTabs.first(where: { $0.id == activeTabID }) {
             /// this means that the tab is in the pinned tab
             /// we can hibernate the tab

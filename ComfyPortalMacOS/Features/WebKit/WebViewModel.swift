@@ -271,6 +271,7 @@ final class WebViewModel: Identifiable {
         }
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
+        config.preferences.setAllowsPictureInPictureMediaPlayback(true)
         config.mediaTypesRequiringUserActionForPlayback = []
         config.allowsAirPlayForMediaPlayback = true
 
@@ -281,6 +282,7 @@ final class WebViewModel: Identifiable {
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
+            Self.attachPictureInPicture(to: config.userContentController)
         }
 
         /// Apply these flags on finish
@@ -564,6 +566,7 @@ extension WebViewModel {
 
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
+        config.preferences.setAllowsPictureInPictureMediaPlayback(true)
         config.mediaTypesRequiringUserActionForPlayback = []
 
         config.websiteDataStore = isPrivate
@@ -576,6 +579,7 @@ extension WebViewModel {
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
+            Self.attachPictureInPicture(to: config.userContentController)
         }
 
         var popupBlockingScript: WKUserScript?
@@ -773,8 +777,8 @@ extension WebViewModel {
             queue: .main)
         { [weak self] _ in
             guard let self else { return }
-            guard let webView else { return }
             Task { @MainActor in
+                guard let webView = self.webView else { return }
                 self.enablePopupBlocking = Defaults[.enablePopupBlocking]
                 if self.enablePopupBlocking {
                     self.attachPopupBlocking(to: webView.configuration)
@@ -846,6 +850,44 @@ extension WebViewModel {
             guard let self else { return }
             Task { @MainActor in
                 self.searchEngine = Defaults[.searchEngine]
+            }
+        }
+    }
+}
+
+// MARK: - Picture In Picture
+extension WebViewModel {
+    public func togglePictureInPicture() {
+        performPictureInPictureAction("toggle")
+    }
+
+    public func enterPictureInPicture() {
+        performPictureInPictureAction("enter")
+    }
+
+    public func exitPictureInPicture() {
+        performPictureInPictureAction("exit")
+    }
+
+    private func performPictureInPictureAction(_ action: String) {
+        guard let webView else { return }
+        // Await the JS promise so media API failures reach the native log.
+        webView.callAsyncJavaScript(
+            """
+            if (!window.__comfyPiP) {
+                return { success: false, reason: "script-not-installed" };
+            }
+            return await window.__comfyPiP[action]();
+            """,
+            arguments: ["action": action],
+            in: nil,
+            in: .page
+        ) { result in
+            switch result {
+            case .success(let value):
+                print("[PiP] \(action):", value)
+            case .failure(let error):
+                print("[PiP] \(action) error:", error)
             }
         }
     }
@@ -1004,6 +1046,23 @@ extension WebViewModel {
 
 // MARK: - Scripts
 extension WebViewModel {
+
+    private static func attachPictureInPicture(to controller: WKUserContentController) {
+        guard let url = Bundle.main.url(
+            forResource: "pictureInPicture",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing pictureInPicture.js")
+        }
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            controller.addUserScript(WKUserScript(
+                source: js,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
+        }
+    }
 
     private static func attachMarkJS(to controller: WKUserContentController) {
         guard let url = Bundle.main.url(

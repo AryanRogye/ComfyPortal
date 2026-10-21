@@ -62,6 +62,8 @@
 		9B3E85313086C66300CF5125 /* PinnedContainerTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85303086C65F00CF5125 /* PinnedContainerTab.swift */; };
 		9B3E85333086C6A100CF5125 /* PinnedBackgroundTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85323086C69C00CF5125 /* PinnedBackgroundTabView.swift */; };
 		9B3E85353086D3C700CF5125 /* TopTabBarBackgroundProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85343086D3C700CF5125 /* TopTabBarBackgroundProviding.swift */; };
+		9B3E857A308823BD00CF5125 /* pictureInPicture.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3E8579308823B600CF5125 /* pictureInPicture.js */; };
+		9B3E857B308823BD00CF5125 /* pictureInPicture.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3E8579308823B600CF5125 /* pictureInPicture.js */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -313,6 +315,7 @@
 		9B3E85303086C65F00CF5125 /* PinnedContainerTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedContainerTab.swift; sourceTree = "<group>"; };
 		9B3E85323086C69C00CF5125 /* PinnedBackgroundTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedBackgroundTabView.swift; sourceTree = "<group>"; };
 		9B3E85343086D3C700CF5125 /* TopTabBarBackgroundProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopTabBarBackgroundProviding.swift; sourceTree = "<group>"; };
+		9B3E8579308823B600CF5125 /* pictureInPicture.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = pictureInPicture.js; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -842,6 +845,7 @@
 		9B6F8AD8304E4E3000F6148E /* Javascript */ = {
 			isa = PBXGroup;
 			children = (
+				9B3E8579308823B600CF5125 /* pictureInPicture.js */,
 				9B3635F7307826520066AB62 /* fillFocusedField.js */,
 				9B3635EB307821220066AB62 /* passwordManager.js */,
 				9B3635E53078205B0066AB62 /* mark.js */,
@@ -1554,6 +1558,7 @@
 				9B363909307C15A30066AB62 /* README.md in Resources */,
 				9B8E2855306C6C2300190F1C /* NetworkBlockingRules.json in Resources */,
 				9B8E2856306C6C2300190F1C /* push-notification.js in Resources */,
+				9B3E857B308823BD00CF5125 /* pictureInPicture.js in Resources */,
 				9B3635F8307826570066AB62 /* fillFocusedField.js in Resources */,
 				9B8E2811306C674B00190F1C /* Assets.xcassets in Resources */,
 				9B3635EC307821220066AB62 /* passwordManager.js in Resources */,
@@ -1572,6 +1577,7 @@
 				9B6F8B23304E4E3000F6148E /* push-notification.js in Resources */,
 				9B6F8B24304E4E3000F6148E /* NetworkBlockingRules.json in Resources */,
 				9B3635F9307826570066AB62 /* fillFocusedField.js in Resources */,
+				9B3E857A308823BD00CF5125 /* pictureInPicture.js in Resources */,
 				9B6F8B25304E4E3000F6148E /* Assets.xcassets in Resources */,
 				9B3635ED307821220066AB62 /* passwordManager.js in Resources */,
 				9B3635E63078205B0066AB62 /* mark.js in Resources */,
