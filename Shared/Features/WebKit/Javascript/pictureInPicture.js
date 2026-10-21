@@ -21,7 +21,7 @@
     function getVideo() {
         // Sites can retain unloaded players and thumbnail videos alongside playback.
         const candidates = videos().filter(video => video.readyState >= 1 && video.videoWidth > 0);
-        return candidates.find(video => !video.paused && !video.ended) || candidates[0] || null;
+        return candidates.find(video => !video.paused && !video.ended) || null;
     }
 
     function result(success, reason, api = null) {

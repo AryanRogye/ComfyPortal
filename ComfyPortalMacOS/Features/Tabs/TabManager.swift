@@ -194,6 +194,9 @@ final class TabManager {
         tabs.append(.init(vm: vm))
 
         if switchTo {
+            if let activeTab {
+                activeTab.enterPictureInPicture()
+            }
             activeTabID = vm.id
             vm.activateExtension()
         }
