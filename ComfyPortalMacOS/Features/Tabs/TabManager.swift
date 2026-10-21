@@ -221,6 +221,18 @@ final class TabManager {
     }
 }
 
+// MARK: - Dragging
+extension TabManager {
+    public func moveRegularLeft(_ index: Int) {
+        guard index > 0 else { return }
+        tabs.swapAt(index, index - 1)
+    }
+    public func moveRegularRight(_ index: Int) {
+        guard index < tabs.count else { return }
+        tabs.swapAt(index, index + 1)
+    }
+}
+
 // MARK: - Pinning
 extension TabManager {
 

@@ -17,6 +17,8 @@ struct TopBarState {
     let onCloseTab: (any Tab) -> Void
     let onClick: (any Tab) -> Void
     let onPinTab: (any Tab) -> Void
+    let onDragLeft: (Int) -> Void
+    let onDragRight: (Int) -> Void
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 }
 
@@ -29,6 +31,9 @@ final class TopRegularTabBarView: NSView {
     private var tabViews: [UUID: RegularContainerTab] = [:]
     private var backgroundTabView: RegularBackgroundTabView?
     private var lastActiveID: WebViewModel.ID?
+
+    private var draggingTabID: UUID?
+    private var lastDragFrame: NSRect?
 
     init(
         topBarState: TopBarState
@@ -115,6 +120,20 @@ final class TopRegularTabBarView: NSView {
             /// x advances by the width
             x += widths[i]
 
+            if draggingTabID == tab.id {
+                if tab.id == state.activeID {
+                    containsActiveTab = true
+
+                    if let view = tabViews[tab.id] {
+                        backgroundTabView?.setActiveFrame(
+                            view.frame,
+                            animated: false
+                        )
+                    }
+                }
+                continue
+            }
+
             /// set isActive Flag
             let isActive = tab.id == state.activeID
 
@@ -131,6 +150,8 @@ final class TopRegularTabBarView: NSView {
                     isActive: isActive,
                     iconColor: state.iconColor,
                     faviconService: state.faviconService,
+                    isDragging: false,
+                    backgroundColor: state.selectedTabBackgroundColor,
                     onCloseTab: state.onCloseTab,
                     onClick: state.onClick,
                     onHover: { [weak self] hovering, frame in
@@ -146,6 +167,14 @@ final class TopRegularTabBarView: NSView {
                         guard let self else { return }
                         backgroundTabView?.clearHoverFrame()
                         state.onPinTab(tab)
+                    },
+                    onDrag: { [weak self] dragDirection in
+                        guard let self else { return }
+                        didDrag(tab, direction: dragDirection)
+                    },
+                    onDragStop: { [weak self] in
+                        guard let self else { return }
+                        didStopDrag(tab)
                     },
                     frame: frame
                 )
@@ -174,6 +203,78 @@ final class TopRegularTabBarView: NSView {
         for id in tabViews.keys.filter({ !seen.contains($0) }) {
             tabViews[id]?.removeFromSuperview()
             tabViews[id] = nil
+        }
+    }
+
+    private func didStopDrag(_ tab: any Tab) {
+        guard let view = tabViews[tab.id] else { return }
+        view.isDragging(false, selectedTabBackgroundColor: state.selectedTabBackgroundColor)
+        if let lastDragFrame {
+            view.frame = lastDragFrame
+            backgroundTabView?.setActiveFrame(
+                lastDragFrame,
+                animated: false
+            )
+            self.lastDragFrame = nil
+        }
+        self.draggingTabID = nil
+        view.layer?.zPosition = 0
+        layout()
+    }
+
+    private func didDrag(_ tab: any Tab, direction: DragDirection) {
+        guard let view = tabViews[tab.id] else { return }
+        view.isDragging(true, selectedTabBackgroundColor: state.selectedTabBackgroundColor)
+        view.layer?.zPosition = 10
+
+        if lastDragFrame == nil {
+            lastDragFrame = view.frame
+        }
+        self.draggingTabID = tab.id
+        switch direction {
+        case .left(let amount):
+            if view.frame.origin.x - amount <= frame.minX {
+                return
+            }
+            view.frame.origin.x -= amount
+            self.backgroundTabView?.clearHoverFrame()
+
+            guard let index = state.tabs.firstIndex(where: { $0.id == tab.id }),
+                  index > 0
+                    else { return }
+
+            let leftTab = state.tabs[index - 1]
+
+            if let leftView = tabViews[leftTab.id] {
+                let thresholdX = leftView.frame.minX + leftView.frame.width * 0.75
+
+                if view.frame.minX < thresholdX {
+                    lastDragFrame = leftView.frame
+                    state.onDragLeft(index)
+                }
+            }
+
+        case .right(let amount):
+            if view.frame.origin.x + amount >= frame.maxX {
+                return
+            }
+            view.frame.origin.x += amount
+            self.backgroundTabView?.clearHoverFrame()
+
+            guard let index = state.tabs.firstIndex(where: { $0.id == tab.id }),
+                  index + 1 < state.tabs.count
+                    else { return }
+
+            let rightTab = state.tabs[index + 1]
+
+            if let rightView = tabViews[rightTab.id] {
+                let thresholdX = rightView.frame.minX + rightView.frame.width * 0.25
+
+                if view.frame.maxX > thresholdX {
+                    lastDragFrame = rightView.frame
+                    state.onDragRight(index)
+                }
+            }
         }
     }
 

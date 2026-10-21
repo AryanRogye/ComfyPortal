@@ -64,6 +64,7 @@
 		9B3E85353086D3C700CF5125 /* TopTabBarBackgroundProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85343086D3C700CF5125 /* TopTabBarBackgroundProviding.swift */; };
 		9B3E857A308823BD00CF5125 /* pictureInPicture.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3E8579308823B600CF5125 /* pictureInPicture.js */; };
 		9B3E857B308823BD00CF5125 /* pictureInPicture.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3E8579308823B600CF5125 /* pictureInPicture.js */; };
+		9B3E857D308846F200CF5125 /* DragDirection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E857C308846F000CF5125 /* DragDirection.swift */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -316,6 +317,7 @@
 		9B3E85323086C69C00CF5125 /* PinnedBackgroundTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedBackgroundTabView.swift; sourceTree = "<group>"; };
 		9B3E85343086D3C700CF5125 /* TopTabBarBackgroundProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopTabBarBackgroundProviding.swift; sourceTree = "<group>"; };
 		9B3E8579308823B600CF5125 /* pictureInPicture.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = pictureInPicture.js; sourceTree = "<group>"; };
+		9B3E857C308846F000CF5125 /* DragDirection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragDirection.swift; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -774,6 +776,7 @@
 				9B54B4243080A6C700C78191 /* TopTabContainer.swift */,
 				9BA3D3C3307438E0006CCCC0 /* TabShape.swift */,
 				9B8E28B2306C75BD00190F1C /* NSTabRow.swift */,
+				9B3E857C308846F000CF5125 /* DragDirection.swift */,
 			);
 			path = TopTabs;
 			sourceTree = "<group>";
@@ -1607,6 +1610,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B8E2955306DC86700190F1C /* AIChatView.swift in Sources */,
+				9B3E857D308846F200CF5125 /* DragDirection.swift in Sources */,
 				9B3E84F1308561BA00CF5125 /* WebDownloadManager.swift in Sources */,
 				9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */,
 				9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */,

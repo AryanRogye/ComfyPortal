@@ -19,14 +19,18 @@ final class RegularContainerTab: NSView {
         var tabCount: Int
         var iconColor: Color?
         var faviconService: FaviconService
+        var isDragging: Bool
+        var backgroundColor: Color
         var onCloseTab: (any Tab) -> Void
 
-        public init(tab: any Tab, isActive: Bool, tabCount: Int, iconColor: Color?, faviconService: FaviconService, onCloseTab: @escaping (any Tab) -> Void) {
+        public init(tab: any Tab, isActive: Bool, tabCount: Int, iconColor: Color?, faviconService: FaviconService, isDragging: Bool, backgroundColor: Color, onCloseTab: @escaping (any Tab) -> Void) {
             self.tab = tab
             self.isActive = isActive
             self.tabCount = tabCount
             self.iconColor = iconColor
             self.faviconService = faviconService
+            self.isDragging = isDragging
+            self.backgroundColor = backgroundColor
             self.onCloseTab = onCloseTab
         }
     }
@@ -46,12 +50,22 @@ final class RegularContainerTab: NSView {
                 faviconService: vm.faviconService,
                 onCloseTab: vm.onCloseTab
             )
+            .background {
+                if vm.isDragging {
+                    TabShape()
+                        .fill(vm.backgroundColor)
+                }
+            }
             .ignoresSafeArea()
         }
     }
 
     private let vm: TabRowRootVM
     private let hostingView: NSHostingView<NSTabRowRoot>
+
+    private var lastDragX: CGFloat?
+    private let onDrag: (DragDirection) -> Void
+    private let onDragStop: () -> Void
 
     private let tab: any Tab
     private let onClick: (any Tab) -> Void
@@ -71,22 +85,30 @@ final class RegularContainerTab: NSView {
         isActive: Bool,
         iconColor: Color?,
         faviconService: FaviconService,
+        isDragging: Bool,
+        backgroundColor: Color,
         onCloseTab: @escaping (any Tab) -> Void,
         onClick: @escaping (any Tab) -> Void,
         onHover: @escaping (Bool, NSRect) -> Void,
         onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void,
         onPinTab: @escaping (any Tab) -> Void,
+        onDrag: @escaping (DragDirection) -> Void,
+        onDragStop: @escaping () -> Void,
         frame: NSRect
     ) {
         self.tab = tab
         self.onClick = onClick
         self.onHover = onHover
         self.onPinTab = onPinTab
+        self.onDrag = onDrag
+        self.onDragStop = onDragStop
         self.onHoverAreaForTab = onHoverAreaForTab
 
         let vm = TabRowRootVM(
             tab: tab, isActive: isActive, tabCount: tabCount,
             iconColor: iconColor, faviconService: faviconService,
+            isDragging: isDragging,
+            backgroundColor: backgroundColor,
             onCloseTab: onCloseTab
         )
         self.vm = vm
@@ -100,6 +122,7 @@ final class RegularContainerTab: NSView {
         }
 
         wantsLayer = true
+        layer?.zPosition = 0
 
         hostingView.sizingOptions = []
         hostingView.translatesAutoresizingMaskIntoConstraints = false
@@ -132,6 +155,14 @@ final class RegularContainerTab: NSView {
         onHoverAreaForTab(nil)
     }
 
+    /// Updates the drag values
+    func isDragging(_ value: Bool, selectedTabBackgroundColor: Color) {
+        if vm.isDragging != value {
+            vm.isDragging = value
+            vm.backgroundColor = selectedTabBackgroundColor
+        }
+    }
+
     /// Update only what changed so Observation doesn't invalidate for nothing
     func update(isActive: Bool, tabCount: Int, iconColor: Color?) {
         if vm.isActive != isActive { vm.isActive = isActive }
@@ -141,14 +172,49 @@ final class RegularContainerTab: NSView {
 
     /// Clicking on the tab
     override func mouseDown(with event: NSEvent) {
+        window?.isMovable = false
+        lastDragX = event.locationInWindow.x
         onClick(tab)
     }
+
+    override func mouseUp(with event: NSEvent) {
+        onDragStop()
+        lastDragX = nil
+
+        if let bar = superview {
+            let point = bar.convert(event.locationInWindow, from: nil)
+            window?.isMovable = !bar.bounds.contains(point)
+        }
+
+        super.mouseUp(with: event)
+    }
+
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
         true
     }
 
     required init?(coder: NSCoder) {
         fatalError("Not Yet Implemented")
+    }
+}
+
+// MARK: - Dragging Related
+extension RegularContainerTab {
+    override func mouseDragged(with event: NSEvent) {
+        window?.isMovable = false
+        let currentX = event.locationInWindow.x
+
+        guard let lastDragX else { return }
+
+        let deltaX = currentX - lastDragX
+
+        if deltaX > 0 {
+            onDrag(.right(abs(deltaX)))
+        } else if deltaX < 0 {
+            onDrag(.left(abs(deltaX)))
+        }
+
+        self.lastDragX = currentX
     }
 }
 
@@ -180,12 +246,14 @@ extension RegularContainerTab {
         guard !isPreviewVisible else { return }
         guard hoverTask == nil else { return }
         guard let superview else { return }
+        guard !vm.isDragging else { return }
 
         onHover(true, frame)
 
         hoverTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
+            guard !vm.isDragging else { return }
             isPreviewVisible = true
             let point = superview.convert(
                 event.locationInWindow,

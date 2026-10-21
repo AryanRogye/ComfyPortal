@@ -42,6 +42,20 @@ extension RegularTabsTopBarContainer {
                 onPinTab: { tab in
                     tabManager.pinTab(tab)
                 },
+                onDragLeft: { index in
+                    tabManager.moveRegularLeft(index)
+                    NSHapticFeedbackManager.defaultPerformer.perform(
+                        .generic,
+                        performanceTime: .now
+                    )
+                },
+                onDragRight: { index in
+                    tabManager.moveRegularRight(index)
+                    NSHapticFeedbackManager.defaultPerformer.perform(
+                        .generic,
+                        performanceTime: .now
+                    )
+                },
                 onHoverAreaForTab: onHoverAreaForTab
             )
         )
