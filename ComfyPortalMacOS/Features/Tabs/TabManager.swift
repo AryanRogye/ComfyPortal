@@ -19,6 +19,7 @@ final class TabManager {
 
     }
 
+    private var closedUrls: [ClosedTab] = []
     private(set) var tabs: [RegularTab] = []
     private(set) var pinnedTabs: [PinnedTab] = []
 
@@ -148,18 +149,23 @@ final class TabManager {
             }
         }
 
-        tabs[index].webViewModel.webView?.stopLoading()
-        tabs[index].webViewModel.webView?.loadHTMLString("", baseURL: nil)
-        tabs[index].webViewModel.webView?.navigationDelegate = nil
-        tabs[index].webViewModel.webView?.uiDelegate = nil
-        tabs[index].webViewModel.webView?.onFocus = nil
+        let vm = tabs[index].webViewModel
+
+        if let url = vm.webView?.url {
+            closedUrls.append(.init(index: index, url: url, closedAt: .now))
+        }
+        vm.webView?.stopLoading()
+        vm.webView?.loadHTMLString("", baseURL: nil)
+        vm.webView?.navigationDelegate = nil
+        vm.webView?.uiDelegate = nil
+        vm.webView?.onFocus = nil
 
         let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
-        tabs[index].webViewModel.webView?.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
+        vm.webView?.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
 
 
-        tabs[index].webViewModel.popupPresenter.closeAll()
-        tabs[index].webViewModel.closeExtension()
+        vm.popupPresenter.closeAll()
+        vm.closeExtension()
         tabs.remove(at: index)
     }
 
@@ -219,10 +225,63 @@ final class TabManager {
         guard let activeTab else { return }
         activeTab.webView?.pageZoom += 0.25
     }
+
     public func zoomCurrentTabOut() {
         guard let activeTab else { return }
         guard let webView = activeTab.webView else { return }
         webView.pageZoom = max(0.25, webView.pageZoom - 0.25)
+    }
+}
+
+// MARK: - Tab Behavior
+extension TabManager {
+
+    /// Closed Tab Related
+    private struct ClosedTab {
+        let index: Int
+        let url: URL
+        let closedAt: Date
+    }
+    public func openLastClosedTab() {
+        /// grab the last closed tab
+        guard let last = closedUrls.last else { return }
+
+        /// see if this index is still available in the regular tabs
+
+        let tab = RegularTab(vm: .init(services: services))
+        tab.webViewModel.loadURL(last.url)
+
+        self.tabs.insert(tab, at: min(last.index, tabs.count))
+        self.closedUrls.removeLast()
+    }
+
+
+    /// Moving Tab Left Right
+    public func cycleTabLeft() {
+        guard let activeTabID else { return }
+        if let index = tabs.firstIndex(where: { $0.id == activeTabID }) {
+            let newIndex = (index - 1 + tabs.count) % tabs.count
+            switchTo(tab: tabs[newIndex])
+            return
+        }
+
+        if let index = pinnedTabs.firstIndex(where: { $0.id == activeTabID }) {
+            let newIndex = (index - 1 + pinnedTabs.count) % pinnedTabs.count
+            switchTo(tab: pinnedTabs[newIndex])
+        }
+    }
+    public func cycleTabRight() {
+        guard let activeTabID else { return }
+        if let index = tabs.firstIndex(where: { $0.id == activeTabID }) {
+            let newIndex = (index + 1) % tabs.count
+            switchTo(tab: tabs[newIndex])
+            return
+        }
+
+        if let index = pinnedTabs.firstIndex(where: { $0.id == activeTabID }) {
+            let newIndex = (index + 1) % pinnedTabs.count
+            switchTo(tab: pinnedTabs[newIndex])
+        }
     }
 }
 

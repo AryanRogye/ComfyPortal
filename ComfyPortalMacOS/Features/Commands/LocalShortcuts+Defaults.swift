@@ -62,4 +62,22 @@ extension LocalShortcuts.Name {
             keys: [.minus]
         )
     )
+    static let openClosedTab = LocalShortcuts.Name(
+        "OpenClosedTab", .init(
+            modifier: [.command],
+            keys: [.z]
+        )
+    )
+    static let cycleLeft = LocalShortcuts.Name(
+        "CycleLeft", .init(
+            modifier: [.command],
+            keys: [.leftBracket]
+        )
+    )
+    static let cycleRight = LocalShortcuts.Name(
+        "CycleRight", .init(
+            modifier: [.command],
+            keys: [.rightBracket]
+        )
+    )
 }

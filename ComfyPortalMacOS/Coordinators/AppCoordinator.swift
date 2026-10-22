@@ -192,6 +192,18 @@ class AppCoordinator {
             onZoomOut: { [weak self] in
                 guard let self else { return }
                 tabManager.zoomCurrentTabOut()
+            },
+            onOpenClosedTab: { [weak self] in
+                guard let self else { return }
+                tabManager.openLastClosedTab()
+            },
+            onCycleLeft: { [weak self] in
+                guard let self else { return }
+                tabManager.cycleTabLeft()
+            },
+            onCycleRight: { [weak self] in
+                guard let self else { return }
+                tabManager.cycleTabRight()
             }
         )
         AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut Done")
