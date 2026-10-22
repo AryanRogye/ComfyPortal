@@ -36,7 +36,7 @@ struct BrowserPanel: View {
     private var llmProvider
 
     var iconColor: Color {
-        return target.iconColor ?? .black
+        return target.iconColor ?? .primary
     }
 
     var backgroundColor: Color? {
@@ -88,7 +88,7 @@ struct BrowserPanel: View {
             if let backgroundColor {
                 backgroundColor
             } else {
-                VisualEffectView()
+                Color(nsColor: .windowBackgroundColor)
             }
         }
     }

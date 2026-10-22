@@ -86,7 +86,7 @@ struct SearchView: View {
             if let target, let nsColor = target.dominantColorInPage {
                 Color(nsColor: nsColor)
             } else {
-                VisualEffectView()
+                Color(nsColor: .windowBackgroundColor)
             }
         }
             
@@ -182,7 +182,7 @@ private struct SearchTextField: View {
             }) {
                 HoverBackground(innerColor: .black.opacity(0.1)) {
                     Image(systemName: "link")
-                        .foregroundStyle(iconColor ?? .black)
+                        .foregroundStyle(iconColor ?? .primary)
                         .padding(3)
                 }
             }
@@ -324,7 +324,7 @@ private struct SearchViewButton: View {
         if let color {
             self.color = color
         } else {
-            self.color = .black.opacity(0.8)
+            self.color = .primary.opacity(0.8)
         }
         self.action = action
         self.size = size

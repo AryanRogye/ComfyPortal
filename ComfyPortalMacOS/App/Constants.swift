@@ -1,0 +1,41 @@
+//
+//  Constants.swift
+//  ComfyPortal
+//
+//  Created by Aryan Rogye on 10/22/26.
+//
+
+import SwiftUI
+
+enum Constants {
+    enum Theme {
+        case light
+        case dark
+
+        init(_ scheme: ColorScheme) {
+            self = scheme == .dark ? .dark : .light
+        }
+
+        // MARK: - Tab Background
+        var tabBackground: Color {
+            color(light: "#E0E0E0", dark: "#3A3A3C")
+        }
+
+        // MARK: - Panel Button
+        var panelButtonBackgroundColor: Color {
+            color(light: "#F2F2F2", dark: "#2C2C2E")
+        }
+
+        var panelButtonHoverColor: Color {
+            color(light: "#E5E5E5", dark: "#3A3A3C")
+        }
+
+        var panelButtonPressedColor: Color {
+            color(light: "#D6D6D6", dark: "#48484A")
+        }
+
+        private func color(light: String, dark: String) -> Color {
+            Color(hex: self == .light ? light : dark)!
+        }
+    }
+}

@@ -20,9 +20,9 @@ struct NSTabRow: View {
 
     var iconColor: Color {
         if !isActive {
-            return .black
+            return .primary
         }
-        return color ?? .black
+        return color ?? .primary
     }
 
     var body: some View {

@@ -23,7 +23,7 @@ extension RegularTabsTopBarContainer {
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
             selectedTabBackgroundColor = Color(nsColor: nsColor)
         } else {
-            selectedTabBackgroundColor = .white
+            selectedTabBackgroundColor = Color(nsColor: .windowBackgroundColor)
         }
 
         let v = TopRegularTabBarView(
@@ -70,7 +70,7 @@ extension RegularTabsTopBarContainer {
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
             selectedTabBackgroundColor = Color(nsColor: nsColor)
         } else {
-            selectedTabBackgroundColor = .white
+            selectedTabBackgroundColor = Color(nsColor: .windowBackgroundColor)
         }
 
         nsView.state.tabs = tabManager.tabs

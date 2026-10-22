@@ -11,6 +11,12 @@ import SwiftUI
 /// clash with the traffic lights
 struct TopTabContainer: View {
 
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var theme: Constants.Theme {
+        Constants.Theme(colorScheme)
+    }
+
     let height: CGFloat
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
@@ -39,7 +45,7 @@ struct TopTabContainer: View {
         .padding(.leading, 90)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: height)
-        .background(Color(hex: "#E0E0E0")!)
+        .background(theme.tabBackground)
     }
 
     // MARK: - Tab Button
