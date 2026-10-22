@@ -211,7 +211,8 @@ extension WebView.Coordinator {
         _ webView: WKWebView,
         decidePolicyFor navigationResponse: WKNavigationResponse
     ) async -> WKNavigationResponsePolicy {
-        if !navigationResponse.canShowMIMEType {
+        if WebDownloadManager.shouldDownload(navigationResponse.response,
+            canShowMIMEType: navigationResponse.canShowMIMEType) {
             return .download
         }
 

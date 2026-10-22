@@ -251,7 +251,7 @@ extension RegularContainerTab {
         onHover(true, frame)
 
         hoverTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1))
+            try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
             guard !vm.isDragging else { return }
             isPreviewVisible = true

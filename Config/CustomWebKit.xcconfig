@@ -1,22 +1,25 @@
-// Local custom WebKit configuration for the macOS Debug build.
-// Override these roots here if your checkout or build products move.
+// Local custom WebKit configuration for macOS Xcode builds.
+// Override these roots here if your checkout or CMake build products move.
 
 // This only works on the macOS Build
 
 // DEBUG
 //CUSTOM_WEBKIT_ROOT = $(SRCROOT)/references/WebKit
-//CUSTOM_WEBKIT_PRODUCTS = $(CUSTOM_WEBKIT_ROOT)/WebKitBuild/Debug
+//CUSTOM_WEBKIT_PRODUCTS = $(CUSTOM_WEBKIT_ROOT)/WebKitBuild/cmake-mac/Debug
 //
 //FRAMEWORK_SEARCH_PATHS = "$(CUSTOM_WEBKIT_PRODUCTS)" $(inherited)
 //SWIFT_INCLUDE_PATHS = "$(CUSTOM_WEBKIT_ROOT)/Source/WebKit/Platform/spi/Cocoa" $(inherited)
 //ENABLE_HARDENED_RUNTIME = NO
 //
-// RELEASE
+// Use the Release WebKit runtime for both Debug and Release app builds.
+// CMake (Ninja) places the frameworks directly in this directory.
 CUSTOM_WEBKIT_ROOT = $(SRCROOT)/references/WebKit
-CUSTOM_WEBKIT_PRODUCTS = $(CUSTOM_WEBKIT_ROOT)/WebKitBuild/Release
+CUSTOM_WEBKIT_PRODUCTS = $(CUSTOM_WEBKIT_ROOT)/WebKitBuild/cmake-mac/Release
 
 FRAMEWORK_SEARCH_PATHS = "$(CUSTOM_WEBKIT_PRODUCTS)" $(inherited)
 SWIFT_INCLUDE_PATHS = "$(CUSTOM_WEBKIT_ROOT)/Source/WebKit/Platform/spi/Cocoa" $(inherited)
+// Xcode's DYLD overrides load ad hoc signed development frameworks. The
+// standalone release packager re-signs the bundle with Hardened Runtime.
 ENABLE_HARDENED_RUNTIME = NO
 
 // The local WebKit frameworks are built for Apple Silicon only.

@@ -22,6 +22,7 @@ final class UBOLWebExtensionSpikeHost: NSObject, WKWebExtensionControllerDelegat
     }
 
     func register(_ webView: WKWebView) {
+        guard !openTabs.contains(where: { $0.webView === webView }) else { return }
         let tab = UBOLWebExtensionSpikeTab(webView: webView, window: self)
         openTabs.append(tab)
         controller.didOpenTab(tab)
@@ -72,7 +73,9 @@ final class UBOLWebExtensionSpikeHost: NSObject, WKWebExtensionControllerDelegat
                 try manifest.write(to: installedManifestURL, options: .atomic)
                 return destinationURL
             }.value
+            guard !Task.isCancelled else { return }
             let webExtension = try await WKWebExtension(resourceBaseURL: extensionURL)
+            guard !Task.isCancelled else { return }
             let context = WKWebExtensionContext(for: webExtension)
             let expiration = Date.distantFuture
             context.grantedPermissions = Dictionary(

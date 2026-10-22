@@ -97,8 +97,13 @@ final class TabManager {
 
         self.activeTabID = vm.id
         vm.exitPictureInPicture()
-        vm.loadPageColor()
         vm.activateExtension()
+        /// after a second of switching to the tab, we want to load in the colors,
+        /// we use this so that nothing can go wrong
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            guard let self else { return }
+            vm.loadPageColor()
+        }
     }
 
     /// Function is called by `Command W` to close the tab

@@ -279,6 +279,7 @@ final class WebViewModel: Identifiable {
 
         Self.applyProxySettings(to: config.websiteDataStore)
         if !ProcessInfo.isSwiftUIPreview {
+            Self.attachStreamingCompatibility(to: config.userContentController)
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
@@ -560,6 +561,7 @@ extension WebViewModel {
     private func createWebView() -> WebViewContainer {
         let config = WKWebViewConfiguration()
 
+
         if Defaults[.blockingAds] {
             UBOLWebExtensionSpikeHost.shared.configure(config)
         }
@@ -576,6 +578,7 @@ extension WebViewModel {
         Self.applyProxySettings(to: config.websiteDataStore)
 
         if !ProcessInfo.isSwiftUIPreview {
+            Self.attachStreamingCompatibility(to: config.userContentController)
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
@@ -1046,6 +1049,29 @@ extension WebViewModel {
 
 // MARK: - Scripts
 extension WebViewModel {
+
+    /// The CMake WebKit build omits HTMLMediaElement+RemotePlayback.idl, so
+    /// assigning video.disableRemotePlayback does not set the reflected HTML
+    /// attribute. ManagedMediaSource then waits indefinitely for an AirPlay
+    /// alternative. DASH.js prefers that API whenever the property exists.
+    /// Fall back to MediaSource only in engines missing the native binding.
+    private static func attachStreamingCompatibility(to controller: WKUserContentController) {
+        controller.addUserScript(WKUserScript(
+            source: """
+            (() => {
+                if (typeof window.MediaSource === "function" &&
+                    typeof window.ManagedMediaSource === "function" &&
+                    !("disableRemotePlayback" in HTMLMediaElement.prototype)) {
+                    // `undefined` is insufficient: DASH.js uses `in window`.
+                    delete window.ManagedMediaSource;
+                }
+            })();
+            """,
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: false,
+            in: .page
+        ))
+    }
 
     private static func attachPictureInPicture(to controller: WKUserContentController) {
         guard let url = Bundle.main.url(
