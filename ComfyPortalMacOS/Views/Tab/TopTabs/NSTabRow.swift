@@ -107,7 +107,7 @@ private struct TabIcon: View {
                 .frame(width: 15, height: 15)
                 .overlay {
                     Image(systemName: tab.isPrivate ? "eye.slash" : "questionmark")
-                        .font(.system(size: 14))
+                        .font(.system(size: 8))
                 }
         }
 
