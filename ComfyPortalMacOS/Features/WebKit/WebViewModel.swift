@@ -253,6 +253,8 @@ final class WebViewModel: Identifiable {
     private(set) var isFrozen = false
     private(set) var isHibernated = false
 
+    private(set) var snapshot: NSImage?
+
     /// this is set internally by `WKWebView` imo this crashes in release in /Applications
     /// but works in release in xcode and debug
     public static func setTrackingPreventionEnabled(_ value: Bool) {
@@ -639,6 +641,17 @@ extension WebViewModel {
 
 // MARK: - Appearance
 extension WebViewModel {
+    public func loadImage(completion: @escaping (NSImage?) -> Void) {
+        self.webView?.takeSnapshot(with: nil) { image, error in
+            guard error == nil else {
+                completion(nil)
+                return
+            }
+
+            self.snapshot = image
+            completion(image)
+        }
+    }
     public func loadPageColor() {
         self.webView?.takeSnapshot(with: nil) { image, error in
             if error != nil {
@@ -646,6 +659,7 @@ extension WebViewModel {
                 return
             }
             if let image {
+                self.snapshot = image
                 self.dominantColorInPage = WebViewColorExtractor.getDominantColor(from: image)
                 guard let dominantColorInPage = self.dominantColorInPage else { return }
                 if dominantColorInPage.isDark() {
@@ -886,12 +900,13 @@ extension WebViewModel {
             in: nil,
             in: .page
         ) { result in
-            switch result {
-            case .success(let value):
-                print("[PiP] \(action):", value)
-            case .failure(let error):
-                print("[PiP] \(action) error:", error)
-            }
+//            switch result {
+//            case .success(let value):
+//
+//                print("[PiP] \(action):", value)
+//            case .failure(let error):
+//                print("[PiP] \(action) error:", error)
+//            }
         }
     }
 }

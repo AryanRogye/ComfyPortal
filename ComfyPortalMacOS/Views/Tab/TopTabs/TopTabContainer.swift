@@ -62,6 +62,7 @@ struct TopTabContainer: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("newTabButton")
     }
 
     // MARK: - AI Button

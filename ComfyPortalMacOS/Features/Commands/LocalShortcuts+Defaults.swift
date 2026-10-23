@@ -50,6 +50,12 @@ extension LocalShortcuts.Name {
             keys: [.tab]
         )
     )
+    static let escapeTabSwitcher = LocalShortcuts.Name(
+        "Escape", .init(
+            modifier: [.control],
+            keys: [.escape]
+        )
+    )
     static let zoomIn = LocalShortcuts.Name(
         "ZoomIn", .init(
             modifier: [.command],

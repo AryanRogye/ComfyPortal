@@ -76,6 +76,7 @@ struct NSTabRow: View {
             }
             .buttonStyle(.plain)
             .disabled(isDisabled)
+            .accessibilityIdentifier("closeTabButton")
         }
     }
 }

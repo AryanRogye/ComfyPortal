@@ -1,0 +1,149 @@
+//
+//  TabSwitcher.swift
+//  ComfyPortal
+//
+//  Created by Aryan Rogye on 10/23/26.
+//
+
+import Foundation
+import AppKit
+
+@Observable
+@MainActor
+final class TabSwitcher {
+
+    private(set) var tabsSwitchedTo: [TabSwitch] = []
+    var isTabSwitcherShown: Bool = false
+    var tabSwitcherIndex: Int = 0
+
+    struct TabSwitch: Hashable, Identifiable {
+        enum `Type` {
+            case regular
+            case pinned
+        }
+
+        var id: WebViewModel.ID
+        var image: NSImage?
+        var type: `Type`
+    }
+
+    public func removeTabSwitch(_ tab: any Tab) {
+
+
+        /// see if the tab removed is either selected, before selected, or after the selected
+        let removeIndex = tabsSwitchedTo.firstIndex(where: { $0.id == tab.id })
+
+        if tabSwitcherIndex == removeIndex {
+            /// Selected tab is being removed
+            /// Keep the same index to select the next tab
+        }
+        if let removeIndex {
+            if removeIndex > tabSwitcherIndex {
+                /// Removed tab was AFTER selected
+                /// No index adjustment needed
+            }
+            if removeIndex < tabSwitcherIndex {
+                tabSwitcherIndex -= 1
+            }
+        }
+
+        tabsSwitchedTo.removeAll(where: { $0.id == tab.id })
+
+        if tabsSwitchedTo.isEmpty {
+            tabSwitcherIndex = 0
+        } else {
+            tabSwitcherIndex = min(tabSwitcherIndex, tabsSwitchedTo.count - 1)
+        }
+    }
+
+    public func nextTabSwitcher(isFirst: Bool = false) {
+        guard !tabsSwitchedTo.isEmpty else { return }
+
+        if isFirst {
+            tabSwitcherIndex = 0
+        }
+
+        tabSwitcherIndex = (tabSwitcherIndex + 1) % tabsSwitchedTo.count
+    }
+}
+
+// MARK: - Store
+extension TabSwitcher {
+    /// Function is called when we're storing a tab into the TabSwitcher
+    /// adds the tab into the first index
+    public func storeTabSwitch(_ tab: any Tab) {
+
+        tabsSwitchedTo.removeAll(where: { $0.id == tab.id })
+
+        /// internally this is async so we will just call it and when we show it, we'll set the values
+
+        if tab as? PinnedTab != nil {
+            tabsSwitchedTo.insert(
+                .init(
+                    id: tab.id,
+                    type: .pinned
+                ),
+                at: 0
+            )
+        }
+        if tab as? RegularTab != nil {
+            tabsSwitchedTo.insert(
+                .init(
+                    id: tab.id,
+                    type: .regular
+                ),
+                at: 0
+            )
+        }
+
+        nextTabSwitcher()
+    }
+}
+
+// MARK: - Load Tab Image
+extension TabSwitcher {
+
+    /// Loads Tab Images on launch of the `TabSwitcher`
+    public func loadTabSwitchImageIfNeeded(
+        regularTabs: [RegularTab],
+        pinnedTabs: [PinnedTab],
+        completionHandler: @escaping () -> Void
+    ) {
+        let group = DispatchGroup()
+
+        /// Loops all tabs
+        for i in 0..<tabsSwitchedTo.count {
+            let tab = tabsSwitchedTo[i]
+
+            /// handle pinned tabs
+            if let pinned = pinnedTabs.first(where: { $0.id == tab.id }) {
+                group.enter()
+
+                pinned.webViewModel.loadImage { [weak self] image in
+                    defer { group.leave() }
+                    guard let self else { return }
+                    if let index = self.tabsSwitchedTo.firstIndex(where: { $0.id == tab.id }) {
+                        self.tabsSwitchedTo[index].image = image
+                    }
+                }
+            }
+
+            /// handle regular tabs
+            if let regular = regularTabs.first(where: { $0.id == tab.id }) {
+                group.enter()
+
+                regular.webViewModel.loadImage{ [weak self] image in
+                    defer { group.leave() }
+                    guard let self else { return }
+                    if let index = self.tabsSwitchedTo.firstIndex(where: { $0.id == tab.id }) {
+                        self.tabsSwitchedTo[index].image = image
+                    }
+                }
+            }
+        }
+
+        group.notify(queue: .main) {
+            completionHandler()
+        }
+    }
+}

@@ -303,6 +303,10 @@ extension RegularContainerTab {
         tab.webViewModel.pageTitle
     }
 
+    override func accessibilityValue() -> Any? {
+        tab.id.uuidString
+    }
+
     override func isAccessibilitySelected() -> Bool {
         vm.isActive
     }
