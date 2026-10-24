@@ -80,6 +80,12 @@ final class TabSwitcher {
 
         tabSwitcherIndex = (tabSwitcherIndex + 1) % tabsSwitchedTo.count
     }
+
+    public func previousTabSwitcher() {
+        guard !tabsSwitchedTo.isEmpty else { return }
+
+        tabSwitcherIndex = (tabSwitcherIndex - 1 + tabsSwitchedTo.count) % tabsSwitchedTo.count
+    }
 }
 
 // MARK: - Store

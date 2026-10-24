@@ -28,19 +28,15 @@ struct TabSwitcherView: View {
     var cardHeight: CGFloat { 165 }
 
     var columns: [GridItem] {
-        [
-            GridItem(
-                .adaptive(minimum: cardWidth),
-                spacing: spacing
-            )
-        ]
+        Array(
+            repeating: GridItem(.fixed(cardWidth), spacing: spacing),
+            count: max(1, min(tabManager.tabSwitcher.tabsSwitchedTo.count, 4))
+        )
     }
 
     @Namespace private var selectionAnimation
 
     var body: some View {
-        Text("Tabs: \(tabManager.tabSwitcher.tabsSwitchedTo.count)")
-            .foregroundStyle(.white)
         LazyVGrid(columns: columns, spacing: 0) {
             ForEach(
                 Array(tabManager.tabSwitcher.tabsSwitchedTo.enumerated()),
@@ -58,6 +54,7 @@ struct TabSwitcherView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tabSwitcher")
         .accessibilityLabel("Tab switcher, \(tabManager.tabSwitcher.tabsSwitchedTo.count) tabs")
+        .fixedSize(horizontal: true, vertical: false)
         .padding(spacingAround)
         .animation(.spring, value: tabManager.tabSwitcher.tabsSwitchedTo)
         .background {

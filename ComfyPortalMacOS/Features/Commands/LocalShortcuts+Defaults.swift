@@ -50,6 +50,12 @@ extension LocalShortcuts.Name {
             keys: [.tab]
         )
     )
+    static let reverseTabSwitcher = LocalShortcuts.Name(
+        "ReverseTabSwitcher", .init(
+            modifier: [.control],
+            keys: [.backtick]
+        )
+    )
     static let escapeTabSwitcher = LocalShortcuts.Name(
         "Escape", .init(
             modifier: [.control],

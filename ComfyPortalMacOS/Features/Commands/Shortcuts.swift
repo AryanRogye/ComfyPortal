@@ -20,6 +20,7 @@ final class Shortcuts {
         onQuitApp: @escaping () -> Void,
         onTabsSwitcher: @escaping () -> Void,
         onTabsSwitcherReleased: @escaping () -> Void,
+        onReverseTabSwitcher: @escaping () -> Void,
         onEscapeTabSwitcher: @escaping () -> Void,
         onZoomIn: @escaping () -> Void,
         onZoomOut: @escaping () -> Void,
@@ -65,6 +66,9 @@ final class Shortcuts {
         }
         LocalShortcuts.Name.onKeyDown(for: .escapeTabSwitcher) {
             onEscapeTabSwitcher()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .reverseTabSwitcher) {
+            onReverseTabSwitcher()
         }
     }
 }

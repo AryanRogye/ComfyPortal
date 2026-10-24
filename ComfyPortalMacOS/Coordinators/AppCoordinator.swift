@@ -192,6 +192,11 @@ class AppCoordinator {
                 tabManager.applyTabSwitch()
                 tabManager.tabSwitcher.isTabSwitcherShown = false
             },
+            onReverseTabSwitcher: { [weak self] in
+                guard let self else { return }
+                guard tabManager.tabSwitcher.isTabSwitcherShown else { return }
+                tabManager.tabSwitcher.previousTabSwitcher()
+            },
             onEscapeTabSwitcher: { [weak self] in
                 guard let self else { return }
                 if tabManager.tabSwitcher.isTabSwitcherShown {
