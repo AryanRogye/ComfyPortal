@@ -46,7 +46,11 @@ private struct HeaderImageInfo: View {
                         .foregroundColor(.primary)
                     Button {
                         if let url = URL(string: "https://github.com/AryanRogye/ComfyPortalPublic") {
-                            NSWorkspace.shared.open(url)
+                            NSWorkspace.shared.open(
+                                [url],
+                                withApplicationAt: Bundle.main.bundleURL,
+                                configuration: NSWorkspace.OpenConfiguration()
+                            )
                         }
                     } label: {
                         Label("View on GitHub", systemImage: "link")

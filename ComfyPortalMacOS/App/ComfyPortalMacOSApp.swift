@@ -36,7 +36,9 @@ struct ComfyPortalMacOSApp: App {
             BlockedListView()
                 .environment(appDelegate.blockedStatsStore)
                 .environment(appDelegate.faviconService)
+                .handlesExternalEvents(preferring: [], allowing: [])
         }
+        .handlesExternalEvents(matching: [])
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
 
@@ -62,6 +64,7 @@ struct ComfyPortalMacOSApp: App {
                     dismiss()
                 }
         }
+        .handlesExternalEvents(matching: ["*"])
         .defaultLaunchBehavior(.suppressed)
         .commands {
             CommandGroup(replacing: .appSettings) {
