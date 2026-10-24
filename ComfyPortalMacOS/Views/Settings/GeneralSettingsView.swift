@@ -37,6 +37,9 @@ struct GeneralSettingsView: View {
                     AutoRetryGeneralSettings()
                         .padding(.vertical, 12)
 
+                    /// App Logging
+                    AppLoggingGeneralSettings()
+                        .padding(.vertical, 12)
                 }
                 .padding(.horizontal)
                 .padding(.top)
@@ -292,6 +295,18 @@ private struct AutoRetryGeneralSettings: View {
     }
 }
 
+private struct AppLoggingGeneralSettings: View {
+    @Default(.enableAppLogging) private var enableAppLogging
+
+
+    var body: some View {
+        GeneralSettingsRow(header: "Enable App Logging") {
+            Toggle("Enable App Logging", isOn: $enableAppLogging)
+                .toggleStyle(.switch)
+        }
+    }
+}
+
 // MARK: - Retry Delay
 private struct RetryDelayGeneralSettings: View {
 
@@ -331,6 +346,9 @@ private struct RetryDelayGeneralSettings: View {
 
 #Preview {
     @Previewable @State var webDownloads = WebDownloadManager()
+    @Previewable @State var defaultsManager = DefaultsManager()
+
     GeneralSettingsView()
         .environment(webDownloads)
+        .environment(defaultsManager)
 }

@@ -33,6 +33,7 @@ final class UpdateController {
         do {
             try updater.start()
             if !isRunningFromXcode() {
+                userDriver.suppressNoUpdateFound = true
                 updater.checkForUpdates()
             }
         } catch {

@@ -6,21 +6,46 @@
 //
 
 import OSLog
+import Defaults
+import LoggingCore
 
 enum AppLogging {
 
     public final class Key {
         let category: String
-        let log: Logger
+        private let logger: Logger
 
         public init(_ category: String) {
             self.category = category
 
-            self.log = Logger(
+            self.logger = Logger(
                 subsystem: subsystem,
                 category: category
             )
         }
+
+        func log(_ message: String) {
+            write(message, level: .notice)
+        }
+
+        func debug(_ message: String) { write(message, level: .debug) }
+        func info(_ message: String) { write(message, level: .info) }
+        func error(_ message: String) { write(message, level: .error) }
+        func fault(_ message: String) { write(message, level: .fault) }
+
+        private func write(_ message: String, level: LogEntry.Level) {
+            let osLevel: OSLogType = switch level {
+            case .debug: .debug
+            case .info: .info
+            case .notice: .default
+            case .error: .error
+            case .fault: .fault
+            }
+            logger.log(level: osLevel, "\(message, privacy: .private)")
+            guard Defaults[.enableAppLogging] else { return }
+            LoggingCore.shared.log(message, category: category, level: level)
+        }
+
     }
 
     /**
@@ -31,8 +56,8 @@ enum AppLogging {
 }
 
 extension AppLogging {
-    static subscript(_ key: Key) -> Logger {
-        return key.log
+    static subscript(_ key: Key) -> Key {
+        return key
     }
 }
 

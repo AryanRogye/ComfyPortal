@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import LoggingCore
 import os
 
 class AppDelegate: NSObject, NSApplicationDelegate {
@@ -19,6 +20,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public let blockedStatsStore = BlockStatsStore()
     public let webDownloadManager = WebDownloadManager()
     public let updateController = UpdateController()
+    public let defaultsManager = DefaultsManager()
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }

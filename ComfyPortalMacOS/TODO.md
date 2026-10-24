@@ -13,7 +13,7 @@
 - [x] Create TaskManager like Helium Browser
 - [x] Control Tab (like the key) Behavior
   - Next thing to work on
-- [ ] Add sparkle
+- [x] Add sparkle
 - [x] Add Notes Support to take notes in the browser itself
   - I want to experiment with using react or something with a editor with vim motions or something
 - [x] Command F Feature

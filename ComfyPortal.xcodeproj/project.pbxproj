@@ -85,6 +85,8 @@
 		9B4EFCA7308D49BB0059D101 /* UpdateDetailPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFCA6308D49BB0059D101 /* UpdateDetailPopover.swift */; };
 		9B4EFCA9308D4E3F0059D101 /* UpdateSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFCA8308D4E3D0059D101 /* UpdateSettings.swift */; };
 		9B4EFDF6308D4FCA0059D101 /* Bundle+buildNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFDF5308D4FCA0059D101 /* Bundle+buildNumber.swift */; };
+		9B4EFDF9308D60F80059D101 /* LoggingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9B4EFDF8308D60F80059D101 /* LoggingCore */; };
+		9B4EFDFE308D63390059D101 /* AppLogsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFDFD308D63350059D101 /* AppLogsView.swift */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -360,6 +362,7 @@
 		9B4EFCA6308D49BB0059D101 /* UpdateDetailPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateDetailPopover.swift; sourceTree = "<group>"; };
 		9B4EFCA8308D4E3D0059D101 /* UpdateSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateSettings.swift; sourceTree = "<group>"; };
 		9B4EFDF5308D4FCA0059D101 /* Bundle+buildNumber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+buildNumber.swift"; sourceTree = "<group>"; };
+		9B4EFDFD308D63350059D101 /* AppLogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogsView.swift; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -529,6 +532,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B4EFC91308D272E0059D101 /* Sparkle in Frameworks */,
+				9B4EFDF9308D60F80059D101 /* LoggingCore in Frameworks */,
 				ACF100000000000000000002 /* WebKit.framework in Frameworks */,
 				9BA3D45330745288006CCCC0 /* LocalShortcuts in Frameworks */,
 				9B8E2818306C67B100190F1C /* Defaults in Frameworks */,
@@ -827,6 +831,14 @@
 				9B4EFCA6308D49BB0059D101 /* UpdateDetailPopover.swift */,
 			);
 			path = Updates;
+			sourceTree = "<group>";
+		};
+		9B4EFDFC308D63300059D101 /* Logs */ = {
+			isa = PBXGroup;
+			children = (
+				9B4EFDFD308D63350059D101 /* AppLogsView.swift */,
+			);
+			path = Logs;
 			sourceTree = "<group>";
 		};
 		9B54B34B307DB73000C78191 /* Blocked */ = {
@@ -1231,6 +1243,7 @@
 		9B8E286D306C6D1500190F1C /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				9B4EFDFC308D63300059D101 /* Logs */,
 				9B4EFCA1308D3EC10059D101 /* Updates */,
 				9B06F89130828454007663F1 /* Panel */,
 				9B363613307846570066AB62 /* Settings */,
@@ -1536,6 +1549,7 @@
 				9B8E2817306C67B100190F1C /* Defaults */,
 				9BA3D45230745288006CCCC0 /* LocalShortcuts */,
 				9B4EFC90308D272E0059D101 /* Sparkle */,
+				9B4EFDF8308D60F80059D101 /* LoggingCore */,
 			);
 			productName = ComfyPortalMacOS;
 			productReference = 9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */;
@@ -1628,6 +1642,7 @@
 				9B6F867F304B3C4F00F6148E /* XCRemoteSwiftPackageReference "Defaults" */,
 				9BA3D45130745288006CCCC0 /* XCLocalSwiftPackageReference "../LocalShortcuts" */,
 				9B4EFC8F308D272E0059D101 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				9B4EFDF7308D60F80059D101 /* XCLocalSwiftPackageReference "../LoggingCore" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9BC8E5B42F5E2B58004C4DCD /* Products */;
@@ -1788,6 +1803,7 @@
 				9B8E28FD306C772B00190F1C /* ComfyTextField.swift in Sources */,
 				9B8E294E306DB05500190F1C /* AsyncButton.swift in Sources */,
 				9B4EFCA7308D49BB0059D101 /* UpdateDetailPopover.swift in Sources */,
+				9B4EFDFE308D63390059D101 /* AppLogsView.swift in Sources */,
 				9B3E85313086C66300CF5125 /* PinnedContainerTab.swift in Sources */,
 				9B8E28B1306C72A000190F1C /* FaviconService.swift in Sources */,
 				9B8E285A306C6C2300190F1C /* SearchSuggestionKind.swift in Sources */,
@@ -2397,6 +2413,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		9B4EFDF7308D60F80059D101 /* XCLocalSwiftPackageReference "../LoggingCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../LoggingCore;
+		};
 		9BA3D45130745288006CCCC0 /* XCLocalSwiftPackageReference "../LocalShortcuts" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../LocalShortcuts;
@@ -2435,6 +2455,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9B4EFC8F308D272E0059D101 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		9B4EFDF8308D60F80059D101 /* LoggingCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LoggingCore;
 		};
 		9B6F85CD304A091A00F6148E /* FaviconFinder */ = {
 			isa = XCSwiftPackageProductDependency;

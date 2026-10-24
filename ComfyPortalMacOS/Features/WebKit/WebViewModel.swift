@@ -1229,7 +1229,7 @@ extension WebViewModel {
         let pidString = pid.map(String.init) ?? "NIL"
 
         AppLogging[.webModel].log(
-            "Host: \(host, privacy: .private) PID: \(pidString, privacy: .public)"
+            "Host: \(host) PID: \(pidString)"
         )
 
         beginMonitoringPID()

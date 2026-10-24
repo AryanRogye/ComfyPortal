@@ -12,6 +12,7 @@ import SwiftUI
 final class UpdateUserDriver: NSObject, SPUUserDriver {
 
     let vm: UpdaterViewModel
+    var suppressNoUpdateFound = false
 
     init(vm: UpdaterViewModel) {
         self.vm = vm
@@ -115,6 +116,11 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
      */
     func showUpdateNotFoundWithError(_ error: any Error, acknowledgement: @escaping () -> Void) {
         vm.showUserInitiatedUpdate = false  // Must reset this first so phase shows .noUpdate
+        if suppressNoUpdateFound {
+            suppressNoUpdateFound = false
+            acknowledgement()
+            return
+        }
         vm.showUpdateNotFoundError = true
         vm.updateNotFoundError = error.localizedDescription
         acknowledgement()
@@ -266,6 +272,7 @@ final class UpdateUserDriver: NSObject, SPUUserDriver {
      * Basically, stop everything that could have been started. Sparkle may invoke this when aborting or finishing an update.
      */
     func dismissUpdateInstallation() {
+        suppressNoUpdateFound = false
         // Preserve "no update found" error so user can acknowledge it
         let preserveNoUpdateError = vm.showUpdateNotFoundError
         let preserveNoUpdateMessage = vm.updateNotFoundError

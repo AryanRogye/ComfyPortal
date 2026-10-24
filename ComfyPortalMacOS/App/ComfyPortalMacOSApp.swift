@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Defaults
+import LoggingCore
 
 @main
 struct ComfyPortalMacOSApp: App {
@@ -22,16 +23,21 @@ struct ComfyPortalMacOSApp: App {
     @Default(.proxyConfig)
     private var proxyConfig
 
+    @Default(.enableAppLogging) private var enableAppLogging
+
     var body: some Scene {
+        // MARK: - Settings
         Settings {
             SettingsView()
                 .environment(appDelegate.updateController)
                 .environment(appDelegate.passwordManager)
                 .environment(appDelegate.webDownloadManager)
+                .environment(appDelegate.defaultsManager)
         }
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
 
+        // MARK: - Blocked Requests
         Window("Blocked Requests", id: "blocked-requests") {
             BlockedListView()
                 .environment(appDelegate.blockedStatsStore)
@@ -42,6 +48,16 @@ struct ComfyPortalMacOSApp: App {
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
 
+        Window("App Logs", id: "app-logs") {
+            AppLogsView()
+                .environment(LoggingCore.shared)
+                .handlesExternalEvents(preferring: [], allowing: [])
+        }
+        .handlesExternalEvents(matching: [])
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+
+        // MARK: - Main Window
         WindowGroup {
             EmptyView().destroyViewWindow()
                 .onAppear {}
@@ -74,6 +90,15 @@ struct ComfyPortalMacOSApp: App {
                 .keyboardShortcut(",", modifiers: .command)
                 Button("Check For Updates") {
                     appDelegate.updateController.checkForUpdates()
+                }
+            }
+            CommandGroup(after: .windowArrangement) {
+                Divider()
+
+                if enableAppLogging {
+                    Button("Show Logs") {
+                        openWindow(id: "app-logs")
+                    }
                 }
             }
             CommandGroup(after: .toolbar) {

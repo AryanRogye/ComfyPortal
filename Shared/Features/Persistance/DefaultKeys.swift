@@ -65,6 +65,13 @@ extension Defaults.Keys {
         default: nil
     )
 
+    #if os(macOS)
+    static let enableAppLogging = Key<Bool>(
+        "enableAppLogging",
+        default: false
+    )
+    #endif
+
     #if DEBUG
     static let showTopBarBorder = Key<Bool>(
         "showTopBarBorder",
