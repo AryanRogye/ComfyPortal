@@ -20,9 +20,9 @@ struct NSTabRow: View {
 
     var iconColor: Color {
         if !isActive {
-            return .black
+            return .primary
         }
-        return color ?? .black
+        return color ?? .primary
     }
 
     var body: some View {
@@ -76,6 +76,7 @@ struct NSTabRow: View {
             }
             .buttonStyle(.plain)
             .disabled(isDisabled)
+            .accessibilityIdentifier("closeTabButton")
         }
     }
 }
@@ -107,7 +108,7 @@ private struct TabIcon: View {
                 .frame(width: 15, height: 15)
                 .overlay {
                     Image(systemName: tab.isPrivate ? "eye.slash" : "questionmark")
-                        .font(.system(size: 14))
+                        .font(.system(size: 8))
                 }
         }
 

@@ -109,6 +109,7 @@ private class WindowTitlebarAreaView: NSView {
     }
 
     private var frameObs: NSObjectProtocol?
+    private var sharingControlsObs: NSObjectProtocol?
     private var titlebarFrameObs: NSObjectProtocol?
     private weak var observedTitlebarContainer: NSView?
     private var lastHidden: Bool?
@@ -135,6 +136,7 @@ private class WindowTitlebarAreaView: NSView {
 
     deinit {
         if let frameObs { NotificationCenter.default.removeObserver(frameObs) }
+        if let sharingControlsObs { NotificationCenter.default.removeObserver(sharingControlsObs) }
         if let titlebarFrameObs { NotificationCenter.default.removeObserver(titlebarFrameObs) }
     }
 
@@ -145,6 +147,14 @@ private class WindowTitlebarAreaView: NSView {
         /// Did Resize
         frameObs = NotificationCenter.default.addObserver(
             forName: NSWindow.didResizeNotification,
+            object: window,
+            queue: .main
+        ) { [weak self] _ in
+            self?.attachIfNeededAndRefresh()
+        }
+
+        sharingControlsObs = NotificationCenter.default.addObserver(
+            forName: .windowSharingControlsDidChange,
             object: window,
             queue: .main
         ) { [weak self] _ in
@@ -255,7 +265,9 @@ private class WindowTitlebarAreaView: NSView {
 
             let new = NSPoint(x: base.x + moveRight, y: base.y)
 
-            btn.setFrameOrigin(new)
+            if btn.frame.origin != new {
+                btn.setFrameOrigin(new)
+            }
         }
 
         move(.closeButton)

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F0A7B10130A0000000000001 /* View+windowSharingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A7B10130A0000000000002 /* View+windowSharingIndicator.swift */; };
 		9B0031AF308427AC00D360DE /* WebViewScriptMessageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */; };
 		9B0031B0308427AC00D360DE /* WebViewScriptMessageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */; };
 		9B0031B230843C7700D360DE /* NotesListsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031B130843C7700D360DE /* NotesListsView.swift */; };
@@ -64,6 +65,18 @@
 		9B3E85353086D3C700CF5125 /* TopTabBarBackgroundProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85343086D3C700CF5125 /* TopTabBarBackgroundProviding.swift */; };
 		9B3E857A308823BD00CF5125 /* pictureInPicture.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3E8579308823B600CF5125 /* pictureInPicture.js */; };
 		9B3E857B308823BD00CF5125 /* pictureInPicture.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3E8579308823B600CF5125 /* pictureInPicture.js */; };
+		9B3E857D308846F200CF5125 /* DragDirection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E857C308846F000CF5125 /* DragDirection.swift */; };
+		9B4EFACD308A80830059D101 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFACC308A80810059D101 /* Constants.swift */; };
+		9B4EFADB308AABC10059D101 /* TabSwitcherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFADA308AABC10059D101 /* TabSwitcherView.swift */; };
+		9B4EFAFA308BE9A00059D101 /* CGEventHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFAF5308BE9A00059D101 /* CGEventHelpers.swift */; };
+		9B4EFAFB308BE9A00059D101 /* ComfyPortalTabTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFAF6308BE9A00059D101 /* ComfyPortalTabTest.swift */; };
+		9B4EFAFC308BE9A00059D101 /* ComfyPortalUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFAF7308BE9A00059D101 /* ComfyPortalUITestCase.swift */; };
+		9B4EFAFD308BE9A00059D101 /* ComfyPortalWindowViewerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFAF8308BE9A00059D101 /* ComfyPortalWindowViewerTest.swift */; };
+		9B4EFB00308BED020059D101 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 9B4EFAFF308BED020059D101 /* README.md */; };
+		9B4EFB02308BEF2A0059D101 /* TabSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFB01308BEF260059D101 /* TabSwitcher.swift */; };
+		9B4EFC74308C078D0059D101 /* ComfyPortal_Debug.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B4EFC73308C078D0059D101 /* ComfyPortal_Debug.icon */; };
+		9B4EFC75308C078D0059D101 /* ComfyPortal_Debug.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B4EFC73308C078D0059D101 /* ComfyPortal_Debug.icon */; };
+		9B4EFC7B308C0CD80059D101 /* WindowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFC7A308C0CD80059D101 /* WindowCard.swift */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -247,6 +260,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F0A7B10130A0000000000002 /* View+windowSharingIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+windowSharingIndicator.swift"; sourceTree = "<group>"; };
 		9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewScriptMessageHandler.swift; sourceTree = "<group>"; };
 		9B0031B130843C7700D360DE /* NotesListsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesListsView.swift; sourceTree = "<group>"; };
 		9B0031B3308472E400D360DE /* NotesHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesHeader.swift; sourceTree = "<group>"; };
@@ -316,6 +330,20 @@
 		9B3E85323086C69C00CF5125 /* PinnedBackgroundTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedBackgroundTabView.swift; sourceTree = "<group>"; };
 		9B3E85343086D3C700CF5125 /* TopTabBarBackgroundProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopTabBarBackgroundProviding.swift; sourceTree = "<group>"; };
 		9B3E8579308823B600CF5125 /* pictureInPicture.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = pictureInPicture.js; sourceTree = "<group>"; };
+		9B3E857C308846F000CF5125 /* DragDirection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragDirection.swift; sourceTree = "<group>"; };
+		9B4EFACC308A80810059D101 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
+		9B4EFADA308AABC10059D101 /* TabSwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSwitcherView.swift; sourceTree = "<group>"; };
+		9B4EFAF5308BE9A00059D101 /* CGEventHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGEventHelpers.swift; sourceTree = "<group>"; };
+		9B4EFAF6308BE9A00059D101 /* ComfyPortalTabTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalTabTest.swift; sourceTree = "<group>"; };
+		9B4EFAF7308BE9A00059D101 /* ComfyPortalUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalUITestCase.swift; sourceTree = "<group>"; };
+		9B4EFAF8308BE9A00059D101 /* ComfyPortalWindowViewerTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalWindowViewerTest.swift; sourceTree = "<group>"; };
+		9B4EFAFF308BED020059D101 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		9B4EFB01308BEF260059D101 /* TabSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSwitcher.swift; sourceTree = "<group>"; };
+		9B4EFB03308C01B10059D101 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		9B4EFB04308C01B80059D101 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		9B4EFC73308C078D0059D101 /* ComfyPortal_Debug.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = ComfyPortal_Debug.icon; sourceTree = "<group>"; };
+		9B4EFC76308C08D40059D101 /* UITests-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "UITests-Info.plist"; sourceTree = "<group>"; };
+		9B4EFC7A308C0CD80059D101 /* WindowCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowCard.swift; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -389,7 +417,7 @@
 		9B6F8B40304E98D700F6148E /* DebugSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugSettingsView.swift; sourceTree = "<group>"; };
 		9B6F8B4C304F3D3F00F6148E /* BrowserSplitLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserSplitLayout.swift; sourceTree = "<group>"; };
 		9B6F8B51304F4EB500F6148E /* SavePhotosUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavePhotosUI.swift; sourceTree = "<group>"; };
-		9B8E2800306C674300190F1C /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal_Debug.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B8E280B306C674B00190F1C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalMacOSApp.swift; sourceTree = "<group>"; };
 		9B8E280D306C674B00190F1C /* ComfyPortalRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalRoot.swift; sourceTree = "<group>"; };
@@ -464,11 +492,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		9B54B404308061E700C78191 /* ComfyPortalMacOSUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = ComfyPortalMacOSUITests;
-			sourceTree = "<group>";
-		};
 		9BCC342E308423170043FCE2 /* ComfyPortalTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = ComfyPortalTests;
@@ -729,6 +752,35 @@
 			path = PinnedTabs;
 			sourceTree = "<group>";
 		};
+		9B4EFAF9308BE9A00059D101 /* ComfyPortalMacOSUITests */ = {
+			isa = PBXGroup;
+			children = (
+				9B4EFAFE308BE9A60059D101 /* Helpers */,
+				9B4EFAF7308BE9A00059D101 /* ComfyPortalUITestCase.swift */,
+				9B4EFAF6308BE9A00059D101 /* ComfyPortalTabTest.swift */,
+				9B4EFAF8308BE9A00059D101 /* ComfyPortalWindowViewerTest.swift */,
+				9B4EFAFF308BED020059D101 /* README.md */,
+			);
+			path = ComfyPortalMacOSUITests;
+			sourceTree = "<group>";
+		};
+		9B4EFAFE308BE9A60059D101 /* Helpers */ = {
+			isa = PBXGroup;
+			children = (
+				9B4EFAF5308BE9A00059D101 /* CGEventHelpers.swift */,
+			);
+			path = Helpers;
+			sourceTree = "<group>";
+		};
+		9B4EFC79308C0CC50059D101 /* TabSwitcher */ = {
+			isa = PBXGroup;
+			children = (
+				9B4EFC7A308C0CD80059D101 /* WindowCard.swift */,
+				9B4EFADA308AABC10059D101 /* TabSwitcherView.swift */,
+			);
+			path = TabSwitcher;
+			sourceTree = "<group>";
+		};
 		9B54B34B307DB73000C78191 /* Blocked */ = {
 			isa = PBXGroup;
 			children = (
@@ -774,6 +826,7 @@
 				9B54B4243080A6C700C78191 /* TopTabContainer.swift */,
 				9BA3D3C3307438E0006CCCC0 /* TabShape.swift */,
 				9B8E28B2306C75BD00190F1C /* NSTabRow.swift */,
+				9B3E857C308846F000CF5125 /* DragDirection.swift */,
 			);
 			path = TopTabs;
 			sourceTree = "<group>";
@@ -789,6 +842,9 @@
 		9B65167C3075FF5800B0DEBE /* Config */ = {
 			isa = PBXGroup;
 			children = (
+				9B4EFC76308C08D40059D101 /* UITests-Info.plist */,
+				9B4EFB04308C01B80059D101 /* Release.xcconfig */,
+				9B4EFB03308C01B10059D101 /* Debug.xcconfig */,
 				9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */,
 			);
 			path = Config;
@@ -1107,6 +1163,7 @@
 			children = (
 				9B8E283E306C688300190F1C /* Models */,
 				9B8E2847306C689A00190F1C /* TabManager.swift */,
+				9B4EFB01308BEF260059D101 /* TabSwitcher.swift */,
 			);
 			path = Tabs;
 			sourceTree = "<group>";
@@ -1160,6 +1217,7 @@
 				9B54B367308002F100C78191 /* AppLogging.swift */,
 				9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */,
 				9B8E2916306C863800190F1C /* AppDelegate.swift */,
+				9B4EFACC308A80810059D101 /* Constants.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -1212,6 +1270,7 @@
 				9B8E2919306C865900190F1C /* ProcessInfo+isSwiftUIPreview.swift */,
 				9B8E291B306C865900190F1C /* View+if.swift */,
 				9B8E28A3306C6E6300190F1C /* View+windowTitlebarArea.swift */,
+				F0A7B10130A0000000000002 /* View+windowSharingIndicator.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -1303,6 +1362,7 @@
 		9BA3D418307450D6006CCCC0 /* Tab */ = {
 			isa = PBXGroup;
 			children = (
+				9B4EFC79308C0CC50059D101 /* TabSwitcher */,
 				9B54B4233080A6C300C78191 /* TopTabs */,
 				9B3E84F3308572EA00CF5125 /* HoverTabInfoContainer.swift */,
 				9B54B346307DB71300C78191 /* HoverTabInfoView.swift */,
@@ -1344,9 +1404,10 @@
 				9B65167C3075FF5800B0DEBE /* Config */,
 				9B8E2851306C6BDC00190F1C /* Shared */,
 				9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */,
+				9B4EFC73308C078D0059D101 /* ComfyPortal_Debug.icon */,
 				9B6F8AFC304E4E3000F6148E /* ComfyPortal */,
 				9B8E280E306C674B00190F1C /* ComfyPortalMacOS */,
-				9B54B404308061E700C78191 /* ComfyPortalMacOSUITests */,
+				9B4EFAF9308BE9A00059D101 /* ComfyPortalMacOSUITests */,
 				9BCC342E308423170043FCE2 /* ComfyPortalTests */,
 				9B8E2814306C67B100190F1C /* Frameworks */,
 				9BC8E5B42F5E2B58004C4DCD /* Products */,
@@ -1358,7 +1419,7 @@
 			isa = PBXGroup;
 			children = (
 				9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */,
-				9B8E2800306C674300190F1C /* ComfyPortal.app */,
+				9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */,
 				9B54B403308061E700C78191 /* ComfyPortalMacOSUITests.xctest */,
 				9BCC342D308423170043FCE2 /* ComfyPortalTests.xctest */,
 			);
@@ -1408,9 +1469,6 @@
 			dependencies = (
 				9B54B408308061E700C78191 /* PBXTargetDependency */,
 			);
-			fileSystemSynchronizedGroups = (
-				9B54B404308061E700C78191 /* ComfyPortalMacOSUITests */,
-			);
 			name = ComfyPortalMacOSUITests;
 			packageProductDependencies = (
 			);
@@ -1437,7 +1495,7 @@
 				9BA3D45230745288006CCCC0 /* LocalShortcuts */,
 			);
 			productName = ComfyPortalMacOS;
-			productReference = 9B8E2800306C674300190F1C /* ComfyPortal.app */;
+			productReference = 9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */;
 			productType = "com.apple.product-type.application";
 		};
 		9BC8E5B22F5E2B58004C4DCD /* ComfyPortal */ = {
@@ -1545,6 +1603,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B4EFB00308BED020059D101 /* README.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1555,6 +1614,7 @@
 				CF1000000000000000000001 /* NotesEditorDist in Resources */,
 				9B8E2854306C6C2300190F1C /* PopupFilters.json in Resources */,
 				9B8E2927306CA2FA00190F1C /* outlook-notification.js in Resources */,
+				9B4EFC75308C078D0059D101 /* ComfyPortal_Debug.icon in Resources */,
 				9B363909307C15A30066AB62 /* README.md in Resources */,
 				9B8E2855306C6C2300190F1C /* NetworkBlockingRules.json in Resources */,
 				9B8E2856306C6C2300190F1C /* push-notification.js in Resources */,
@@ -1578,6 +1638,7 @@
 				9B6F8B24304E4E3000F6148E /* NetworkBlockingRules.json in Resources */,
 				9B3635F9307826570066AB62 /* fillFocusedField.js in Resources */,
 				9B3E857A308823BD00CF5125 /* pictureInPicture.js in Resources */,
+				9B4EFC74308C078D0059D101 /* ComfyPortal_Debug.icon in Resources */,
 				9B6F8B25304E4E3000F6148E /* Assets.xcassets in Resources */,
 				9B3635ED307821220066AB62 /* passwordManager.js in Resources */,
 				9B3635E63078205B0066AB62 /* mark.js in Resources */,
@@ -1599,6 +1660,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B4EFAFA308BE9A00059D101 /* CGEventHelpers.swift in Sources */,
+				9B4EFAFB308BE9A00059D101 /* ComfyPortalTabTest.swift in Sources */,
+				9B4EFAFC308BE9A00059D101 /* ComfyPortalUITestCase.swift in Sources */,
+				9B4EFAFD308BE9A00059D101 /* ComfyPortalWindowViewerTest.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1606,7 +1671,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B4EFACD308A80830059D101 /* Constants.swift in Sources */,
 				9B8E2955306DC86700190F1C /* AIChatView.swift in Sources */,
+				9B3E857D308846F200CF5125 /* DragDirection.swift in Sources */,
 				9B3E84F1308561BA00CF5125 /* WebDownloadManager.swift in Sources */,
 				9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */,
 				9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */,
@@ -1697,12 +1764,14 @@
 				9B363619307849CA0066AB62 /* PrivacySecuritySettingsView.swift in Sources */,
 				9BA3D275307426D7006CCCC0 /* WebViewColorExtractor.swift in Sources */,
 				9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */,
+				9B4EFC7B308C0CD80059D101 /* WindowCard.swift in Sources */,
 				9B3638B9307B30900066AB62 /* PasswordSettings.swift in Sources */,
 				9B8E285F306C6C2300190F1C /* MicrosoftSessionSnapshot.swift in Sources */,
 				9B8E2860306C6C2300190F1C /* NetworkFilteringService.swift in Sources */,
 				9B8E2908306C854D00190F1C /* SavedTab.swift in Sources */,
 				9B8E2906306C853E00190F1C /* TabRestoration.swift in Sources */,
 				9B8E28A4306C6E6500190F1C /* View+windowTitlebarArea.swift in Sources */,
+				F0A7B10130A0000000000001 /* View+windowSharingIndicator.swift in Sources */,
 				9B8E2861306C6C2300190F1C /* UserSearchResolver.swift in Sources */,
 				9B8E2862306C6C2300190F1C /* SearchSuggestionProvider.swift in Sources */,
 				9B54B4183080809200C78191 /* FindCloseButton.swift in Sources */,
@@ -1723,10 +1792,12 @@
 				9BA3D4EB307489A2006CCCC0 /* WebKitSuspendPage.swift in Sources */,
 				9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */,
 				9B8E2864306C6C2300190F1C /* HistoryRecord.swift in Sources */,
+				9B4EFB02308BEF2A0059D101 /* TabSwitcher.swift in Sources */,
 				9B3E85213086B7B900CF5125 /* PinnedTabsTopBarContainer.swift in Sources */,
 				9B3638C5307C0EFB0066AB62 /* PasswordKeychainManager.swift in Sources */,
 				9B8E2865306C6C2300190F1C /* SuggestionIndex.swift in Sources */,
 				9B54B358307E76D200C78191 /* NetworkSettings.swift in Sources */,
+				9B4EFADB308AABC10059D101 /* TabSwitcherView.swift in Sources */,
 				9B0031B230843C7700D360DE /* NotesListsView.swift in Sources */,
 				9B06F8973082A3EE007663F1 /* BrowserPanelButtonStyle.swift in Sources */,
 			);
@@ -1832,11 +1903,13 @@
 /* Begin XCBuildConfiguration section */
 		9B54B40A308061E700C78191 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = B9P888266K;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/UITests-Info.plist";
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aryanrogye.ComfyPortalMacOSUITests;
@@ -1853,11 +1926,13 @@
 		};
 		9B54B40B308061E700C78191 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = B9P888266K;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/UITests-Info.plist";
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aryanrogye.ComfyPortalMacOSUITests;
@@ -1874,9 +1949,9 @@
 		};
 		9B8E2809306C674500190F1C /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */;
+			baseConfigurationReference = 9B4EFB03308C01B10059D101 /* Debug.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = ComfyPortal;
+				ASSETCATALOG_COMPILER_APPICON_NAME = ComfyPortal_Debug;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = ComfyPortalMacOS/ComfyPortalMacOS.entitlements;
@@ -1890,17 +1965,17 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ComfyPortalMacOS/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = ComfyPortal;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSCameraUsageDescription = "ComfyPortal allows websites to access your camera with your permission.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ComfyPortal allows websites to access your microphone with your permission.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.aryanrogye.ComfyPortalMacOS;
-				PRODUCT_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = macosx;
@@ -1917,7 +1992,7 @@
 		};
 		9B8E280A306C674500190F1C /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */;
+			baseConfigurationReference = 9B4EFB04308C01B80059D101 /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = ComfyPortal;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -1931,7 +2006,6 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
-				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
 				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
@@ -1941,17 +2015,17 @@
 				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ComfyPortalMacOS/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = ComfyPortal;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSCameraUsageDescription = "ComfyPortal allows websites to access your camera with your permission.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "ComfyPortal allows websites to access your microphone with your permission.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.aryanrogye.ComfyPortalMacOS;
-				PRODUCT_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				RUNTIME_EXCEPTION_ALLOW_DYLD_ENVIRONMENT_VARIABLES = NO;

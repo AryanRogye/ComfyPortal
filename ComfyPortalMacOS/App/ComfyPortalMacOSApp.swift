@@ -86,6 +86,44 @@ struct ComfyPortalMacOSApp: App {
                     openWindow(id: "blocked-requests")
                 }
             }
+#if DEBUG
+            CommandMenu("Debug") {
+                Button("Create Test Tabs") {
+                    let urls = [
+                        "https://www.apple.com",
+                        "https://www.google.com",
+                        "https://www.github.com",
+                        "https://www.reddit.com",
+                        "https://www.youtube.com",
+                        "https://www.wikipedia.org",
+                        "https://www.amazon.com",
+                        "https://www.microsoft.com",
+                        "https://www.netflix.com",
+                        "https://www.spotify.com",
+                        "https://www.twitch.tv",
+                        "https://www.discord.com",
+                        "https://www.stackoverflow.com",
+                        "https://www.nytimes.com",
+                        "https://www.bbc.com",
+                        "https://www.cnn.com",
+                        "https://www.nasa.gov",
+                        "https://www.mozilla.org",
+                        "https://www.cloudflare.com",
+                        "https://www.figma.com",
+                        "https://www.canva.com",
+                        "https://www.linkedin.com",
+                        "https://www.instagram.com",
+                        "https://www.pinterest.com"
+                    ]
+                    Task {
+                        for url in urls {
+                            appDelegate.tabManager.addTab(switchTo: true, loadingUrl: URL(string: url)!)
+                            try? await Task.sleep(for: .seconds(0.5))
+                        }
+                    }
+                }
+            }
+#endif
             CommandMenu("Network") {
                 Toggle("Enable Proxy", isOn: $enableProxy)
                     .disabled(!enableProxy && proxyConfig?.isValid != true)

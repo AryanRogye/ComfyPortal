@@ -11,6 +11,17 @@ import WebKit
 @Observable
 @MainActor
 final class WebDownloadManager {
+    /// A server can require downloading even when WebKit supports the MIME type
+    /// (for example, a Canvas attachment served as video/quicktime).
+    nonisolated static func shouldDownload(_ response: URLResponse, canShowMIMEType: Bool) -> Bool {
+        guard canShowMIMEType else { return true }
+        guard let response = response as? HTTPURLResponse,
+              let disposition = response.value(forHTTPHeaderField: "Content-Disposition") else { return false }
+        let type = disposition.split(separator: ";", maxSplits: 1).first?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return type?.caseInsensitiveCompare("attachment") == .orderedSame
+    }
+
     private(set) var downloadURL: URL?
     private(set) var sessionDownloads: [URL] = []
     private var reservedURLs = Set<URL>()

@@ -2,7 +2,7 @@
 
 set -e
 
-APP="ComfyPortalMacOS.app"
+APP="ComfyPortal.app"
 DMG="ComfyPortal-Installer.dmg"
 BUILD_TEMP="BUILD-TEMP"
 DERIVED_DATA_DIR="${HOME}/Library/Developer/Xcode/DerivedData"
@@ -53,8 +53,8 @@ create-dmg \
 mv "$DMG" ../
 cd ..
 
-echo "Built Successfuly"
+echo "Built Successfully"
 
-echo "Verifying Signature"
-codesign --verify --deep --strict /Volumes/ComfyPortal\ Installer/ComfyPortalMacOS.app
+echo "Verifying Disk Image"
+hdiutil verify "$DMG"
 

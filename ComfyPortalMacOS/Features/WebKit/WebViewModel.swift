@@ -253,6 +253,8 @@ final class WebViewModel: Identifiable {
     private(set) var isFrozen = false
     private(set) var isHibernated = false
 
+    private(set) var snapshot: NSImage?
+
     /// this is set internally by `WKWebView` imo this crashes in release in /Applications
     /// but works in release in xcode and debug
     public static func setTrackingPreventionEnabled(_ value: Bool) {
@@ -279,6 +281,7 @@ final class WebViewModel: Identifiable {
 
         Self.applyProxySettings(to: config.websiteDataStore)
         if !ProcessInfo.isSwiftUIPreview {
+            Self.attachStreamingCompatibility(to: config.userContentController)
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
@@ -560,6 +563,7 @@ extension WebViewModel {
     private func createWebView() -> WebViewContainer {
         let config = WKWebViewConfiguration()
 
+
         if Defaults[.blockingAds] {
             UBOLWebExtensionSpikeHost.shared.configure(config)
         }
@@ -576,6 +580,7 @@ extension WebViewModel {
         Self.applyProxySettings(to: config.websiteDataStore)
 
         if !ProcessInfo.isSwiftUIPreview {
+            Self.attachStreamingCompatibility(to: config.userContentController)
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
@@ -636,6 +641,17 @@ extension WebViewModel {
 
 // MARK: - Appearance
 extension WebViewModel {
+    public func loadImage(completion: @escaping (NSImage?) -> Void) {
+        self.webView?.takeSnapshot(with: nil) { image, error in
+            guard error == nil else {
+                completion(nil)
+                return
+            }
+
+            self.snapshot = image
+            completion(image)
+        }
+    }
     public func loadPageColor() {
         self.webView?.takeSnapshot(with: nil) { image, error in
             if error != nil {
@@ -643,6 +659,7 @@ extension WebViewModel {
                 return
             }
             if let image {
+                self.snapshot = image
                 self.dominantColorInPage = WebViewColorExtractor.getDominantColor(from: image)
                 guard let dominantColorInPage = self.dominantColorInPage else { return }
                 if dominantColorInPage.isDark() {
@@ -883,12 +900,13 @@ extension WebViewModel {
             in: nil,
             in: .page
         ) { result in
-            switch result {
-            case .success(let value):
-                print("[PiP] \(action):", value)
-            case .failure(let error):
-                print("[PiP] \(action) error:", error)
-            }
+//            switch result {
+//            case .success(let value):
+//
+//                print("[PiP] \(action):", value)
+//            case .failure(let error):
+//                print("[PiP] \(action) error:", error)
+//            }
         }
     }
 }
@@ -1046,6 +1064,29 @@ extension WebViewModel {
 
 // MARK: - Scripts
 extension WebViewModel {
+
+    /// The CMake WebKit build omits HTMLMediaElement+RemotePlayback.idl, so
+    /// assigning video.disableRemotePlayback does not set the reflected HTML
+    /// attribute. ManagedMediaSource then waits indefinitely for an AirPlay
+    /// alternative. DASH.js prefers that API whenever the property exists.
+    /// Fall back to MediaSource only in engines missing the native binding.
+    private static func attachStreamingCompatibility(to controller: WKUserContentController) {
+        controller.addUserScript(WKUserScript(
+            source: """
+            (() => {
+                if (typeof window.MediaSource === "function" &&
+                    typeof window.ManagedMediaSource === "function" &&
+                    !("disableRemotePlayback" in HTMLMediaElement.prototype)) {
+                    // `undefined` is insufficient: DASH.js uses `in window`.
+                    delete window.ManagedMediaSource;
+                }
+            })();
+            """,
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: false,
+            in: .page
+        ))
+    }
 
     private static func attachPictureInPicture(to controller: WKUserContentController) {
         guard let url = Bundle.main.url(

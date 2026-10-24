@@ -11,14 +11,7 @@ import WebKit
 @Observable
 @MainActor
 final class TabManager {
-
-    var isTabSwitcherShown: Bool = false
-    var tabSwitcherIndex: Int = 0
-
-    public func nextTabSwitcher() {
-
-    }
-
+    private var closedUrls: [ClosedTab] = []
     private(set) var tabs: [RegularTab] = []
     private(set) var pinnedTabs: [PinnedTab] = []
 
@@ -42,6 +35,8 @@ final class TabManager {
         tabs.map(\.webViewModel) + pinnedTabs.map(\.webViewModel)
     }
 
+    let tabSwitcher = TabSwitcher()
+
     let services = WebViewModelServices(
         networkFilteringService: NetworkFilteringService(),
         popupFilteringService: PopupFilteringService(),
@@ -64,6 +59,9 @@ final class TabManager {
                 tabs: tabs,
             ) ?? allTabs.first?.id
             hibernateAllPinned()
+            if let activeRawTab {
+                tabSwitcher.storeTabSwitch(activeRawTab)
+            }
         }
     }
 
@@ -97,8 +95,15 @@ final class TabManager {
 
         self.activeTabID = vm.id
         vm.exitPictureInPicture()
-        vm.loadPageColor()
         vm.activateExtension()
+        tabSwitcher.storeTabSwitch(tab)
+        tabSwitcher.tabSwitcherIndex = 0
+        /// after a second of switching to the tab, we want to load in the colors,
+        /// we use this so that nothing can go wrong
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            guard self != nil else { return }
+            vm.loadPageColor()
+        }
     }
 
     /// Function is called by `Command W` to close the tab
@@ -143,18 +148,29 @@ final class TabManager {
             }
         }
 
-        tabs[index].webViewModel.webView?.stopLoading()
-        tabs[index].webViewModel.webView?.loadHTMLString("", baseURL: nil)
-        tabs[index].webViewModel.webView?.navigationDelegate = nil
-        tabs[index].webViewModel.webView?.uiDelegate = nil
-        tabs[index].webViewModel.webView?.onFocus = nil
+        let vm = tabs[index].webViewModel
+
+        /// We store in internal history for command z behavior
+        if let url = vm.webView?.url {
+            closedUrls.append(.init(index: index, url: url, closedAt: .now))
+        }
+
+        /// cleanup to do while closing a `WKWebView`
+        vm.webView?.stopLoading()
+        vm.webView?.loadHTMLString("", baseURL: nil)
+        vm.webView?.navigationDelegate = nil
+        vm.webView?.uiDelegate = nil
+        vm.webView?.onFocus = nil
 
         let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
-        tabs[index].webViewModel.webView?.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
+        vm.webView?.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
 
 
-        tabs[index].webViewModel.popupPresenter.closeAll()
-        tabs[index].webViewModel.closeExtension()
+        vm.popupPresenter.closeAll()
+        vm.closeExtension()
+
+        /// Remove tab switch from the history
+        tabSwitcher.removeTabSwitch(tabs[index])
         tabs.remove(at: index)
     }
 
@@ -176,6 +192,7 @@ final class TabManager {
     }
 
     /// Function creates a new tab
+    /// Function also handles adding that newly created tab into the tab switcher history
     /// - isPrivate: Hanldes what to do if the tab we create is private or not
     /// - switchTo: If set to true once done creating we switch to this tab
     /// - loadingUrl: Only called by 1 function which is when browser is opened by url
@@ -191,7 +208,8 @@ final class TabManager {
 
         let vm = WebViewModel(isPrivate: isPrivate, services: services)
 
-        tabs.append(.init(vm: vm))
+        let tab = RegularTab(vm: vm)
+        tabs.append(tab)
 
         if switchTo {
             if let activeTab {
@@ -199,6 +217,7 @@ final class TabManager {
             }
             activeTabID = vm.id
             vm.activateExtension()
+            tabSwitcher.storeTabSwitch(tab)
         }
 
         if let loadingUrl {
@@ -210,14 +229,98 @@ final class TabManager {
         return vm
     }
 
+    /// Function handles zooming the current active tab in
     public func zoomCurrentTabIn() {
         guard let activeTab else { return }
         activeTab.webView?.pageZoom += 0.25
     }
+
+    /// Function handles zooming the current active tab out
     public func zoomCurrentTabOut() {
         guard let activeTab else { return }
         guard let webView = activeTab.webView else { return }
         webView.pageZoom = max(0.25, webView.pageZoom - 0.25)
+    }
+
+    /// Function makes the selected index in the tab switcher active
+    public func applyTabSwitch() {
+        let index = tabSwitcher.tabSwitcherIndex
+        let tabSwitcherTabs = tabSwitcher.tabsSwitchedTo
+
+        if tabSwitcherTabs.indices.contains(index) {
+            let tab = tabSwitcherTabs[index]
+
+            if let pinned = pinnedTabs.first(where: { $0.id == tab.id }) {
+                switchTo(tab: pinned)
+            }
+            if let regular = tabs.first(where: { $0.id == tab.id }) {
+                switchTo(tab: regular)
+            }
+        }
+    }
+}
+
+// MARK: - Tab Behavior
+extension TabManager {
+
+    /// Closed Tab Related
+    private struct ClosedTab {
+        let index: Int
+        let url: URL
+        let closedAt: Date
+    }
+    public func openLastClosedTab() {
+        /// grab the last closed tab
+        guard let last = closedUrls.last else { return }
+
+        /// see if this index is still available in the regular tabs
+
+        let tab = RegularTab(vm: .init(services: services))
+        tab.webViewModel.loadURL(last.url)
+
+        self.tabs.insert(tab, at: min(last.index, tabs.count))
+        self.closedUrls.removeLast()
+    }
+
+
+    /// Moving Tab Left Right
+    public func cycleTabLeft() {
+        guard let activeTabID else { return }
+        if let index = tabs.firstIndex(where: { $0.id == activeTabID }) {
+            let newIndex = (index - 1 + tabs.count) % tabs.count
+            switchTo(tab: tabs[newIndex])
+            return
+        }
+
+        if let index = pinnedTabs.firstIndex(where: { $0.id == activeTabID }) {
+            let newIndex = (index - 1 + pinnedTabs.count) % pinnedTabs.count
+            switchTo(tab: pinnedTabs[newIndex])
+        }
+    }
+    public func cycleTabRight() {
+        guard let activeTabID else { return }
+        if let index = tabs.firstIndex(where: { $0.id == activeTabID }) {
+            let newIndex = (index + 1) % tabs.count
+            switchTo(tab: tabs[newIndex])
+            return
+        }
+
+        if let index = pinnedTabs.firstIndex(where: { $0.id == activeTabID }) {
+            let newIndex = (index + 1) % pinnedTabs.count
+            switchTo(tab: pinnedTabs[newIndex])
+        }
+    }
+}
+
+// MARK: - Dragging
+extension TabManager {
+    public func moveRegularLeft(_ index: Int) {
+        guard index > 0 else { return }
+        tabs.swapAt(index, index - 1)
+    }
+    public func moveRegularRight(_ index: Int) {
+        guard index < tabs.count else { return }
+        tabs.swapAt(index, index + 1)
     }
 }
 
@@ -254,6 +357,7 @@ extension TabManager {
         }
 
         vm.hibernate()
+        tabSwitcher.removeTabSwitch(tab)
     }
 
     /// Function hanldes UnPinning a tab if the tab is marked as

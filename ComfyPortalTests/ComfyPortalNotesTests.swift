@@ -61,7 +61,9 @@ struct ComfyPortalNotesTests {
             manager.sync()
             let note = try #require(manager.notes.first)
 
-            #expect(manager.updateUserNote(note: note, with: "# Updated\nUnicode: 📝"))
+            note.content = "# Updated\nUnicode: 📝"
+
+            #expect(manager.updateUserNote(note: note))
             #expect(try String(contentsOf: folder.appending(path: "Draft.md"), encoding: .utf8) == "# Updated\nUnicode: 📝")
         }
     }

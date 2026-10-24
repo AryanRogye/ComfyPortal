@@ -62,54 +62,47 @@ struct ComfyPortalView: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            ZStack {
-                backgroundView
+        ZStack {
+            VStack(spacing: 0) {
+                if comfyPortalVM.isTabBarShowing {
+                    topTabBar
+                }
+                searchView
 
-                VStack(spacing: 0) {
-                    if comfyPortalVM.isTabBarShowing {
-                        topTabBar
+                if let activeTab = tabManager.activeTab {
+                    HStack(spacing: 0) {
+                        browserView(activeTab: activeTab)
+
+                        sidebarPanelContentView
+
+                        Rectangle()
+                            .frame(width: browserPanelWidth)
                     }
-                    searchView
+                    .animation(.smooth(duration: 0.3), value: currentOptionSelected)
+                }
+            }
 
-                    if let activeTab = tabManager.activeTab {
-                        HStack(spacing: 0) {
-                            browserView(activeTab: activeTab)
+            browserPanel
 
-                            sidebarPanelContentView
+            if !searchSuggestions.isEmpty {
+                searchSuggestionsView
+            }
 
-                            Rectangle()
-                                .frame(width: browserPanelWidth)
-                        }
-                        .animation(.smooth(duration: 0.3), value: currentOptionSelected)
+            if let downloadStartPosition, let downloadURL {
+                DownloadAnimationView(
+                    downloadLocationStart: downloadStartPosition,
+                    downloadLocationEnd: downloadsPanelButton,
+                    downloadLocationURL: downloadURL,
+                    onFinish: {
+                        self.downloadStartPosition = nil
+                        self.downloadURL = nil
                     }
-                }
-
-                browserPanel
-
-                if !searchSuggestions.isEmpty {
-                    searchSuggestionsView
-                }
-
-                if let downloadStartPosition, let downloadURL {
-                    DownloadAnimationView(
-                        downloadLocationStart: downloadStartPosition,
-                        downloadLocationEnd: downloadsPanelButton,
-                        downloadLocationURL: downloadURL,
-                        onFinish: {
-                            self.downloadStartPosition = nil
-                            self.downloadURL = nil
-                        }
-                    )
-                }
+                )
             }
-            .coordinateSpace(name: "browser")
-            .overlay(alignment: .topLeading) {
-                HoverTabInfoContainer(hoverTabInfo: hoverTabInfo)
-            }
-            if isShowingAISidebar, let target {
-                AIChatView(target: target)
-            }
+        }
+        .coordinateSpace(name: "browser")
+        .overlay(alignment: .topLeading) {
+            HoverTabInfoContainer(hoverTabInfo: hoverTabInfo)
         }
         .alert(isPresented: $showError) {
             Alert(
@@ -117,19 +110,6 @@ struct ComfyPortalView: View {
                 message: Text("\(error, default: "Unknown Error")")
             )
         }
-    }
-
-    private var backgroundView: some View {
-        Rectangle()
-            .fill(Color(hex: "#EBEBEB")!)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .if(isShowingAISidebar && target != nil) {
-                $0.shadow(
-                    color: .black.opacity(0.22),
-                    radius: 12,
-                    x: 4
-                )
-            }
     }
 
     // MARK: - Top Tab Bar

@@ -1,0 +1,12 @@
+//
+//  Release.xcconfig
+//  ComfyPortal
+//
+//  Created by Aryan Rogye on 10/23/26.
+//
+
+#include "CustomWebKit.xcconfig"
+
+APP_DISPLAY_NAME=ComfyPortal
+PRODUCT_NAME = $(APP_DISPLAY_NAME)
+PRODUCT_BUNDLE_IDENTIFIER = com.aryanrogye.ComfyPortalMacOS

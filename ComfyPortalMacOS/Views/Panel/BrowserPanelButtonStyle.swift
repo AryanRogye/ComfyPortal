@@ -9,19 +9,25 @@ import SwiftUI
 
 struct BrowserPanelButtonStyle: ButtonStyle {
 
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var theme: Constants.Theme {
+        Constants.Theme(colorScheme)
+    }
+
     let background: Color?
     @State private var isHovering = false
 
     var backgroundColor: Color {
-        background?.darkened(by: 0.05) ?? Color(hex: "#F2F2F2")!
+        background?.darkened(by: 0.05) ?? theme.panelButtonBackgroundColor
     }
 
     var hoveringColor: Color {
-        background?.darkened(by: 0.12) ?? Color(hex: "#E5E5E5")!
+        background?.darkened(by: 0.12) ?? theme.panelButtonHoverColor
     }
 
     var pressedColor: Color {
-        background?.darkened(by: 0.22) ?? Color(hex: "#D6D6D6")!
+        background?.darkened(by: 0.22) ?? theme.panelButtonPressedColor
     }
 
     func makeBody(configuration: Configuration) -> some View {
