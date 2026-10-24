@@ -65,13 +65,36 @@ The current WebKit products are arm64 and require macOS 27. Packaging cannot mak
 them compatible with older systems or Intel Macs; those need compatible WebKit
 and app builds.
 
-The result is Developer ID signed, **not notarized**. For public distribution,
-create a DMG containing this exact signed app and an Applications shortcut, then
-notarize and staple the DMG using your Apple notary credentials. Do not modify
-the signed app's contents afterward. Local signing and notarization are separate
-checks; `spctl` may reject an otherwise correctly signed app until notarization.
+The normal build is Developer ID signed. To build an update, move the app into
+`updates/ComfyPortal.app`, create a signed DMG, notarize and staple it, and generate
+the Sparkle appcast in `ComfyPortalPublic/updates`, run:
 
-The existing `updates/create_dmg.sh` expects `ComfyPortal.app` in the current
-directory and invokes Gatekeeper before creating its DMG. It verifies the finished
-disk image with `hdiutil verify`. It is a separate workflow; the release script
-does not invoke it.
+```sh
+./create_release.sh -u
+```
+
+First store notarization credentials in Keychain (interactive prompts):
+
+```sh
+xcrun notarytool store-credentials "ComfyPortal-notary"
+```
+
+Use your developer Apple ID, Team ID, and an app-specific password. Do not put
+credentials in this repository. To use an existing Keychain profile:
+
+```sh
+./create_release.sh -u --notary-profile "existing-profile"
+```
+
+`NOTARY_PROFILE` also selects the profile. `-u`, `--u`, and `--update` are aliases;
+update mode takes precedence over `--open`. Notarization submissions and Apple’s
+logs are saved in `build/notarization`. Rejected submissions stop the workflow
+before the DMG is copied into the public repository or the appcast is generated.
+The appcast signs the final stapled DMG. Commit and push the public repository
+separately to publish it.
+
+To retry packaging the existing app without rebuilding:
+
+```sh
+./updates/create_dmg.sh
+```

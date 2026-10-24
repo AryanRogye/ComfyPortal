@@ -31,5 +31,7 @@ ComfyPortalMacOS/Resources/uBOLite/
 ComfyPortalMacOS/Resources/NotesEditorDist
 
 updates/ComfyPortalMacOS.app/
+updates/ComfyPortal.app/
 updates/ComfyPortal-Installer.dmg
 default.profraw
+ComfyPortalPublic/

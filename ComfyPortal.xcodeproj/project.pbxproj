@@ -76,6 +76,15 @@
 		9B4EFC74308C078D0059D101 /* ComfyPortal_Debug.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B4EFC73308C078D0059D101 /* ComfyPortal_Debug.icon */; };
 		9B4EFC75308C078D0059D101 /* ComfyPortal_Debug.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B4EFC73308C078D0059D101 /* ComfyPortal_Debug.icon */; };
 		9B4EFC7B308C0CD80059D101 /* WindowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFC7A308C0CD80059D101 /* WindowCard.swift */; };
+		9B4EFC91308D272E0059D101 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 9B4EFC90308D272E0059D101 /* Sparkle */; };
+		9B4EFC95308D30930059D101 /* UpdateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFC94308D30930059D101 /* UpdateController.swift */; };
+		9B4EFC98308D30A70059D101 /* UpdateUserDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFC96308D30A70059D101 /* UpdateUserDriver.swift */; };
+		9B4EFC99308D30A70059D101 /* UpdaterViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFC97308D30A70059D101 /* UpdaterViewModel.swift */; };
+		9B4EFC9B308D30C20059D101 /* AlertMaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFC9A308D30C20059D101 /* AlertMaker.swift */; };
+		9B4EFCA3308D3EC20059D101 /* ComfyPortalUpdateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFCA2308D3EC20059D101 /* ComfyPortalUpdateView.swift */; };
+		9B4EFCA7308D49BB0059D101 /* UpdateDetailPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFCA6308D49BB0059D101 /* UpdateDetailPopover.swift */; };
+		9B4EFCA9308D4E3F0059D101 /* UpdateSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFCA8308D4E3D0059D101 /* UpdateSettings.swift */; };
+		9B4EFDF6308D4FCA0059D101 /* Bundle+buildNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFDF5308D4FCA0059D101 /* Bundle+buildNumber.swift */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -343,6 +352,14 @@
 		9B4EFC73308C078D0059D101 /* ComfyPortal_Debug.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = ComfyPortal_Debug.icon; sourceTree = "<group>"; };
 		9B4EFC76308C08D40059D101 /* UITests-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "UITests-Info.plist"; sourceTree = "<group>"; };
 		9B4EFC7A308C0CD80059D101 /* WindowCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowCard.swift; sourceTree = "<group>"; };
+		9B4EFC94308D30930059D101 /* UpdateController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateController.swift; sourceTree = "<group>"; };
+		9B4EFC96308D30A70059D101 /* UpdateUserDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateUserDriver.swift; sourceTree = "<group>"; };
+		9B4EFC97308D30A70059D101 /* UpdaterViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdaterViewModel.swift; sourceTree = "<group>"; };
+		9B4EFC9A308D30C20059D101 /* AlertMaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertMaker.swift; sourceTree = "<group>"; };
+		9B4EFCA2308D3EC20059D101 /* ComfyPortalUpdateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalUpdateView.swift; sourceTree = "<group>"; };
+		9B4EFCA6308D49BB0059D101 /* UpdateDetailPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateDetailPopover.swift; sourceTree = "<group>"; };
+		9B4EFCA8308D4E3D0059D101 /* UpdateSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateSettings.swift; sourceTree = "<group>"; };
+		9B4EFDF5308D4FCA0059D101 /* Bundle+buildNumber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+buildNumber.swift"; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -511,6 +528,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B4EFC91308D272E0059D101 /* Sparkle in Frameworks */,
 				ACF100000000000000000002 /* WebKit.framework in Frameworks */,
 				9BA3D45330745288006CCCC0 /* LocalShortcuts in Frameworks */,
 				9B8E2818306C67B100190F1C /* Defaults in Frameworks */,
@@ -650,6 +668,7 @@
 				9B363618307849C80066AB62 /* PrivacySecuritySettingsView.swift */,
 				9B3638B8307B30850066AB62 /* PasswordSettings.swift */,
 				9B54B357307E76D100C78191 /* NetworkSettings.swift */,
+				9B4EFCA8308D4E3D0059D101 /* UpdateSettings.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -779,6 +798,35 @@
 				9B4EFADA308AABC10059D101 /* TabSwitcherView.swift */,
 			);
 			path = TabSwitcher;
+			sourceTree = "<group>";
+		};
+		9B4EFC92308D308B0059D101 /* Updates */ = {
+			isa = PBXGroup;
+			children = (
+				9B4EFC94308D30930059D101 /* UpdateController.swift */,
+				9B4EFC96308D30A70059D101 /* UpdateUserDriver.swift */,
+				9B4EFC97308D30A70059D101 /* UpdaterViewModel.swift */,
+			);
+			path = Updates;
+			sourceTree = "<group>";
+		};
+		9B4EFC9C308D31320059D101 /* Helpers */ = {
+			isa = PBXGroup;
+			children = (
+				9B4EFC9A308D30C20059D101 /* AlertMaker.swift */,
+				9B54B367308002F100C78191 /* AppLogging.swift */,
+				9B8E2913306C862300190F1C /* WindowCoordinator.swift */,
+			);
+			path = Helpers;
+			sourceTree = "<group>";
+		};
+		9B4EFCA1308D3EC10059D101 /* Updates */ = {
+			isa = PBXGroup;
+			children = (
+				9B4EFCA2308D3EC20059D101 /* ComfyPortalUpdateView.swift */,
+				9B4EFCA6308D49BB0059D101 /* UpdateDetailPopover.swift */,
+			);
+			path = Updates;
 			sourceTree = "<group>";
 		};
 		9B54B34B307DB73000C78191 /* Blocked */ = {
@@ -1146,6 +1194,7 @@
 		9B8E2869306C6CD900190F1C /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				9B4EFC92308D308B0059D101 /* Updates */,
 				9B2502EF3081F831007EA10E /* NotesEditor */,
 				9BA3D46330746950006CCCC0 /* Process */,
 				9BA3D419307450ED006CCCC0 /* Commands */,
@@ -1182,6 +1231,7 @@
 		9B8E286D306C6D1500190F1C /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				9B4EFCA1308D3EC10059D101 /* Updates */,
 				9B06F89130828454007663F1 /* Panel */,
 				9B363613307846570066AB62 /* Settings */,
 				9BA3D418307450D6006CCCC0 /* Tab */,
@@ -1213,12 +1263,11 @@
 		9B8E286F306C6D3200190F1C /* App */ = {
 			isa = PBXGroup;
 			children = (
-				9B54B367308002F100C78191 /* AppLogging.swift */,
+				9B4EFC9C308D31320059D101 /* Helpers */,
 				9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */,
 				9B8E2916306C863800190F1C /* AppDelegate.swift */,
 				9B8E2920306C866900190F1C /* AppCoordinator.swift */,
 				9B4EFACC308A80810059D101 /* Constants.swift */,
-				9B8E2913306C862300190F1C /* WindowCoordinator.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -1255,6 +1304,7 @@
 		9B8E2915306C862A00190F1C /* Extensions */ = {
 			isa = PBXGroup;
 			children = (
+				9B4EFDF5308D4FCA0059D101 /* Bundle+buildNumber.swift */,
 				9B06F8943082A1A0007663F1 /* Color+lighten_darken.swift */,
 				9B54B3D3308008A700C78191 /* View+destroyViewWindow.swift */,
 				9BA3D27630742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift */,
@@ -1485,6 +1535,7 @@
 				9B8E2815306C67B100190F1C /* FaviconFinder */,
 				9B8E2817306C67B100190F1C /* Defaults */,
 				9BA3D45230745288006CCCC0 /* LocalShortcuts */,
+				9B4EFC90308D272E0059D101 /* Sparkle */,
 			);
 			productName = ComfyPortalMacOS;
 			productReference = 9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */;
@@ -1576,6 +1627,7 @@
 				9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */,
 				9B6F867F304B3C4F00F6148E /* XCRemoteSwiftPackageReference "Defaults" */,
 				9BA3D45130745288006CCCC0 /* XCLocalSwiftPackageReference "../LocalShortcuts" */,
+				9B4EFC8F308D272E0059D101 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9BC8E5B42F5E2B58004C4DCD /* Products */;
@@ -1708,6 +1760,7 @@
 				EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */,
 				9B3E83AB308535BB00CF5125 /* NotesViewModel.swift in Sources */,
 				9B54B368308002F300C78191 /* AppLogging.swift in Sources */,
+				9B4EFCA3308D3EC20059D101 /* ComfyPortalUpdateView.swift in Sources */,
 				9B3636153078465B0066AB62 /* SettingsView.swift in Sources */,
 				9BA3D46630746981006CCCC0 /* ProccesInfo.c in Sources */,
 				9BA3D41B307450F4006CCCC0 /* LocalShortcuts+Defaults.swift in Sources */,
@@ -1724,6 +1777,7 @@
 				9B54B41430807B8E00C78191 /* FindView.swift in Sources */,
 				9B06F89330828457007663F1 /* BrowserPanel.swift in Sources */,
 				A1B2C3D40000000000000004 /* FindMatchCounter.swift in Sources */,
+				9B4EFC9B308D30C20059D101 /* AlertMaker.swift in Sources */,
 				9B3E85043085C7BA00CF5125 /* TaskManagerView.swift in Sources */,
 				A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */,
 				9B8E2859306C6C2300190F1C /* HistoryStore.swift in Sources */,
@@ -1733,6 +1787,7 @@
 				9B54B42B3081390E00C78191 /* RegularContainerTab.swift in Sources */,
 				9B8E28FD306C772B00190F1C /* ComfyTextField.swift in Sources */,
 				9B8E294E306DB05500190F1C /* AsyncButton.swift in Sources */,
+				9B4EFCA7308D49BB0059D101 /* UpdateDetailPopover.swift in Sources */,
 				9B3E85313086C66300CF5125 /* PinnedContainerTab.swift in Sources */,
 				9B8E28B1306C72A000190F1C /* FaviconService.swift in Sources */,
 				9B8E285A306C6C2300190F1C /* SearchSuggestionKind.swift in Sources */,
@@ -1749,6 +1804,7 @@
 				9B3E84F63085748E00CF5125 /* DownloadAnimationView.swift in Sources */,
 				9B8E291C306C865900190F1C /* ProcessInfo+isSwiftUIPreview.swift in Sources */,
 				9B3E85353086D3C700CF5125 /* TopTabBarBackgroundProviding.swift in Sources */,
+				9B4EFDF6308D4FCA0059D101 /* Bundle+buildNumber.swift in Sources */,
 				9BA3D3C4307438E2006CCCC0 /* TabShape.swift in Sources */,
 				9B8E291E306C865900190F1C /* View+if.swift in Sources */,
 				9B3638CA307C0F580066AB62 /* PasswordFillSuggestion.swift in Sources */,
@@ -1759,6 +1815,7 @@
 				9B4EFC7B308C0CD80059D101 /* WindowCard.swift in Sources */,
 				9B3638B9307B30900066AB62 /* PasswordSettings.swift in Sources */,
 				9B8E285F306C6C2300190F1C /* MicrosoftSessionSnapshot.swift in Sources */,
+				9B4EFC95308D30930059D101 /* UpdateController.swift in Sources */,
 				9B8E2860306C6C2300190F1C /* NetworkFilteringService.swift in Sources */,
 				9B8E2908306C854D00190F1C /* SavedTab.swift in Sources */,
 				9B8E2906306C853E00190F1C /* TabRestoration.swift in Sources */,
@@ -1785,6 +1842,7 @@
 				9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */,
 				9B8E2864306C6C2300190F1C /* HistoryRecord.swift in Sources */,
 				9B4EFB02308BEF2A0059D101 /* TabSwitcher.swift in Sources */,
+				9B4EFCA9308D4E3F0059D101 /* UpdateSettings.swift in Sources */,
 				9B3E85213086B7B900CF5125 /* PinnedTabsTopBarContainer.swift in Sources */,
 				9B3638C5307C0EFB0066AB62 /* PasswordKeychainManager.swift in Sources */,
 				9B8E2865306C6C2300190F1C /* SuggestionIndex.swift in Sources */,
@@ -1792,6 +1850,8 @@
 				9B4EFADB308AABC10059D101 /* TabSwitcherView.swift in Sources */,
 				9B0031B230843C7700D360DE /* NotesListsView.swift in Sources */,
 				9B06F8973082A3EE007663F1 /* BrowserPanelButtonStyle.swift in Sources */,
+				9B4EFC98308D30A70059D101 /* UpdateUserDriver.swift in Sources */,
+				9B4EFC99308D30A70059D101 /* UpdaterViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1967,7 +2027,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = macosx;
@@ -2017,7 +2077,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				RUNTIME_EXCEPTION_ALLOW_DYLD_ENVIRONMENT_VARIABLES = NO;
@@ -2344,6 +2404,14 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		9B4EFC8F308D272E0059D101 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.10.0;
+			};
+		};
 		9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/will-lumley/FaviconFinder";
@@ -2363,6 +2431,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		9B4EFC90308D272E0059D101 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9B4EFC8F308D272E0059D101 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
 		9B6F85CD304A091A00F6148E /* FaviconFinder */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */;

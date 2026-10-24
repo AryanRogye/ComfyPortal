@@ -7,6 +7,7 @@
 
 import SwiftUI
 import WebKit
+import CoreServices
 
 /// Bridges a `WKWebView` from `WebViewModel` into SwiftUI.
 struct WebView: NSViewRepresentable {
@@ -466,6 +467,25 @@ extension WebView.Coordinator: WKDownloadDelegate {
         let point = downloadLocations.removeValue(forKey: id)
 
         guard let url else { return }
+
+        // WebKit's download process can leave the quarantine agent blank. Record
+        // the browser identity before exposing the file to Finder or the user.
+        do {
+            let fileURL = url as NSURL
+            var existingProperties: AnyObject?
+            try fileURL.getResourceValue(&existingProperties, forKey: .quarantinePropertiesKey)
+            var properties = existingProperties as? [String: Any] ?? [:]
+            properties[kLSQuarantineAgentNameKey as String] =
+                Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "ComfyPortal"
+            properties[kLSQuarantineAgentBundleIdentifierKey as String] = Bundle.main.bundleIdentifier
+            properties[kLSQuarantineTypeKey as String] = kLSQuarantineTypeWebDownload as String
+            if let sourceURL = download.originalRequest?.url {
+                properties[kLSQuarantineDataURLKey as String] = sourceURL
+            }
+            try fileURL.setResourceValue(properties, forKey: .quarantinePropertiesKey)
+        } catch {
+            NSLog("Could not record download quarantine metadata for %@: %@", url.path, error.localizedDescription)
+        }
 
         webDownloadManager.releaseDestination(url)
 

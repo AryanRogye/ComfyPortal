@@ -16,6 +16,7 @@ struct ComfyPortalRoot: View {
     @Bindable var faviconService: FaviconService
     @Bindable var blockStatsStore: BlockStatsStore
     @Bindable var webDownloadManager: WebDownloadManager
+    @Bindable var updateController: UpdateController
     @State private var notesManager = NotesManager()
 
     var body: some View {
@@ -34,6 +35,8 @@ struct ComfyPortalRoot: View {
             .clipShape(.rect(cornerRadius: 12))
             .padding(8)
             .allowsHitTesting(!tabManager.tabSwitcher.isTabSwitcherShown)
+
+            ComfyPortalUpdateView(updateController: updateController)
 
             if tabManager.tabSwitcher.isTabSwitcherShown {
                 TabSwitcherView(tabManager: tabManager)
@@ -66,6 +69,7 @@ struct ComfyPortalRoot: View {
     @Previewable @State var faviconService = FaviconService()
     @Previewable @State var passwordManager = PasswordManager()
     @Previewable @State var webDownloadManager = WebDownloadManager()
+    @Previewable @State var updateController = UpdateController()
     @Previewable @State var blockStatsStore = BlockStatsStore()
 
     ComfyPortalRoot(
@@ -74,6 +78,7 @@ struct ComfyPortalRoot: View {
         passwordManager: passwordManager,
         faviconService: faviconService,
         blockStatsStore: blockStatsStore,
-        webDownloadManager: webDownloadManager
+        webDownloadManager: webDownloadManager,
+        updateController: updateController
     )
 }

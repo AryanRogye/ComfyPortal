@@ -18,6 +18,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public let passwordManager = PasswordManager()
     public let blockedStatsStore = BlockStatsStore()
     public let webDownloadManager = WebDownloadManager()
+    public let updateController = UpdateController()
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
@@ -38,7 +39,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             comfyPortalVM: comfyPortalVM,
             passwordManager: passwordManager,
             blockedStatsStore: blockedStatsStore,
-            webDownloadManager: webDownloadManager
+            webDownloadManager: webDownloadManager,
+            updateController: updateController
         )
         AppLogging[.startup].log("[AppDelegate]: Created AppCoordinator")
     }
@@ -58,7 +60,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     comfyPortalVM: comfyPortalVM,
                     passwordManager: passwordManager,
                     blockedStatsStore: blockedStatsStore,
-                    webDownloadManager: webDownloadManager
+                    webDownloadManager: webDownloadManager,
+                    updateController: updateController
                 )
             }
         }
@@ -87,6 +90,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     passwordManager: passwordManager,
                     blockedStatsStore: blockedStatsStore,
                     webDownloadManager: webDownloadManager,
+                    updateController: updateController,
                     thenLoad: url
                 )
             } else {

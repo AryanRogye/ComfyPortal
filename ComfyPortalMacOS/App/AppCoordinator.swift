@@ -20,7 +20,7 @@ class AppCoordinator {
     private let passwordManager : PasswordManager
     private let blockedStatsStore: BlockStatsStore
     private let webDownloadManager: WebDownloadManager
-
+    private let updateController: UpdateController
     private let windowCoordinator = WindowCoordinator()
 
     let windowID = UUID().uuidString
@@ -33,6 +33,7 @@ class AppCoordinator {
         passwordManager : PasswordManager,
         blockedStatsStore: BlockStatsStore,
         webDownloadManager: WebDownloadManager,
+        updateController: UpdateController,
         thenLoad url: URL
     ) {
         self.shortcuts = shortcuts
@@ -42,6 +43,7 @@ class AppCoordinator {
         self.passwordManager = passwordManager
         self.blockedStatsStore = blockedStatsStore
         self.webDownloadManager = webDownloadManager
+        self.updateController = updateController
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
         openApp()
@@ -56,7 +58,8 @@ class AppCoordinator {
         comfyPortalVM : ComfyPortalViewModel,
         passwordManager : PasswordManager,
         blockedStatsStore: BlockStatsStore,
-        webDownloadManager: WebDownloadManager
+        webDownloadManager: WebDownloadManager,
+        updateController: UpdateController
     ) {
         self.shortcuts = shortcuts
         self.tabManager = tabManager
@@ -65,6 +68,7 @@ class AppCoordinator {
         self.passwordManager = passwordManager
         self.blockedStatsStore = blockedStatsStore
         self.webDownloadManager = webDownloadManager
+        self.updateController = updateController
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
         openApp()
@@ -127,7 +131,8 @@ class AppCoordinator {
                 passwordManager: passwordManager,
                 faviconService: faviconService,
                 blockStatsStore: blockedStatsStore,
-                webDownloadManager: webDownloadManager
+                webDownloadManager: webDownloadManager,
+                updateController: updateController,
             ),
             size: size,
             isMiniaturizable: true,

@@ -5,11 +5,26 @@
     <key>CFBundleName</key>
     <string>ComfyPortal</string>
 
+    <!-- Camera Usage -->
     <key>NSCameraUsageDescription</key>
     <string>ComfyPortal allows websites to access your camera with your permission.</string>
 
+    <!-- Microphone Related -->
     <key>NSMicrophoneUsageDescription</key>
     <string>ComfyPortal allows websites to access your microphone with your permission.</string>
+
+    <!-- Updater -->
+    <key>SUEnableDownloaderService</key>
+    <true/>
+
+    <key>SUEnableInstallerLauncherService</key>
+    <true/>
+
+    <key>SUFeedURL</key>
+    <string>https://aryanrogye.github.io/ComfyPortalPublic/updates/appcast.xml</string>
+
+    <key>SUPublicEDKey</key>
+    <string>taI+LYHIWwzdMURizdr5HG9kfibtBtqxnman2PKkZSU=</string>
 
     <!-- Apple requires declaring http:// and https:// -->
     <key>CFBundleURLTypes</key>

@@ -1,4 +1,5 @@
 # ComfyPortal
+[ComfyPortal Public](https://github.com/AryanRogye/ComfyPortalPublic)
 
 ## Build Instructions
 
@@ -28,3 +29,15 @@ xcodebuild -project ComfyPortal.xcodeproj -scheme ComfyPortalMacOS-CustomWebKit 
 To package a standalone app, run `./create_release.sh`. It defaults to the same
 CMake Release directory; use `--webkit-products /absolute/path/to/products`
 for another location. See [release instructions](Scripts/release/README.md).
+
+### Updates
+
+Save Credentials For Notarization:
+```bash
+xcrun notarytool store-credentials "ComfyPortal-notary"
+```
+
+then run:
+```bash
+./create_release.sh -u
+```

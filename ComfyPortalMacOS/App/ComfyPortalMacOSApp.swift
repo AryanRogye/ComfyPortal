@@ -25,6 +25,7 @@ struct ComfyPortalMacOSApp: App {
     var body: some Scene {
         Settings {
             SettingsView()
+                .environment(appDelegate.updateController)
                 .environment(appDelegate.passwordManager)
                 .environment(appDelegate.webDownloadManager)
         }
@@ -52,6 +53,7 @@ struct ComfyPortalMacOSApp: App {
                             passwordManager: appDelegate.passwordManager,
                             blockedStatsStore: appDelegate.blockedStatsStore,
                             webDownloadManager: appDelegate.webDownloadManager,
+                            updateController: appDelegate.updateController,
                             thenLoad: url
                         )
                     } else {
@@ -67,6 +69,9 @@ struct ComfyPortalMacOSApp: App {
                     openSettings()
                 }
                 .keyboardShortcut(",", modifiers: .command)
+                Button("Check For Updates") {
+                    appDelegate.updateController.checkForUpdates()
+                }
             }
             CommandGroup(after: .toolbar) {
                 Button("Toggle Sidebar") {

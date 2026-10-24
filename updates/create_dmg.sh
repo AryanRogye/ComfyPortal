@@ -1,41 +1,43 @@
 #!/bin/bash
 
-set -e
+set -euo pipefail
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 APP="ComfyPortal.app"
+APP_SOURCE="${1:-$SCRIPT_DIR/$APP}"
 DMG="ComfyPortal-Installer.dmg"
-BUILD_TEMP="BUILD-TEMP"
+PUBLISH_DIR="$SCRIPT_DIR/../ComfyPortalPublic/updates"
 DERIVED_DATA_DIR="${HOME}/Library/Developer/Xcode/DerivedData"
+NOTARY_PROFILE="${NOTARY_PROFILE:-ComfyPortal-notary}"
+LOG_DIR="$SCRIPT_DIR/../build/notarization"
 
-if ! [ -d "$APP" ]; then
-    echo "$APP Not Found"
+# Fail before packaging when the Keychain profile has not been configured.
+xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null
+
+if ! [ -d "$APP_SOURCE" ]; then
+    echo "$APP_SOURCE Not Found" >&2
     exit 1
 fi
+APP_SOURCE="$(cd -- "$APP_SOURCE" && pwd)"
 
-if [ -f "$DMG" ]; then
-    rm -rf "$DMG"
-fi
-
+BUILD_TEMP="$(mktemp -d "$SCRIPT_DIR/BUILD-TEMP.XXXXXX")"
 cleanup() {
-    current_dir=$(basename "$(pwd)")
-
-    if [ "$current_dir" = "$BUILD_TEMP" ]; then
-        cd ..
-    fi
-
-    if [ -d "$BUILD_TEMP" ]; then
-        echo "Cleaning up temp files..."
-        rm -rf "$BUILD_TEMP"
-    fi
+    rm -rf -- "$BUILD_TEMP"
 }
 trap cleanup EXIT
 
-codesign --verify --deep --strict "$APP"
-spctl --assess --type exec "$APP"
+generate_appcast=$(find "$DERIVED_DATA_DIR" -path '*ComfyPortal-*/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast' -print -quit)
+
+if ! [ -x "$generate_appcast" ]; then
+    echo "generate_appcast Not Found"
+    exit 1
+fi
+
+codesign --verify --deep --strict "$APP_SOURCE"
 
 
-mkdir -p "$BUILD_TEMP"
-ditto "$APP" "$BUILD_TEMP/$APP"
+mkdir -p "$BUILD_TEMP/source"
+ditto "$APP_SOURCE" "$BUILD_TEMP/source/$APP"
 
 cd "$BUILD_TEMP"
 
@@ -48,13 +50,36 @@ create-dmg \
     --hide-extension "$APP" \
     --app-drop-link 600 185 \
     "$DMG" \
-    "./"
-
-mv "$DMG" ../
-cd ..
-
-echo "Built Successfully"
+    "./source/"
 
 echo "Verifying Disk Image"
 hdiutil verify "$DMG"
 
+# Sign using the same Developer ID identity as the packaged application.
+signing_identity=$(codesign -dvv "$APP_SOURCE" 2>&1 | python3 -c 'import sys; lines=sys.stdin.read().splitlines(); identity=next((line.removeprefix("Authority=").strip() for line in lines if line.startswith("Authority=Developer ID Application:")), None); sys.exit("No Developer ID Application authority found in app signature") if identity is None else print(identity)')
+codesign --sign "$signing_identity" --timestamp "$DMG"
+codesign --verify --strict "$DMG"
+
+mkdir -p "$LOG_DIR"
+submission="$LOG_DIR/submission-$(date +%Y%m%d-%H%M%S)-$$.json"
+echo "Submitting DMG for notarization (Keychain profile: $NOTARY_PROFILE)"
+xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" \
+    --wait --output-format json > "$submission"
+submission_id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$submission")
+status=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' "$submission")
+xcrun notarytool log "$submission_id" --keychain-profile "$NOTARY_PROFILE" \
+    "$LOG_DIR/$submission_id.json"
+if [[ "$status" != Accepted ]]; then
+    echo "Notarization $status. See $LOG_DIR/$submission_id.json" >&2
+    exit 1
+fi
+xcrun stapler staple "$DMG"
+xcrun stapler validate "$DMG"
+spctl --assess --type open --context context:primary-signature "$DMG"
+
+mkdir -p "$PUBLISH_DIR"
+mv "$DMG" "$PUBLISH_DIR/"
+# Reuse the published feed and retain any generated delta files alongside it.
+"$generate_appcast" "$PUBLISH_DIR"
+
+echo "Built successfully: $PUBLISH_DIR"

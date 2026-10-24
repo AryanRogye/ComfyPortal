@@ -12,6 +12,7 @@ enum SettingsTab: String, Hashable {
     case privacySecurity = "Privacy"
     case passwords = "Passwords"
     case network = "Network"
+    case updates = "Updates"
 
     var symbol: String {
         switch self {
@@ -19,6 +20,7 @@ enum SettingsTab: String, Hashable {
         case .privacySecurity: return "lock.shield"
         case .passwords: return "key"
         case .network: return "network"
+        case .updates: return "arrow.2.circlepath"
         }
     }
 
@@ -66,6 +68,12 @@ struct SettingsView: View {
                     Label(SettingsTab.network.rawValue, systemImage: SettingsTab.network.symbol)
                 }
                 .tag(SettingsTab.network)
+
+            UpdateSettings()
+                .tabItem {
+                    Label(SettingsTab.updates.rawValue, systemImage: SettingsTab.updates.symbol)
+                }
+                .tag(SettingsTab.updates)
         }
         .tabViewStyle(.automatic)
         .frame(width: 860, height: 600)
