@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F0A7B10130A0000000000001 /* View+windowSharingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A7B10130A0000000000002 /* View+windowSharingIndicator.swift */; };
 		9B0031AF308427AC00D360DE /* WebViewScriptMessageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */; };
 		9B0031B0308427AC00D360DE /* WebViewScriptMessageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */; };
 		9B0031B230843C7700D360DE /* NotesListsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031B130843C7700D360DE /* NotesListsView.swift */; };
@@ -239,6 +238,7 @@
 		CF1000000000000000000001 /* NotesEditorDist in Resources */ = {isa = PBXBuildFile; fileRef = CF1000000000000000000002 /* NotesEditorDist */; };
 		EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000000 /* EmailRevealLayout.swift */; };
 		EAA200000000000000000001 /* EmailRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000001 /* EmailRow.swift */; };
+		F0A7B10130A0000000000001 /* View+windowSharingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A7B10130A0000000000002 /* View+windowSharingIndicator.swift */; };
 		FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADE10103000000000000002 /* WebPopupPresenter.swift */; };
 /* End PBXBuildFile section */
 
@@ -260,7 +260,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		F0A7B10130A0000000000002 /* View+windowSharingIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+windowSharingIndicator.swift"; sourceTree = "<group>"; };
 		9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewScriptMessageHandler.swift; sourceTree = "<group>"; };
 		9B0031B130843C7700D360DE /* NotesListsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesListsView.swift; sourceTree = "<group>"; };
 		9B0031B3308472E400D360DE /* NotesHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesHeader.swift; sourceTree = "<group>"; };
@@ -363,7 +362,7 @@
 		9B54B4283081356F00C78191 /* RegularBackgroundTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularBackgroundTabView.swift; sourceTree = "<group>"; };
 		9B54B42A3081390E00C78191 /* RegularContainerTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularContainerTab.swift; sourceTree = "<group>"; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
-		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = ComfyPortal.icon; sourceTree = "<group>"; };
 		9B6F8AC3304E4E3000F6148E /* ComfyPortalApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalApp.swift; sourceTree = "<group>"; };
@@ -488,6 +487,7 @@
 		CF1000000000000000000005 /* move_dist_to_resources.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = move_dist_to_resources.sh; sourceTree = "<group>"; };
 		EAA100000000000000000000 /* EmailRevealLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailRevealLayout.swift; sourceTree = "<group>"; };
 		EAA100000000000000000001 /* EmailRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmailRow.swift; sourceTree = "<group>"; };
+		F0A7B10130A0000000000002 /* View+windowSharingIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+windowSharingIndicator.swift"; sourceTree = "<group>"; };
 		FADE10103000000000000002 /* WebPopupPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPopupPresenter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -1064,16 +1064,15 @@
 		9B8E280E306C674B00190F1C /* ComfyPortalMacOS */ = {
 			isa = PBXGroup;
 			children = (
-				9B54B3FB30802F2A00C78191 /* TODO.md */,
-				9B36384B307ABAB70066AB62 /* ComfyPortalMacOS.entitlements */,
-				9B65167F307612DF00B0DEBE /* Info.plist */,
 				9B8E286F306C6D3200190F1C /* App */,
-				9B8E2912306C861F00190F1C /* Coordinators */,
 				9B8E2869306C6CD900190F1C /* Features */,
 				9B8E286D306C6D1500190F1C /* Views */,
 				9B8E2915306C862A00190F1C /* Extensions */,
-				9B8E280B306C674B00190F1C /* Assets.xcassets */,
 				B0A100010000000000000006 /* Resources */,
+				9B8E280B306C674B00190F1C /* Assets.xcassets */,
+				9B65167F307612DF00B0DEBE /* Info.plist */,
+				9B36384B307ABAB70066AB62 /* ComfyPortalMacOS.entitlements */,
+				9B54B3FB30802F2A00C78191 /* TODO.md */,
 			);
 			path = ComfyPortalMacOS;
 			sourceTree = "<group>";
@@ -1217,7 +1216,9 @@
 				9B54B367308002F100C78191 /* AppLogging.swift */,
 				9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */,
 				9B8E2916306C863800190F1C /* AppDelegate.swift */,
+				9B8E2920306C866900190F1C /* AppCoordinator.swift */,
 				9B4EFACC308A80810059D101 /* Constants.swift */,
+				9B8E2913306C862300190F1C /* WindowCoordinator.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -1249,15 +1250,6 @@
 				9B8E2905306C853E00190F1C /* TabRestoration.swift */,
 			);
 			path = Persistance;
-			sourceTree = "<group>";
-		};
-		9B8E2912306C861F00190F1C /* Coordinators */ = {
-			isa = PBXGroup;
-			children = (
-				9B8E2920306C866900190F1C /* AppCoordinator.swift */,
-				9B8E2913306C862300190F1C /* WindowCoordinator.swift */,
-			);
-			path = Coordinators;
 			sourceTree = "<group>";
 		};
 		9B8E2915306C862A00190F1C /* Extensions */ = {

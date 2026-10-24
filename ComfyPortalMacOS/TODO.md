@@ -11,7 +11,7 @@
 - [ ] Load UBlock through a Extensions System
   - Right now is bundled with the app, which means on release we would have to open source the browser because UBLock is GPL
 - [x] Create TaskManager like Helium Browser
-- [ ] Control Tab (like the key) Behavior
+- [x] Control Tab (like the key) Behavior
   - Next thing to work on
 - [ ] Add sparkle
 - [x] Add Notes Support to take notes in the browser itself
