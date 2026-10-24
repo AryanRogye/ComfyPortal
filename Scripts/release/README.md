@@ -71,6 +71,7 @@ notarize and staple the DMG using your Apple notary credentials. Do not modify
 the signed app's contents afterward. Local signing and notarization are separate
 checks; `spctl` may reject an otherwise correctly signed app until notarization.
 
-The existing `updates/create_dmg.sh` expects `ComfyPortalMacOS.app` and invokes
-Gatekeeper before creating its DMG. It is a separate, older workflow; the release
-script does not invoke it.
+The existing `updates/create_dmg.sh` expects `ComfyPortal.app` in the current
+directory and invokes Gatekeeper before creating its DMG. It verifies the finished
+disk image with `hdiutil verify`. It is a separate workflow; the release script
+does not invoke it.

@@ -173,17 +173,35 @@ class AppCoordinator {
             },
             onTabsSwitcher: { [weak self] in
                 guard let self else { return }
-                if tabManager.isTabSwitcherShown {
-                    tabManager.nextTabSwitcher()
+                if tabManager.tabSwitcher.isTabSwitcherShown {
+                    tabManager.tabSwitcher.nextTabSwitcher()
                 } else {
-                    tabManager.isTabSwitcherShown = true
-                    tabManager.nextTabSwitcher()
+                    tabManager.tabSwitcher.loadTabSwitchImageIfNeeded(
+                        regularTabs: tabManager.tabs,
+                        pinnedTabs: tabManager.pinnedTabs,
+                        activeRawTab: tabManager.activeRawTab,
+                    ) { [weak self] in
+                        guard let self else { return }
+                        tabManager.tabSwitcher.isTabSwitcherShown = true
+                        tabManager.tabSwitcher.nextTabSwitcher(isFirst: true)
+                    }
                 }
             },
             onTabsSwitcherReleased: { [weak self] in
-                guard let self, tabManager.isTabSwitcherShown else { return }
-                tabManager.isTabSwitcherShown = false
-                // Commit the highlighted tab here when switcher selection is implemented.
+                guard let self, tabManager.tabSwitcher.isTabSwitcherShown else { return }
+                tabManager.applyTabSwitch()
+                tabManager.tabSwitcher.isTabSwitcherShown = false
+            },
+            onReverseTabSwitcher: { [weak self] in
+                guard let self else { return }
+                guard tabManager.tabSwitcher.isTabSwitcherShown else { return }
+                tabManager.tabSwitcher.previousTabSwitcher()
+            },
+            onEscapeTabSwitcher: { [weak self] in
+                guard let self else { return }
+                if tabManager.tabSwitcher.isTabSwitcherShown {
+                    tabManager.tabSwitcher.isTabSwitcherShown = false
+                }
             },
             onZoomIn: { [weak self] in
                 guard let self else { return }
@@ -192,7 +210,19 @@ class AppCoordinator {
             onZoomOut: { [weak self] in
                 guard let self else { return }
                 tabManager.zoomCurrentTabOut()
-            }
+            },
+            onOpenClosedTab: { [weak self] in
+                guard let self else { return }
+                tabManager.openLastClosedTab()
+            },
+            onCycleLeft: { [weak self] in
+                guard let self else { return }
+                tabManager.cycleTabLeft()
+            },
+            onCycleRight: { [weak self] in
+                guard let self else { return }
+                tabManager.cycleTabRight()
+            },
         )
         AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut Done")
     }

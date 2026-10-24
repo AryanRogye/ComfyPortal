@@ -33,6 +33,11 @@ struct ComfyPortalRoot: View {
             )
             .clipShape(.rect(cornerRadius: 12))
             .padding(8)
+            .allowsHitTesting(!tabManager.tabSwitcher.isTabSwitcherShown)
+
+            if tabManager.tabSwitcher.isTabSwitcherShown {
+                TabSwitcherView(tabManager: tabManager)
+            }
 
             if comfyPortalVM.isRequestingQuit {
                 Color.secondary.opacity(0.4).ignoresSafeArea()
@@ -42,10 +47,14 @@ struct ComfyPortalRoot: View {
         .ignoresSafeArea(edges: .top)
         .windowTitlebarArea(
             moveRight: 11,
-            moveDown: 13,
+            moveDown: 15,
             shouldShowContent: .constant(true),
             shouldHideTrafficLights: !comfyPortalVM.isTabBarShowing,
             content: { }
+        )
+        .windowSharingIndicatorFollowsTrafficLights(
+            moveRight: 11,
+            moveDown: 15
         )
     }
 }

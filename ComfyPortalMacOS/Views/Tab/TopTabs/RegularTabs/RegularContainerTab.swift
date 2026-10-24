@@ -148,13 +148,6 @@ final class RegularContainerTab: NSView {
         super.viewWillMove(toSuperview: newSuperview)
     }
 
-    func cancelHover() {
-        hoverTask?.cancel()
-        hoverTask = nil
-        isPreviewVisible = false
-        onHoverAreaForTab(nil)
-    }
-
     /// Updates the drag values
     func isDragging(_ value: Bool, selectedTabBackgroundColor: Color) {
         if vm.isDragging != value {
@@ -214,6 +207,9 @@ extension RegularContainerTab {
             onDrag(.left(abs(deltaX)))
         }
 
+        /// clear hover state while dragging
+        cancelHover()
+
         self.lastDragX = currentX
     }
 }
@@ -263,13 +259,17 @@ extension RegularContainerTab {
         }
     }
 
-    /// What happens when we exit hover
-    override func mouseExited(with event: NSEvent) {
+    func cancelHover() {
         onHover(false, frame)
         hoverTask?.cancel()
         hoverTask = nil
         isPreviewVisible = false
         onHoverAreaForTab(nil)
+    }
+
+    /// What happens when we exit hover
+    override func mouseExited(with event: NSEvent) {
+        cancelHover()
     }
 
 }
@@ -301,6 +301,10 @@ extension RegularContainerTab {
 extension RegularContainerTab {
     override func accessibilityLabel() -> String? {
         tab.webViewModel.pageTitle
+    }
+
+    override func accessibilityValue() -> Any? {
+        tab.id.uuidString
     }
 
     override func isAccessibilitySelected() -> Bool {

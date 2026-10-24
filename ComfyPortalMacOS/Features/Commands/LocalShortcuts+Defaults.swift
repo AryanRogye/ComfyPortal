@@ -50,6 +50,18 @@ extension LocalShortcuts.Name {
             keys: [.tab]
         )
     )
+    static let reverseTabSwitcher = LocalShortcuts.Name(
+        "ReverseTabSwitcher", .init(
+            modifier: [.control],
+            keys: [.backtick]
+        )
+    )
+    static let escapeTabSwitcher = LocalShortcuts.Name(
+        "Escape", .init(
+            modifier: [.control],
+            keys: [.escape]
+        )
+    )
     static let zoomIn = LocalShortcuts.Name(
         "ZoomIn", .init(
             modifier: [.command],
@@ -60,6 +72,24 @@ extension LocalShortcuts.Name {
         "ZoomOut", .init(
             modifier: [.command],
             keys: [.minus]
+        )
+    )
+    static let openClosedTab = LocalShortcuts.Name(
+        "OpenClosedTab", .init(
+            modifier: [.command],
+            keys: [.z]
+        )
+    )
+    static let cycleLeft = LocalShortcuts.Name(
+        "CycleLeft", .init(
+            modifier: [.command],
+            keys: [.leftBracket]
+        )
+    )
+    static let cycleRight = LocalShortcuts.Name(
+        "CycleRight", .init(
+            modifier: [.command],
+            keys: [.rightBracket]
         )
     )
 }

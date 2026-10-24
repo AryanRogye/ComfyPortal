@@ -20,8 +20,13 @@ final class Shortcuts {
         onQuitApp: @escaping () -> Void,
         onTabsSwitcher: @escaping () -> Void,
         onTabsSwitcherReleased: @escaping () -> Void,
+        onReverseTabSwitcher: @escaping () -> Void,
+        onEscapeTabSwitcher: @escaping () -> Void,
         onZoomIn: @escaping () -> Void,
-        onZoomOut: @escaping () -> Void
+        onZoomOut: @escaping () -> Void,
+        onOpenClosedTab: @escaping () -> Void,
+        onCycleLeft: @escaping() -> Void,
+        onCycleRight: @escaping() -> Void,
     ) {
         LocalShortcuts.Name.onKeyDown(for: .tabsSwitcher, consumesEvent: true) {
             onTabsSwitcher()
@@ -49,6 +54,21 @@ final class Shortcuts {
         }
         LocalShortcuts.Name.onKeyDown(for: .zoomOut, consumesEvent: true) {
             onZoomOut()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .openClosedTab) {
+            onOpenClosedTab()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .cycleLeft) {
+            onCycleLeft()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .cycleRight) {
+            onCycleRight()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .escapeTabSwitcher) {
+            onEscapeTabSwitcher()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .reverseTabSwitcher) {
+            onReverseTabSwitcher()
         }
     }
 }
