@@ -13,6 +13,10 @@
     <key>NSMicrophoneUsageDescription</key>
     <string>ComfyPortal allows websites to access your microphone with your permission.</string>
 
+    <!-- Location Related -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>ComfyPortal uses your location when websites request it.</string>
+
     <!-- Updater -->
     <key>SUEnableDownloaderService</key>
     <true/>

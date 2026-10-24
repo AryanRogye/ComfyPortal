@@ -308,6 +308,15 @@ extension WebView.Coordinator {
         decisionHandler(.prompt)
     }
 
+    func webView(
+        _ webView: WKWebView,
+        requestGeolocationPermissionFor origin: WKSecurityOrigin,
+        initiatedByFrame frame: WKFrameInfo,
+        decisionHandler: @escaping (WKPermissionDecision) -> Void
+    ) {
+        decisionHandler(.prompt)
+    }
+
     /// Navigation Did Finish
     /// - Tag: WKNavigationDelegate_didFinishNavigation_ns
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
