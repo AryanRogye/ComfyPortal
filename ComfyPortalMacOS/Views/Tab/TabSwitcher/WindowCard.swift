@@ -27,7 +27,7 @@ struct WindowCard: View {
     }
 
     var paddingAround: CGFloat {
-        6
+        2
     }
 
     var spacingBetween: CGFloat {
@@ -66,7 +66,7 @@ struct WindowCard: View {
             /// Bottom Area
             WindowPreview(snapshot: tab.image.image)
                 .frame(maxWidth: .infinity)
-                .frame(height: cardHeight)
+                .aspectRatio(16 / 10, contentMode: .fit)
                 .clipShape(shape)
         }
         .padding(paddingAround)
@@ -120,13 +120,19 @@ struct WindowPreview: View {
     let snapshot: NSImage?
 
     var body: some View {
-        if let snapshot {
-            Image(nsImage: snapshot)
-                .resizable()
-                .scaledToFit()
-        } else {
-            Rectangle()
-                .fill(Color.secondary)
+        GeometryReader { geometry in
+            if let snapshot {
+                Image(nsImage: snapshot)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(
+                        width: geometry.size.width,
+                        height: geometry.size.height
+                    )
+            } else {
+                Rectangle()
+                    .fill(Color.secondary.opacity(0.15))
+            }
         }
     }
 }

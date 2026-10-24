@@ -18,7 +18,11 @@ extension Defaults.Keys {
     )
     static let customUserAgent = Key<String>(
         "customUserAgent",
-        default: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
+        default: """
+                Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) \
+                AppleWebKit/605.1.15 (KHTML, like Gecko) \
+                Version/18.6 Safari/605.1.15
+                """
     )
     static let autoRetryEnabled = Key<Bool>(
         "autoRetryEnabled",

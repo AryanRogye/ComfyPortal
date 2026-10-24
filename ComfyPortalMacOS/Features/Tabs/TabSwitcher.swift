@@ -84,6 +84,9 @@ final class TabSwitcher {
 
 // MARK: - Store
 extension TabSwitcher {
+
+    static let maxAmount = 10
+
     /// Function is called when we're storing a tab into the TabSwitcher
     /// adds the tab into the first index
     public func storeTabSwitch(_ tab: any Tab) {
@@ -111,6 +114,11 @@ extension TabSwitcher {
                 ),
                 at: 0
             )
+        }
+
+        /// Only keep max of these counts
+        if tabsSwitchedTo.count > Self.maxAmount {
+            tabsSwitchedTo.removeLast(tabsSwitchedTo.count - Self.maxAmount)
         }
 
         nextTabSwitcher()

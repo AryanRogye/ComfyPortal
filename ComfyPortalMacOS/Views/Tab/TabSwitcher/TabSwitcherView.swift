@@ -64,7 +64,7 @@ struct TabSwitcherView: View {
             RoundedRectangle(cornerRadius: 22)
                 .fill(.black)
         }
-        .padding(.horizontal, 0)
+        .padding(.horizontal, 300)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
