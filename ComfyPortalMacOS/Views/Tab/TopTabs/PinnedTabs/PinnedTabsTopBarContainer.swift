@@ -44,6 +44,20 @@ extension PinnedTabsTopBarContainer {
                 onUnPinTab: { tab in
                     tabManager.unPinTab(tab)
                 },
+                onDragLeft: { index in
+                    tabManager.movePinnedLeft(index)
+                    NSHapticFeedbackManager.defaultPerformer.perform(
+                        .generic,
+                        performanceTime: .now
+                    )
+                },
+                onDragRight: { index in
+                    tabManager.movePinnedRight(index)
+                    NSHapticFeedbackManager.defaultPerformer.perform(
+                        .generic,
+                        performanceTime: .now
+                    )
+                },
                 onHoverAreaForTab: onHoverAreaForTab
             )
         )

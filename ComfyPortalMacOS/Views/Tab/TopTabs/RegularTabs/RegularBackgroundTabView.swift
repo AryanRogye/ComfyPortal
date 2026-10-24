@@ -182,15 +182,15 @@ final class RegularBackgroundTabView: TopTabBarBackgroundProviding {
         addTrackingArea(area)
     }
 
-    /// make sure that when mouse is in this area it doesnt move the window
-    override func mouseEntered(with event: NSEvent) {
-        window?.isMovable = false
-    }
-
-    /// make sure that when the mouse is off the area it doesnt move the window
-    override func mouseExited(with event: NSEvent) {
-        window?.isMovable = true
-    }
+//    /// make sure that when mouse is in this area it doesnt move the window
+//    override func mouseEntered(with event: NSEvent) {
+//        window?.isMovable = false
+//    }
+//
+//    /// make sure that when the mouse is off the area it doesnt move the window
+//    override func mouseExited(with event: NSEvent) {
+//        window?.isMovable = true
+//    }
 
     /// we dont want to click on the BackgroundView we just want to move it
     override func hitTest(_ point: NSPoint) -> NSView? { nil }

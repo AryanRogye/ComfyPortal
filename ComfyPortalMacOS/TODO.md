@@ -6,7 +6,7 @@
   - Add this after Pinned Tabs
 - [ ] Sidebar to TopBar switch
   - This can be delayed a bit, the top tab bar is kind of nice for now
-- [ ] View Logs in App
+- [x] View Logs in App
   - From `Logger` OS Framework
 - [ ] Load UBlock through a Extensions System
   - Right now is bundled with the app, which means on release we would have to open source the browser because UBLock is GPL

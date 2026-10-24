@@ -314,6 +314,14 @@ extension TabManager {
 
 // MARK: - Dragging
 extension TabManager {
+    public func movePinnedLeft(_ index: Int) {
+        guard index > 0 else { return }
+        pinnedTabs.swapAt(index, index - 1)
+    }
+    public func movePinnedRight(_ index: Int) {
+        guard index < pinnedTabs.count else { return }
+        pinnedTabs.swapAt(index, index + 1)
+    }
     public func moveRegularLeft(_ index: Int) {
         guard index > 0 else { return }
         tabs.swapAt(index, index - 1)

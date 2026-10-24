@@ -20,6 +20,7 @@ final class PinnedContainerTab: NSView {
         var iconColor: Color?
         var faviconService: FaviconService
         var selectedBackgroundColor: Color
+        var isDragging: Bool
         var onCloseTab: (any Tab) -> Void
 
         public init(
@@ -29,6 +30,7 @@ final class PinnedContainerTab: NSView {
             iconColor: Color?,
             faviconService: FaviconService,
             selectedBackgroundColor: Color,
+            isDragging: Bool,
             onCloseTab: @escaping (any Tab) -> Void
         ) {
             self.tab = tab
@@ -37,6 +39,7 @@ final class PinnedContainerTab: NSView {
             self.iconColor = iconColor
             self.faviconService = faviconService
             self.selectedBackgroundColor = selectedBackgroundColor
+            self.isDragging = isDragging
             self.onCloseTab = onCloseTab
         }
     }
@@ -58,6 +61,12 @@ final class PinnedContainerTab: NSView {
                 backgroundColor: vm.selectedBackgroundColor,
                 useColorOnTabIcon: true
             )
+            .background {
+                if vm.isDragging {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(vm.selectedBackgroundColor)
+                }
+            }
             .opacity(vm.tab.isHibernated ? 0.5 : 1)
             .ignoresSafeArea()
         }
@@ -65,6 +74,10 @@ final class PinnedContainerTab: NSView {
 
     private let vm: TabRowRootVM
     private let hostingView: NSHostingView<NSTabRowRoot>
+
+    private var lastDragX: CGFloat?
+    private let onDrag: (DragDirection) -> Void
+    private let onDragStop: () -> Void
 
     private let tab: any Tab
     private let onClick: (any Tab) -> Void
@@ -92,6 +105,8 @@ final class PinnedContainerTab: NSView {
         onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void,
         onHibernate: @escaping (any Tab) -> Void,
         onUnPinTab: @escaping (any Tab) -> Void,
+        onDrag: @escaping (DragDirection) -> Void,
+        onDragStop: @escaping () -> Void,
         frame: NSRect
     ) {
         self.tab = tab
@@ -100,11 +115,14 @@ final class PinnedContainerTab: NSView {
         self.onHibernate = onHibernate
         self.onUnPinTab = onUnPinTab
         self.onHoverAreaForTab = onHoverAreaForTab
+        self.onDrag = onDrag
+        self.onDragStop = onDragStop
 
         let vm = TabRowRootVM(
             tab: tab, isActive: isActive, tabCount: tabCount,
             iconColor: iconColor, faviconService: faviconService,
             selectedBackgroundColor: selectedBackgroundColor,
+            isDragging: false,
             onCloseTab: onCloseTab
         )
         self.vm = vm
@@ -160,14 +178,60 @@ final class PinnedContainerTab: NSView {
 
     /// Clicking on the tab
     override func mouseDown(with event: NSEvent) {
+        window?.isMovable = false
+        lastDragX = event.locationInWindow.x
         onClick(tab)
     }
+
+    override func mouseUp(with event: NSEvent) {
+        onDragStop()
+        lastDragX = nil
+
+        if let bar = superview {
+            let point = bar.convert(event.locationInWindow, from: nil)
+            window?.isMovable = !bar.bounds.contains(point)
+        }
+
+        super.mouseUp(with: event)
+    }
+
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
         true
     }
 
     required init?(coder: NSCoder) {
         fatalError("Not Yet Implemented")
+    }
+
+    /// Updates the drag values
+    func isDragging(_ value: Bool, selectedTabBackgroundColor: Color) {
+        if vm.isDragging != value {
+            vm.isDragging = value
+            vm.selectedBackgroundColor = selectedTabBackgroundColor
+        }
+    }
+}
+
+// MARK: - Dragging Related
+extension PinnedContainerTab {
+    override func mouseDragged(with event: NSEvent) {
+        window?.isMovable = false
+        let currentX = event.locationInWindow.x
+
+        guard let lastDragX else { return }
+
+        let deltaX = currentX - lastDragX
+
+        if deltaX > 0 {
+            onDrag(.right(abs(deltaX)))
+        } else if deltaX < 0 {
+            onDrag(.left(abs(deltaX)))
+        }
+
+        /// clear hover state while dragging
+        cancelHover()
+
+        self.lastDragX = currentX
     }
 }
 
