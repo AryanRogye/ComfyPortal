@@ -1,69 +1,11 @@
 //
-//  TabSwitcherView.swift
+//  WindowCard.swift
 //  ComfyPortal
 //
-//  Created by Aryan Rogye on 10/22/26.
+//  Created by Aryan Rogye on 10/23/26.
 //
 
 import SwiftUI
-
-struct TabSwitcherView: View {
-
-    @Environment(\.colorScheme) private var colorScheme
-
-    private var theme: Constants.Theme {
-        Constants.Theme(colorScheme)
-    }
-
-    @Bindable var tabManager: TabManager
-
-    /// Spacing Around All Windows
-    var spacingAround: CGFloat { 6 }
-
-    /// Spacing Windows Vertically and Horizontally
-    var spacing: CGFloat { 0 }
-
-    /// Card WxH
-    var cardWidth: CGFloat { 205 }
-    var cardHeight: CGFloat { 165 }
-
-    var columns: [GridItem] {
-        [
-            GridItem(
-                .adaptive(minimum: cardWidth),
-                spacing: spacing
-            )
-        ]
-    }
-
-    @Namespace private var selectionAnimation
-
-    var body: some View {
-        LazyVGrid(columns: columns, spacing: 0) {
-            ForEach(
-                Array(tabManager.tabSwitcher.tabsSwitchedTo.enumerated()),
-                id: \.offset
-            ) { index, tab in
-                WindowCard(
-                    tab: tab,
-                    selected: tabManager.tabSwitcher.tabSwitcherIndex == index,
-                    cardHeight: cardHeight,
-                    selectionNamespace: selectionAnimation
-                )
-                .accessibilityLabel("Tab \(index + 1) of \(tabManager.tabSwitcher.tabsSwitchedTo.count)")
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("tabSwitcher")
-        .accessibilityLabel("Tab switcher, \(tabManager.tabSwitcher.tabsSwitchedTo.count) tabs")
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            RoundedRectangle(cornerRadius: 22)
-                .fill(.black)
-        }
-        .padding(300)
-    }
-}
 
 struct WindowCard: View {
 
@@ -99,7 +41,7 @@ struct WindowCard: View {
     var backgroundColor: AnyShapeStyle {
         (selected
             /// Selected Background
-            ? AnyShapeStyle(Color.accentColor.opacity(0.2))
+            ? AnyShapeStyle(Color.accentColor.opacity(0.1))
             /// Not Selected Background
             : (scheme == .dark
                 /// Dark Background
@@ -122,16 +64,12 @@ struct WindowCard: View {
     var body: some View {
         VStack(spacing: spacingBetween) {
             /// Bottom Area
-            WindowPreview(snapshot: tab.image)
-                .frame(
-                    maxWidth: .infinity,
-                    maxHeight: .infinity
-                )
+            WindowPreview(snapshot: tab.image.image)
+                .frame(maxWidth: .infinity)
+                .frame(height: cardHeight)
                 .clipShape(shape)
         }
         .padding(paddingAround)
-        /// This is height so we can force it
-        .frame(height: cardHeight, alignment: .top)
         .background {
             shape
                 .fill(backgroundColor)
@@ -174,7 +112,7 @@ struct WindowCard: View {
         .accessibilityLabel("Tab")
         .accessibilityValue(selected ? "Selected" : "Not selected")
         .accessibilityAddTraits(selected ? [.isSelected] : [])
-        //        .animation(.snappy, value: selected)
+        .animation(.snappy(duration: 0.3, extraBounce: 0.1), value: selected)
     }
 }
 
@@ -185,50 +123,10 @@ struct WindowPreview: View {
         if let snapshot {
             Image(nsImage: snapshot)
                 .resizable()
+                .scaledToFit()
         } else {
             Rectangle()
                 .fill(Color.secondary)
         }
-    }
-}
-
-#Preview {
-
-    @Previewable @Namespace var nm
-
-    var columns: [GridItem] {
-        [
-            GridItem(
-                .adaptive(minimum: cardWidth),
-                spacing: spacing
-            )
-        ]
-    }
-
-    let tabs: [TabSwitcher.TabSwitch] = [
-        .init(id: UUID(), type: .pinned),
-        .init(id: UUID(), type: .pinned),
-        .init(id: UUID(), type: .pinned),
-        .init(id: UUID(), type: .pinned),
-        .init(id: UUID(), type: .pinned),
-        .init(id: UUID(), type: .pinned),
-    ]
-
-    let cardWidth: CGFloat = 160
-    let cardHeight: CGFloat = 150
-
-    var spacing: CGFloat { 0 }
-
-
-    LazyVGrid(columns: columns, spacing: 0) {
-        ForEach(tabs, id: \.id) { tab in
-            WindowCard(tab: tab, selected: false, cardHeight: cardHeight, selectionNamespace: nm)
-                .border(.red)
-        }
-    }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background {
-        RoundedRectangle(cornerRadius: 22)
-            .fill(.black)
     }
 }

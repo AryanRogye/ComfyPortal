@@ -178,7 +178,8 @@ class AppCoordinator {
                 } else {
                     tabManager.tabSwitcher.loadTabSwitchImageIfNeeded(
                         regularTabs: tabManager.tabs,
-                        pinnedTabs: tabManager.pinnedTabs
+                        pinnedTabs: tabManager.pinnedTabs,
+                        activeRawTab: tabManager.activeRawTab,
                     ) { [weak self] in
                         guard let self else { return }
                         tabManager.tabSwitcher.isTabSwitcherShown = true

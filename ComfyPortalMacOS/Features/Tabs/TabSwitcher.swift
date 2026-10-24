@@ -22,8 +22,23 @@ final class TabSwitcher {
             case pinned
         }
 
+        struct ImageContainer: Hashable {
+            var image: NSImage?
+            var lastTaken: Date?
+
+            init() {
+                self.image = nil
+                self.lastTaken = nil
+            }
+
+            init(image: NSImage? = nil, lastTaken: Date = .now) {
+                self.image = image
+                self.lastTaken = lastTaken
+            }
+        }
+
         var id: WebViewModel.ID
-        var image: NSImage?
+        var image: ImageContainer
         var type: `Type`
     }
 
@@ -81,6 +96,7 @@ extension TabSwitcher {
             tabsSwitchedTo.insert(
                 .init(
                     id: tab.id,
+                    image: .init(),
                     type: .pinned
                 ),
                 at: 0
@@ -90,6 +106,7 @@ extension TabSwitcher {
             tabsSwitchedTo.insert(
                 .init(
                     id: tab.id,
+                    image: .init(),
                     type: .regular
                 ),
                 at: 0
@@ -107,6 +124,7 @@ extension TabSwitcher {
     public func loadTabSwitchImageIfNeeded(
         regularTabs: [RegularTab],
         pinnedTabs: [PinnedTab],
+        activeRawTab: any Tab?,
         completionHandler: @escaping () -> Void
     ) {
         let group = DispatchGroup()
@@ -114,6 +132,21 @@ extension TabSwitcher {
         /// Loops all tabs
         for i in 0..<tabsSwitchedTo.count {
             let tab = tabsSwitchedTo[i]
+
+            /// if activeRawTab is not equal then we trigger it
+            if activeRawTab?.id != tab.id {
+                /// we'll see if the tab already has a image
+                let imageContainer = tab.image
+                if imageContainer.image != nil, let date = imageContainer.lastTaken {
+                    /// see if it has been > 5 mins if we took it already, if it has then we set it to nil
+                    /// else we just continue
+                    if Date.now.timeIntervalSince(date) >= 300 {
+                        tabsSwitchedTo[i].image = .init()
+                    } else {
+                        continue
+                    }
+                }
+            }
 
             /// handle pinned tabs
             if let pinned = pinnedTabs.first(where: { $0.id == tab.id }) {
@@ -123,7 +156,7 @@ extension TabSwitcher {
                     defer { group.leave() }
                     guard let self else { return }
                     if let index = self.tabsSwitchedTo.firstIndex(where: { $0.id == tab.id }) {
-                        self.tabsSwitchedTo[index].image = image
+                        self.tabsSwitchedTo[index].image = .init(image: image, lastTaken: .now)
                     }
                 }
             }
@@ -136,7 +169,7 @@ extension TabSwitcher {
                     defer { group.leave() }
                     guard let self else { return }
                     if let index = self.tabsSwitchedTo.firstIndex(where: { $0.id == tab.id }) {
-                        self.tabsSwitchedTo[index].image = image
+                        self.tabsSwitchedTo[index].image = .init(image: image, lastTaken: .now)
                     }
                 }
             }
