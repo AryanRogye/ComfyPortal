@@ -10,56 +10,11 @@ import SwiftUI
 
 final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
 
-    @Observable
-    @MainActor
-    fileprivate final class PinnedTabShapeContainerVM: TopTabBarBackgroundViewModelProviding {
-        var backgroundColor: Color
-
-        init(backgroundColor: Color) {
-            self.backgroundColor = backgroundColor
-        }
-    }
-
-    /// This is a wrapper we use on the TabShape so that
-    /// we can store it in a `NSHostingView`
-    fileprivate struct PinnedTabShapeContainer: View {
-
-        @Bindable var vm: PinnedTabShapeContainerVM
-
-        var body: some View {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(vm.backgroundColor)
-                .shadow(
-                    color: .black.opacity(0.2),
-                    radius: 6,
-                    x: -3,
-                    y: 3
-                )
-                .shadow(
-                    color: .black.opacity(0.2),
-                    radius: 6,
-                    x: 3,
-                    y: 3
-                )
-                .ignoresSafeArea()
-        }
-    }
-
-    fileprivate struct PinnedTabHoverShape: View {
-        var body: some View {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(.gray.opacity(0.15))
-                .ignoresSafeArea()
-        }
-    }
-
     /// View for the `TabShapeContainer`
     private var hostingView: NSHostingView<PinnedTabShapeContainer>?
     private var hoverView: NSHostingView<PinnedTabHoverShape>?
 
-    init(
-        selectedTabBackgroundColor: Color
-    ) {
+    init(selectedTabBackgroundColor: Color) {
         super.init(frame: .zero, selectedTabBackgroundColor: selectedTabBackgroundColor)
 
         translatesAutoresizingMaskIntoConstraints = false
@@ -68,10 +23,6 @@ final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
         layer?.borderColor = NSColor.gray.withAlphaComponent(0.4).cgColor
         layer?.borderWidth = 1
         layer?.cornerRadius = 12
-    }
-    
-    @MainActor required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
     }
 
     /// we set its bounds to constraint to the `TopTabBarView`
@@ -114,6 +65,17 @@ final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
         place(frame, animated: animated)
     }
 
+    /// we dont want to click on the BackgroundView we just want to move it
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+
+    @MainActor required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+// MARK: - Placing
+extension PinnedTabsBackgroundView {
     private func placeHover(_ frame: NSRect) {
         if let hoverView {
             hoverView.isHidden = false
@@ -171,6 +133,50 @@ final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
         }
     }
 
-    /// we dont want to click on the BackgroundView we just want to move it
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
+// MARK: - SwiftUI
+extension PinnedTabsBackgroundView {
+    @Observable
+    @MainActor
+    fileprivate final class PinnedTabShapeContainerVM: TopTabBarBackgroundViewModelProviding {
+        var backgroundColor: Color
+
+        init(backgroundColor: Color) {
+            self.backgroundColor = backgroundColor
+        }
+    }
+
+    /// This is a wrapper we use on the TabShape so that
+    /// we can store it in a `NSHostingView`
+    fileprivate struct PinnedTabShapeContainer: View {
+
+        @Bindable var vm: PinnedTabShapeContainerVM
+
+        var body: some View {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(vm.backgroundColor)
+                .shadow(
+                    color: .black.opacity(0.2),
+                    radius: 6,
+                    x: -3,
+                    y: 3
+                )
+                .shadow(
+                    color: .black.opacity(0.2),
+                    radius: 6,
+                    x: 3,
+                    y: 3
+                )
+                .ignoresSafeArea()
+        }
+    }
+
+    fileprivate struct PinnedTabHoverShape: View {
+        var body: some View {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.gray.opacity(0.15))
+                .ignoresSafeArea()
+        }
+    }
 }

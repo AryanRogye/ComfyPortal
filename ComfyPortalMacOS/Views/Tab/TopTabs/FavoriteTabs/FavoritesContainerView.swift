@@ -12,6 +12,17 @@ import SwiftUI
 // writing the next snapshot invalidate the representable itself.
 final class FavoritesContainerState {
     var favorites: [FavoriteItem]
+    var activeID: WebViewModel.ID?
+    var iconColor: Color?
+    var selectedTabBackgroundColor: Color
+    let faviconService: FaviconService
+    let onCloseTab: (any Tab) -> Void
+    let onClick: (any Tab) -> Void
+    let onPinTab: (any Tab) -> Void
+    let onDragLeft: (Int) -> Void
+    let onDragRight: (Int) -> Void
+    let onHoverAreaForTab: (HoverTabInfo?) -> Void
+
 
     /// Favorites Width is 200px max
     /// when empty its 200px showing a drop
@@ -21,17 +32,39 @@ final class FavoritesContainerState {
     }
 
     init(
-        favorites: [FavoriteItem]
+        favorites: [FavoriteItem],
+        activeID: WebViewModel.ID? = nil,
+        iconColor: Color? = nil,
+        selectedTabBackgroundColor: Color,
+        faviconService: FaviconService,
+        onCloseTab: @escaping (any Tab) -> Void,
+        onClick: @escaping (any Tab) -> Void,
+        onPinTab: @escaping (any Tab) -> Void,
+        onDragLeft: @escaping (Int) -> Void,
+        onDragRight: @escaping (Int) -> Void,
+        onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void
     ) {
         self.favorites = favorites
+        self.activeID = activeID
+        self.iconColor = iconColor
+        self.selectedTabBackgroundColor = selectedTabBackgroundColor
+        self.faviconService = faviconService
+        self.onCloseTab = onCloseTab
+        self.onClick = onClick
+        self.onPinTab = onPinTab
+        self.onDragLeft = onDragLeft
+        self.onDragRight = onDragRight
+        self.onHoverAreaForTab = onHoverAreaForTab
     }
 }
 
 final class FavoritesContainerView: NSView {
 
     let state: FavoritesContainerState
-    let backgroundView = FavoritesBackgroundView()
-    private var tabViews: [UUID: NSView] = [:]
+    var backgroundView : FavoritesBackgroundView?
+    private var tabViews: [UUID: FavoriteTabContainer] = [:]
+
+    private var lastActiveID: WebViewModel.ID?
 
     init(
         favoriteState: FavoritesContainerState
@@ -39,14 +72,19 @@ final class FavoritesContainerView: NSView {
         self.state = favoriteState
         super.init(frame: .zero)
 
+        let background = FavoritesBackgroundView(selectedTabBackgroundColor: state.selectedTabBackgroundColor)
+        addSubview(background)
 
-        addSubview(backgroundView)
+        self.backgroundView = background
     }
 
     required init?(coder: NSCoder) {
         fatalError("Not Yet Implemented")
     }
+}
 
+// MARK: - Update Tabs
+extension FavoritesContainerView {
     func updateTabs(off bounds: NSRect) {
         let tabVerticalInset = PinnedTabLayoutMath.verticalInset
         let extraTopInset = PinnedTabLayoutMath.extraTopInset
@@ -73,6 +111,8 @@ final class FavoritesContainerView: NSView {
         let tabY = self.bounds.minY
         let tabHeight = self.bounds.height
 
+        var containsActiveTab: Bool = false
+
         for (i, tab) in state.favorites.enumerated() {
 
             /// insert into the seen
@@ -89,14 +129,57 @@ final class FavoritesContainerView: NSView {
             /// x advances by the width
             x += widths[i]
 
-            let view = NSView(frame: frame)
-            view.wantsLayer = true
-            view.layer?.cornerRadius = 12
-            view.layer?.borderWidth = 1
-            view.layer?.borderColor = NSColor.gray.cgColor
+            /// set isActive Flag
+            let isActive = tab.id == state.activeID
 
-            addSubview(view)
-            tabViews[tab.id] = view
+            if let containerTabView = tabViews[tab.id] {
+                containerTabView.frame = frame
+                containerTabView.update(isActive: isActive, iconColor: state.iconColor)
+            } else {
+                let view = FavoriteTabContainer(
+                    frame: frame,
+                    favorite: tab,
+                    isActive: state.activeID == tab.id,
+                    iconColor: state.iconColor,
+                    faviconService: state.faviconService,
+                    backgroundColor: state.selectedTabBackgroundColor,
+                    onHover: { [weak self] hovering, frame in
+                        guard let self else { return }
+                        if hovering {
+                            self.backgroundView?.setHoverFrame(frame)
+                        } else {
+                            self.backgroundView?.clearHoverFrame()
+                        }
+                    },
+                    onHoverAreaForTab: state.onHoverAreaForTab,
+                    onCloseTab: state.onCloseTab,
+                    onClick: state.onClick,
+                    onPinTab: { favorite in
+                    },
+                    onUnFavoriteTab: { favorite in
+                    },
+                    onDrag: { direction in
+                    },
+                    onDragStop: {
+
+                    }
+                )
+
+                addSubview(view)
+                tabViews[tab.id] = view
+            }
+
+            /// if this current index is active, we tell the backgroundTabView to move
+            /// but only animate if it has not been set before
+            if isActive {
+                containsActiveTab = true
+                backgroundView?.setActiveFrame(frame, animated: tab.id != lastActiveID)
+                lastActiveID = tab.id
+            }
+        }
+
+        if !containsActiveTab {
+            backgroundView?.clearActiveFrame()
         }
 
         /// remove unseen views
@@ -105,25 +188,5 @@ final class FavoritesContainerView: NSView {
             tabViews[id] = nil
         }
     }
-}
 
-enum FavoriteTabLayoutMath {
-
-    static let maxWidth: CGFloat = 200
-
-    static func tabWidths(
-        count: Int,
-        availableWidth: CGFloat
-    ) -> [CGFloat] {
-        guard count > 1 else {
-            return [maxWidth]
-        }
-
-        let width = min(
-            maxWidth,
-            availableWidth / CGFloat(count)
-        )
-
-        return Array(repeating: width, count: count)
-    }
 }

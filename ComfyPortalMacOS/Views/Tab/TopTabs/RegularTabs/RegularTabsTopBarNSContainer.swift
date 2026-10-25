@@ -61,7 +61,35 @@ extension RegularTabsTopBarNSContainer {
                 onHoverAreaForTab: onHoverAreaForTab
             ),
             favoriteState: .init(
-                favorites: tabManager.favorites
+                favorites: tabManager.favorites,
+                activeID: tabManager.activeTabID,
+                iconColor: tabManager.activeTab?.iconColor,
+                selectedTabBackgroundColor: selectedTabBackgroundColor,
+                faviconService: faviconService,
+                onCloseTab: tabManager.closeTab,
+                onClick: { tab in
+                    withAnimation(.snappy(duration: 0.1)) {
+                        tabManager.switchTo(tab: tab)
+                    }
+                },
+                onPinTab: { tab in
+//                    tabManager.pinTab(tab)
+                },
+                onDragLeft: { index in
+//                    tabManager.moveRegularLeft(index)
+//                    NSHapticFeedbackManager.defaultPerformer.perform(
+//                        .generic,
+//                        performanceTime: .now
+//                    )
+                },
+                onDragRight: { index in
+//                    tabManager.moveRegularRight(index)
+//                    NSHapticFeedbackManager.defaultPerformer.perform(
+//                        .generic,
+//                        performanceTime: .now
+//                    )
+                },
+                onHoverAreaForTab: onHoverAreaForTab
             )
         )
         return v
@@ -82,10 +110,14 @@ extension RegularTabsTopBarNSContainer {
         let favoriteCountChanged = nsView.favoriteState.favorites.count != tabManager.favorites.count
 
         nsView.state.tabs = tabManager.tabs
-        nsView.favoriteState.favorites = tabManager.favorites
         nsView.state.activeID = tabManager.activeTabID
         nsView.state.iconColor = tabManager.activeTab?.iconColor
         nsView.state.selectedTabBackgroundColor = selectedTabBackgroundColor
+
+        nsView.favoriteState.favorites = tabManager.favorites
+        nsView.favoriteState.activeID = tabManager.activeTabID
+        nsView.favoriteState.iconColor = tabManager.activeTab?.iconColor
+        nsView.favoriteState.selectedTabBackgroundColor = selectedTabBackgroundColor
 
         if tabCountChanged || favoriteCountChanged {
             nsView.invalidateIntrinsicContentSize()

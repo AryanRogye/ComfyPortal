@@ -92,6 +92,8 @@
 		9B4EFE42308E6D9D0059D101 /* PinnedTabLayoutMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFE41308E6D9D0059D101 /* PinnedTabLayoutMath.swift */; };
 		9B4EFE44308E6DAD0059D101 /* RegularTabLayoutMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFE43308E6DAD0059D101 /* RegularTabLayoutMath.swift */; };
 		9B4EFE47308E6F370059D101 /* FavoritesBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFE46308E6F330059D101 /* FavoritesBackgroundView.swift */; };
+		9B4EFE4D308E983E0059D101 /* FavoriteTabContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFE4C308E98380059D101 /* FavoriteTabContainer.swift */; };
+		9B4EFE4F308EBA1C0059D101 /* FavoriteTabLayoutMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFE4E308EBA1C0059D101 /* FavoriteTabLayoutMath.swift */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -373,6 +375,8 @@
 		9B4EFE41308E6D9D0059D101 /* PinnedTabLayoutMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedTabLayoutMath.swift; sourceTree = "<group>"; };
 		9B4EFE43308E6DAD0059D101 /* RegularTabLayoutMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabLayoutMath.swift; sourceTree = "<group>"; };
 		9B4EFE46308E6F330059D101 /* FavoritesBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesBackgroundView.swift; sourceTree = "<group>"; };
+		9B4EFE4C308E98380059D101 /* FavoriteTabContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteTabContainer.swift; sourceTree = "<group>"; };
+		9B4EFE4E308EBA1C0059D101 /* FavoriteTabLayoutMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteTabLayoutMath.swift; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -856,6 +860,7 @@
 			children = (
 				9B3E85343086D3C700CF5125 /* TopTabBarBackgroundProviding.swift */,
 				9B4EFE41308E6D9D0059D101 /* PinnedTabLayoutMath.swift */,
+				9B4EFE4E308EBA1C0059D101 /* FavoriteTabLayoutMath.swift */,
 				9B4EFE43308E6DAD0059D101 /* RegularTabLayoutMath.swift */,
 			);
 			path = Helpers;
@@ -865,6 +870,7 @@
 			isa = PBXGroup;
 			children = (
 				9B4EFE3E308DDCC10059D101 /* FavoritesContainerView.swift */,
+				9B4EFE4C308E98380059D101 /* FavoriteTabContainer.swift */,
 				9B4EFE46308E6F330059D101 /* FavoritesBackgroundView.swift */,
 			);
 			path = FavoriteTabs;
@@ -1808,6 +1814,7 @@
 				EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */,
 				9B3E83AB308535BB00CF5125 /* NotesViewModel.swift in Sources */,
 				9B54B368308002F300C78191 /* AppLogging.swift in Sources */,
+				9B4EFE4D308E983E0059D101 /* FavoriteTabContainer.swift in Sources */,
 				9B4EFCA3308D3EC20059D101 /* ComfyPortalUpdateView.swift in Sources */,
 				9B3636153078465B0066AB62 /* SettingsView.swift in Sources */,
 				9BA3D46630746981006CCCC0 /* ProccesInfo.c in Sources */,
@@ -1841,6 +1848,7 @@
 				9B8E28B1306C72A000190F1C /* FaviconService.swift in Sources */,
 				9B8E285A306C6C2300190F1C /* SearchSuggestionKind.swift in Sources */,
 				9B8E285B306C6C2300190F1C /* SearchSuggestion.swift in Sources */,
+				9B4EFE4F308EBA1C0059D101 /* FavoriteTabLayoutMath.swift in Sources */,
 				9B3638C8307C0F4F0066AB62 /* UserWebsitePassword.swift in Sources */,
 				9B36361030782FE40066AB62 /* PasswordPromptView.swift in Sources */,
 				ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */,

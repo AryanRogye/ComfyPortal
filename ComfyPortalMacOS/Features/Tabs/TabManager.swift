@@ -8,6 +8,41 @@
 import Foundation
 import WebKit
 
+extension [FavoriteItem] {
+    func allTabs() -> [WebViewModel] {
+        var total: [WebViewModel] = []
+        for item in self {
+            switch item {
+            case .tab(let tab):
+                total.append(tab.webViewModel)
+            case .folder(let folder):
+                total.append(contentsOf: folder.items.allTabs())
+            }
+        }
+
+        return total
+    }
+
+    func rawTab(matchingID id: WebViewModel.ID?) -> (any Tab)? {
+        guard let id else { return nil }
+        for item in self {
+            switch item {
+            case .tab(let tab):
+                if tab.id == id {
+                    return tab
+                }
+
+            case .folder(let folder):
+                if let found = folder.items.rawTab(matchingID: id) {
+                    return found
+                }
+            }
+        }
+
+        return nil
+    }
+}
+
 @Observable
 @MainActor
 final class TabManager {
@@ -21,7 +56,9 @@ final class TabManager {
     private var lastAddedTab: Date? = nil
 
     var activeRawTab: any Tab? {
-        tabs.first(where: { $0.id == activeTab?.id }) ?? pinnedTabs.first(where: { $0.id == activeTab?.id })
+        tabs.first(where: { $0.id == activeTab?.id }) ??
+        pinnedTabs.first(where: { $0.id == activeTab?.id }) ??
+        favorites.rawTab(matchingID: activeTab?.id)
     }
 
     /// The currently visible tab's view model.
@@ -33,7 +70,7 @@ final class TabManager {
     private let tabRestoration = TabRestoration()
 
     var allTabs: [WebViewModel] {
-        tabs.map(\.webViewModel) + pinnedTabs.map(\.webViewModel)
+        tabs.map(\.webViewModel) + pinnedTabs.map(\.webViewModel) + favorites.allTabs()
     }
 
     let tabSwitcher = TabSwitcher()
@@ -50,7 +87,6 @@ final class TabManager {
             tabs = tabRestoration.restoreRegularTabs(services: services) ?? []
             pinnedTabs = tabRestoration.restorePinnedTabs(services: services) ?? []
         }
-
 
         if allTabs.isEmpty {
             addTab(switchTo: true)
@@ -169,6 +205,7 @@ final class TabManager {
 
         vm.popupPresenter.closeAll()
         vm.closeExtension()
+        vm.clearKVOTokens()
 
         /// Remove tab switch from the history
         tabSwitcher.removeTabSwitch(tabs[index])
@@ -229,36 +266,6 @@ final class TabManager {
         lastAddedTab = .now
         return vm
     }
-
-    /// Function handles zooming the current active tab in
-    public func zoomCurrentTabIn() {
-        guard let activeTab else { return }
-        activeTab.webView?.pageZoom += 0.25
-    }
-
-    /// Function handles zooming the current active tab out
-    public func zoomCurrentTabOut() {
-        guard let activeTab else { return }
-        guard let webView = activeTab.webView else { return }
-        webView.pageZoom = max(0.25, webView.pageZoom - 0.25)
-    }
-
-    /// Function makes the selected index in the tab switcher active
-    public func applyTabSwitch() {
-        let index = tabSwitcher.tabSwitcherIndex
-        let tabSwitcherTabs = tabSwitcher.tabsSwitchedTo
-
-        if tabSwitcherTabs.indices.contains(index) {
-            let tab = tabSwitcherTabs[index]
-
-            if let pinned = pinnedTabs.first(where: { $0.id == tab.id }) {
-                switchTo(tab: pinned)
-            }
-            if let regular = tabs.first(where: { $0.id == tab.id }) {
-                switchTo(tab: regular)
-            }
-        }
-    }
 }
 
 // MARK: - Tab Behavior
@@ -311,6 +318,37 @@ extension TabManager {
             switchTo(tab: pinnedTabs[newIndex])
         }
     }
+
+
+    /// Function handles zooming the current active tab in
+    public func zoomCurrentTabIn() {
+        guard let activeTab else { return }
+        activeTab.webView?.pageZoom += 0.25
+    }
+
+    /// Function handles zooming the current active tab out
+    public func zoomCurrentTabOut() {
+        guard let activeTab else { return }
+        guard let webView = activeTab.webView else { return }
+        webView.pageZoom = max(0.25, webView.pageZoom - 0.25)
+    }
+
+    /// Function makes the selected index in the tab switcher active
+    public func applyTabSwitch() {
+        let index = tabSwitcher.tabSwitcherIndex
+        let tabSwitcherTabs = tabSwitcher.tabsSwitchedTo
+
+        if tabSwitcherTabs.indices.contains(index) {
+            let tab = tabSwitcherTabs[index]
+
+            if let pinned = pinnedTabs.first(where: { $0.id == tab.id }) {
+                switchTo(tab: pinned)
+            }
+            if let regular = tabs.first(where: { $0.id == tab.id }) {
+                switchTo(tab: regular)
+            }
+        }
+    }
 }
 
 // MARK: - Dragging
@@ -339,7 +377,9 @@ extension TabManager {
 
         /// if pinned we can swap
         if let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) {
-            self.favorites.append(.tab(pinnedTabs[index]))
+
+            let tab = pinnedTabs[index]
+            self.favorites.append(.tab(tab))
             pinnedTabs.remove(at: index)
         }
 
@@ -351,6 +391,7 @@ extension TabManager {
                 tabs.remove(at: index)
             }
         }
+
     }
 }
 

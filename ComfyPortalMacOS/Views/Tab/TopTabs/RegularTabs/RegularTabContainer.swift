@@ -10,56 +10,6 @@ import SwiftUI
 
 final class RegularTabContainer: NSView {
 
-    /// Information the SwiftUI View needs to update its flags for the `TabRowRoot`
-    @Observable
-    @MainActor
-    fileprivate class TabRowRootVM {
-        let tab: any Tab
-        var isActive: Bool
-        var tabCount: Int
-        var iconColor: Color?
-        var faviconService: FaviconService
-        var isDragging: Bool
-        var backgroundColor: Color
-        var onCloseTab: (any Tab) -> Void
-
-        public init(tab: any Tab, isActive: Bool, tabCount: Int, iconColor: Color?, faviconService: FaviconService, isDragging: Bool, backgroundColor: Color, onCloseTab: @escaping (any Tab) -> Void) {
-            self.tab = tab
-            self.isActive = isActive
-            self.tabCount = tabCount
-            self.iconColor = iconColor
-            self.faviconService = faviconService
-            self.isDragging = isDragging
-            self.backgroundColor = backgroundColor
-            self.onCloseTab = onCloseTab
-        }
-    }
-
-    /// This is a wrapper we use on the NSTabRow so that
-    /// we can store it in a `NSHostingView`
-    private struct NSTabRowRoot: View {
-
-        @Bindable var vm: TabRowRootVM
-
-        var body: some View {
-            NSTabRow(
-                tab: vm.tab,
-                isActive: vm.isActive,
-                isDisabled: vm.tabCount == 1,
-                color: vm.iconColor,
-                faviconService: vm.faviconService,
-                onCloseTab: vm.onCloseTab
-            )
-            .background {
-                if vm.isDragging {
-                    TabShape()
-                        .fill(vm.backgroundColor)
-                }
-            }
-            .ignoresSafeArea()
-        }
-    }
-
     private let vm: TabRowRootVM
     private let hostingView: NSHostingView<NSTabRowRoot>
 
@@ -166,6 +116,13 @@ final class RegularTabContainer: NSView {
         if vm.iconColor != iconColor { vm.iconColor = iconColor }
     }
 
+    required init?(coder: NSCoder) {
+        fatalError("Not Yet Implemented")
+    }
+}
+
+// MARK: - Tapping Related
+extension RegularTabContainer {
     /// Clicking on the tab
     override func mouseDown(with event: NSEvent) {
         window?.isMovable = false
@@ -187,10 +144,6 @@ final class RegularTabContainer: NSView {
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
         true
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("Not Yet Implemented")
     }
 }
 
@@ -324,5 +277,58 @@ extension RegularTabContainer {
     override func accessibilityPerformPress() -> Bool {
         onClick(tab)
         return true
+    }
+}
+
+// MARK: - SwiftUI
+extension RegularTabContainer {
+    /// Information the SwiftUI View needs to update its flags for the `TabRowRoot`
+    @Observable
+    @MainActor
+    fileprivate class TabRowRootVM {
+        let tab: any Tab
+        var isActive: Bool
+        var tabCount: Int
+        var iconColor: Color?
+        var faviconService: FaviconService
+        var isDragging: Bool
+        var backgroundColor: Color
+        var onCloseTab: (any Tab) -> Void
+
+        public init(tab: any Tab, isActive: Bool, tabCount: Int, iconColor: Color?, faviconService: FaviconService, isDragging: Bool, backgroundColor: Color, onCloseTab: @escaping (any Tab) -> Void) {
+            self.tab = tab
+            self.isActive = isActive
+            self.tabCount = tabCount
+            self.iconColor = iconColor
+            self.faviconService = faviconService
+            self.isDragging = isDragging
+            self.backgroundColor = backgroundColor
+            self.onCloseTab = onCloseTab
+        }
+    }
+
+    /// This is a wrapper we use on the NSTabRow so that
+    /// we can store it in a `NSHostingView`
+    private struct NSTabRowRoot: View {
+
+        @Bindable var vm: TabRowRootVM
+
+        var body: some View {
+            NSTabRow(
+                tab: vm.tab,
+                isActive: vm.isActive,
+                isDisabled: vm.tabCount == 1,
+                color: vm.iconColor,
+                faviconService: vm.faviconService,
+                onCloseTab: vm.onCloseTab
+            )
+            .background {
+                if vm.isDragging {
+                    TabShape()
+                        .fill(vm.backgroundColor)
+                }
+            }
+            .ignoresSafeArea()
+        }
     }
 }

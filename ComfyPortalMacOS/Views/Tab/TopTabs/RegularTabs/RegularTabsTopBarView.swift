@@ -90,6 +90,7 @@ final class RegularTabsTopBarView: NSView {
 
     public func changeTabBackgroundIfNeeded() {
         backgroundTabView?.updateBackgroundColor(backgroundColor: state.selectedTabBackgroundColor)
+        favoritesContainer.backgroundView?.updateBackgroundColor(backgroundColor: favoriteState.selectedTabBackgroundColor)
     }
 
     required init?(coder: NSCoder) {
