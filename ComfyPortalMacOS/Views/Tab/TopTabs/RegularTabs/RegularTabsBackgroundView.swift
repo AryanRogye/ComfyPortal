@@ -1,18 +1,20 @@
 //
-//  PinnedBackgroundTabView.swift
+//  BackgroundTabView.swift
 //  ComfyPortal
 //
-//  Created by Aryan Rogye on 10/19/26.
+//  Created by Aryan Rogye on 10/15/26.
 //
 
 import AppKit
 import SwiftUI
 
-final class PinnedBackgroundTabView: TopTabBarBackgroundProviding {
+/// This is the background that will hold the tabshape and animate it
+/// towards the currently selected tab frame
+final class RegularTabsBackgroundView: TopTabBarBackgroundProviding {
 
     @Observable
     @MainActor
-    fileprivate final class PinnedTabShapeContainerVM: TopTabBarBackgroundViewModelProviding {
+    fileprivate final class TabShapeContainerVM: TopTabBarBackgroundViewModelProviding {
         var backgroundColor: Color
 
         init(backgroundColor: Color) {
@@ -22,12 +24,12 @@ final class PinnedBackgroundTabView: TopTabBarBackgroundProviding {
 
     /// This is a wrapper we use on the TabShape so that
     /// we can store it in a `NSHostingView`
-    fileprivate struct PinnedTabShapeContainer: View {
+    fileprivate struct TabShapeContainer: View {
 
-        @Bindable var vm: PinnedTabShapeContainerVM
+        @Bindable var vm: TabShapeContainerVM
 
         var body: some View {
-            RoundedRectangle(cornerRadius: 12)
+            TabShape()
                 .fill(vm.backgroundColor)
                 .shadow(
                     color: .black.opacity(0.2),
@@ -45,31 +47,26 @@ final class PinnedBackgroundTabView: TopTabBarBackgroundProviding {
         }
     }
 
-    fileprivate struct PinnedTabHoverShape: View {
+    fileprivate struct TabHoverShape: View {
         var body: some View {
-            RoundedRectangle(cornerRadius: 12)
+            TabShape()
                 .fill(.gray.opacity(0.15))
                 .ignoresSafeArea()
         }
     }
 
     /// View for the `TabShapeContainer`
-    private var hostingView: NSHostingView<PinnedTabShapeContainer>?
-    private var hoverView: NSHostingView<PinnedTabHoverShape>?
+    private var hostingView: NSHostingView<TabShapeContainer>?
+    private var hoverView: NSHostingView<TabHoverShape>?
 
     init(
-        selectedTabBackgroundColor: Color
+        selectedTabBackgroundColor: Color,
+        frame: NSRect
     ) {
-        super.init(frame: .zero, selectedTabBackgroundColor: selectedTabBackgroundColor)
-
-        translatesAutoresizingMaskIntoConstraints = false
-        wantsLayer = true
-        layer?.backgroundColor = NSColor.gray.withAlphaComponent(0.2).cgColor
-        layer?.borderColor = NSColor.gray.withAlphaComponent(0.4).cgColor
-        layer?.borderWidth = 1
-        layer?.cornerRadius = 12
+        super.init(frame: frame, selectedTabBackgroundColor: selectedTabBackgroundColor)
+        self.translatesAutoresizingMaskIntoConstraints = false
     }
-    
+
     @MainActor required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
@@ -79,23 +76,18 @@ final class PinnedBackgroundTabView: TopTabBarBackgroundProviding {
         super.viewDidMoveToSuperview()
         guard let superview else { return }
 
-        let inset = PinnedTabLayoutMath.verticalInset
-        let shift = PinnedTabLayoutMath.extraTopInset
-
         NSLayoutConstraint.activate([
-            topAnchor.constraint(equalTo: superview.topAnchor, constant: inset + shift),
-            bottomAnchor.constraint(equalTo: superview.bottomAnchor, constant: -(inset - shift)),
+            topAnchor.constraint(equalTo: superview.topAnchor),
+            bottomAnchor.constraint(equalTo: superview.bottomAnchor),
             leadingAnchor.constraint(equalTo: superview.leadingAnchor),
             trailingAnchor.constraint(equalTo: superview.trailingAnchor)
         ])
     }
 
-
     public func clearHoverFrame() {
         self.hoverTabFrame = nil
         self.hoverView?.isHidden = true
     }
-
     public func setHoverFrame(_ frame: NSRect) {
         guard frame != hoverTabFrame else { return }
         hoverTabFrame = frame
@@ -128,7 +120,7 @@ final class PinnedBackgroundTabView: TopTabBarBackgroundProviding {
         } else {
 
             let hostingView = NSHostingView(
-                rootView: PinnedTabHoverShape()
+                rootView: TabHoverShape()
             )
             hostingView.sizingOptions = []
             hostingView.frame = frame
@@ -158,9 +150,9 @@ final class PinnedBackgroundTabView: TopTabBarBackgroundProviding {
         } else {
             /// This is if the hostingView has never been created before
             /// so we create it and store it
-            let vm = PinnedTabShapeContainerVM(backgroundColor: selectedTabBackgroundColor)
+            let vm = TabShapeContainerVM(backgroundColor: selectedTabBackgroundColor)
             let hostingView = NSHostingView(
-                rootView: PinnedTabShapeContainer(vm: vm)
+                rootView: TabShapeContainer(vm: vm)
             )
             hostingView.sizingOptions = []
             hostingView.frame = frame
@@ -170,6 +162,35 @@ final class PinnedBackgroundTabView: TopTabBarBackgroundProviding {
             self.vm = vm
         }
     }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+
+        trackingAreas.forEach { removeTrackingArea($0) }
+
+        let area = NSTrackingArea(
+            rect: .zero,
+            options: [
+                .mouseEnteredAndExited,
+                .activeAlways,
+                .inVisibleRect
+            ],
+            owner: self,
+            userInfo: nil
+        )
+
+        addTrackingArea(area)
+    }
+
+//    /// make sure that when mouse is in this area it doesnt move the window
+//    override func mouseEntered(with event: NSEvent) {
+//        window?.isMovable = false
+//    }
+//
+//    /// make sure that when the mouse is off the area it doesnt move the window
+//    override func mouseExited(with event: NSEvent) {
+//        window?.isMovable = true
+//    }
 
     /// we dont want to click on the BackgroundView we just want to move it
     override func hitTest(_ point: NSPoint) -> NSView? { nil }

@@ -33,7 +33,7 @@ struct TopTabContainer: View {
                 isSearchFieldFocused: $isSearchFieldFocused,
                 onHoverAreaForTab: onHoverAreaForTab
             )
-            RegularTabsTopBarContainer(
+            RegularTabsTopBarNSContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
                 isSearchFieldFocused: $isSearchFieldFocused,

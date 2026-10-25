@@ -1,87 +1,60 @@
 //
-//  TopTabBarView.swift
+//  TopPinnedTabBarView.swift
 //  ComfyPortal
 //
-//  Created by Aryan Rogye on 10/15/26.
+//  Created by Aryan Rogye on 10/19/26.
 //
 
-import AppKit
 import SwiftUI
+import AppKit
 
-struct TopBarState {
-    var tabs: [any Tab]
+struct TopPinnedState {
+    var pinnedTabs: [PinnedTab]
     var activeID: WebViewModel.ID?
     var iconColor: Color?
     var selectedTabBackgroundColor: Color
     let faviconService: FaviconService
     let onCloseTab: (any Tab) -> Void
     let onClick: (any Tab) -> Void
-    let onPinTab: (any Tab) -> Void
+    let onHibernate: (any Tab) -> Void
+    let onUnPinTab: (any Tab) -> Void
     let onDragLeft: (Int) -> Void
     let onDragRight: (Int) -> Void
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 }
 
-/// This is the view that holds the Tabs and the the background view
-/// it mananges drawing the tabs and moving the background to the area where the tab is
-final class TopRegularTabBarView: NSView {
+final class PinnedTabsTopBarView: NSView {
 
-    var state: TopBarState
-    var favoriteState: FavoritesContainerState
+    var state: TopPinnedState
 
-    private var tabViews: [UUID: RegularContainerTab] = [:]
-    private let favoritesContainer: FavoritesContainerView
-    private var backgroundTabView: RegularBackgroundTabView?
+    private var tabViews: [UUID: PinnedTabContainer] = [:]
+    private var backgroundTabView: PinnedTabsBackgroundView?
     private var lastActiveID: WebViewModel.ID?
 
     private var draggingTabID: UUID?
     private var lastDragFrame: NSRect?
 
-    init(
-        topBarState: TopBarState,
-        favoriteState: FavoritesContainerState
-    ) {
-        self.state = topBarState
-        self.favoriteState = favoriteState
-        favoritesContainer = .init(favoriteState: favoriteState)
+    init(state: TopPinnedState) {
+        self.state = state
         super.init(frame: .zero)
 
-        /// background sets its frame as the entire TopTabBarView's frame, because it has to move left and
-        /// right between it
-        let background: RegularBackgroundTabView = .init(
-            selectedTabBackgroundColor: state.selectedTabBackgroundColor,
-            frame: self.bounds
-        )
-
-        self.translatesAutoresizingMaskIntoConstraints = false
+        let background = PinnedTabsBackgroundView(selectedTabBackgroundColor: state.selectedTabBackgroundColor)
         addSubview(background)
-        addSubview(favoritesContainer)
-
-        setContentHuggingPriority(.defaultHigh, for: .horizontal)
-        setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         self.backgroundTabView = background
+
+        setContentHuggingPriority(.required, for: .horizontal)
+        setContentCompressionResistancePriority(.required, for: .horizontal)
     }
 
-    /// Favorites Width is 200px max
-    /// when empty its 200px showing a drop
-    /// else its the maxCount
-    private var favoritesWidth: CGFloat {
-        let count = favoriteState.favorites.count
-
-        return count == 0
-        ? 200
-        : min(CGFloat(count) * 56, 200)
-    }
-
-    /// Max Width
     override var intrinsicContentSize: NSSize {
-        NSSize(
-            width: RegularTabLayoutMath.determineWidthForRegularTabs(
-                withCount: state.tabs.count
-            ) + favoritesWidth,
+        let size = NSSize(
+            width: PinnedTabLayoutMath.determineWidthForPinnedTabs(
+                withCount: state.pinnedTabs.count
+            ),
             height: NSView.noIntrinsicMetric
         )
+        return size
     }
 
     override func layout() {
@@ -89,60 +62,27 @@ final class TopRegularTabBarView: NSView {
         updateTabs()
     }
 
-    override func viewWillMove(toSuperview newSuperview: NSView?) {
-        if newSuperview == nil {
-            tabViews.values.forEach {
-                $0.cancelHover()
-            }
-        }
-        super.viewWillMove(toSuperview: newSuperview)
-    }
-
     public func changeTabBackgroundIfNeeded() {
         backgroundTabView?.updateBackgroundColor(backgroundColor: state.selectedTabBackgroundColor)
     }
 
-    required init?(coder: NSCoder) {
-        fatalError("Not Yet Implemented")
-    }
-}
-
-// MARK: - Update Tabs
-extension TopRegularTabBarView {
-    /// Fits Tabs in its needed location
     private func updateTabs() {
-
-        let tabVerticalInset = PinnedTabLayoutMath.verticalInset
-        let extraTopInset = PinnedTabLayoutMath.extraTopInset
-        favoritesContainer.frame = NSRect(
-            x: bounds.minX,
-            y: bounds.minY + (tabVerticalInset - extraTopInset),
-            width: favoritesWidth,
-            height: max(0, bounds.height - tabVerticalInset * 2)
-        )
-        favoritesContainer.updateTabs()
-        print("Favorites Container: ", Unmanaged.passUnretained(favoritesContainer).toOpaque())
-
-        /// calculate widths of the count including the selected index
-        /// this is because selectedIndex could be in the compact area
-        /// and would need to show full width
-        let widths = RegularTabLayoutMath.tabWidths(
-            availableWidth: bounds.width - (favoritesWidth + 6),
-            tabCount: state.tabs.count,
-            activeIndex: state.tabs.firstIndex(where: { $0.id == state.activeID })
-        )
+        let widths = PinnedTabLayoutMath.tabWidths(tabCount: state.pinnedTabs.count)
 
         /// x starts at the left side
-        var x = favoritesContainer.frame.maxX + 6
+        var x = bounds.minX
 
-        /// seen helps us remove tabs that got removed
         var seen = Set<UUID>()
 
-        /// Height of the tab
-        let tabHeight = bounds.height - 5
+        // Match the tab frames to the inset background so the active and hover
+        // highlights stay inside it.
+        let tabVerticalInset = PinnedTabLayoutMath.verticalInset
+        let extraTopInset = PinnedTabLayoutMath.extraTopInset
+        let tabHeight = max(0, bounds.height - tabVerticalInset * 2)
 
         var containsActiveTab: Bool = false
-        for (i, tab) in state.tabs.enumerated() {
+
+        for (i, tab) in state.pinnedTabs.enumerated() {
 
             /// insert into the seen
             seen.insert(tab.id)
@@ -150,7 +90,7 @@ extension TopRegularTabBarView {
             /// create frame, pre determined by the widths array
             let frame = NSRect(
                 x: x,
-                y: bounds.minY,
+                y: bounds.minY + (tabVerticalInset - extraTopInset),
                 width: widths[i],
                 height: tabHeight
             )
@@ -161,13 +101,8 @@ extension TopRegularTabBarView {
             if draggingTabID == tab.id {
                 if tab.id == state.activeID {
                     containsActiveTab = true
-
-                    if let view = tabViews[tab.id] {
-                        backgroundTabView?.setActiveFrame(
-                            view.frame,
-                            animated: false
-                        )
-                    }
+                    /// this is different than the regular tabs, because its much smaller
+                    backgroundTabView?.clearActiveFrame()
                 }
                 continue
             }
@@ -175,36 +110,45 @@ extension TopRegularTabBarView {
             /// set isActive Flag
             let isActive = tab.id == state.activeID
 
-            /// see if the tab[id] is in the map already, if it is
-            /// we just update the ContainerTab
             if let containerTabView = tabViews[tab.id] {
                 containerTabView.frame = frame
-                containerTabView.update(isActive: isActive, tabCount: state.tabs.count, iconColor: state.iconColor)
+                containerTabView.update(
+                    isActive: isActive,
+                    tabCount: state.pinnedTabs.count,
+                    iconColor: state.iconColor,
+                    selectedBackgroundColor: state.selectedTabBackgroundColor
+                )
             } else {
                 /// this would mean this is our first time creating the ContainerTab
-                let view = RegularContainerTab(
+                let view = PinnedTabContainer(
                     tab: tab,
-                    tabCount: state.tabs.count,
+                    tabCount: state.pinnedTabs.count,
                     isActive: isActive,
                     iconColor: state.iconColor,
+                    selectedBackgroundColor: state.selectedTabBackgroundColor,
                     faviconService: state.faviconService,
-                    isDragging: false,
-                    backgroundColor: state.selectedTabBackgroundColor,
                     onCloseTab: state.onCloseTab,
                     onClick: state.onClick,
                     onHover: { [weak self] hovering, frame in
                         guard let self else { return }
                         if hovering {
-                            self.backgroundTabView?.setHoverFrame(frame)
+                            if let backgroundTabView = self.backgroundTabView {
+                                backgroundTabView.setHoverFrame(backgroundTabView.convert(frame, from: self))
+                            }
                         } else {
                             self.backgroundTabView?.clearHoverFrame()
                         }
                     },
                     onHoverAreaForTab: state.onHoverAreaForTab,
-                    onPinTab: { [weak self] tab in
+                    onHibernate: { [weak self] tab in
                         guard let self else { return }
                         backgroundTabView?.clearHoverFrame()
-                        state.onPinTab(tab)
+                        state.onHibernate(tab)
+                    },
+                    onUnPinTab: { [weak self] tab in
+                        guard let self else { return }
+                        backgroundTabView?.clearHoverFrame()
+                        state.onUnPinTab(tab)
                     },
                     onDrag: { [weak self] dragDirection in
                         guard let self else { return }
@@ -228,7 +172,12 @@ extension TopRegularTabBarView {
             /// but only animate if it has not been set before
             if isActive {
                 containsActiveTab = true
-                backgroundTabView?.setActiveFrame(frame, animated: tab.id != lastActiveID)
+                if let backgroundTabView {
+                    backgroundTabView.setActiveFrame(
+                        backgroundTabView.convert(frame, from: self),
+                        animated: tab.id != lastActiveID
+                    )
+                }
                 lastActiveID = tab.id
             }
         }
@@ -237,31 +186,28 @@ extension TopRegularTabBarView {
             backgroundTabView?.clearActiveFrame()
         }
 
-        /// remove unseen views
         for id in tabViews.keys.filter({ !seen.contains($0) }) {
             tabViews[id]?.removeFromSuperview()
             tabViews[id] = nil
         }
     }
 
-}
-
-// MARK: - Dragging
-extension TopRegularTabBarView {
     private func didStopDrag(_ tab: any Tab) {
         guard let view = tabViews[tab.id] else { return }
         view.isDragging(false, selectedTabBackgroundColor: state.selectedTabBackgroundColor)
         if let lastDragFrame {
             view.frame = lastDragFrame
-            backgroundTabView?.setActiveFrame(
-                lastDragFrame,
-                animated: false
-            )
+            if let backgroundTabView {
+                backgroundTabView.setActiveFrame(
+                    backgroundTabView.convert(lastDragFrame, from: self),
+                    animated: false
+                )
+            }
             self.lastDragFrame = nil
         }
         self.draggingTabID = nil
         view.layer?.zPosition = 0
-        needsLayout = true
+        layout()
     }
 
     private func didDrag(_ tab: any Tab, direction: DragDirection) {
@@ -281,11 +227,11 @@ extension TopRegularTabBarView {
             view.frame.origin.x -= amount
             self.backgroundTabView?.clearHoverFrame()
 
-            guard let index = state.tabs.firstIndex(where: { $0.id == tab.id }),
+            guard let index = state.pinnedTabs.firstIndex(where: { $0.id == tab.id }),
                   index > 0
                     else { return }
 
-            let leftTab = state.tabs[index - 1]
+            let leftTab = state.pinnedTabs[index - 1]
 
             if let leftView = tabViews[leftTab.id] {
                 let thresholdX = leftView.frame.minX + leftView.frame.width * 0.75
@@ -300,14 +246,17 @@ extension TopRegularTabBarView {
             if view.frame.origin.x + amount >= frame.maxX {
                 return
             }
-            view.frame.origin.x += amount
+            view.frame.origin.x = min(
+                view.frame.origin.x + amount,
+                bounds.maxX - view.frame.width
+            )
             self.backgroundTabView?.clearHoverFrame()
 
-            guard let index = state.tabs.firstIndex(where: { $0.id == tab.id }),
-                  index + 1 < state.tabs.count
+            guard let index = state.pinnedTabs.firstIndex(where: { $0.id == tab.id }),
+                  index + 1 < state.pinnedTabs.count
                     else { return }
 
-            let rightTab = state.tabs[index + 1]
+            let rightTab = state.pinnedTabs[index + 1]
 
             if let rightView = tabViews[rightTab.id] {
                 let thresholdX = rightView.frame.minX + rightView.frame.width * 0.25
@@ -320,4 +269,7 @@ extension TopRegularTabBarView {
         }
     }
 
+    required init?(coder: NSCoder) {
+        fatalError("Not Yet Implemented")
+    }
 }

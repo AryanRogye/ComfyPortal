@@ -17,7 +17,7 @@ struct RegularTabsTopBarNSContainer: NSViewRepresentable {
 }
 
 extension RegularTabsTopBarNSContainer {
-    func makeNSView(context: Context) -> TopRegularTabBarView {
+    func makeNSView(context: Context) -> RegularTabsTopBarView {
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
             selectedTabBackgroundColor = Color(nsColor: nsColor)
@@ -25,7 +25,7 @@ extension RegularTabsTopBarNSContainer {
             selectedTabBackgroundColor = Color(nsColor: .windowBackgroundColor)
         }
 
-        let v = TopRegularTabBarView(
+        let v = RegularTabsTopBarView(
             topBarState: .init(
                 tabs: tabManager.tabs,
                 activeID: tabManager.activeTabID,
@@ -66,7 +66,7 @@ extension RegularTabsTopBarNSContainer {
 }
 
 extension RegularTabsTopBarNSContainer {
-    func updateNSView(_ nsView: TopRegularTabBarView, context: Context) {
+    func updateNSView(_ nsView: RegularTabsTopBarView, context: Context) {
 
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
