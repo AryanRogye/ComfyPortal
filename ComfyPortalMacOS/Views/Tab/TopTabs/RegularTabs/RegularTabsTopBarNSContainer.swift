@@ -1,5 +1,5 @@
 //
-//  PinnedTabsTopBarContainer.swift
+//  RegularTabsTopBarContainer.swift
 //  ComfyPortal
 //
 //  Created by Aryan Rogye on 10/19/26.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct PinnedTabsTopBarContainer: NSViewRepresentable {
+struct RegularTabsTopBarNSContainer: NSViewRepresentable {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     @Binding var isSearchFieldFocused: Bool
@@ -16,18 +16,18 @@ struct PinnedTabsTopBarContainer: NSViewRepresentable {
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 }
 
-extension PinnedTabsTopBarContainer {
-    func makeNSView(context: Context) -> TopPinnedTabBarView {
+extension RegularTabsTopBarNSContainer {
+    func makeNSView(context: Context) -> TopRegularTabBarView {
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
             selectedTabBackgroundColor = Color(nsColor: nsColor)
         } else {
-            selectedTabBackgroundColor = .white
+            selectedTabBackgroundColor = Color(nsColor: .windowBackgroundColor)
         }
 
-        let v = TopPinnedTabBarView(
-            state: .init(
-                pinnedTabs: tabManager.pinnedTabs,
+        let v = TopRegularTabBarView(
+            topBarState: .init(
+                tabs: tabManager.tabs,
                 activeID: tabManager.activeTabID,
                 iconColor: tabManager.activeTab?.iconColor,
                 selectedTabBackgroundColor: selectedTabBackgroundColor,
@@ -38,50 +38,58 @@ extension PinnedTabsTopBarContainer {
                         tabManager.switchTo(tab: tab)
                     }
                 },
-                onHibernate: { tab in
-                    tabManager.hibernate(tab)
-                },
-                onUnPinTab: { tab in
-                    tabManager.unPinTab(tab)
+                onPinTab: { tab in
+                    tabManager.pinTab(tab)
                 },
                 onDragLeft: { index in
-                    tabManager.movePinnedLeft(index)
+                    tabManager.moveRegularLeft(index)
                     NSHapticFeedbackManager.defaultPerformer.perform(
                         .generic,
                         performanceTime: .now
                     )
                 },
                 onDragRight: { index in
-                    tabManager.movePinnedRight(index)
+                    tabManager.moveRegularRight(index)
                     NSHapticFeedbackManager.defaultPerformer.perform(
                         .generic,
                         performanceTime: .now
                     )
                 },
                 onHoverAreaForTab: onHoverAreaForTab
+            ),
+            favoriteState: .init(
+                favorites: tabManager.favorites
             )
         )
-
         return v
     }
 }
 
-extension PinnedTabsTopBarContainer {
-    func updateNSView(_ nsView: TopPinnedTabBarView, context: Context) {
+extension RegularTabsTopBarNSContainer {
+    func updateNSView(_ nsView: TopRegularTabBarView, context: Context) {
+
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
             selectedTabBackgroundColor = Color(nsColor: nsColor)
         } else {
-            selectedTabBackgroundColor = .white
+            selectedTabBackgroundColor = Color(nsColor: .windowBackgroundColor)
         }
 
-        nsView.state.pinnedTabs = tabManager.pinnedTabs
+        let tabCountChanged = nsView.state.tabs.count != tabManager.tabs.count
+        let favoriteCountChanged = nsView.favoriteState.favorites.count != tabManager.favorites.count
+
+        nsView.state.tabs = tabManager.tabs
+        nsView.favoriteState.favorites = tabManager.favorites
         nsView.state.activeID = tabManager.activeTabID
         nsView.state.iconColor = tabManager.activeTab?.iconColor
         nsView.state.selectedTabBackgroundColor = selectedTabBackgroundColor
 
-        nsView.invalidateIntrinsicContentSize()
+        if tabCountChanged || favoriteCountChanged {
+            nsView.invalidateIntrinsicContentSize()
+        }
         nsView.changeTabBackgroundIfNeeded()
-        nsView.layout()
+        // Keep layout (and reads of hosted row models) outside SwiftUI's
+        // observation tracking for this representable update.
+        nsView.needsLayout = true
     }
 }

@@ -56,8 +56,8 @@
 		9B3E850B3086785C00CF5125 /* LLMProviderModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E850A3086785600CF5125 /* LLMProviderModel.swift */; };
 		9B3E850C3086785C00CF5125 /* LLMProviderModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E850A3086785600CF5125 /* LLMProviderModel.swift */; };
 		9B3E850F30867B2F00CF5125 /* LLMView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E850E30867B2D00CF5125 /* LLMView.swift */; };
-		9B3E851D3086B67300CF5125 /* RegularTabsTopBarContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E851C3086B67300CF5125 /* RegularTabsTopBarContainer.swift */; };
-		9B3E85213086B7B900CF5125 /* PinnedTabsTopBarContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85203086B7B400CF5125 /* PinnedTabsTopBarContainer.swift */; };
+		9B3E851D3086B67300CF5125 /* RegularTabsTopBarNSContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E851C3086B67300CF5125 /* RegularTabsTopBarNSContainer.swift */; };
+		9B3E85213086B7B900CF5125 /* PinnedTabsTopBarNSContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85203086B7B400CF5125 /* PinnedTabsTopBarNSContainer.swift */; };
 		9B3E85233086B81500CF5125 /* TopPinnedTabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85223086B81500CF5125 /* TopPinnedTabBarView.swift */; };
 		9B3E85313086C66300CF5125 /* PinnedContainerTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85303086C65F00CF5125 /* PinnedContainerTab.swift */; };
 		9B3E85333086C6A100CF5125 /* PinnedBackgroundTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E85323086C69C00CF5125 /* PinnedBackgroundTabView.swift */; };
@@ -337,8 +337,8 @@
 		9B3E85073085E15C00CF5125 /* PinnedTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedTab.swift; sourceTree = "<group>"; };
 		9B3E850A3086785600CF5125 /* LLMProviderModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMProviderModel.swift; sourceTree = "<group>"; };
 		9B3E850E30867B2D00CF5125 /* LLMView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMView.swift; sourceTree = "<group>"; };
-		9B3E851C3086B67300CF5125 /* RegularTabsTopBarContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabsTopBarContainer.swift; sourceTree = "<group>"; };
-		9B3E85203086B7B400CF5125 /* PinnedTabsTopBarContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedTabsTopBarContainer.swift; sourceTree = "<group>"; };
+		9B3E851C3086B67300CF5125 /* RegularTabsTopBarNSContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabsTopBarNSContainer.swift; sourceTree = "<group>"; };
+		9B3E85203086B7B400CF5125 /* PinnedTabsTopBarNSContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedTabsTopBarNSContainer.swift; sourceTree = "<group>"; };
 		9B3E85223086B81500CF5125 /* TopPinnedTabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopPinnedTabBarView.swift; sourceTree = "<group>"; };
 		9B3E85303086C65F00CF5125 /* PinnedContainerTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedContainerTab.swift; sourceTree = "<group>"; };
 		9B3E85323086C69C00CF5125 /* PinnedBackgroundTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedBackgroundTabView.swift; sourceTree = "<group>"; };
@@ -764,7 +764,7 @@
 		9B3E851E3086B7A600CF5125 /* RegularTabs */ = {
 			isa = PBXGroup;
 			children = (
-				9B3E851C3086B67300CF5125 /* RegularTabsTopBarContainer.swift */,
+				9B3E851C3086B67300CF5125 /* RegularTabsTopBarNSContainer.swift */,
 				9B54B4263081339000C78191 /* TopRegularTabBarView.swift */,
 				9B54B42A3081390E00C78191 /* RegularContainerTab.swift */,
 				9B54B4283081356F00C78191 /* RegularBackgroundTabView.swift */,
@@ -776,7 +776,7 @@
 		9B3E851F3086B7B100CF5125 /* PinnedTabs */ = {
 			isa = PBXGroup;
 			children = (
-				9B3E85203086B7B400CF5125 /* PinnedTabsTopBarContainer.swift */,
+				9B3E85203086B7B400CF5125 /* PinnedTabsTopBarNSContainer.swift */,
 				9B3E85223086B81500CF5125 /* TopPinnedTabBarView.swift */,
 				9B3E85303086C65F00CF5125 /* PinnedContainerTab.swift */,
 				9B3E85323086C69C00CF5125 /* PinnedBackgroundTabView.swift */,
@@ -1770,7 +1770,7 @@
 				9B3E850B3086785C00CF5125 /* LLMProviderModel.swift in Sources */,
 				FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */,
 				9BA3D27730742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift in Sources */,
-				9B3E851D3086B67300CF5125 /* RegularTabsTopBarContainer.swift in Sources */,
+				9B3E851D3086B67300CF5125 /* RegularTabsTopBarNSContainer.swift in Sources */,
 				9B8E2867306C6CBE00190F1C /* DefaultsManager.swift in Sources */,
 				9B8E28AF306C719000190F1C /* VisualEffectView.swift in Sources */,
 				9B8E2868306C6CBE00190F1C /* DefaultKeys.swift in Sources */,
@@ -1883,7 +1883,7 @@
 				9B8E2864306C6C2300190F1C /* HistoryRecord.swift in Sources */,
 				9B4EFB02308BEF2A0059D101 /* TabSwitcher.swift in Sources */,
 				9B4EFCA9308D4E3F0059D101 /* UpdateSettings.swift in Sources */,
-				9B3E85213086B7B900CF5125 /* PinnedTabsTopBarContainer.swift in Sources */,
+				9B3E85213086B7B900CF5125 /* PinnedTabsTopBarNSContainer.swift in Sources */,
 				9B3638C5307C0EFB0066AB62 /* PasswordKeychainManager.swift in Sources */,
 				9B8E2865306C6C2300190F1C /* SuggestionIndex.swift in Sources */,
 				9B54B358307E76D200C78191 /* NetworkSettings.swift in Sources */,
