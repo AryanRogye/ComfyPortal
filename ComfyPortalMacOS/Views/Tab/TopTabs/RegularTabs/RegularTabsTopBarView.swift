@@ -69,7 +69,7 @@ final class RegularTabsTopBarView: NSView {
         NSSize(
             width: RegularTabLayoutMath.determineWidthForRegularTabs(
                 withCount: state.tabs.count
-            ) + favoriteState.width,
+            ) + favoriteState.width + 6,
             height: NSView.noIntrinsicMetric
         )
     }
