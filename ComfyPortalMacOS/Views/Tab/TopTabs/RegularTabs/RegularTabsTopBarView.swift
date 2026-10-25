@@ -17,6 +17,7 @@ struct TopBarState {
     let onCloseTab: (any Tab) -> Void
     let onClick: (any Tab) -> Void
     let onPinTab: (any Tab) -> Void
+    let onFavoriteTab: (any Tab) -> Void
     let onDragLeft: (Int) -> Void
     let onDragRight: (Int) -> Void
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
@@ -63,23 +64,12 @@ final class RegularTabsTopBarView: NSView {
         self.backgroundTabView = background
     }
 
-    /// Favorites Width is 200px max
-    /// when empty its 200px showing a drop
-    /// else its the maxCount
-    private var favoritesWidth: CGFloat {
-        let count = favoriteState.favorites.count
-
-        return count == 0
-        ? 200
-        : min(CGFloat(count) * 56, 200)
-    }
-
     /// Max Width
     override var intrinsicContentSize: NSSize {
         NSSize(
             width: RegularTabLayoutMath.determineWidthForRegularTabs(
                 withCount: state.tabs.count
-            ) + favoritesWidth,
+            ) + favoriteState.width,
             height: NSView.noIntrinsicMetric
         )
     }
@@ -112,22 +102,13 @@ extension RegularTabsTopBarView {
     /// Fits Tabs in its needed location
     private func updateTabs() {
 
-        let tabVerticalInset = PinnedTabLayoutMath.verticalInset
-        let extraTopInset = PinnedTabLayoutMath.extraTopInset
-        favoritesContainer.frame = NSRect(
-            x: bounds.minX,
-            y: bounds.minY + (tabVerticalInset - extraTopInset),
-            width: favoritesWidth,
-            height: max(0, bounds.height - tabVerticalInset * 2)
-        )
-        favoritesContainer.updateTabs()
-        print("Favorites Container: ", Unmanaged.passUnretained(favoritesContainer).toOpaque())
+        favoritesContainer.updateTabs(off: bounds)
 
         /// calculate widths of the count including the selected index
         /// this is because selectedIndex could be in the compact area
         /// and would need to show full width
         let widths = RegularTabLayoutMath.tabWidths(
-            availableWidth: bounds.width - (favoritesWidth + 6),
+            availableWidth: bounds.width - (favoriteState.width + 6),
             tabCount: state.tabs.count,
             activeIndex: state.tabs.firstIndex(where: { $0.id == state.activeID })
         )
@@ -206,6 +187,11 @@ extension RegularTabsTopBarView {
                         backgroundTabView?.clearHoverFrame()
                         state.onPinTab(tab)
                     },
+                    onFavoriteTab: { [weak self] tab in
+                        guard let self else { return }
+                        backgroundTabView?.clearHoverFrame()
+                        state.onFavoriteTab(tab)
+                    },
                     onDrag: { [weak self] dragDirection in
                         guard let self else { return }
                         didDrag(tab, direction: dragDirection)
@@ -280,6 +266,14 @@ extension RegularTabsTopBarView {
             }
             view.frame.origin.x -= amount
             self.backgroundTabView?.clearHoverFrame()
+
+
+            /// see if we went left into the favorites area
+            if view.frame.midX <= favoritesContainer.frame.maxX {
+                /// right now we'll return this requires alot of advanced stuff
+                return
+            }
+
 
             guard let index = state.tabs.firstIndex(where: { $0.id == tab.id }),
                   index > 0

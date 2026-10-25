@@ -39,8 +39,10 @@ struct TopTabContainer: View {
                 isSearchFieldFocused: $isSearchFieldFocused,
                 onHoverAreaForTab: onHoverAreaForTab
             )
+            .border(.black)
             addButton
                 .padding(.trailing, 8)
+                .padding(.leading, 6)
         }
         .padding(.leading, 90)
         .frame(maxWidth: .infinity, alignment: .leading)

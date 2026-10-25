@@ -333,6 +333,27 @@ extension TabManager {
     }
 }
 
+// MARK: - Favoriting
+extension TabManager {
+    public func favoriteTab(_ tab: any Tab) {
+
+        /// if pinned we can swap
+        if let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) {
+            self.favorites.append(.tab(pinnedTabs[index]))
+            pinnedTabs.remove(at: index)
+        }
+
+        /// if not pinned we have to create a new pinned add it, then remove from
+        /// regular tabs
+        if let index = tabs.firstIndex(where: { $0.id == tab.id }) {
+            if let pinned = PinnedTab(vm: tab.webViewModel) {
+                self.favorites.append(.tab(pinned))
+                tabs.remove(at: index)
+            }
+        }
+    }
+}
+
 // MARK: - Pinning
 extension TabManager {
 

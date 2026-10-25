@@ -91,6 +91,7 @@
 		9B4EFE3F308DDCC60059D101 /* FavoritesContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFE3E308DDCC10059D101 /* FavoritesContainerView.swift */; };
 		9B4EFE42308E6D9D0059D101 /* PinnedTabLayoutMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFE41308E6D9D0059D101 /* PinnedTabLayoutMath.swift */; };
 		9B4EFE44308E6DAD0059D101 /* RegularTabLayoutMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFE43308E6DAD0059D101 /* RegularTabLayoutMath.swift */; };
+		9B4EFE47308E6F370059D101 /* FavoritesBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFE46308E6F330059D101 /* FavoritesBackgroundView.swift */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -371,6 +372,7 @@
 		9B4EFE3E308DDCC10059D101 /* FavoritesContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesContainerView.swift; sourceTree = "<group>"; };
 		9B4EFE41308E6D9D0059D101 /* PinnedTabLayoutMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedTabLayoutMath.swift; sourceTree = "<group>"; };
 		9B4EFE43308E6DAD0059D101 /* RegularTabLayoutMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabLayoutMath.swift; sourceTree = "<group>"; };
+		9B4EFE46308E6F330059D101 /* FavoritesBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesBackgroundView.swift; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -768,7 +770,6 @@
 				9B54B4263081339000C78191 /* RegularTabsTopBarView.swift */,
 				9B54B4283081356F00C78191 /* RegularTabsBackgroundView.swift */,
 				9B54B42A3081390E00C78191 /* RegularTabContainer.swift */,
-				9B4EFE3E308DDCC10059D101 /* FavoritesContainerView.swift */,
 			);
 			path = RegularTabs;
 			sourceTree = "<group>";
@@ -860,6 +861,15 @@
 			path = Helpers;
 			sourceTree = "<group>";
 		};
+		9B4EFE45308E6F220059D101 /* FavoriteTabs */ = {
+			isa = PBXGroup;
+			children = (
+				9B4EFE3E308DDCC10059D101 /* FavoritesContainerView.swift */,
+				9B4EFE46308E6F330059D101 /* FavoritesBackgroundView.swift */,
+			);
+			path = FavoriteTabs;
+			sourceTree = "<group>";
+		};
 		9B54B34B307DB73000C78191 /* Blocked */ = {
 			isa = PBXGroup;
 			children = (
@@ -901,6 +911,7 @@
 			children = (
 				9B4EFE40308E6D8D0059D101 /* Helpers */,
 				9B3E851F3086B7B100CF5125 /* PinnedTabs */,
+				9B4EFE45308E6F220059D101 /* FavoriteTabs */,
 				9B3E851E3086B7A600CF5125 /* RegularTabs */,
 				9B54B4243080A6C700C78191 /* TopTabContainer.swift */,
 				9BA3D3C3307438E0006CCCC0 /* TabShape.swift */,
@@ -1790,6 +1801,7 @@
 				9B54B35C307EDC2A00C78191 /* ProxyConfig.swift in Sources */,
 				9B54B4293081356F00C78191 /* RegularTabsBackgroundView.swift in Sources */,
 				9B06F89B3082A599007663F1 /* PanelOptions.swift in Sources */,
+				9B4EFE47308E6F370059D101 /* FavoritesBackgroundView.swift in Sources */,
 				9B54B41E30808C4F00C78191 /* QuitView.swift in Sources */,
 				9B3E84F4308572EF00CF5125 /* HoverTabInfoContainer.swift in Sources */,
 				9B06F8A33082EF5B007663F1 /* NotesManager.swift in Sources */,

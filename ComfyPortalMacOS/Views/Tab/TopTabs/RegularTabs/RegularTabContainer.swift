@@ -70,6 +70,7 @@ final class RegularTabContainer: NSView {
     private let tab: any Tab
     private let onClick: (any Tab) -> Void
     private let onPinTab: (any Tab) -> Void
+    private let onFavoriteTab: (any Tab) -> Void
 
     /// Hover Information
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
@@ -92,6 +93,7 @@ final class RegularTabContainer: NSView {
         onHover: @escaping (Bool, NSRect) -> Void,
         onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void,
         onPinTab: @escaping (any Tab) -> Void,
+        onFavoriteTab: @escaping (any Tab) -> Void,
         onDrag: @escaping (DragDirection) -> Void,
         onDragStop: @escaping () -> Void,
         frame: NSRect
@@ -100,6 +102,7 @@ final class RegularTabContainer: NSView {
         self.onClick = onClick
         self.onHover = onHover
         self.onPinTab = onPinTab
+        self.onFavoriteTab = onFavoriteTab
         self.onDrag = onDrag
         self.onDragStop = onDragStop
         self.onHoverAreaForTab = onHoverAreaForTab
@@ -279,13 +282,19 @@ extension RegularTabContainer {
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = NSMenu()
 
+        let favoriteTab = NSMenuItem(
+            title: "Favorite Tab",
+            action: #selector(favoriteTab),
+            keyEquivalent: ""
+        )
+
         let pinTab = NSMenuItem (
             title: "Pin Tab",
             action: #selector(pinTab),
             keyEquivalent: ""
         )
 
-        [pinTab].forEach {
+        [favoriteTab, pinTab].forEach {
             $0.target = self
             menu.addItem($0)
         }
@@ -293,6 +302,7 @@ extension RegularTabContainer {
     }
 
     @objc private func pinTab() { onPinTab(tab) }
+    @objc private func favoriteTab() { onFavoriteTab(tab) }
 }
 
 // MARK: - Accessibility
