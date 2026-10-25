@@ -10,10 +10,18 @@ import CoreGraphics
 import AppKit
 
 struct TabShape: Shape {
+    // Fitted to the reference screenshot at its native pixel scale.
     var topRadius: CGFloat = 10
     var bottomRadius: CGFloat = 17
 
     func path(in rect: CGRect) -> Path {
+        // Keep both corners tangent to the side, even at small sizes.
+        let requestedTop = max(0, topRadius)
+        let requestedBottom = max(0, bottomRadius)
+        let scale = min(1, max(0, rect.height) / max(1, requestedTop + requestedBottom))
+        let topRadius = min(requestedTop * scale, max(0, rect.width / 2))
+        let bottomRadius = requestedBottom * scale
+
         return Path { path in
             // Start bottom-left - a bit
             path.move(to: CGPoint(x: rect.minX - bottomRadius, y: rect.maxY))
@@ -33,18 +41,24 @@ struct TabShape: Shape {
             path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + topRadius))
 
             // Top-left corner
-            path.addQuadCurve(
-                to: CGPoint(x: rect.minX + topRadius, y: rect.minY),
-                control: CGPoint(x: rect.minX, y: rect.minY)
+            path.addArc(
+                center: CGPoint(x: rect.minX + topRadius, y: rect.minY + topRadius),
+                radius: topRadius,
+                startAngle: .degrees(180),
+                endAngle: .degrees(270),
+                clockwise: false
             )
 
             // Across top
             path.addLine(to: CGPoint(x: rect.maxX - topRadius, y: rect.minY))
 
             // Top-right corner
-            path.addQuadCurve(
-                to: CGPoint(x: rect.maxX, y: rect.minY + topRadius),
-                control: CGPoint(x: rect.maxX, y: rect.minY)
+            path.addArc(
+                center: CGPoint(x: rect.maxX - topRadius, y: rect.minY + topRadius),
+                radius: topRadius,
+                startAngle: .degrees(270),
+                endAngle: .degrees(360),
+                clockwise: false
             )
 
             path.addArc(
