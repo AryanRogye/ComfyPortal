@@ -12,6 +12,7 @@ import WebKit
 @MainActor
 final class TabManager {
     private var closedUrls: [ClosedTab] = []
+    private(set) var favorites: [FavoriteItem] = []
     private(set) var tabs: [RegularTab] = []
     private(set) var pinnedTabs: [PinnedTab] = []
 

@@ -79,9 +79,12 @@ final class PinnedBackgroundTabView: TopTabBarBackgroundProviding {
         super.viewDidMoveToSuperview()
         guard let superview else { return }
 
+        let inset = PinnedTabLayoutMath.verticalInset
+        let shift = PinnedTabLayoutMath.extraTopInset
+
         NSLayoutConstraint.activate([
-            topAnchor.constraint(equalTo: superview.topAnchor, constant: PinnedTabLayoutMath.verticalInset),
-            bottomAnchor.constraint(equalTo: superview.bottomAnchor, constant: -PinnedTabLayoutMath.verticalInset),
+            topAnchor.constraint(equalTo: superview.topAnchor, constant: inset + shift),
+            bottomAnchor.constraint(equalTo: superview.bottomAnchor, constant: -(inset - shift)),
             leadingAnchor.constraint(equalTo: superview.leadingAnchor),
             trailingAnchor.constraint(equalTo: superview.trailingAnchor)
         ])

@@ -57,6 +57,9 @@ extension RegularTabsTopBarContainer {
                     )
                 },
                 onHoverAreaForTab: onHoverAreaForTab
+            ),
+            favoriteState: .init(
+                favorites: tabManager.favorites
             )
         )
         return v
@@ -73,14 +76,22 @@ extension RegularTabsTopBarContainer {
             selectedTabBackgroundColor = Color(nsColor: .windowBackgroundColor)
         }
 
+        let tabCountChanged = nsView.state.tabs.count != tabManager.tabs.count
+        let favoriteCountChanged = nsView.favoriteState.favorites.count != tabManager.favorites.count
+
         nsView.state.tabs = tabManager.tabs
+        nsView.favoriteState.favorites = tabManager.favorites
         nsView.state.activeID = tabManager.activeTabID
         nsView.state.iconColor = tabManager.activeTab?.iconColor
         nsView.state.selectedTabBackgroundColor = selectedTabBackgroundColor
 
-        nsView.invalidateIntrinsicContentSize()
+        if tabCountChanged || favoriteCountChanged {
+            nsView.invalidateIntrinsicContentSize()
+        }
         nsView.changeTabBackgroundIfNeeded()
-        nsView.layout()
+        // Keep layout (and reads of hosted row models) outside SwiftUI's
+        // observation tracking for this representable update.
+        nsView.needsLayout = true
     }
 }
 
@@ -90,7 +101,7 @@ enum RegularTabLayoutMath {
     static let minCap: CGFloat = 30
 
     static func determineWidthForRegularTabs(
-        withCount count: Int
+        withCount count: Int,
     ) -> CGFloat {
         CGFloat(count) * (maxWidth + padding)
     }

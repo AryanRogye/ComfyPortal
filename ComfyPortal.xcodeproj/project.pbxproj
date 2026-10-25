@@ -87,6 +87,8 @@
 		9B4EFDF6308D4FCA0059D101 /* Bundle+buildNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFDF5308D4FCA0059D101 /* Bundle+buildNumber.swift */; };
 		9B4EFDF9308D60F80059D101 /* LoggingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9B4EFDF8308D60F80059D101 /* LoggingCore */; };
 		9B4EFDFE308D63390059D101 /* AppLogsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFDFD308D63350059D101 /* AppLogsView.swift */; };
+		9B4EFE3D308DCCD30059D101 /* FavoriteTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFE3C308DCCD10059D101 /* FavoriteTab.swift */; };
+		9B4EFE3F308DDCC60059D101 /* FavoritesContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFE3E308DDCC10059D101 /* FavoritesContainerView.swift */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -363,6 +365,8 @@
 		9B4EFCA8308D4E3D0059D101 /* UpdateSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateSettings.swift; sourceTree = "<group>"; };
 		9B4EFDF5308D4FCA0059D101 /* Bundle+buildNumber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+buildNumber.swift"; sourceTree = "<group>"; };
 		9B4EFDFD308D63350059D101 /* AppLogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogsView.swift; sourceTree = "<group>"; };
+		9B4EFE3C308DCCD10059D101 /* FavoriteTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteTab.swift; sourceTree = "<group>"; };
+		9B4EFE3E308DDCC10059D101 /* FavoritesContainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesContainerView.swift; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -760,6 +764,7 @@
 				9B54B4263081339000C78191 /* TopRegularTabBarView.swift */,
 				9B54B42A3081390E00C78191 /* RegularContainerTab.swift */,
 				9B54B4283081356F00C78191 /* RegularBackgroundTabView.swift */,
+				9B4EFE3E308DDCC10059D101 /* FavoritesContainerView.swift */,
 			);
 			path = RegularTabs;
 			sourceTree = "<group>";
@@ -1148,6 +1153,7 @@
 		9B8E283E306C688300190F1C /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				9B4EFE3C308DCCD10059D101 /* FavoriteTab.swift */,
 				9B3E85073085E15C00CF5125 /* PinnedTab.swift */,
 				9B8E2840306C688400190F1C /* RegularTab.swift */,
 				9B8E2841306C688400190F1C /* Tab.swift */,
@@ -1830,6 +1836,7 @@
 				9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */,
 				9B4EFC7B308C0CD80059D101 /* WindowCard.swift in Sources */,
 				9B3638B9307B30900066AB62 /* PasswordSettings.swift in Sources */,
+				9B4EFE3F308DDCC60059D101 /* FavoritesContainerView.swift in Sources */,
 				9B8E285F306C6C2300190F1C /* MicrosoftSessionSnapshot.swift in Sources */,
 				9B4EFC95308D30930059D101 /* UpdateController.swift in Sources */,
 				9B8E2860306C6C2300190F1C /* NetworkFilteringService.swift in Sources */,
@@ -1855,6 +1862,7 @@
 				9B3635FB307828610066AB62 /* PasswordManager.swift in Sources */,
 				9B8E2863306C6C2300190F1C /* MicrosoftSessionKeychain.swift in Sources */,
 				9BA3D4EB307489A2006CCCC0 /* WebKitSuspendPage.swift in Sources */,
+				9B4EFE3D308DCCD30059D101 /* FavoriteTab.swift in Sources */,
 				9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */,
 				9B8E2864306C6C2300190F1C /* HistoryRecord.swift in Sources */,
 				9B4EFB02308BEF2A0059D101 /* TabSwitcher.swift in Sources */,
