@@ -69,7 +69,7 @@ final class RegularTabsTopBarView: NSView {
         NSSize(
             width: RegularTabLayoutMath.determineWidthForRegularTabs(
                 withCount: state.tabs.count
-            ) + favoriteState.width + 6,
+            ) + favoritesContainer.intrinsicContentSize.width + 6,
             height: NSView.noIntrinsicMetric
         )
     }
@@ -103,13 +103,15 @@ extension RegularTabsTopBarView {
     /// Fits Tabs in its needed location
     private func updateTabs() {
 
-        favoritesContainer.updateTabs(off: bounds)
+        let favoritesWidth = favoritesContainer.intrinsicContentSize.width
+
+        favoritesContainer.updateTabs(off: bounds, width: favoritesWidth)
 
         /// calculate widths of the count including the selected index
         /// this is because selectedIndex could be in the compact area
         /// and would need to show full width
         let widths = RegularTabLayoutMath.tabWidths(
-            availableWidth: bounds.width - (favoriteState.width + 6),
+            availableWidth: max(0, bounds.width - favoritesWidth - 6),
             tabCount: state.tabs.count,
             activeIndex: state.tabs.firstIndex(where: { $0.id == state.activeID })
         )

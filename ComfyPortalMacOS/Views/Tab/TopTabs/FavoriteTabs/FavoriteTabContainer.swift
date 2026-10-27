@@ -173,8 +173,6 @@ extension FavoriteTabContainer {
 
 }
 
-
-
 // MARK: - SwiftUI
 extension FavoriteTabContainer {
 

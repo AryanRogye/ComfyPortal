@@ -18,18 +18,9 @@ final class FavoritesContainerState {
     let faviconService: FaviconService
     let onCloseTab: (any Tab) -> Void
     let onClick: (any Tab) -> Void
-    let onPinTab: (any Tab) -> Void
     let onDragLeft: (Int) -> Void
     let onDragRight: (Int) -> Void
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
-
-
-    /// Favorites Width is 200px max
-    /// when empty its 200px showing a drop
-    /// else its the maxCount
-    public var width: CGFloat {
-        200
-    }
 
     init(
         favorites: [FavoriteItem],
@@ -39,7 +30,6 @@ final class FavoritesContainerState {
         faviconService: FaviconService,
         onCloseTab: @escaping (any Tab) -> Void,
         onClick: @escaping (any Tab) -> Void,
-        onPinTab: @escaping (any Tab) -> Void,
         onDragLeft: @escaping (Int) -> Void,
         onDragRight: @escaping (Int) -> Void,
         onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void
@@ -51,7 +41,6 @@ final class FavoritesContainerState {
         self.faviconService = faviconService
         self.onCloseTab = onCloseTab
         self.onClick = onClick
-        self.onPinTab = onPinTab
         self.onDragLeft = onDragLeft
         self.onDragRight = onDragRight
         self.onHoverAreaForTab = onHoverAreaForTab
@@ -66,9 +55,7 @@ final class FavoritesContainerView: NSView {
 
     private var lastActiveID: WebViewModel.ID?
 
-    init(
-        favoriteState: FavoritesContainerState
-    ) {
+    init(favoriteState: FavoritesContainerState) {
         self.state = favoriteState
         super.init(frame: .zero)
 
@@ -78,6 +65,15 @@ final class FavoritesContainerView: NSView {
         self.backgroundView = background
     }
 
+    override var intrinsicContentSize: NSSize {
+        NSSize(
+            width: FavoriteTabLayoutMath.idealWidth(
+                count: state.favorites.count
+            ),
+            height: NSView.noIntrinsicMetric
+        )
+    }
+
     required init?(coder: NSCoder) {
         fatalError("Not Yet Implemented")
     }
@@ -85,13 +81,13 @@ final class FavoritesContainerView: NSView {
 
 // MARK: - Update Tabs
 extension FavoritesContainerView {
-    func updateTabs(off bounds: NSRect) {
+    func updateTabs(off bounds: NSRect, width: CGFloat) {
         let tabVerticalInset = PinnedTabLayoutMath.verticalInset
         let extraTopInset = PinnedTabLayoutMath.extraTopInset
         frame = NSRect(
             x: bounds.minX,
             y: bounds.minY + (tabVerticalInset - extraTopInset),
-            width: state.width,
+            width: width,
             height: max(0, bounds.height - tabVerticalInset * 2)
         )
 
@@ -99,7 +95,7 @@ extension FavoritesContainerView {
 
         let widths = FavoriteTabLayoutMath.tabWidths(
             count: state.favorites.count,
-            availableWidth: state.width
+            availableWidth: self.bounds.width
         )
 
         /// seen helps us remove tabs that got removed

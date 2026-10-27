@@ -10,6 +10,10 @@ enum FavoriteTabLayoutMath {
 
     static let maxWidth: CGFloat = 200
 
+    static func idealWidth(count: Int) -> CGFloat {
+        count == 0 ? maxWidth : min(maxWidth, CGFloat(count) * 36)
+    }
+
     static func tabWidths(
         count: Int,
         availableWidth: CGFloat
