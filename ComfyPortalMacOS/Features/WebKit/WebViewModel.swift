@@ -319,9 +319,7 @@ final class WebViewModel: Identifiable {
         wv.layer?.isOpaque = true
         wv.layer?.drawsAsynchronously = true
         wv.layer?.shouldRasterize = false          // let the GPU composite live
-#if DEBUG
         wv.isInspectable = true
-#endif
 
         self.webView = wv
         self.findController = .init(webView: wv)
@@ -626,9 +624,7 @@ extension WebViewModel {
         wv.layer?.drawsAsynchronously = true
         wv.layer?.shouldRasterize = false
 
-#if DEBUG
         wv.isInspectable = true
-#endif
 
         // MARK: - Register Extension
         if Defaults[.blockingAds] {
@@ -1158,7 +1154,6 @@ extension WebViewModel {
             ))
         }
     }
-
 }
 
 // MARK: - DEBUG

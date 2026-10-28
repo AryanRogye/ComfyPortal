@@ -5,6 +5,7 @@
 //  Created by Aryan Rogye on 9/30/26.
 //
 
+#if os(macOS)
 import Foundation
 import WebKit
 
@@ -92,3 +93,4 @@ final class OutlookController {
     }
 
 }
+#endif

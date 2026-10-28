@@ -80,7 +80,7 @@ struct TabInfoView: View {
                 filteringStatusLabel
             }
 
-            if let error = tab.networkFilterError {
+            if let error = tab.networkingState.networkFilterError {
                 Text(error)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -88,13 +88,13 @@ struct TabInfoView: View {
                 Button("Retry") {
                     tab.retryNetworkFilters()
                 }
-                .disabled(tab.isCompilingNetworkFiltering)
+                .disabled(tab.networkingState.isCompilingNetworkFiltering)
             }
 
             LabeledContent("Popup Blocking") {
                 popupFilteringStatusLabel
             }
-            if let error = tab.popupBlockingError {
+            if let error = tab.popupBlockingState.popupBlockingError {
                 Text(error)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -138,7 +138,7 @@ struct TabInfoView: View {
 
     @ViewBuilder
     private var popupFilteringStatusLabel: some View {
-        if tab.appliedPopupBlocking {
+        if tab.popupBlockingState.appliedPopupBlocking {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill")
                 Text("Enabled")
@@ -155,14 +155,14 @@ struct TabInfoView: View {
 
     @ViewBuilder
     private var filteringStatusLabel: some View {
-        if tab.appliedNetworkFiltering {
+        if tab.networkingState.appliedNetworkFiltering {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill")
                 Text("Enabled")
             }
             .foregroundStyle(.green)
 
-        } else if tab.isCompilingNetworkFiltering {
+        } else if tab.networkingState.isCompilingNetworkFiltering {
             HStack(spacing: 8) {
                 Image(systemName: "gearshape.2")
                 Text("Compiling")

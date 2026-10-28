@@ -73,7 +73,8 @@ struct SearchSuggestionProvider {
 }
 
 extension SearchSuggestionProvider {
-    
+
+    #if os(macOS)
     /// Creates suggestions for already-open tabs.
     ///
     /// Example:
@@ -117,7 +118,53 @@ extension SearchSuggestionProvider {
             )
         }
     }
-    
+    #elseif os(iOS)
+    /// Creates suggestions for already-open tabs.
+    ///
+    /// Example:
+    ///     If a GitHub tab is open, typing "git" returns an `.openTab` row.
+    private func openTabSuggestions(
+        for query: String,
+        tabs: [any Tab]
+    ) -> [SearchSuggestion] {
+        tabs.compactMap { tab -> SearchSuggestion? in
+            guard let title =
+                    tab.webViewModel.pageTitle.nilIfBlank
+                    ?? tab.webViewModel.webView.url?.host(percentEncoded: false)
+                    ?? tab.webViewModel.webView.url?.absoluteString
+                    else {
+                return nil
+            }
+
+            guard let subtitle = tab.webViewModel.webView.url?.absoluteString else {
+                return nil
+            }
+
+            let score = scoreMatch(
+                query: query,
+                title: title,
+                subtitle: subtitle,
+                baseScore: 1_000
+            )
+
+            guard query.isEmpty || score > 1_000 else {
+                return nil
+            }
+
+            return SearchSuggestion(
+                id: "open-tab-\(tab.id.uuidString)",
+                kind: .openTab,
+                title: title,
+                subtitle: subtitle,
+                url: tab.webViewModel.webView.url,
+                tabID: tab.id,
+                score: score
+            )
+        }
+    }
+
+    #endif
+
     /// Creates suggestions from cached persistent history.
     ///
     /// Open-tab URLs are excluded so the popup does not show duplicate rows for

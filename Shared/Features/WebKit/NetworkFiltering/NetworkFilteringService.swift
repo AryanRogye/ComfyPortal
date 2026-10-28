@@ -76,7 +76,9 @@ final class NetworkFilteringService {
     private func loadOrCompileRuleList() async throws -> WKContentRuleList {
         do {
             if let existing = try await existingRuleList() {
+#if os(macOS)
                 AppLogging[.networkFiltering].log("[NetworkFiltering] Loaded cached rule list")
+#endif
                 return existing
             }
         } catch {
@@ -84,7 +86,9 @@ final class NetworkFilteringService {
             /// Fall through and rebuild it.
         }
 
+#if os(macOS)
         AppLogging[.networkFiltering].log("[NetworkFiltering] Compiling NEW rule list")
+#endif
         let rules = try self.rulesJson()
         return try await compileRuleList(rules)
     }
