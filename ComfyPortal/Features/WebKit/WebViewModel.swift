@@ -224,6 +224,8 @@ final class WebViewModel: Identifiable {
         if let searchEngineObserver { remove(searchEngineObserver) }
         if let enableNetworkBlockingObserver { remove(enableNetworkBlockingObserver) }
         if let enablePopupBlockingObserver { remove(enablePopupBlockingObserver) }
+
+        print("DEINIT WebViewModel: \(id)")
     }
 
     public func clearKVOTokens() {
@@ -314,6 +316,10 @@ final class WebViewModel: Identifiable {
 
     func applyUserAgent() {
         webView.customUserAgent = desktopMode ? customUserAgent : nil
+    }
+
+    public func clearError() {
+        self.showError = false
     }
 
     // MARK: – Retry Logic

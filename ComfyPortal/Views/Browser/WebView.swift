@@ -41,28 +41,241 @@ struct WebView: UIViewRepresentable {
         )
     }
 
-    static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
-        // Split changes can mount a new wrapper around the same WKWebView
-        // before SwiftUI dismantles the old one. Only its current owner may
-        // remove delegates, message handlers, or the active video styling.
-        guard uiView.navigationDelegate === coordinator else { return }
-        coordinator.resetVideoPlayerStyle()
-        uiView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoPlay")
-        uiView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoStop")
-        uiView.navigationDelegate = nil
-        uiView.uiDelegate = nil
-    }
+    static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {}
 
     // MARK: – Web View Delegates
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
 
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
         var showAdvancedVideo: Bool
         private var videoFrame: WKFrameInfo?
 
-        private static let didVideoPlayJavascript = """
+        init(viewModel: WebViewModel, showAdvancedVideo: Bool) {
+            self.viewModel = viewModel
+            self.showAdvancedVideo = showAdvancedVideo
+            super.init()
+        }
+
+        func attach(to webView: WKWebView) {
+            webView.navigationDelegate = self
+            webView.uiDelegate = self
+            attachUserScripts(to: webView)
+        }
+
+        /// Turns user-tapped universal links into programmatic web view loads.
+        /// This keeps associated links, such as x.com, from opening their app.
+        func webView(
+            _ webView: WKWebView,
+            decidePolicyFor navigationAction: WKNavigationAction,
+            decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+        ) {
+            /// download requested
+            if navigationAction.shouldPerformDownload {
+                decisionHandler(.download)
+                return
+            }
+
+            // Let eligible new-window requests reach the UI delegate. WebKit
+            // checks user interaction for window.open() because this web view
+            // has javaScriptCanOpenWindowsAutomatically disabled.
+            if navigationAction.targetFrame == nil {
+                decisionHandler(Self.canOpenInCurrentTab(navigationAction) ? .allow : .cancel)
+                return
+            }
+
+            guard navigationAction.navigationType == .linkActivated,
+                  navigationAction.targetFrame?.isMainFrame == true,
+                  Self.isWebRequest(navigationAction.request) else {
+                decisionHandler(.allow)
+                return
+            }
+
+            decisionHandler(.cancel)
+            webView.load(navigationAction.request)
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            decidePolicyFor navigationResponse: WKNavigationResponse
+        ) async -> WKNavigationResponsePolicy {
+            if WebDownloadManager.shouldDownload(navigationResponse.response,
+                                                 canShowMIMEType: navigationResponse.canShowMIMEType) {
+                return .download
+            }
+
+            return .allow
+        }
+
+        /// Apply the same restriction if WebKit delivers a new-window request
+        /// directly to the UI delegate. Never load arbitrary scripted pop-ups.
+        func webView(
+            _ webView: WKWebView,
+            createWebViewWith configuration: WKWebViewConfiguration,
+            for navigationAction: WKNavigationAction,
+            windowFeatures: WKWindowFeatures
+        ) -> WKWebView? {
+            guard navigationAction.targetFrame == nil,
+                  Self.canOpenInCurrentTab(navigationAction) else { return nil }
+            webView.load(navigationAction.request)
+            return nil
+        }
+
+        private static func canOpenInCurrentTab(_ action: WKNavigationAction) -> Bool {
+            action.navigationType == .linkActivated
+                && action.sourceFrame.isMainFrame
+                && isWebRequest(action.request)
+        }
+
+        private static func isWebRequest(_ request: URLRequest) -> Bool {
+            guard let scheme = request.url?.scheme?.lowercased() else { return false }
+            return scheme == "http" || scheme == "https"
+        }
+
+        /// Errors
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            Task { @MainActor in
+                viewModel.handleLoadFailure(error)
+            }
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            Task { @MainActor in
+                viewModel.handleLoadFailure(error)
+            }
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+            initiatedByFrame frame: WKFrameInfo,
+            type: WKMediaCaptureType,
+            decisionHandler: @escaping (WKPermissionDecision) -> Void
+        ) {
+            decisionHandler(.prompt)
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            requestGeolocationPermissionFor origin: WKSecurityOrigin,
+            initiatedByFrame frame: WKFrameInfo,
+            decisionHandler: @escaping (WKPermissionDecision) -> Void
+        ) {
+            decisionHandler(.prompt)
+        }
+
+        /// Navigation Did Finish
+        /// - Tag: WKNavigationDelegate_didFinishNavigation
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+//            passwordManager.dismissFillSuggestion(for: viewModel.id)
+            Task { @MainActor in
+                viewModel.clearError()
+                viewModel.refreshFaviconURL()
+
+                guard let url = webView.url else { return }
+                let title = webView.title ?? url.host() ?? url.absoluteString
+
+                viewModel.recordHistory(url: url, title: title)
+            }
+        }
+    }
+}
+
+extension WebView.Coordinator: WKDownloadDelegate {
+    /// Download initiated by a navigation action
+    /// assigns download delegate to itself
+    /// we assign `locationWhereDownloadRequested`
+    /// so we know where the download started from
+    func webView(
+        _ webView: WKWebView,
+        navigationAction: WKNavigationAction,
+        didBecome download: WKDownload
+    ) {
+        download.delegate = self
+    }
+
+    /// Download initiated after getting a response
+    /// assigns download delegate to itself
+    /// we assign `locationWhereDownloadRequested`
+    /// so we know where the download started from
+    /// This is the first thing that gets called when a download is pressed
+    func webView(
+        _ webView: WKWebView,
+        navigationResponse: WKNavigationResponse,
+        didBecome download: WKDownload
+    ) {
+        download.delegate = self
+    }
+
+    /// Download finished clear download delegate
+    func downloadDidFinish(_ download: WKDownload) {
+        download.delegate = nil
+    }
+
+    /// Download failed clear download delegate
+    func download(
+        _ download: WKDownload,
+        didFailWithError error: Error,
+        resumeData: Data?
+    ) {
+        download.delegate = nil
+    }
+
+    func download(
+        _ download: WKDownload,
+        decideDestinationUsing response: URLResponse,
+        suggestedFilename: String
+    ) async -> URL? {
+        let destination = URL.downloadsDirectory
+        return destination
+    }
+
+}
+
+extension WebView.Coordinator: WKScriptMessageHandler {
+
+    private func attachUserScripts(to webView: WKWebView) {
+        let didVideoPlayScript = WKUserScript(
+            source: Self.didVideoPlayJavascript,
+            injectionTime: .atDocumentEnd,
+            forMainFrameOnly: false
+        )
+        if !webView.configuration.userContentController.userScripts.contains(where: {
+            $0.source == Self.didVideoPlayJavascript
+        }) {
+            webView.configuration.userContentController.addUserScript(didVideoPlayScript)
+        }
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoPlay")
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoStop")
+        webView.configuration.userContentController.add(self, name: "didVideoPlay")
+        webView.configuration.userContentController.add(self, name: "didVideoStop")
+        webView.evaluateJavaScript(Self.didVideoPlayJavascript)
+    }
+
+    func userContentController(
+        _ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage
+    ) {
+        switch message.name {
+        case "didVideoPlay":
+            videoFrame = message.frameInfo
+            isPlayingVideo = true
+            if showAdvancedVideo {
+                showVideoPlayerStyle()
+            }
+        case "didVideoStop":
+            isPlayingVideo = false
+            if showAdvancedVideo {
+                resetVideoPlayerStyle()
+            }
+
+        default:
+            break;
+        }
+    }
+
+    private static let didVideoPlayJavascript = """
         (() => {
         if (window.__comfyPortalVideoListeners) return;
         window.__comfyPortalVideoListeners = true;
@@ -80,35 +293,8 @@ struct WebView: UIViewRepresentable {
         }, true);
         })();
         """
-
-        init(viewModel: WebViewModel, showAdvancedVideo: Bool) {
-            self.viewModel = viewModel
-            self.showAdvancedVideo = showAdvancedVideo
-            super.init()
-        }
-
-        func attach(to webView: WKWebView) {
-            webView.navigationDelegate = self
-            webView.uiDelegate = self
-            let didVideoPlayScript = WKUserScript(
-                source: Self.didVideoPlayJavascript,
-                injectionTime: .atDocumentEnd,
-                forMainFrameOnly: false
-            )
-            if !webView.configuration.userContentController.userScripts.contains(where: {
-                $0.source == Self.didVideoPlayJavascript
-            }) {
-                webView.configuration.userContentController.addUserScript(didVideoPlayScript)
-            }
-            webView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoPlay")
-            webView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoStop")
-            webView.configuration.userContentController.add(self, name: "didVideoPlay")
-            webView.configuration.userContentController.add(self, name: "didVideoStop")
-            webView.evaluateJavaScript(Self.didVideoPlayJavascript)
-        }
-
-        public func showVideoPlayerStyle() {
-            viewModel.webView.evaluateJavaScript("""
+    public func showVideoPlayerStyle() {
+        viewModel.webView.evaluateJavaScript("""
             (() => {
             const tracked = window.__comfyPortalPlayingVideo;
                 const video = tracked?.isConnected && !tracked.paused ? tracked :
@@ -218,114 +404,10 @@ struct WebView: UIViewRepresentable {
                 window.dispatchEvent(new Event("resize"));
             })();
             """, in: videoFrame, in: .page, completionHandler: nil)
-        }
-        public func resetVideoPlayerStyle() {
-            viewModel.webView.evaluateJavaScript("""
+    }
+    public func resetVideoPlayerStyle() {
+        viewModel.webView.evaluateJavaScript("""
             window.__comfyPortalExpandedPlayer?.restore();
             """, in: videoFrame, in: .page, completionHandler: nil)
-        }
-
-        func userContentController(
-            _ userContentController: WKUserContentController,
-            didReceive message: WKScriptMessage
-        ) {
-            switch message.name {
-            case "didVideoPlay":
-                videoFrame = message.frameInfo
-                isPlayingVideo = true
-                if showAdvancedVideo {
-                    showVideoPlayerStyle()
-                }
-            case "didVideoStop":
-                isPlayingVideo = false
-                if showAdvancedVideo {
-                    resetVideoPlayerStyle()
-                }
-
-            default:
-                break;
-            }
-        }
-
-        /// Turns user-tapped universal links into programmatic web view loads.
-        /// This keeps associated links, such as x.com, from opening their app.
-        func webView(
-            _ webView: WKWebView,
-            decidePolicyFor navigationAction: WKNavigationAction,
-            decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
-        ) {
-            // A missing target is a new-window request. Only promote actual
-            // links from the page; window.open() and embedded ad pop-ups must
-            // never replace the current tab, even when triggered by a tap.
-            if navigationAction.targetFrame == nil {
-                decisionHandler(.cancel)
-                if Self.canOpenInCurrentTab(navigationAction) {
-                    webView.load(navigationAction.request)
-                }
-                return
-            }
-
-            guard navigationAction.navigationType == .linkActivated,
-                  navigationAction.targetFrame?.isMainFrame == true,
-                  Self.isWebRequest(navigationAction.request) else {
-                decisionHandler(.allow)
-                return
-            }
-
-            decisionHandler(.cancel)
-            webView.load(navigationAction.request)
-        }
-
-        /// Apply the same restriction if WebKit delivers a new-window request
-        /// directly to the UI delegate. Never load arbitrary scripted pop-ups.
-        func webView(
-            _ webView: WKWebView,
-            createWebViewWith configuration: WKWebViewConfiguration,
-            for navigationAction: WKNavigationAction,
-            windowFeatures: WKWindowFeatures
-        ) -> WKWebView? {
-            guard navigationAction.targetFrame == nil,
-                  Self.canOpenInCurrentTab(navigationAction) else { return nil }
-            webView.load(navigationAction.request)
-            return nil
-        }
-
-        private static func canOpenInCurrentTab(_ action: WKNavigationAction) -> Bool {
-            action.navigationType == .linkActivated
-                && action.sourceFrame.isMainFrame
-                && isWebRequest(action.request)
-        }
-
-        private static func isWebRequest(_ request: URLRequest) -> Bool {
-            guard let scheme = request.url?.scheme?.lowercased() else { return false }
-            return scheme == "http" || scheme == "https"
-        }
-
-        /// Errors
-        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            Task { @MainActor in
-                viewModel.handleLoadFailure(error)
-            }
-        }
-
-        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            Task { @MainActor in
-                viewModel.handleLoadFailure(error)
-            }
-        }
-
-        /// Navigation Did Finish
-        /// - Tag: WKNavigationDelegate_didFinishNavigation
-        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            Task { @MainActor in
-                viewModel.showError = false
-                viewModel.refreshFaviconURL()
-
-                guard let url = webView.url else { return }
-                let title = webView.title ?? url.host() ?? url.absoluteString
-
-                viewModel.recordHistory(url: url, title: title)
-            }
-        }
     }
 }

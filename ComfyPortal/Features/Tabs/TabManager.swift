@@ -139,6 +139,12 @@ final class TabManager {
             tabGroups[index].remove(tab.id)
         }
 
+        tab.webView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoPlay")
+        tab.webView.configuration.userContentController.removeScriptMessageHandler(forName: "didVideoStop")
+        tab.webView.navigationDelegate = nil
+        tab.webView.uiDelegate = nil
+
+
         if activeTabID == tab.id {
             // Closing the primary tab: promote the split partner if there is one,
             // otherwise fall back to picking the next available tab.
