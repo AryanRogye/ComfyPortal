@@ -32,6 +32,7 @@ struct PortalView: View {
 
             if let activeTab = tabManager.activeTab {
                 WebViewViews(
+                    faviconService: faviconService,
                     tabs: tabManager.tabs.map(\.webViewModel),
                     activeTab: activeTab,
                     nm: nm,
@@ -75,6 +76,7 @@ struct PortalView: View {
 
 private struct WebViewViews: View {
 
+    let faviconService: FaviconService
     let tabs: [WebViewModel]
     let activeTab: WebViewModel
     let nm: Namespace.ID
@@ -91,43 +93,61 @@ private struct WebViewViews: View {
                 1,
                 geometry.size.height - 70
             )
-            let cardHeight = geometry.size.height * 0.7
+            let cardHeight = geometry.size.height * 0.8
 
             ScrollViewReader { scrollProxy in
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: -40) {
                         ForEach(tabsToShow, id: \.id) { page in
-                            ZStack {
-                                BrowserContentView(
-                                    tab: page,
-                                    showAdvancedVideo: false
-                                )
-                                .allowsHitTesting(!isShowingAllTabs)
-
+                            VStack(spacing: isShowingAllTabs ? 8 : 0) {
                                 if isShowingAllTabs {
-                                    Color.clear
-                                        .contentShape(Rectangle())
-                                        .onTapGesture {
-                                            onSelectTab(page)
+                                    HStack {
+                                        if let image = faviconService.favicon(
+                                            for: page.currentURL,
+                                            declaredAt: page.faviconURL
+                                        ) {
+                                            Image(uiImage: image)
+                                                .resizable()
+                                                .scaledToFit()
+                                                .frame(width: 20, height: 20)
+                                        } else {
+                                            Image(systemName: "globe")
+                                                .frame(width: 20, height: 20)
                                         }
+                                        Text(page.pageTitle)
+
+                                        Spacer()
+                                    }
+                                    .task {
+                                        page.refreshFaviconURL()
+                                    }
                                 }
+
+                                ZStack {
+                                    BrowserContentView(
+                                        tab: page,
+                                        showAdvancedVideo: false
+                                    )
+                                    .allowsHitTesting(!isShowingAllTabs)
+
+                                    if isShowingAllTabs {
+                                        Color.clear
+                                            .contentShape(Rectangle())
+                                            .onTapGesture {
+                                                onSelectTab(page)
+                                            }
+                                    }
+                                }
+                                .frame(
+                                    width: geometry.size.width * (isShowingAllTabs ? 0.75 : 1),
+                                    height: isShowingAllTabs ? cardHeight : browserHeight
+                                )
+                                .clipShape(.rect(cornerRadius: isShowingAllTabs ? 22 : 0))
                             }
-                            .frame(
-                                width: geometry.size.width * (isShowingAllTabs ? 0.75 : 1),
-                                height: isShowingAllTabs ? cardHeight : browserHeight
+                            .shadow(
+                                color: isShowingAllTabs ? .black.opacity(0.2) : .clear,
+                                radius: isShowingAllTabs ? 5 : 0
                             )
-                            .clipped()
-                            .visualEffect { content, proxy in
-                                let frame = proxy.frame(in: .scrollView)
-                                let distance = abs(frame.midX - geometry.size.width / 2)
-                                let progress = min(distance / geometry.size.width, 1)
-
-                                let scale = isShowingAllTabs
-                                ? 1 - progress * 0.1
-                                : 1.0
-
-                                return content.scaleEffect(scale)
-                            }
                             .id(page.id)
                         }
                     }
@@ -138,7 +158,7 @@ private struct WebViewViews: View {
                     )
                 }
                 .frame(
-                    height: isShowingAllTabs ? geometry.size.height : browserHeight,
+                    height: browserHeight,
                     alignment: .top
                 )
                 .scrollDisabled(!isShowingAllTabs)
