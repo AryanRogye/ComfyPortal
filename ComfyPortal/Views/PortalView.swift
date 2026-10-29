@@ -22,71 +22,58 @@ struct PortalView: View {
 
     @State private var searchSuggestions: [SearchSuggestion] = []
     @State private var isShowingAllTabs: Bool = false
+    @State private var sizing = TabBarSizing()
 
     @Namespace private var nm
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             ComfyPortalBackground()
 
             if let activeTab = tabManager.activeTab {
-//                GeometryReader { geo in
-//                    if isShowingAllTabs {
-                        AllWebViewViews(
-                            tabs: tabManager.tabs.map(\.webViewModel),
-                            activeTab: activeTab,
-                            nm: nm,
-                            isShowingAllTabs: isShowingAllTabs,
-                            onSelectTab: { tab in
-                                // The preview and browser share one WKWebView.
-                                // Remove the preview without an overlapping transition.
-                                var transaction = Transaction(animation: nil)
-                                transaction.disablesAnimations = true
-                                withTransaction(transaction) {
-                                    tabManager.switchTo(tab)
-                                    isShowingAllTabs = false
-                                }
-                            }
-                        )
-//                        .frame(
-//                            width: geo.size.width,
-//                            height: max(1,(geo.size.height + geo.safeAreaInsets.bottom) - 70)
-//                        )
-//                    } else {
-//                        BrowserContentView(
-//                            tab: activeTab,
-//                            showAdvancedVideo: showAdvancedVideo
-//                        )
-//                        .frame(
-//                            width: geo.size.width,
-//                            height: max(1,(geo.size.height + geo.safeAreaInsets.bottom) - 70)
-//                        )
-//                    }
-//                }
+                WebViewViews(
+                    tabs: tabManager.tabs.map(\.webViewModel),
+                    activeTab: activeTab,
+                    nm: nm,
+                    isShowingAllTabs: isShowingAllTabs,
+                    onSelectTab: { tab in
+                        withAnimation(.spring) {
+                            tabManager.switchTo(tab)
+                            isShowingAllTabs = false
+                        }
+                    }
+                )
+                .ignoresSafeArea(.all, edges: .bottom)
+                .simultaneousGesture(
+                    TapGesture().onEnded {
+                        sizing.collapseTabView()
+                    }
+                )
             }
 
             ComfyPortalTabBar(
                 tabManager: tabManager,
                 faviconService: faviconService,
+                sizing: sizing,
                 isShowingAllTabs: $isShowingAllTabs,
                 searchSuggestions: $searchSuggestions
             )
-            .onChange(of: scenePhase) { _, phase in
-                switch phase {
-                case .active:
-                    passkeyService.refreshAuthorizationState()
-                case .background:
-                    tabManager.saveTabs()
-                    Task { await MicrosoftSessionStore.shared.saveSnapshot() }
-                default:
-                    break
-                }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active:
+                passkeyService.refreshAuthorizationState()
+            case .background:
+                tabManager.saveTabs()
+                Task { await MicrosoftSessionStore.shared.saveSnapshot() }
+            default:
+                break
             }
         }
     }
 }
 
-private struct AllWebViewViews: View {
+private struct WebViewViews: View {
 
     let tabs: [WebViewModel]
     let activeTab: WebViewModel
@@ -100,6 +87,12 @@ private struct AllWebViewViews: View {
 
     var body: some View {
         GeometryReader { geometry in
+            let browserHeight = max(
+                1,
+                geometry.size.height - 70
+            )
+            let cardHeight = geometry.size.height * 0.7
+
             ScrollViewReader { scrollProxy in
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: -40) {
@@ -121,8 +114,9 @@ private struct AllWebViewViews: View {
                             }
                             .frame(
                                 width: geometry.size.width * (isShowingAllTabs ? 0.75 : 1),
-                                height: geometry.size.height * (isShowingAllTabs ? 0.7 : 1)
+                                height: isShowingAllTabs ? cardHeight : browserHeight
                             )
+                            .clipped()
                             .visualEffect { content, proxy in
                                 let frame = proxy.frame(in: .scrollView)
                                 let distance = abs(frame.midX - geometry.size.width / 2)
@@ -143,11 +137,17 @@ private struct AllWebViewViews: View {
                         isShowingAllTabs ? geometry.size.width * 0.125 : 0
                     )
                 }
+                .frame(
+                    height: isShowingAllTabs ? geometry.size.height : browserHeight,
+                    alignment: .top
+                )
                 .scrollDisabled(!isShowingAllTabs)
                 .scrollTargetBehavior(.viewAligned)
                 .scrollIndicators(.hidden)
-                .onChange(of: activeTab.id, initial: true) { _, tabID in
-                        scrollProxy.scrollTo(tabID, anchor: .center)
+                .onChange(of: isShowingAllTabs) { _, showing in
+                    if showing {
+                        scrollProxy.scrollTo(activeTab.id, anchor: .center)
+                    }
                 }
             }
         }

@@ -67,6 +67,9 @@ struct ComfyPortalTabView: View {
                     .fill(.white.opacity(0.1))
             }
             .onTapGesture {
+                withAnimation(.spring) {
+                    isShowingAllTabs = false
+                }
                 sizing.expandTabView()
             }
             .frame(maxWidth: .infinity, alignment: .center)

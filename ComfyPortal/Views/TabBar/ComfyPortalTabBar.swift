@@ -11,9 +11,9 @@ struct ComfyPortalTabBar: View {
 
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
+    @Bindable var sizing: TabBarSizing
     @Binding var isShowingAllTabs: Bool
     @Binding var searchSuggestions: [SearchSuggestion]
-    @State private var sizing = TabBarSizing()
 
     private var target: WebViewModel? {
         tabManager.activeTab
@@ -48,18 +48,14 @@ struct ComfyPortalTabBar: View {
             .padding(.vertical)
             .frame(width: geo.size.width, height: sizing.height)
             .clipShape(sizing.shape)
-            .glassEffect(.regular, in: sizing.shape)
-            .background {
-                sizing.shape
-                    .stroke(
-                        .ultraThinMaterial,
-                        lineWidth: 1
-                    )
+            .if(!isShowingAllTabs) {
+                $0.glassEffect(.regular, in: sizing.shape)
             }
             .contentShape(sizing.shape)
             .gesture(
                 DragGesture(coordinateSpace: .named("TabBarDragSpace"))
                     .onChanged { value in
+                        guard !isShowingAllTabs else { return }
                         guard let maxHeight = sizing.maxHeight else { return }
                         sizing.height = min(
                             max(sizing.minHeight, sizing.startingHeight - value.translation.height),
@@ -69,6 +65,7 @@ struct ComfyPortalTabBar: View {
                         sizing.triggerTabView()
                     }
                     .onEnded { value in
+                        guard !isShowingAllTabs else { return }
                         guard let maxHeight = sizing.maxHeight else { return }
                         let target: CGFloat
 
@@ -127,6 +124,7 @@ struct ComfyPortalTabBar: View {
     ComfyPortalTabBar(
         tabManager: TabManager(),
         faviconService: FaviconService(),
+        sizing: TabBarSizing(),
         isShowingAllTabs: .constant(false),
         searchSuggestions: .constant([]),
     )

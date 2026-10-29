@@ -56,7 +56,7 @@ final class TabBarSizing {
 
         guard showExpandedTabView != shouldShow else { return }
 
-        withAnimation(.easeInOut(duration: 0.2)) {
+        withAnimation(.easeInOut(duration: 0.3)) {
             showExpandedTabView = shouldShow
         }
     }
