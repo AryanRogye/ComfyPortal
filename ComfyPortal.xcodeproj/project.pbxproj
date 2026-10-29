@@ -24,6 +24,7 @@
 		9B15FEA13092D6B90068C04C /* ComfyPortalTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FEA03092D6B90068C04C /* ComfyPortalTabView.swift */; };
 		9B15FEA33092D6D10068C04C /* TabBarSizing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FEA23092D6D10068C04C /* TabBarSizing.swift */; };
 		9B15FEA53092D8340068C04C /* ComfyPortalBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FEA43092D8340068C04C /* ComfyPortalBackground.swift */; };
+		9B15FF7B3093AF830068C04C /* WebViewViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FF7A3093AF830068C04C /* WebViewViews.swift */; };
 		9B252BA33081FD25007EA10E /* NotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B252BA23081FD24007EA10E /* NotesView.swift */; };
 		9B3635E63078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
 		9B3635E73078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
@@ -273,6 +274,7 @@
 		9B15FEA03092D6B90068C04C /* ComfyPortalTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalTabView.swift; sourceTree = "<group>"; };
 		9B15FEA23092D6D10068C04C /* TabBarSizing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarSizing.swift; sourceTree = "<group>"; };
 		9B15FEA43092D8340068C04C /* ComfyPortalBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalBackground.swift; sourceTree = "<group>"; };
+		9B15FF7A3093AF830068C04C /* WebViewViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewViews.swift; sourceTree = "<group>"; };
 		9B2502F03081F8C5007EA10E /* eslint.config.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = eslint.config.js; sourceTree = "<group>"; };
 		9B2502F13081F8C5007EA10E /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = index.html; sourceTree = "<group>"; };
 		9B251C0D3081F8C5007EA10E /* package.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = package.json; sourceTree = "<group>"; };
@@ -1005,6 +1007,7 @@
 				9B6F8B4E304F3D4200F6148E /* Browser */,
 				9B922A2230527C5A006D97F5 /* Search */,
 				9B6F8AF4304E4E3000F6148E /* PortalView.swift */,
+				9B15FF7A3093AF830068C04C /* WebViewViews.swift */,
 				9B15FEA43092D8340068C04C /* ComfyPortalBackground.swift */,
 				9B6F8AF7304E4E3000F6148E /* TopBar.swift */,
 			);
@@ -1840,6 +1843,7 @@
 				9B9229B530524ACC006D97F5 /* HistoryRecord.swift in Sources */,
 				9B15FE9A30928D540068C04C /* Color+hex.swift in Sources */,
 				9B9229B630524ACC006D97F5 /* UserSearchResolver.swift in Sources */,
+				9B15FF7B3093AF830068C04C /* WebViewViews.swift in Sources */,
 				9B8E2935306DAF9200190F1C /* OutlookController.swift in Sources */,
 				9B9229B730524ACC006D97F5 /* SearchCoordinator.swift in Sources */,
 				9B9229B830524ACC006D97F5 /* SearchSuggestionProvider.swift in Sources */,
