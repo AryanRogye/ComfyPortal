@@ -7,65 +7,11 @@
 
 import SwiftUI
 
-@Observable
-@MainActor
-private final class TabBarSizing {
-    var height: CGFloat = 70
-    var startingHeight: CGFloat = 70
-    let minHeight: CGFloat = 70
-    var maxHeight: CGFloat? = nil
-    let minRadius: CGFloat = 0
-    let maxRadius: CGFloat = 32
-
-    var showExpandedTabView: Bool = false
-
-    var heightPhase: CGFloat {
-        guard let maxHeight, maxHeight > minHeight else { return 0 }
-
-        return min(max((height - minHeight) / (maxHeight - minHeight), 0), 1)
-    }
-
-    var cornerRadius: CGFloat {
-        return minRadius + heightPhase * (maxRadius - minRadius);
-    }
-
-    var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: cornerRadius)
-    }
-
-    func expandTabView() {
-        guard let maxHeight else { return }
-        withAnimation(.snappy) {
-            self.height = maxHeight
-        }
-        self.startingHeight = height
-        triggerTabView()
-    }
-
-    func collapseTabView() {
-        withAnimation(.snappy) {
-            self.height = minHeight
-        }
-        self.startingHeight = height
-        triggerTabView()
-    }
-
-
-    func triggerTabView() {
-        let shouldShow = heightPhase >= 0.85
-
-        guard showExpandedTabView != shouldShow else { return }
-
-        withAnimation(.easeInOut(duration: 0.2)) {
-            showExpandedTabView = shouldShow
-        }
-    }
-}
-
 struct ComfyPortalTabBar: View {
 
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
+    @Binding var isShowingAllTabs: Bool
     @Binding var searchSuggestions: [SearchSuggestion]
     @State private var sizing = TabBarSizing()
 
@@ -79,10 +25,11 @@ struct ComfyPortalTabBar: View {
     var body: some View {
         GeometryReader { geo in
             VStack {
-                TabView(
+                ComfyPortalTabView(
                     tabManager: tabManager,
                     target: target,
                     sizing: sizing,
+                    isShowingAllTabs: $isShowingAllTabs,
                     isSearchFocused: $isSearchFocused,
                     search: $search,
                     searchSuggestions: $searchSuggestions,
@@ -176,145 +123,11 @@ struct ComfyPortalTabBar: View {
     }
 }
 
-private struct TabView: View {
-
-    @Bindable var tabManager: TabManager
-    let target: WebViewModel?
-    @Bindable var sizing: TabBarSizing
-    @FocusState.Binding var isSearchFocused: Bool
-    @Binding var search: String
-    @Binding var searchSuggestions: [SearchSuggestion]
-
-    /// While Searching we can call this to get a list
-    /// of searchSuggestions (uses users history)
-    public func searching(
-        _ value: String
-    ) -> [SearchSuggestion] {
-        guard let target else { return [] }
-        return tabManager.services.searchCoordinator.suggestions(
-            for: value,
-            with: target.searchEngine,
-            tabs: tabManager.rawTabs
-        )
-    }
-
-    var body: some View {
-        ZStack {
-            HStack {
-                if sizing.showExpandedTabView {
-                    TextField("Search...", text: $search)
-                        .focused($isSearchFocused)
-                        .textFieldStyle(.plain)
-                        .padding(12)
-                        .padding(.leading, 8)
-                        .onSubmit {
-                            searchText()
-                        }
-                        .onChange(of: search) { _, newValue in
-                            guard !newValue.isEmpty else {
-                                searchSuggestions = []
-                                return
-                            }
-                            self.searchSuggestions = self.searching(newValue)
-                        }
-
-                } else {
-                    Image(systemName: "plus")
-                        .padding(12)
-                        .contentShape(.rect)
-                }
-            }
-            .contentShape(.rect)
-            .frame(
-                maxWidth: sizing.showExpandedTabView
-                ? .infinity
-                : 100
-            )
-            .background {
-                RoundedRectangle(cornerRadius: sizing.maxRadius)
-                    .fill(.white.opacity(0.1))
-            }
-            .onTapGesture {
-                sizing.expandTabView()
-            }
-            .frame(maxWidth: .infinity, alignment: .center)
-
-            if !sizing.showExpandedTabView {
-                HStack {
-                    Button {} label: {
-                        tabsButton
-                    }
-                    .buttonStyle(PortalTabBarButton())
-                    .transition(.move(edge: .leading))
-
-                    Spacer()
-
-                    Button {} label: {
-                        Image(systemName: "gear")
-                            .padding(4)
-                            .glassEffect(.regular, in: .circle)
-                    }
-                    .buttonStyle(.plain)
-                    .transition(.move(edge: .trailing))
-                }
-                .opacity(1 - (sizing.heightPhase * 2))
-            }
-        }
-        .animation(.snappy(duration: 0.3), value: sizing.showExpandedTabView)
-        /// When TextField is shown focus it
-        .onChange(of: sizing.showExpandedTabView) { _, newValue in
-            isSearchFocused = newValue
-        }
-    }
-
-    private func searchText() {
-        target?.loadURL(search)
-
-        isSearchFocused = false
-        search = ""
-        searchSuggestions = []
-        sizing.collapseTabView()
-    }
-
-    private var tabShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
-    }
-
-    private var tabsButton: some View {
-        ZStack {
-            tabShape
-                .fill(.regularMaterial)
-                .frame(width: sizing.minHeight - 45, height: sizing.minHeight - 40)
-                .overlay {
-                    tabShape
-                        .stroke(
-                            Color.primary.opacity(0.1)
-                        )
-                }
-                .compositingGroup()
-                .rotationEffect(.degrees(-15))
-                .offset(x: -3, y: 3)
-
-            tabShape
-                .fill(.regularMaterial)
-                .frame(width: sizing.minHeight - 45, height: sizing.minHeight - 40)
-                .overlay {
-                    tabShape
-                        .stroke(
-                            Color.primary.opacity(0.1)
-                        )
-                }
-                .compositingGroup()
-                .rotationEffect(.degrees(5))
-                .offset(x: 10, y: -7)
-        }
-    }
-}
-
 #Preview {
     ComfyPortalTabBar(
         tabManager: TabManager(),
         faviconService: FaviconService(),
+        isShowingAllTabs: .constant(false),
         searchSuggestions: .constant([]),
     )
 }
