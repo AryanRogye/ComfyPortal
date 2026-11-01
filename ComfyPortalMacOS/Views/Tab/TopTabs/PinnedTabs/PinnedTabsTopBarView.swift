@@ -23,12 +23,12 @@ struct TopPinnedState {
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 }
 
-final class TopPinnedTabBarView: NSView {
+final class PinnedTabsTopBarView: NSView {
 
     var state: TopPinnedState
 
-    private var tabViews: [UUID: PinnedContainerTab] = [:]
-    private var backgroundTabView: PinnedBackgroundTabView?
+    private var tabViews: [UUID: PinnedTabContainer] = [:]
+    private var backgroundTabView: PinnedTabsBackgroundView?
     private var lastActiveID: WebViewModel.ID?
 
     private var draggingTabID: UUID?
@@ -38,7 +38,7 @@ final class TopPinnedTabBarView: NSView {
         self.state = state
         super.init(frame: .zero)
 
-        let background = PinnedBackgroundTabView(selectedTabBackgroundColor: state.selectedTabBackgroundColor)
+        let background = PinnedTabsBackgroundView(selectedTabBackgroundColor: state.selectedTabBackgroundColor)
         addSubview(background)
 
         self.backgroundTabView = background
@@ -77,6 +77,7 @@ final class TopPinnedTabBarView: NSView {
         // Match the tab frames to the inset background so the active and hover
         // highlights stay inside it.
         let tabVerticalInset = PinnedTabLayoutMath.verticalInset
+        let extraTopInset = PinnedTabLayoutMath.extraTopInset
         let tabHeight = max(0, bounds.height - tabVerticalInset * 2)
 
         var containsActiveTab: Bool = false
@@ -89,7 +90,7 @@ final class TopPinnedTabBarView: NSView {
             /// create frame, pre determined by the widths array
             let frame = NSRect(
                 x: x,
-                y: bounds.minY + tabVerticalInset,
+                y: bounds.minY + (tabVerticalInset - extraTopInset),
                 width: widths[i],
                 height: tabHeight
             )
@@ -119,7 +120,7 @@ final class TopPinnedTabBarView: NSView {
                 )
             } else {
                 /// this would mean this is our first time creating the ContainerTab
-                let view = PinnedContainerTab(
+                let view = PinnedTabContainer(
                     tab: tab,
                     tabCount: state.pinnedTabs.count,
                     isActive: isActive,

@@ -353,6 +353,10 @@ final class WebViewModel: Identifiable {
         }
     }
 
+    public func clearKVOTokens() {
+        kvoTokens.removeAll()
+    }
+
     @MainActor
     deinit {
         func remove(_ observer: NSObjectProtocol) {

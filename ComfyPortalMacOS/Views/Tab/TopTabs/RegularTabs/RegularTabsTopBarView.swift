@@ -17,6 +17,7 @@ struct TopBarState {
     let onCloseTab: (any Tab) -> Void
     let onClick: (any Tab) -> Void
     let onPinTab: (any Tab) -> Void
+    let onFavoriteTab: (any Tab) -> Void
     let onDragLeft: (Int) -> Void
     let onDragRight: (Int) -> Void
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
@@ -24,32 +25,38 @@ struct TopBarState {
 
 /// This is the view that holds the Tabs and the the background view
 /// it mananges drawing the tabs and moving the background to the area where the tab is
-final class TopRegularTabBarView: NSView {
+final class RegularTabsTopBarView: NSView {
 
     var state: TopBarState
+    var favoriteState: FavoritesContainerState
 
-    private var tabViews: [UUID: RegularContainerTab] = [:]
-    private var backgroundTabView: RegularBackgroundTabView?
+    private var tabViews: [UUID: RegularTabContainer] = [:]
+    private let favoritesContainer: FavoritesContainerView
+    private var backgroundTabView: RegularTabsBackgroundView?
     private var lastActiveID: WebViewModel.ID?
 
     private var draggingTabID: UUID?
     private var lastDragFrame: NSRect?
 
     init(
-        topBarState: TopBarState
+        topBarState: TopBarState,
+        favoriteState: FavoritesContainerState
     ) {
         self.state = topBarState
+        self.favoriteState = favoriteState
+        favoritesContainer = .init(favoriteState: favoriteState)
         super.init(frame: .zero)
 
         /// background sets its frame as the entire TopTabBarView's frame, because it has to move left and
         /// right between it
-        let background: RegularBackgroundTabView = .init(
+        let background: RegularTabsBackgroundView = .init(
             selectedTabBackgroundColor: state.selectedTabBackgroundColor,
             frame: self.bounds
         )
 
         self.translatesAutoresizingMaskIntoConstraints = false
         addSubview(background)
+        addSubview(favoritesContainer)
 
         setContentHuggingPriority(.defaultHigh, for: .horizontal)
         setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -57,11 +64,12 @@ final class TopRegularTabBarView: NSView {
         self.backgroundTabView = background
     }
 
+    /// Max Width
     override var intrinsicContentSize: NSSize {
         NSSize(
             width: RegularTabLayoutMath.determineWidthForRegularTabs(
                 withCount: state.tabs.count
-            ),
+            ) + favoritesContainer.intrinsicContentSize.width + 6,
             height: NSView.noIntrinsicMetric
         )
     }
@@ -73,29 +81,43 @@ final class TopRegularTabBarView: NSView {
 
     override func viewWillMove(toSuperview newSuperview: NSView?) {
         if newSuperview == nil {
-            tabViews.values.forEach { $0.cancelHover() }
+            tabViews.values.forEach {
+                $0.cancelHover()
+            }
         }
         super.viewWillMove(toSuperview: newSuperview)
     }
 
     public func changeTabBackgroundIfNeeded() {
         backgroundTabView?.updateBackgroundColor(backgroundColor: state.selectedTabBackgroundColor)
+        favoritesContainer.backgroundView?.updateBackgroundColor(backgroundColor: favoriteState.selectedTabBackgroundColor)
     }
 
+    required init?(coder: NSCoder) {
+        fatalError("Not Yet Implemented")
+    }
+}
+
+// MARK: - Update Tabs
+extension RegularTabsTopBarView {
     /// Fits Tabs in its needed location
     private func updateTabs() {
+
+        let favoritesWidth = favoritesContainer.intrinsicContentSize.width
+
+        favoritesContainer.updateTabs(off: bounds, width: favoritesWidth)
 
         /// calculate widths of the count including the selected index
         /// this is because selectedIndex could be in the compact area
         /// and would need to show full width
         let widths = RegularTabLayoutMath.tabWidths(
-            availableWidth: bounds.width,
+            availableWidth: max(0, bounds.width - favoritesWidth - 6),
             tabCount: state.tabs.count,
             activeIndex: state.tabs.firstIndex(where: { $0.id == state.activeID })
         )
 
         /// x starts at the left side
-        var x = bounds.minX
+        var x = favoritesContainer.frame.maxX + 6
 
         /// seen helps us remove tabs that got removed
         var seen = Set<UUID>()
@@ -144,7 +166,7 @@ final class TopRegularTabBarView: NSView {
                 containerTabView.update(isActive: isActive, tabCount: state.tabs.count, iconColor: state.iconColor)
             } else {
                 /// this would mean this is our first time creating the ContainerTab
-                let view = RegularContainerTab(
+                let view = RegularTabContainer(
                     tab: tab,
                     tabCount: state.tabs.count,
                     isActive: isActive,
@@ -167,6 +189,11 @@ final class TopRegularTabBarView: NSView {
                         guard let self else { return }
                         backgroundTabView?.clearHoverFrame()
                         state.onPinTab(tab)
+                    },
+                    onFavoriteTab: { [weak self] tab in
+                        guard let self else { return }
+                        backgroundTabView?.clearHoverFrame()
+                        state.onFavoriteTab(tab)
                     },
                     onDrag: { [weak self] dragDirection in
                         guard let self else { return }
@@ -206,6 +233,10 @@ final class TopRegularTabBarView: NSView {
         }
     }
 
+}
+
+// MARK: - Dragging
+extension RegularTabsTopBarView {
     private func didStopDrag(_ tab: any Tab) {
         guard let view = tabViews[tab.id] else { return }
         view.isDragging(false, selectedTabBackgroundColor: state.selectedTabBackgroundColor)
@@ -219,7 +250,7 @@ final class TopRegularTabBarView: NSView {
         }
         self.draggingTabID = nil
         view.layer?.zPosition = 0
-        layout()
+        needsLayout = true
     }
 
     private func didDrag(_ tab: any Tab, direction: DragDirection) {
@@ -238,6 +269,14 @@ final class TopRegularTabBarView: NSView {
             }
             view.frame.origin.x -= amount
             self.backgroundTabView?.clearHoverFrame()
+
+
+            /// see if we went left into the favorites area
+            if view.frame.midX <= favoritesContainer.frame.maxX {
+                /// right now we'll return this requires alot of advanced stuff
+                return
+            }
+
 
             guard let index = state.tabs.firstIndex(where: { $0.id == tab.id }),
                   index > 0
@@ -278,7 +317,4 @@ final class TopRegularTabBarView: NSView {
         }
     }
 
-    required init?(coder: NSCoder) {
-        fatalError("Not Yet Implemented")
-    }
 }

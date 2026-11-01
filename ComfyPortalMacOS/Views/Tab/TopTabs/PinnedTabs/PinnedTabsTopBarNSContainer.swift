@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct PinnedTabsTopBarContainer: NSViewRepresentable {
+struct PinnedTabsTopBarNSContainer: NSViewRepresentable {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     @Binding var isSearchFieldFocused: Bool
@@ -16,8 +16,8 @@ struct PinnedTabsTopBarContainer: NSViewRepresentable {
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 }
 
-extension PinnedTabsTopBarContainer {
-    func makeNSView(context: Context) -> TopPinnedTabBarView {
+extension PinnedTabsTopBarNSContainer {
+    func makeNSView(context: Context) -> PinnedTabsTopBarView {
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
             selectedTabBackgroundColor = Color(nsColor: nsColor)
@@ -25,7 +25,7 @@ extension PinnedTabsTopBarContainer {
             selectedTabBackgroundColor = .white
         }
 
-        let v = TopPinnedTabBarView(
+        let v = PinnedTabsTopBarView(
             state: .init(
                 pinnedTabs: tabManager.pinnedTabs,
                 activeID: tabManager.activeTabID,
@@ -66,8 +66,8 @@ extension PinnedTabsTopBarContainer {
     }
 }
 
-extension PinnedTabsTopBarContainer {
-    func updateNSView(_ nsView: TopPinnedTabBarView, context: Context) {
+extension PinnedTabsTopBarNSContainer {
+    func updateNSView(_ nsView: PinnedTabsTopBarView, context: Context) {
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
             selectedTabBackgroundColor = Color(nsColor: nsColor)
@@ -83,26 +83,5 @@ extension PinnedTabsTopBarContainer {
         nsView.invalidateIntrinsicContentSize()
         nsView.changeTabBackgroundIfNeeded()
         nsView.layout()
-    }
-}
-
-
-enum PinnedTabLayoutMath {
-    public static let padding: CGFloat = 6
-    static let verticalInset: CGFloat = 8
-    static let width: CGFloat = 30
-
-    public static func tabWidths(
-        tabCount: Int,
-    ) -> [CGFloat] {
-        guard tabCount > 0 else { return [] }
-        return Array(repeating: width + padding, count: tabCount)
-    }
-
-    public static func determineWidthForPinnedTabs(
-        withCount count: Int
-    ) -> CGFloat {
-        /// add padding to the left and right
-        return CGFloat(count) * (width + padding)
     }
 }
