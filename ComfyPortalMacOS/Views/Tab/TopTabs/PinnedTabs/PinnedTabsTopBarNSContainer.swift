@@ -17,7 +17,7 @@ struct PinnedTabsTopBarNSContainer: NSViewRepresentable {
 }
 
 extension PinnedTabsTopBarNSContainer {
-    func makeNSView(context: Context) -> TopPinnedTabBarView {
+    func makeNSView(context: Context) -> PinnedTabsTopBarView {
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
             selectedTabBackgroundColor = Color(nsColor: nsColor)
@@ -25,7 +25,7 @@ extension PinnedTabsTopBarNSContainer {
             selectedTabBackgroundColor = .white
         }
 
-        let v = TopPinnedTabBarView(
+        let v = PinnedTabsTopBarView(
             state: .init(
                 pinnedTabs: tabManager.pinnedTabs,
                 activeID: tabManager.activeTabID,
@@ -67,7 +67,7 @@ extension PinnedTabsTopBarNSContainer {
 }
 
 extension PinnedTabsTopBarNSContainer {
-    func updateNSView(_ nsView: TopPinnedTabBarView, context: Context) {
+    func updateNSView(_ nsView: PinnedTabsTopBarView, context: Context) {
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
             selectedTabBackgroundColor = Color(nsColor: nsColor)
