@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct PinnedTabsTopBarContainer: NSViewRepresentable {
+struct PinnedTabsTopBarNSContainer: NSViewRepresentable {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     @Binding var isSearchFieldFocused: Bool
@@ -16,7 +16,7 @@ struct PinnedTabsTopBarContainer: NSViewRepresentable {
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 }
 
-extension PinnedTabsTopBarContainer {
+extension PinnedTabsTopBarNSContainer {
     func makeNSView(context: Context) -> TopPinnedTabBarView {
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
@@ -66,7 +66,7 @@ extension PinnedTabsTopBarContainer {
     }
 }
 
-extension PinnedTabsTopBarContainer {
+extension PinnedTabsTopBarNSContainer {
     func updateNSView(_ nsView: TopPinnedTabBarView, context: Context) {
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
@@ -90,6 +90,7 @@ extension PinnedTabsTopBarContainer {
 enum PinnedTabLayoutMath {
     public static let padding: CGFloat = 6
     static let verticalInset: CGFloat = 8
+    static let extraTopInset: CGFloat = 2
     static let width: CGFloat = 30
 
     public static func tabWidths(

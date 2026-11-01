@@ -24,12 +24,12 @@ struct TopBarState {
 
 /// This is the view that holds the Tabs and the the background view
 /// it mananges drawing the tabs and moving the background to the area where the tab is
-final class TopRegularTabBarView: NSView {
+final class RegularTabsTopBarView: NSView {
 
     var state: TopBarState
 
-    private var tabViews: [UUID: RegularContainerTab] = [:]
-    private var backgroundTabView: RegularBackgroundTabView?
+    private var tabViews: [UUID: RegularTabContainer] = [:]
+    private var backgroundTabView: RegularTabsBackgroundView?
     private var lastActiveID: WebViewModel.ID?
 
     private var draggingTabID: UUID?
@@ -43,7 +43,7 @@ final class TopRegularTabBarView: NSView {
 
         /// background sets its frame as the entire TopTabBarView's frame, because it has to move left and
         /// right between it
-        let background: RegularBackgroundTabView = .init(
+        let background: RegularTabsBackgroundView = .init(
             selectedTabBackgroundColor: state.selectedTabBackgroundColor,
             frame: self.bounds
         )
@@ -144,7 +144,7 @@ final class TopRegularTabBarView: NSView {
                 containerTabView.update(isActive: isActive, tabCount: state.tabs.count, iconColor: state.iconColor)
             } else {
                 /// this would mean this is our first time creating the ContainerTab
-                let view = RegularContainerTab(
+                let view = RegularTabContainer(
                     tab: tab,
                     tabCount: state.tabs.count,
                     isActive: isActive,
