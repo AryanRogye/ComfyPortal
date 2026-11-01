@@ -285,6 +285,7 @@ final class WebViewModel: Identifiable {
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
+            Self.attachElementsOnPage(to: config.userContentController)
             Self.attachPictureInPicture(to: config.userContentController)
         }
 
@@ -592,6 +593,7 @@ extension WebViewModel {
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
+            Self.attachElementsOnPage(to: config.userContentController)
             Self.attachPictureInPicture(to: config.userContentController)
         }
 
@@ -1101,6 +1103,24 @@ extension WebViewModel {
         ) else {
             fatalError("Missing pictureInPicture.js")
         }
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            controller.addUserScript(WKUserScript(
+                source: js,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
+        }
+    }
+
+    private static func attachElementsOnPage(to controller: WKUserContentController) {
+        guard let url = Bundle.main.url(
+            forResource: "elementsOnPage",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing elementsOnPage.js")
+        }
+
         if let js = try? String(contentsOf: url, encoding: .utf8) {
             controller.addUserScript(WKUserScript(
                 source: js,

@@ -64,6 +64,9 @@ final class MCPManager {
     var error: String?
 
     var onListTabs: (() -> [String])?
+    var onFocusTab: ((String) -> Bool)?
+    var getElementsOnPage: (() async -> String?)?
+    var focusElementOnPage: ((String) async -> Bool)?
 
     init() {
         if isEnabled {
@@ -154,12 +157,91 @@ extension MCPManager {
                     name: "ListTabs",
                     description: "Get a list of tabs open in ComfyPortal",
                     inputSchema: .object([:]),
+                ),
+                Tool(
+                    name: "GetElementsOnFocusedPage",
+                    description: "Scans the focused webpage and returns a list of interactive HTML elements",
+                    inputSchema: .object([:])
+                ),
+                Tool(
+                    name: "ClickElementIdOnFocusedPage",
+                    description: "Clicks the mcp-id on a focused webpage",
+                    inputSchema: .object([
+                        "type": "object",
+                        "properties": .object([
+                            "mcp-id": .object([
+                                "type": "string",
+                                "description": "mcp-id to focus"
+                            ])
+                        ])
+                    ])
+                ),
+                Tool(
+                    name: "FocusTab",
+                    description: "Focus a Tab",
+                    inputSchema: .object([
+                        "type": "object",
+                        "properties": .object([
+                            "ID": .object([
+                                "type": "string",
+                                "description": "Tab ID to focus"
+                            ])
+                        ])
+                    ])
                 )
             ]
             return .init(tools: tools)
         }
         await server.withMethodHandler(CallTool.self) { params in
             switch params.name {
+            case "FocusTab":
+                if let id = params.arguments?["ID"]?.stringValue {
+                    let focused = await MainActor.run {
+                        self.onFocusTab?(id)
+                    }
+                    if let focused {
+                        return .init(
+                            content: [.text(text: "Focused: \(focused ? "True" : "False")", annotations: .none, _meta: .none)]
+                        )
+                    } else {
+                        return .init(
+                            content: [.text(text: "Error Focusing", annotations: .none, _meta: .none)]
+                        )
+                    }
+                } else {
+                    return .init(
+                        content: [.text(text: "Error Focusing Couldnt Find ID In Params", annotations: .none, _meta: .none)]
+                    )
+                }
+            case "GetElementsOnFocusedPage":
+                let element = await self.getElementsOnPage?()
+
+                if let element {
+                    return .init(
+                        content: [.text(text: element, annotations: .none, _meta: .none)]
+                    )
+                } else {
+                    return .init(
+                        content: [.text(text: "Error Getting Elements On Focused Page", annotations: .none, _meta: .none)]
+                    )
+                }
+            case "ClickElementIdOnFocusedPage":
+                if let mcp_id = params.arguments?["mcp-id"]?.stringValue {
+                    let clicked = await self.focusElementOnPage?(mcp_id)
+                    if let clicked {
+                        return .init(
+                            content: [.text(text: "Cliking: \(clicked)", annotations: .none, _meta: .none)]
+                        )
+                    } else {
+                        return .init(
+                            content: [.text(text: "Error Clicking", annotations: .none, _meta: .none)]
+                        )
+                    }
+                } else {
+                    return .init(
+                        content: [.text(text: "Error Focusing Couldnt Find mcp-id In Params", annotations: .none, _meta: .none)]
+                    )
+                }
             case "ListTabs":
                 let tabs = await MainActor.run {
                     self.onListTabs?() ?? []
