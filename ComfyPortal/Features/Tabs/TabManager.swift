@@ -18,8 +18,6 @@ final class TabManager {
     private(set) var tabs: [RegularTab] = []
     private(set) var activeTabID: WebViewModel.ID?
 
-    private(set) var splitTabID: WebViewModel.ID?
-
     let networkFilteringService = NetworkFilteringService()
     let popupFilteringService = PopupFilteringService()
 
@@ -31,21 +29,12 @@ final class TabManager {
         return allTabs.first { $0.id == activeTabID }
     }
 
-    var splitTab: WebViewModel? {
-        guard let splitTabID else { return nil }
-        return allTabs.first { $0.id == splitTabID }
-    }
-
     var allTabs: [WebViewModel] {
         tabs.map(\.webViewModel)
     }
 
     var rawTabs: [any Tab] {
         tabs
-    }
-
-    var canCloseTab: Bool {
-        allTabs.count > 1
     }
 
     let services: WebViewModelServices = .init(
@@ -104,8 +93,6 @@ final class TabManager {
     }
 
     func close(tab: WebViewModel) {
-        guard canCloseTab else { return }
-
         guard let closedIndex = allTabs.firstIndex(where: { $0.id == tab.id }) else {
             return
         }
@@ -121,21 +108,16 @@ final class TabManager {
         tab.webView.uiDelegate = nil
 
 
+        if tabs.count == 0 {
+            saveTabs()
+            return
+        }
         if activeTabID == tab.id {
             // Closing the primary tab: promote the split partner if there is one,
             // otherwise fall back to picking the next available tab.
-            if let splitTabID {
-                activeTabID = splitTabID
-                self.splitTabID = nil
-            } else {
-                let remainingTabs = allTabs
-                let nextIndex = min(closedIndex, remainingTabs.count - 1)
-                activeTabID = remainingTabs[nextIndex].id
-            }
-        } else if splitTabID == tab.id {
-            // Closing the split partner while it's not the active tab:
-            // just end split, active tab is untouched.
-            splitTabID = nil
+            let remainingTabs = allTabs
+            let nextIndex = min(closedIndex, remainingTabs.count - 1)
+            activeTabID = remainingTabs[nextIndex].id
         }
 
         saveTabs()
@@ -145,7 +127,6 @@ final class TabManager {
         guard allTabs.contains(where: { $0.id == tab.id }) else { return }
         /// re-tapping the active tab is a no-op
         guard tab.id != activeTabID else { return }
-        splitTabID = nil
         activeTabID = tab.id
     }
 }
@@ -155,12 +136,6 @@ extension TabManager {
     /// Enter Split on a tab
     func enterSplit(with tab: WebViewModel) {
         guard allTabs.contains(where: { $0.id == tab.id }), tab.id != activeTabID else { return }
-        splitTabID = tab.id
-    }
-
-    /// Exit Split View
-    func exitSplit() {
-        splitTabID = nil
     }
 
     /// Function Unpins a tab and ads it to the regular tabs

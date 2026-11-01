@@ -32,6 +32,14 @@ struct PortalView: View {
                     tabs: tabManager.tabs.map(\.webViewModel),
                     activeTab: activeTab,
                     isShowingAllTabs: isShowingAllTabs,
+                    onCloseTab: { tab in
+                        tabManager.close(tab: tab)
+                        if tabManager.tabs.isEmpty {
+                            withAnimation(.spring) {
+                                isShowingAllTabs = false
+                            }
+                        }
+                    },
                     onSelectTab: { tab in
                         withAnimation(.spring) {
                             tabManager.switchTo(tab)

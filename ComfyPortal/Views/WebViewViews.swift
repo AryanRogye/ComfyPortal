@@ -13,6 +13,7 @@ struct WebViewViews: View {
     let tabs: [WebViewModel]
     let activeTab: WebViewModel
     let isShowingAllTabs: Bool
+    let onCloseTab: (WebViewModel) -> Void
     let onSelectTab: (WebViewModel) -> Void
 
     @State private var selectedPage: WebViewModel.ID?
@@ -20,6 +21,7 @@ struct WebViewViews: View {
     @State private var cardFrames: [WebViewModel.ID: CGRect] = [:]
     @State private var overviewVisible = false
     @State private var hero: BrowserTabTransition?
+    @State private var draggingTabID: WebViewModel.ID?
 
     var body: some View {
         GeometryReader { geometry in
@@ -70,7 +72,11 @@ struct WebViewViews: View {
                                     image: snapshots[page.id],
                                     faviconService: faviconService,
                                     size: cardSize,
-                                    hiddenPreview: hero?.tabID == page.id || foregroundTabs.contains(where: { $0.id == page.id })
+                                    hiddenPreview: hero?.tabID == page.id || foregroundTabs.contains(where: { $0.id == page.id }),
+                                    close: { close(page) },
+                                    draggingChanged: { dragging in
+                                        draggingTabID = dragging ? page.id : nil
+                                    }
                                 ) {
                                     // Copy the tapped card's frame before activeTab changes.
                                     prepareClosing(page, browserSize: browserSize)
@@ -87,6 +93,7 @@ struct WebViewViews: View {
                 .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne, anchor: .center))
                 .scrollPosition(id: $selectedPage, anchor: .center)
                 .scrollIndicators(.hidden)
+                .scrollDisabled(draggingTabID != nil)
                 .frame(width: browserSize.width, height: browserSize.height)
                 .opacity(overviewVisible ? 1 : 0)
                 .allowsHitTesting(overviewVisible)
@@ -185,6 +192,18 @@ struct WebViewViews: View {
         return Array(tabs.dropFirst(index + 1))
     }
 
+    private func close(_ page: WebViewModel) {
+        guard let index = tabs.firstIndex(where: { $0.id == page.id }) else { return }
+        withAnimation(.snappy) {
+            if selectedPage == page.id {
+                selectedPage = index + 1 < tabs.count ? tabs[index + 1].id : tabs.prefix(index).last?.id
+            }
+            snapshots[page.id] = nil
+            cardFrames[page.id] = nil
+            onCloseTab(page)
+        }
+    }
+
     private func prepareClosing(_ page: WebViewModel, browserSize: CGSize) {
         let frame = cardFrames[page.id] ?? CGRect(origin: .zero, size: browserSize)
         withoutAnimation {
@@ -222,7 +241,13 @@ private struct BrowserTabCard: View {
     let faviconService: FaviconService
     let size: CGSize
     let hiddenPreview: Bool
+    let close: () -> Void
+    let draggingChanged: (Bool) -> Void
     let select: () -> Void
+
+    @State private var verticalDrag: Bool?
+    @State private var dragOffset: CGFloat = 0
+    @State private var dismissing = false
 
     var body: some View {
         VStack(spacing: 8) {
@@ -266,7 +291,45 @@ private struct BrowserTabCard: View {
         }
         .frame(width: size.width)
         .contentShape(Rectangle())
-        .onTapGesture { select() }
+        .offset(y: dragOffset)
+        .opacity(dismissing ? 0 : 1)
+        .onTapGesture {
+            if !dismissing { select() }
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 12)
+                .onChanged { value in
+                    if verticalDrag == nil {
+                        verticalDrag = abs(value.translation.height) > abs(value.translation.width)
+                        if verticalDrag == true {
+                            draggingChanged(true)
+                        }
+                    }
+                    guard verticalDrag == true, !dismissing else { return }
+                    dragOffset = min(0, value.translation.height)
+                }
+                .onEnded { value in
+                    let wasVertical = verticalDrag == true
+                    verticalDrag = nil
+                    draggingChanged(false)
+                    guard wasVertical, !dismissing else { return }
+                    let shouldClose = value.translation.height < -max(100, size.height * 0.2)
+                        || (value.translation.height < -30 && value.predictedEndTranslation.height < -size.height * 0.4)
+                    if shouldClose {
+                        withAnimation(.easeOut(duration: 0.2), completionCriteria: .removed) {
+                            dragOffset = -size.height - 200
+                            dismissing = true
+                        } completion: {
+                            close()
+                        }
+                    } else {
+                        withAnimation(.snappy) { dragOffset = 0 }
+                    }
+                }
+        )
+        .onDisappear {
+            if verticalDrag == true { draggingChanged(false) }
+        }
     }
 }
 

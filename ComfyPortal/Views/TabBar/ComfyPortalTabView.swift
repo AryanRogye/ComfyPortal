@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Defaults
 
 struct ComfyPortalTabView: View {
 
@@ -17,15 +18,17 @@ struct ComfyPortalTabView: View {
     @Binding var search: String
     @Binding var searchSuggestions: [SearchSuggestion]
 
+    @Default(.searchEngine)
+    private var searchEngine: SearchEngine
+
     /// While Searching we can call this to get a list
     /// of searchSuggestions (uses users history)
     public func searching(
         _ value: String
     ) -> [SearchSuggestion] {
-        guard let target else { return [] }
         return tabManager.services.searchCoordinator.suggestions(
             for: value,
-            with: target.searchEngine,
+            with: searchEngine,
             tabs: tabManager.rawTabs
         )
     }
@@ -76,7 +79,7 @@ struct ComfyPortalTabView: View {
 
             if !sizing.showExpandedTabView {
                 HStack {
-                    if !isShowingAllTabs {
+                    if !isShowingAllTabs && !tabManager.tabs.isEmpty {
                         Button {
                             withAnimation(.spring) {
                                 isShowingAllTabs = true

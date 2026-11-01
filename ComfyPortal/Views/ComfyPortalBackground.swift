@@ -31,6 +31,7 @@ struct ComfyPortalBackground: View {
 
             imageView
         }
+        .ignoresSafeArea()
     }
 
     private var imageView: some View {
