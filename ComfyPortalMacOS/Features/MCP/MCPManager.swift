@@ -165,7 +165,11 @@ extension MCPManager {
                 ),
                 Tool(
                     name: "ClickElementIdOnFocusedPage",
-                    description: "Clicks the mcp-id on a focused webpage",
+                    description: """
+                    Clicks an interactive element on the currently focused webpage.
+                    Use GetElementsOnFocusedPage first to discover valid element IDs.
+                    The click may trigger navigation, so inspect the page again afterward.
+                    """,
                     inputSchema: .object([
                         "type": "object",
                         "properties": .object([
@@ -173,7 +177,8 @@ extension MCPManager {
                                 "type": "string",
                                 "description": "mcp-id to focus"
                             ])
-                        ])
+                        ]),
+                        "required": ["mcp-id"]
                     ])
                 ),
                 Tool(
@@ -186,7 +191,8 @@ extension MCPManager {
                                 "type": "string",
                                 "description": "Tab ID to focus"
                             ])
-                        ])
+                        ]),
+                        "required": ["ID"]
                     ])
                 )
             ]
@@ -205,12 +211,14 @@ extension MCPManager {
                         )
                     } else {
                         return .init(
-                            content: [.text(text: "Error Focusing", annotations: .none, _meta: .none)]
+                            content: [.text(text: "Error Focusing", annotations: .none, _meta: .none)],
+                            isError: true
                         )
                     }
                 } else {
                     return .init(
-                        content: [.text(text: "Error Focusing Couldnt Find ID In Params", annotations: .none, _meta: .none)]
+                        content: [.text(text: "Error Focusing Couldnt Find ID In Params", annotations: .none, _meta: .none)],
+                        isError: true
                     )
                 }
             case "GetElementsOnFocusedPage":
@@ -222,7 +230,8 @@ extension MCPManager {
                     )
                 } else {
                     return .init(
-                        content: [.text(text: "Error Getting Elements On Focused Page", annotations: .none, _meta: .none)]
+                        content: [.text(text: "Error Getting Elements On Focused Page", annotations: .none, _meta: .none)],
+                        isError: true
                     )
                 }
             case "ClickElementIdOnFocusedPage":
@@ -234,12 +243,14 @@ extension MCPManager {
                         )
                     } else {
                         return .init(
-                            content: [.text(text: "Error Clicking", annotations: .none, _meta: .none)]
+                            content: [.text(text: "Error Clicking", annotations: .none, _meta: .none)],
+                            isError: true
                         )
                     }
                 } else {
                     return .init(
-                        content: [.text(text: "Error Focusing Couldnt Find mcp-id In Params", annotations: .none, _meta: .none)]
+                        content: [.text(text: "Error Focusing Couldnt Find mcp-id In Params", annotations: .none, _meta: .none)],
+                        isError: true
                     )
                 }
             case "ListTabs":
