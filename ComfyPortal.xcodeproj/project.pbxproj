@@ -238,6 +238,9 @@
 		9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */; };
 		9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */; };
 		9BC79FDD3097BFB300BE9EC7 /* MCP in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FDC3097BFB300BE9EC7 /* MCP */; };
+		9BC79FE03097C14C00BE9EC7 /* MCPManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */; };
+		9BC79FE33097CD3800BE9EC7 /* Hummingbird in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FE23097CD3800BE9EC7 /* Hummingbird */; };
+		9BC79FE53097CFA300BE9EC7 /* Router+registerMCP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
 		A1B2C3D40000000000000004 /* FindMatchCounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000003 /* FindMatchCounter.swift */; };
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
@@ -492,6 +495,8 @@
 		9BA3D4E6307489A2006CCCC0 /* WebKitSuspendPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitSuspendPage.swift; sourceTree = "<group>"; };
 		9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitProcessLocator.swift; sourceTree = "<group>"; };
 		9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitHiddenPageThrottling.swift; sourceTree = "<group>"; };
+		9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPManager.swift; sourceTree = "<group>"; };
+		9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Router+registerMCP.swift"; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BCC342D308423170043FCE2 /* ComfyPortalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ComfyPortalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D40000000000000001 /* FindSearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindSearchTextField.swift; sourceTree = "<group>"; };
@@ -533,6 +538,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B4EFC91308D272E0059D101 /* Sparkle in Frameworks */,
+				9BC79FE33097CD3800BE9EC7 /* Hummingbird in Frameworks */,
 				9B4EFDF9308D60F80059D101 /* LoggingCore in Frameworks */,
 				ACF100000000000000000002 /* WebKit.framework in Frameworks */,
 				9BA3D45330745288006CCCC0 /* LocalShortcuts in Frameworks */,
@@ -1459,6 +1465,8 @@
 		9BC79FDE3097C04800BE9EC7 /* MCP */ = {
 			isa = PBXGroup;
 			children = (
+				9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */,
+				9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */,
 			);
 			path = MCP;
 			sourceTree = "<group>";
@@ -1561,6 +1569,7 @@
 				9B4EFC90308D272E0059D101 /* Sparkle */,
 				9B4EFDF8308D60F80059D101 /* LoggingCore */,
 				9BC79FDC3097BFB300BE9EC7 /* MCP */,
+				9BC79FE23097CD3800BE9EC7 /* Hummingbird */,
 			);
 			productName = ComfyPortalMacOS;
 			productReference = 9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */;
@@ -1655,6 +1664,7 @@
 				9B4EFC8F308D272E0059D101 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				9B4EFDF7308D60F80059D101 /* XCLocalSwiftPackageReference "../LoggingCore" */,
 				9BC79FDB3097BFB300BE9EC7 /* XCRemoteSwiftPackageReference "swift-sdk" */,
+				9BC79FE13097CD3700BE9EC7 /* XCRemoteSwiftPackageReference "hummingbird" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9BC8E5B42F5E2B58004C4DCD /* Products */;
@@ -1814,6 +1824,7 @@
 				9B54B42B3081390E00C78191 /* RegularTabContainer.swift in Sources */,
 				9B8E28FD306C772B00190F1C /* ComfyTextField.swift in Sources */,
 				9B8E294E306DB05500190F1C /* AsyncButton.swift in Sources */,
+				9BC79FE53097CFA300BE9EC7 /* Router+registerMCP.swift in Sources */,
 				9B4EFCA7308D49BB0059D101 /* UpdateDetailPopover.swift in Sources */,
 				9B4EFDFE308D63390059D101 /* AppLogsView.swift in Sources */,
 				9B3E85313086C66300CF5125 /* PinnedTabContainer.swift in Sources */,
@@ -1872,6 +1883,7 @@
 				9B4EFB02308BEF2A0059D101 /* TabSwitcher.swift in Sources */,
 				9B4EFCA9308D4E3F0059D101 /* UpdateSettings.swift in Sources */,
 				9B3E85213086B7B900CF5125 /* PinnedTabsTopBarNSContainer.swift in Sources */,
+				9BC79FE03097C14C00BE9EC7 /* MCPManager.swift in Sources */,
 				9B3638C5307C0EFB0066AB62 /* PasswordKeychainManager.swift in Sources */,
 				9B8E2865306C6C2300190F1C /* SuggestionIndex.swift in Sources */,
 				9B54B358307E76D200C78191 /* NetworkSettings.swift in Sources */,
@@ -2468,6 +2480,14 @@
 				minimumVersion = 0.12.1;
 			};
 		};
+		9BC79FE13097CD3700BE9EC7 /* XCRemoteSwiftPackageReference "hummingbird" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "git@github.com:hummingbird-project/hummingbird.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.28.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -2508,6 +2528,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9BC79FDB3097BFB300BE9EC7 /* XCRemoteSwiftPackageReference "swift-sdk" */;
 			productName = MCP;
+		};
+		9BC79FE23097CD3800BE9EC7 /* Hummingbird */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9BC79FE13097CD3700BE9EC7 /* XCRemoteSwiftPackageReference "hummingbird" */;
+			productName = Hummingbird;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

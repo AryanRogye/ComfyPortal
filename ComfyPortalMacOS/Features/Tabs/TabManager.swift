@@ -394,3 +394,32 @@ extension TabManager {
         saveTabs()
     }
 }
+
+// MARK: - Description
+extension TabManager {
+    public func getDescription() -> [String] {
+        var info: [String] = []
+        for tab in self.tabs {
+            info.append(
+                """
+                Title: \(tab.webViewModel.pageTitle)
+                Current URL: \(tab.webViewModel.currentURL?.absoluteString ?? "NONE")
+                isPinned: False
+                isHibernated: False
+                """
+            )
+        }
+        for tab in self.pinnedTabs {
+            info.append(
+                """
+                Title: \(tab.webViewModel.pageTitle)
+                Current URL: \(tab.webViewModel.currentURL?.absoluteString ?? "NONE")
+                isPinned: True
+                isHibernated: \(tab.webViewModel.isHibernated ? "True" : "False")
+                """
+            )
+        }
+
+        return info
+    }
+}

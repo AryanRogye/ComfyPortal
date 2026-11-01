@@ -20,6 +20,7 @@ class AppCoordinator {
     private let passwordManager : PasswordManager
     private let blockedStatsStore: BlockStatsStore
     private let webDownloadManager: WebDownloadManager
+    private let mcpManager: MCPManager
     private let updateController: UpdateController
     private let windowCoordinator = WindowCoordinator()
 
@@ -33,6 +34,7 @@ class AppCoordinator {
         passwordManager : PasswordManager,
         blockedStatsStore: BlockStatsStore,
         webDownloadManager: WebDownloadManager,
+        mcpManager: MCPManager,
         updateController: UpdateController,
         thenLoad url: URL
     ) {
@@ -43,10 +45,12 @@ class AppCoordinator {
         self.passwordManager = passwordManager
         self.blockedStatsStore = blockedStatsStore
         self.webDownloadManager = webDownloadManager
+        self.mcpManager = mcpManager
         self.updateController = updateController
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
         openApp()
+        assignMCPClosures()
         registerShortcuts()
         open(url)
     }
@@ -59,6 +63,7 @@ class AppCoordinator {
         passwordManager : PasswordManager,
         blockedStatsStore: BlockStatsStore,
         webDownloadManager: WebDownloadManager,
+        mcpManager: MCPManager,
         updateController: UpdateController
     ) {
         self.shortcuts = shortcuts
@@ -69,9 +74,11 @@ class AppCoordinator {
         self.blockedStatsStore = blockedStatsStore
         self.webDownloadManager = webDownloadManager
         self.updateController = updateController
+        self.mcpManager = mcpManager
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
         openApp()
+        assignMCPClosures()
         registerShortcuts()
     }
 
@@ -149,6 +156,13 @@ class AppCoordinator {
             ))
         }
 
+    }
+
+    private func assignMCPClosures() {
+        mcpManager.onListTabs = { [weak self] in
+            guard let self else { return [] }
+            return tabManager.getDescription()
+        }
     }
 
     private func registerShortcuts() {
