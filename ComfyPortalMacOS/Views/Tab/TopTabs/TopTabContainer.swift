@@ -27,13 +27,13 @@ struct TopTabContainer: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            PinnedTabsTopBarContainer(
+            PinnedTabsTopBarNSContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
                 isSearchFieldFocused: $isSearchFieldFocused,
                 onHoverAreaForTab: onHoverAreaForTab
             )
-            RegularTabsTopBarContainer(
+            RegularTabsTopBarNSContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
                 isSearchFieldFocused: $isSearchFieldFocused,

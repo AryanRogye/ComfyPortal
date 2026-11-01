@@ -358,6 +358,12 @@ final class WebViewModel: Identifiable {
         func remove(_ observer: NSObjectProtocol) {
             NotificationCenter.default.removeObserver(observer)
         }
+
+        clearKVOTokens()
+        retryTask?.cancel()
+        pendingLoadTask?.cancel()
+        networkingState.networkFilterTask?.cancel()
+
         if let enableProxyObserver { remove(enableProxyObserver) }
         if let proxyConfigObserver { remove(proxyConfigObserver) }
         if let enablePopupBlockingObserver { remove(enablePopupBlockingObserver) }
@@ -368,6 +374,10 @@ final class WebViewModel: Identifiable {
         if let autoRetryObserver { remove(autoRetryObserver) }
         if let retryDelayObserver { remove(retryDelayObserver) }
         if let searchEngineObserver { remove(searchEngineObserver) }
+    }
+
+    public func clearKVOTokens() {
+        kvoTokens.removeAll()
     }
 
     // MARK: – Public API
