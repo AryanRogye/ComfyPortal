@@ -163,6 +163,18 @@ class AppCoordinator {
             guard let self else { return [] }
             return tabManager.getDescription()
         }
+        mcpManager.onFocusTab = { [weak self] id in
+            guard let self else { return false }
+            return tabManager.focusTab(id)
+        }
+        mcpManager.getElementsOnPage = { [weak self] in
+            guard let self else { return nil }
+            return await tabManager.getElementsOnFocusedPage()
+        }
+        mcpManager.focusElementOnPage = { [weak self] id in
+            guard let self else { return false }
+            return await tabManager.clickElement(id: id)
+        }
     }
 
     private func registerShortcuts() {

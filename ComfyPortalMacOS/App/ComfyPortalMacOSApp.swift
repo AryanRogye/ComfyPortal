@@ -123,6 +123,11 @@ struct ComfyPortalMacOSApp: App {
             }
 #if DEBUG
             CommandMenu("Debug") {
+                Button("Print Elements On Page") {
+                    Task {
+                        await self.appDelegate.tabManager.getElementsOnFocusedPage()
+                    }
+                }
                 Button("Create Test Tabs") {
                     let urls = [
                         "https://www.apple.com",

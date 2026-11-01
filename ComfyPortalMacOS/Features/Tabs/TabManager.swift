@@ -397,12 +397,74 @@ extension TabManager {
 
 // MARK: - Description
 extension TabManager {
+
+    public func getElementsOnFocusedPage() async -> String? {
+        guard let activeTab else {
+            return "No focused tab"
+        }
+        guard let webView = activeTab.webView else {
+            return "Something went wrong getting the active WKWebView"
+        }
+
+        do {
+            if let elements = try await webView.evaluateJavaScript(
+                "window.comfyGetPageElements()"
+            ) as? [[String: Any]] {
+                let data = try JSONSerialization.data(
+                    withJSONObject: elements,
+                    options: [.prettyPrinted]
+                )
+                return String(decoding: data, as: UTF8.self)
+            } else {
+                return "Javascript Returned Wrong Format"
+            }
+        } catch {
+            return "Error Running Javascript: \(error.localizedDescription)"
+        }
+    }
+
+    public func clickElement(id: String) async -> Bool {
+        guard let activeTab else {
+            return false
+        }
+        guard let webView = activeTab.webView else {
+            return false
+        }
+
+        do {
+            let _ = try await webView.callAsyncJavaScript(
+                "return window.comfyClickElement(id)",
+                arguments: ["id": "\(id)"],
+                in: nil,
+                contentWorld: .page
+            )
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    public func focusTab(_ id: String) -> Bool {
+
+        let id = UUID(uuidString: id)
+
+        if let tab = self.tabs.first(where: { $0.id == id }) {
+            self.switchTo(tab: tab)
+            return true
+        }
+        if let tab = self.pinnedTabs.first(where: { $0.id == id }) {
+            self.switchTo(tab: tab)
+            return true
+        }
+        return false
+    }
     public func getDescription() -> [String] {
         var info: [String] = []
         for tab in self.tabs {
             info.append(
                 """
                 Title: \(tab.webViewModel.pageTitle)
+                ID: \(tab.id)
                 Current URL: \(tab.webViewModel.currentURL?.absoluteString ?? "NONE")
                 isPinned: False
                 isHibernated: False
@@ -413,6 +475,7 @@ extension TabManager {
             info.append(
                 """
                 Title: \(tab.webViewModel.pageTitle)
+                ID: \(tab.id)
                 Current URL: \(tab.webViewModel.currentURL?.absoluteString ?? "NONE")
                 isPinned: True
                 isHibernated: \(tab.webViewModel.isHibernated ? "True" : "False")
