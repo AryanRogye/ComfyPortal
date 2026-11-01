@@ -29,6 +29,7 @@ struct ComfyPortalMacOSApp: App {
         // MARK: - Settings
         Settings {
             SettingsView()
+                .environment(appDelegate.mcpManager)
                 .environment(appDelegate.updateController)
                 .environment(appDelegate.passwordManager)
                 .environment(appDelegate.webDownloadManager)
@@ -71,6 +72,7 @@ struct ComfyPortalMacOSApp: App {
                             passwordManager: appDelegate.passwordManager,
                             blockedStatsStore: appDelegate.blockedStatsStore,
                             webDownloadManager: appDelegate.webDownloadManager,
+                            mcpManager: appDelegate.mcpManager,
                             updateController: appDelegate.updateController,
                             thenLoad: url
                         )

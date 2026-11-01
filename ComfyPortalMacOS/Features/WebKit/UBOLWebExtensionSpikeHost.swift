@@ -1,5 +1,6 @@
 import Foundation
 import WebKit
+import LoggingCore
 
 /// Development host for the uBO Lite Safari WebExtension on this branch.
 @MainActor
@@ -45,7 +46,7 @@ final class UBOLWebExtensionSpikeHost: NSObject, WKWebExtensionControllerDelegat
 
     private func loadExtension() async {
         guard let bundledURL = Bundle.main.resourceURL?.appendingPathComponent("uBOLite", isDirectory: true) else {
-            print("uBO Lite spike failed: app resource URL is unavailable")
+            LoggingCore.shared.log("uBO Lite spike failed: app resource URL is unavailable", category: "UBOL-Extension")
             return
         }
         do {
@@ -86,12 +87,13 @@ final class UBOLWebExtensionSpikeHost: NSObject, WKWebExtensionControllerDelegat
             )
             try controller.load(context)
             extensionContext = context
-            print("uBO Lite spike loaded: \(webExtension.displayName ?? "unknown")")
+
+            LoggingCore.shared.log("uBO Lite spike loaded: \(webExtension.displayName ?? "unknown")", category: "UBOL-Extension")
             for error in webExtension.errors + context.errors {
-                print("uBO Lite spike warning: \(error.localizedDescription)")
+                LoggingCore.shared.log("uBO Lite spike warning: \(error.localizedDescription)", category: "UBOL-Extension")
             }
         } catch {
-            print("uBO Lite spike failed: \(error.localizedDescription)")
+            LoggingCore.shared.log("uBO Lite spike failed: \(error.localizedDescription)", category: "UBOL-Extension")
         }
     }
 
