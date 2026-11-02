@@ -36,4 +36,4 @@ updates/ComfyPortal.app/
 updates/ComfyPortal-Installer.dmg
 default.profraw
 ComfyPortalPublic/
-./agents
+.agents/
