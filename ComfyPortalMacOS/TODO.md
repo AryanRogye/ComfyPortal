@@ -1,6 +1,6 @@
 # Todo
 
-- [ ] Javascript Runner so any user can paste in js to test in the code
+- [x] Javascript Runner so any user can paste in js to test in the code
 - [x] Pinned Tabs
 - [ ] Split View Per Tab
   - Add this after Pinned Tabs
