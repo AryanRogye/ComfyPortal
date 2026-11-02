@@ -197,7 +197,7 @@ final class TabManager {
     /// - switchTo: If set to true once done creating we switch to this tab
     /// - loadingUrl: Only called by 1 function which is when browser is opened by url
     @discardableResult
-    func addTab(isPrivate: Bool = false, switchTo: Bool = true, loadingUrl: URL? = nil) -> WebViewModel? {
+    func addTab(isPrivate: Bool = false, switchTo: Bool = true, loadingUrl: URL? = nil, loadingSearch: String? = nil) -> WebViewModel? {
 
         if let lastAddedTab {
             let now = Date.now
@@ -220,10 +220,14 @@ final class TabManager {
             tabSwitcher.storeTabSwitch(tab)
         }
 
-        if let loadingUrl {
-            vm.loadURL(loadingUrl)
+        if let loadingSearch {
+            vm.loadURL(loadingSearch)
         } else {
-            vm.loadHome()
+            if let loadingUrl {
+                vm.loadURL(loadingUrl)
+            } else {
+                vm.loadHome()
+            }
         }
         lastAddedTab = .now
         return vm

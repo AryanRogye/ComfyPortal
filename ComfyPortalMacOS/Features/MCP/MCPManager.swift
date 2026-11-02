@@ -64,6 +64,7 @@ final class MCPManager {
     var error: String?
 
     var onListTabs: (() -> [String])?
+    var onSearchNewTab: ((String) -> Bool)?
     var onFocusTab: ((String) -> Bool)?
     var getElementsOnPage: (() async -> String?)?
     var focusElementOnPage: ((String) async -> Bool)?
@@ -159,6 +160,20 @@ extension MCPManager {
                     name: "ListTabs",
                     description: "Get a list of tabs open in ComfyPortal",
                     inputSchema: .object([:]),
+                ),
+                Tool(
+                    name: "CreateNewTab",
+                    description: "Create New Tab With Search",
+                    inputSchema: .object([
+                        "type": "object",
+                        "properties": .object([
+                            "search-text": .object([
+                                "type": "string",
+                                "description": "text to search for on the new webpage"
+                            ])
+                        ]),
+                        "required": ["search-text"]
+                    ])
                 ),
                 Tool(
                     name: "GetElementsOnFocusedPage",
@@ -260,6 +275,8 @@ extension MCPManager {
                 return await self.handleClickElementIdOnFocusedPage(params: params)
             case "ListTabs":
                 return await self.handleListTabs(params: params)
+            case "CreateNewTab":
+                return await self.handleCreateNewTab(params: params)
             default:
                 return .init(
                     content: [.text(text: "Unknown tool", annotations: .none, _meta: .none)],
@@ -403,6 +420,31 @@ extension MCPManager {
             return .init(
                 content: content,
                 isError: false
+            )
+        }
+    }
+
+    // MARK: - Create New Tab
+    private func handleCreateNewTab(params: CallTool.Parameters) async -> CallTool.Result {
+        if let search = params.arguments?["search-text"]?.stringValue {
+            let created = await MainActor.run {
+                self.onSearchNewTab?(search)
+            }
+
+            if let created {
+                return .init(
+                    content: [.text(text: "CreatedTab: \(created)", annotations: .none, _meta: .none)]
+                )
+            } else {
+                return .init(
+                    content: [.text(text: "Error Creating New Tab", annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
+        } else {
+            return .init(
+                content: [.text(text: "Error Finding search-text in Params", annotations: .none, _meta: .none)],
+                isError: true
             )
         }
     }

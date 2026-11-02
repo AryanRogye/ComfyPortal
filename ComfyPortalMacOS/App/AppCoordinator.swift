@@ -183,6 +183,10 @@ class AppCoordinator {
             guard let self else { return nil }
             return await tabManager.typeTextIntoInput(mcpId: mcpId, text: text, clearFirst: clearFirst, pressEnter: pressEnter)
         }
+        mcpManager.onSearchNewTab = { [weak self] search in
+            guard let self else { return false }
+            return tabManager.addTab(switchTo: true, loadingSearch: search) != nil
+        }
     }
 
     private func registerShortcuts() {
