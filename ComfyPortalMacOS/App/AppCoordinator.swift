@@ -175,6 +175,14 @@ class AppCoordinator {
             guard let self else { return false }
             return await tabManager.clickElement(id: id)
         }
+        mcpManager.runJavascript = { [weak self] javascript in
+            guard let self else { return nil }
+            return await tabManager.runJavascript(javascript: javascript)
+        }
+        mcpManager.typeIntoElement = { [weak self] mcpId, text, clearFirst, pressEnter in
+            guard let self else { return nil }
+            return await tabManager.typeTextIntoInput(mcpId: mcpId, text: text, clearFirst: clearFirst, pressEnter: pressEnter)
+        }
     }
 
     private func registerShortcuts() {

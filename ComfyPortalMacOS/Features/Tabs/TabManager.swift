@@ -395,8 +395,81 @@ extension TabManager {
     }
 }
 
-// MARK: - Description
+// MARK: - MCP
 extension TabManager {
+
+    public func runJavascript(javascript: String) async -> String? {
+        guard let activeTab else {
+            return "No focused tab"
+        }
+        guard let webView = activeTab.webView else {
+            return "Something went wrong getting the active WKWebView"
+        }
+
+        func formatJavascript(for result: Any?) -> String {
+                guard let result else {
+                    return "No result"
+                }
+
+                if result is NSNull {
+                    return "null"
+                }
+
+                if let data = try? JSONSerialization.data(
+                    withJSONObject: result,
+                    options: [.prettyPrinted, .fragmentsAllowed, .sortedKeys]
+                ),
+                   let string = String(data: data, encoding: .utf8) {
+                    return string
+                }
+
+                return String(describing: result)
+        }
+
+        do {
+            let result = try await webView.evaluateJavaScript(
+                javascript
+            )
+            return formatJavascript(for: result)
+        } catch {
+            return "Error Running Javascript: \(error.localizedDescription)"
+        }
+    }
+
+    public func typeTextIntoInput(mcpId: String, text: String, clearFirst: Bool, pressEnter: Bool) async -> String? {
+        guard let activeTab else {
+            return "No focused tab"
+        }
+        guard let webView = activeTab.webView else {
+            return "Something went wrong getting the active WKWebView"
+        }
+
+        do {
+            let result = try await webView.callAsyncJavaScript(
+                "return window.comfyTypeIntoElement(mcpId, text, clearFirst, pressEnter) ",
+                arguments: [
+                    "mcpId": mcpId,
+                    "text": text,
+                    "clearFirst": clearFirst,
+                    "pressEnter": pressEnter
+                ],
+                in: nil,
+                contentWorld: .page
+            )
+
+            guard let result,
+                  JSONSerialization.isValidJSONObject(result),
+                  let data = try? JSONSerialization.data(withJSONObject: result),
+                  let json = String(data: data, encoding: .utf8)
+                    else {
+                return "Invalid JavaScript result"
+            }
+
+            return json
+        } catch {
+            return "Error Running Javascript: \(error.localizedDescription)"
+        }
+    }
 
     public func getElementsOnFocusedPage() async -> String? {
         guard let activeTab else {
@@ -465,7 +538,8 @@ extension TabManager {
                 """
                 Title: \(tab.webViewModel.pageTitle)
                 ID: \(tab.id)
-                Current URL: \(tab.webViewModel.currentURL?.absoluteString ?? "NONE")
+                Current URL: \(tab.webViewModel.currentURL?.absoluteString ?? "NONE"),
+                isFocused: \(activeTabID == tab.id)
                 isPinned: False
                 isHibernated: False
                 """
@@ -477,6 +551,7 @@ extension TabManager {
                 Title: \(tab.webViewModel.pageTitle)
                 ID: \(tab.id)
                 Current URL: \(tab.webViewModel.currentURL?.absoluteString ?? "NONE")
+                isFocused: \(activeTabID == tab.id)
                 isPinned: True
                 isHibernated: \(tab.webViewModel.isHibernated ? "True" : "False")
                 """

@@ -47,6 +47,111 @@ window.comfyGetPageElements = function () {
     });
 };
 
+
+window.comfyTypeIntoElement = function(mcpId, text, clearFirst, pressEnter) {
+    // 1. Locate element by MCP attribute or HTML ID
+    const element =
+    document.querySelector(
+                           `[data-mcp-id="${CSS.escape(mcpId)}"]`
+                           ) ?? document.getElementById(mcpId);
+
+    if (!element) {
+        return {
+            success: false,
+            error: `Element with id "${mcpId}" not found`
+        };
+    }
+
+    // 2. Validate element type
+    if (
+        !(element instanceof HTMLInputElement) &&
+        !(element instanceof HTMLTextAreaElement)
+        ) {
+            return {
+                success: false,
+                error: `Element "${mcpId}" is not a text input or textarea`
+            };
+        }
+
+    if (element.disabled || element.readOnly) {
+        return {
+            success: false,
+            error: `Element "${mcpId}" is disabled or read-only`
+        };
+    }
+
+    // 3. Focus the element
+    element.focus();
+
+    // 4. Calculate the final value
+    const finalValue = clearFirst
+    ? String(text)
+    : element.value + String(text);
+
+    // 5. Get the native value setter
+    const prototype = element instanceof HTMLTextAreaElement
+    ? HTMLTextAreaElement.prototype
+    : HTMLInputElement.prototype;
+
+    const nativeSetter = Object.getOwnPropertyDescriptor(
+                                                         prototype,
+                                                         "value"
+                                                         )?.set;
+
+    // 6. Set the value using the native setter
+    if (nativeSetter) {
+        nativeSetter.call(element, finalValue);
+    } else {
+        element.value = finalValue;
+    }
+
+    // 7. Dispatch events for React and other frameworks
+    element.dispatchEvent(
+                          new Event("input", {
+                              bubbles: true,
+                              cancelable: true
+                          })
+                          );
+
+    element.dispatchEvent(
+                          new Event("change", {
+                              bubbles: true,
+                              cancelable: true
+                          })
+                          );
+
+    if (pressEnter) {
+        element.dispatchEvent(
+                              new KeyboardEvent("keydown", {
+                                  key: "Enter",
+                                  code: "Enter",
+                                  keyCode: 13,
+                                  which: 13,
+                                  bubbles: true,
+                                  cancelable: true
+                              })
+                              );
+
+        element.dispatchEvent(
+                              new KeyboardEvent("keyup", {
+                                  key: "Enter",
+                                  code: "Enter",
+                                  keyCode: 13,
+                                  which: 13,
+                                  bubbles: true,
+                                  cancelable: true
+                              })
+                              );
+    }
+
+    // 8. Return the result
+    return {
+        success: true,
+        id: mcpId,
+        value: element.value
+    };
+};
+
 window.comfyClickElement = function(id) {
     const element = document.querySelector(
                                            `[data-mcp-id="${CSS.escape(id)}"]`
