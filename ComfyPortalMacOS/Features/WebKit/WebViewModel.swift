@@ -246,13 +246,15 @@ final class WebViewModel: Identifiable {
     /// Performance Task, loads in a interval
     private var perfMonitor: Task<Void, Never>?
 
+    /// Javascript configuring for this current WKWebView
+    var javascript: String = ""
+
     /// Performance Variables
     private(set) var memory: Double?
     private(set) var threadCount: Int?
     private(set) var cpu: Double?
     private(set) var isFrozen = false
     private(set) var isHibernated = false
-
     private(set) var snapshot: NSImage?
 
     /// this is set internally by `WKWebView` imo this crashes in release in /Applications
