@@ -110,9 +110,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     ) -> NSApplication.TerminateReply {
         AppLogging[.startup].log("[AppDelegate]: applicationShouldTerminate")
 
-        appCoordinator?.saveTabs()
+        mcpManager.stopServer { [weak self] in
+            DispatchQueue.main.async {
+                self?.appCoordinator?.saveTabs()
+                sender.reply(toApplicationShouldTerminate: true)
+            }
+        }
 
-        return .terminateNow
+        return .terminateLater
     }
 
     public func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

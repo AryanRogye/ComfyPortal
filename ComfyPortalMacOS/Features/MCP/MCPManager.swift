@@ -24,6 +24,7 @@ final class MCPManager {
                 startServer()
             } else {
                 stopServer()
+                error = nil
             }
         }
     }
