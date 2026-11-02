@@ -52,7 +52,7 @@ struct BrowserPanel: View {
                 .fill(.gray.opacity(0.3))
                 .frame(width: 1)
                 .frame(maxHeight: .infinity)
-            VStack(spacing: 8) {
+            VStack(spacing: 6) {
                 BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.notes.symbol, size: width) {
                     select(.notes)
                 }
@@ -83,7 +83,7 @@ struct BrowserPanel: View {
                     downloadsPanelButton = frame.origin
                 }
             }
-            .padding(.vertical)
+            .padding(.vertical, 8)
             .frame(width: width)
             .frame(maxHeight: .infinity, alignment: .top)
         }

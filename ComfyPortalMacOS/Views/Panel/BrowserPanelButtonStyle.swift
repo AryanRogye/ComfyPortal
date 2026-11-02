@@ -16,35 +16,41 @@ struct BrowserPanelButtonStyle: ButtonStyle {
     }
 
     let background: Color?
+    var cornerRadius: CGFloat = 7
     @State private var isHovering = false
 
-    var backgroundColor: Color {
-        background?.darkened(by: 0.05) ?? theme.panelButtonBackgroundColor
-    }
-
     var hoveringColor: Color {
-        background?.darkened(by: 0.12) ?? theme.panelButtonHoverColor
+        if let background {
+            return background.darkened(by: 0.10)
+        }
+        return theme.panelButtonHoverColor.opacity(0.7)
     }
 
     var pressedColor: Color {
-        background?.darkened(by: 0.22) ?? theme.panelButtonPressedColor
+        if let background {
+            return background.darkened(by: 0.18)
+        }
+        return theme.panelButtonPressedColor.opacity(0.85)
     }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: cornerRadius)
                     .fill(
                         configuration.isPressed ? pressedColor :
                             isHovering ? hoveringColor :
-                            backgroundColor
+                            Color.clear
                     )
             }
-            .onHover {
-                isHovering = $0
+            .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .onHover { hovering in
+                withAnimation(.easeOut(duration: 0.12)) {
+                    isHovering = hovering
+                }
             }
-            .animation(.easeInOut(duration: 0.15), value: isHovering)
-            .scaleEffect(configuration.isPressed ? 0.9 : 1)
-            .animation(.easeInOut(duration: 0.15), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.92 : (isHovering ? 1.04 : 1.0))
+            .animation(.spring(response: 0.22, dampingFraction: 0.7), value: configuration.isPressed)
+            .animation(.spring(response: 0.22, dampingFraction: 0.7), value: isHovering)
     }
 }
