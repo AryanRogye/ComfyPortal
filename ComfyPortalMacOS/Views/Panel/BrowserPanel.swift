@@ -61,6 +61,9 @@ struct BrowserPanel: View {
                         select(.llm)
                     }
                 }
+                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.javascriptRunner.symbol, size: width) {
+                    select(.javascriptRunner)
+                }
                 BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.taskManager.symbol, size: width) {
                     select(.taskManager)
                 }

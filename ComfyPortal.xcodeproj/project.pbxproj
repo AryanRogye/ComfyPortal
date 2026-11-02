@@ -243,6 +243,7 @@
 		9BC79FE53097CFA300BE9EC7 /* Router+registerMCP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */; };
 		9BC79FE73097DA7A00BE9EC7 /* elementsOnPage.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */; };
 		9BC79FE83097DA7A00BE9EC7 /* elementsOnPage.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */; };
+		9BC79FED30981FD400BE9EC7 /* JavascriptRunnerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
 		A1B2C3D40000000000000004 /* FindMatchCounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000003 /* FindMatchCounter.swift */; };
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
@@ -500,6 +501,7 @@
 		9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPManager.swift; sourceTree = "<group>"; };
 		9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Router+registerMCP.swift"; sourceTree = "<group>"; };
 		9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = elementsOnPage.js; sourceTree = "<group>"; };
+		9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JavascriptRunnerView.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BCC342D308423170043FCE2 /* ComfyPortalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ComfyPortalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D40000000000000001 /* FindSearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindSearchTextField.swift; sourceTree = "<group>"; };
@@ -581,6 +583,7 @@
 		9B06F89130828454007663F1 /* Panel */ = {
 			isa = PBXGroup;
 			children = (
+				9BC79FEB30981FD100BE9EC7 /* JavascriptRunner */,
 				9B3E850D30867B2B00CF5125 /* LLM */,
 				9B3E85023085C7B200CF5125 /* TaskManager */,
 				9B3E84F73085789100CF5125 /* Downloads */,
@@ -1475,6 +1478,14 @@
 			path = MCP;
 			sourceTree = "<group>";
 		};
+		9BC79FEB30981FD100BE9EC7 /* JavascriptRunner */ = {
+			isa = PBXGroup;
+			children = (
+				9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */,
+			);
+			path = JavascriptRunner;
+			sourceTree = "<group>";
+		};
 		9BC8E5AA2F5E2B58004C4DCD = {
 			isa = PBXGroup;
 			children = (
@@ -1805,6 +1816,7 @@
 				9B54B368308002F300C78191 /* AppLogging.swift in Sources */,
 				9B4EFCA3308D3EC20059D101 /* ComfyPortalUpdateView.swift in Sources */,
 				9B3636153078465B0066AB62 /* SettingsView.swift in Sources */,
+				9BC79FED30981FD400BE9EC7 /* JavascriptRunnerView.swift in Sources */,
 				9BA3D46630746981006CCCC0 /* ProccesInfo.c in Sources */,
 				9BA3D41B307450F4006CCCC0 /* LocalShortcuts+Defaults.swift in Sources */,
 				9B8E2917306C863900190F1C /* AppDelegate.swift in Sources */,
