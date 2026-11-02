@@ -147,29 +147,15 @@ extension TabSwitcher {
         for i in 0..<tabsSwitchedTo.count {
             let tab = tabsSwitchedTo[i]
 
-            /// if activeRawTab is not equal then we trigger it
-            if activeRawTab?.id != tab.id {
-                /// we'll see if the tab already has a image
-                let imageContainer = tab.image
-                if imageContainer.image != nil, let date = imageContainer.lastTaken {
-                    /// see if it has been > 5 mins if we took it already, if it has then we set it to nil
-                    /// else we just continue
-                    if Date.now.timeIntervalSince(date) >= 300 {
-                        tabsSwitchedTo[i].image = .init()
-                    } else {
-                        continue
-                    }
-                }
-            }
-
             /// handle pinned tabs
             if let pinned = pinnedTabs.first(where: { $0.id == tab.id }) {
-                group.enter()
+                if let index = self.tabsSwitchedTo.firstIndex(where: { $0.id == tab.id }) {
+                    guard self.tabsSwitchedTo[index].image.image == nil else { continue }
+                    group.enter()
 
-                pinned.webViewModel.loadImage { [weak self] image in
-                    defer { group.leave() }
-                    guard let self else { return }
-                    if let index = self.tabsSwitchedTo.firstIndex(where: { $0.id == tab.id }) {
+                    pinned.webViewModel.loadImage { [weak self] image in
+                        defer { group.leave() }
+                        guard let self else { return }
                         self.tabsSwitchedTo[index].image = .init(image: image, lastTaken: .now)
                     }
                 }
@@ -177,12 +163,14 @@ extension TabSwitcher {
 
             /// handle regular tabs
             if let regular = regularTabs.first(where: { $0.id == tab.id }) {
-                group.enter()
+                if let index = self.tabsSwitchedTo.firstIndex(where: { $0.id == tab.id }) {
+                    guard self.tabsSwitchedTo[index].image.image == nil else { continue }
+                    group.enter()
 
-                regular.webViewModel.loadImage{ [weak self] image in
-                    defer { group.leave() }
-                    guard let self else { return }
-                    if let index = self.tabsSwitchedTo.firstIndex(where: { $0.id == tab.id }) {
+                    regular.webViewModel.loadImage{ [weak self] image in
+                        defer { group.leave() }
+                        guard let self else { return }
+
                         self.tabsSwitchedTo[index].image = .init(image: image, lastTaken: .now)
                     }
                 }

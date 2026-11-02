@@ -89,8 +89,9 @@ extension PinnedTabsTopBarNSContainer {
 
 enum PinnedTabLayoutMath {
     public static let padding: CGFloat = 6
-    static let verticalInset: CGFloat = 8
+    static let verticalInset: CGFloat = 6
     static let extraTopInset: CGFloat = 2
+    static let extraBottomInset:CGFloat = 2
     static let width: CGFloat = 30
 
     public static func tabWidths(

@@ -47,46 +47,40 @@ struct BrowserPanel: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            Rectangle()
-                .fill(.gray.opacity(0.3))
-                .frame(width: 1)
-                .frame(maxHeight: .infinity)
-            VStack(spacing: 6) {
-                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.notes.symbol, size: width) {
-                    select(.notes)
-                }
-                if enableLLMProvider, llmProvider != nil {
-                    BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.llm.symbol, size: width) {
-                        select(.llm)
-                    }
-                }
-                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.javascriptRunner.symbol, size: width) {
-                    select(.javascriptRunner)
-                }
-                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.taskManager.symbol, size: width) {
-                    select(.taskManager)
-                }
-                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.downloads.symbol, size: width) {
-                    select(.downloads)
-                }
-                .background {
-                    GeometryReader { geometry in
-                        Color.clear
-                            .preference(
-                                key: DownloadPanelPositionPreferenceKey.self,
-                                value: geometry.frame(in: .global)
-                            )
-                    }
-                }
-                .onPreferenceChange(DownloadPanelPositionPreferenceKey.self) { frame in
-                    downloadsPanelButton = frame.origin
+        VStack(spacing: 6) {
+            BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.notes.symbol, size: width) {
+                select(.notes)
+            }
+            if enableLLMProvider, llmProvider != nil {
+                BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.llm.symbol, size: width) {
+                    select(.llm)
                 }
             }
-            .padding(.vertical, 8)
-            .frame(width: width)
-            .frame(maxHeight: .infinity, alignment: .top)
+            BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.javascriptRunner.symbol, size: width) {
+                select(.javascriptRunner)
+            }
+            BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.taskManager.symbol, size: width) {
+                select(.taskManager)
+            }
+            BrowserPanelButton(iconColor: iconColor, background: backgroundColor, image: PanelOptions.downloads.symbol, size: width) {
+                select(.downloads)
+            }
+            .background {
+                GeometryReader { geometry in
+                    Color.clear
+                        .preference(
+                            key: DownloadPanelPositionPreferenceKey.self,
+                            value: geometry.frame(in: .global)
+                        )
+                }
+            }
+            .onPreferenceChange(DownloadPanelPositionPreferenceKey.self) { frame in
+                downloadsPanelButton = frame.origin
+            }
         }
+        .padding(.vertical, 8)
+        .frame(width: width)
+        .frame(maxHeight: .infinity, alignment: .top)
         .background {
             if let backgroundColor {
                 backgroundColor

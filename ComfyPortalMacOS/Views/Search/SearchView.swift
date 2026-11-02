@@ -35,7 +35,6 @@ struct SearchView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
             HStack {
                 SearchViewButton("chevron.left", color: target?.iconColor, size: height) {
                     target?.goBack()
@@ -75,21 +74,13 @@ struct SearchView: View {
             .padding(.trailing)
             .frame(maxWidth: .infinity)
             .frame(height: height)
-
-            Rectangle()
-                .fill(.gray.opacity(0.3))
-                .frame(maxWidth: .infinity)
-                .frame(height: 1)
-
-        }
-        .background {
-            if let target, let nsColor = target.dominantColorInPage {
-                Color(nsColor: nsColor)
-            } else {
-                Color(nsColor: .windowBackgroundColor)
+            .background {
+                if let target, let nsColor = target.dominantColorInPage {
+                    Color(nsColor: nsColor)
+                } else {
+                    Color(nsColor: .windowBackgroundColor)
+                }
             }
-        }
-            
     }
 }
 
