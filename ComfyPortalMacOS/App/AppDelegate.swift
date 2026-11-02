@@ -115,6 +115,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         print("applicationShouldTerminate CALLED")
         AppLogging[.startup].log("[AppDelegate]: applicationShouldTerminate")
 
+        appCoordinator?.reopenMainWindow()
+
         if !defaultsManager.warnBeforeQuitting {
             self.mcpManager.stopServer { [weak self] in
                 DispatchQueue.main.async {
