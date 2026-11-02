@@ -23,7 +23,16 @@ final class RegularTabContainer: NSView {
         var backgroundColor: Color
         var onCloseTab: (any Tab) -> Void
 
-        public init(tab: any Tab, isActive: Bool, tabCount: Int, iconColor: Color?, faviconService: FaviconService, isDragging: Bool, backgroundColor: Color, onCloseTab: @escaping (any Tab) -> Void) {
+        public init(
+            tab: any Tab,
+            isActive: Bool,
+            tabCount: Int,
+            iconColor: Color?,
+            faviconService: FaviconService,
+            isDragging: Bool,
+            backgroundColor: Color,
+            onCloseTab: @escaping (any Tab) -> Void
+        ) {
             self.tab = tab
             self.isActive = isActive
             self.tabCount = tabCount
@@ -48,7 +57,9 @@ final class RegularTabContainer: NSView {
                 isDisabled: vm.tabCount == 1,
                 color: vm.iconColor,
                 faviconService: vm.faviconService,
-                onCloseTab: vm.onCloseTab
+                onCloseTab: vm.onCloseTab,
+                backgroundColor: vm.backgroundColor,
+                useColorOnTabIcon: true
             )
             .background {
                 if vm.isDragging {
