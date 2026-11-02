@@ -9,7 +9,7 @@ import { vim } from '@replit/codemirror-vim'
 import { lintKeymap } from '@codemirror/lint'
 import { spelling } from './spelling'
 import { clipboardPaste } from './vimClipboard'
-import { slashCommands } from './slashCommands'
+import { slashCommands, formattingShortcuts } from './slashCommands'
 import { MarkdownPreview } from './MarkdownPreview'
 import { listEditing } from './listEditing'
 import { listWrapping, refreshListWrapping } from './listWrapping'
@@ -65,7 +65,7 @@ function App() {
         const configuration = () => [
             appearance.of(EditorView.theme({}, { dark: darkMode.matches })),
             vimConfig.current.of(vimEnabledRef.current ? [vim({ status: true }), clipboardPaste(setClipboardHint)] : []),
-            Prec.highest(listEditing),
+            Prec.highest([formattingShortcuts, listEditing]),
             EditorView.updateListener.of(update => {
                 if (update.docChanged) setContent(update.state.doc.toString())
             }),

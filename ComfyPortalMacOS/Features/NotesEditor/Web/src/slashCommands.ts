@@ -1,7 +1,36 @@
-import { autocompletion, snippetCompletion, type CompletionContext } from '@codemirror/autocomplete'
-import type { EditorView } from '@codemirror/view'
+import { autocompletion, snippet, snippetCompletion, closeCompletion, type CompletionContext } from '@codemirror/autocomplete'
+import { keymap, type Command, type EditorView } from '@codemirror/view'
 import type { Completion } from '@codemirror/autocomplete'
+import { EditorSelection } from '@codemirror/state'
 import { syntaxTree } from '@codemirror/language'
+
+const formattingTemplates = { bold: '**${text}**', italic: '*${text}*' }
+
+function formatSelection(kind: keyof typeof formattingTemplates): Command {
+    return view => {
+        closeCompletion(view)
+        const { state } = view
+        if (state.selection.ranges.every(range => range.empty)) {
+            const range = state.selection.main
+            snippet(formattingTemplates[kind])(view, null, range.from, range.to)
+        } else {
+            const delimiter = kind === 'bold' ? '**' : '*'
+            view.dispatch(state.update(state.changeByRange(range => {
+                const text = state.sliceDoc(range.from, range.to)
+                return {
+                    changes: { from: range.from, to: range.to, insert: delimiter + text + delimiter },
+                    range: EditorSelection.range(range.from + delimiter.length, range.from + delimiter.length + text.length),
+                }
+            }), { userEvent: 'input' }))
+        }
+        return true
+    }
+}
+
+export const formattingShortcuts = keymap.of([
+    { key: 'Mod-b', run: formatSelection('bold'), preventDefault: true },
+    { key: 'Mod-i', run: formatSelection('italic'), preventDefault: true },
+])
 
 function commands(context: CompletionContext) {
     const match = context.matchBefore(/\/[a-z]*$/i)
@@ -13,8 +42,8 @@ function commands(context: CompletionContext) {
         from: match.from + 1,
         validFor: /^[a-z]*$/i,
         options: [
-            ['bold', '**${text}**', 'Bold text'],
-            ['italic', '*${text}*', 'Italic text'],
+            ['bold', formattingTemplates.bold, 'Bold text'],
+            ['italic', formattingTemplates.italic, 'Italic text'],
             ['heading', '## ${Heading}', 'Heading'],
             ['list', '- ${text}', 'Bullet list'],
             ['checklist', '- [ ] ${task}', 'Checklist'],
