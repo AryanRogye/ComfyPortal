@@ -37,7 +37,7 @@ enum WebViewColorExtractor {
         #endif
 
         // Use vImage for fast resizing (part of Accelerate framework)
-        let targetSize = CGSize(width: 1, height: 1)
+        let targetSize = CGSize(width: 16, height: 16)
 
         guard let resized = resizeImageWithVImage(cgImage, to: targetSize) else {
             return nil
@@ -56,7 +56,8 @@ enum WebViewColorExtractor {
         let alpha = CGFloat(bytes[3]) / 255.0
 
         // Apply brightness adjustment
-        return adjustBrightness(red: red, green: green, blue: blue, alpha: alpha)
+        return SystemColor(red: red, green: green, blue: blue, alpha: alpha)
+        //        return adjustBrightness(red: red, green: green, blue: blue, alpha: alpha)
     }
 
     /**

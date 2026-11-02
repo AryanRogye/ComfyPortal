@@ -372,9 +372,6 @@ extension WebView.Coordinator {
             guard let url = webView.url else { return }
             let title = webView.title ?? url.host() ?? url.absoluteString
 
-            if !viewModel.isSearchFocused  {
-                viewModel.search = url.absoluteString
-            }
             viewModel.recordHistory(url: url, title: title)
         }
     }

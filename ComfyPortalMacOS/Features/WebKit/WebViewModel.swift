@@ -343,6 +343,7 @@ final class WebViewModel: Identifiable {
         startObserving()
 
         if !ProcessInfo.isSwiftUIPreview {
+            observeSearchField()
             observeProxyConfig()
             observeEnableProxy()
             observeBlockingAds()
@@ -736,6 +737,27 @@ extension WebViewModel {
             name: WebViewModel.enableProxyDidChange,
             object: self
         )
+    }
+
+    public func observeSearchField() {
+        withObservationTracking {
+            _ = isSearchFocused;
+            _ = currentURL;
+            _ = pageTitle
+        } onChange: { [weak self] in
+            DispatchQueue.main.async {
+                guard let self else { return }
+
+                if !self.isSearchFocused {
+                    if let currentURL = self.currentURL {
+                        self.search = currentURL.absoluteString
+                    }
+                }
+
+                self.observeSearchField()
+            }
+        }
+
     }
 
     public func observeProxyConfig() {
