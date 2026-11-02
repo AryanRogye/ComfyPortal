@@ -17,6 +17,9 @@ final class DefaultsManager {
             Defaults[.showTopBarBorder] = showTopBarBorder
         }
     }
+    #endif
+
+    #if os(macOS)
     var warnBeforeQuitting: Bool = Defaults[.warnBeforeQuitting] {
         didSet {
             Defaults[.warnBeforeQuitting] = warnBeforeQuitting

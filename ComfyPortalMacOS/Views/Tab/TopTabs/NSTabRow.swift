@@ -56,7 +56,12 @@ struct NSTabRow: View {
 
     private func expandedTab(_ tab: any Tab) -> some View {
         HStack(alignment: .center) {
-            TabIcon(tab: tab.webViewModel, faviconService: faviconService)
+            TabIcon(
+                tab: tab.webViewModel,
+                faviconService: faviconService,
+                backgroundColor: backgroundColor,
+                useColorOnTabIcon: useColorOnTabIcon
+            )
 
             Text(tab.webViewModel.pageTitle)
                 .lineLimit(1)
