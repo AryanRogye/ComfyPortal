@@ -21,7 +21,7 @@ enum PanelOptions: String, CaseIterable {
         case .javascriptRunner:
             "terminal"
         case .taskManager:
-            "chart.bar.xaxis"
+            "chart.bar"
         case .llm:
             "sparkles"
         }
