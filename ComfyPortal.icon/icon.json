@@ -17,10 +17,10 @@
           "image-name" : "Group 11.svg",
           "name" : "Group 11",
           "position" : {
-            "scale" : 0.96,
+            "scale" : 1.3100000000000005,
             "translation-in-points" : [
               25,
-              63.40042837429655
+              173
             ]
           }
         },
@@ -28,10 +28,10 @@
           "image-name" : "Group 6.svg",
           "name" : "Group 6",
           "position" : {
-            "scale" : 0.57,
+            "scale" : 0.9200000000000003,
             "translation-in-points" : [
-              299,
-              63
+              396,
+              172
             ]
           }
         },
@@ -39,10 +39,10 @@
           "image-name" : "Portal.svg",
           "name" : "Portal",
           "position" : {
-            "scale" : 1.1699999999999997,
+            "scale" : 1.52,
             "translation-in-points" : [
               25.379030040749967,
-              -45.59957162570345
+              33
             ]
           }
         }
@@ -79,7 +79,7 @@
           "image-name" : "Group 10.svg",
           "name" : "Group 10",
           "position" : {
-            "scale" : 1.1699999999999997,
+            "scale" : 1.52,
             "translation-in-points" : [
               -0.00010889101872635365,
               -112

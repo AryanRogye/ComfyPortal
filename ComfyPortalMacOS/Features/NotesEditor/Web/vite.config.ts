@@ -9,18 +9,7 @@ export default defineConfig({
     outDir: fileURLToPath(new URL('../../../Resources/NotesEditorDist/', import.meta.url)),
     emptyOutDir: true,
     assetsInlineLimit: Number.MAX_SAFE_INTEGER,
-    // The WebView loads one self-contained HTML file, including Monaco and Vim.
+    // The WebView loads one self-contained HTML file, including CodeMirror, Vim, and the spelling dictionary.
     chunkSizeWarningLimit: 3500,
-  },
-  resolve: {
-    alias: {
-      'monaco-editor/esm/vs/editor/editor.api':
-        fileURLToPath(
-          new URL(
-            './node_modules/monaco-editor/esm/vs/editor/editor.api.js',
-            import.meta.url
-          )
-        ),
-    },
   },
 })

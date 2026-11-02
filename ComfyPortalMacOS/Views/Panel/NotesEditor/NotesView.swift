@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppKit
 import WebKit
 
 struct NotesView: View {
@@ -165,10 +166,31 @@ private struct WebNotesView: NSViewRepresentable {
                     }
                 ),
                 .init(
+                    name: "readClipboard",
+                    action: { (webView: WKWebView, requestId: String) in
+                        let content = NSPasteboard.general.string(forType: .string) ?? ""
+                        webView.callAsyncJavaScript(
+                            "window.dispatchEvent(new CustomEvent('clipboardRead', { detail: { requestId, content } }))",
+                            arguments: ["requestId": requestId, "content": content],
+                            in: nil,
+                            in: .page,
+                            completionHandler: nil
+                        )
+                    }
+                ),
+                .init(
                     name: "save",
-                    action: { (_: WKWebView, body: String) in
+                    action: { (webView: WKWebView, body: String) in
                         userNote.content = body
-                        if !self.onSave(userNote) {
+                        if self.onSave(userNote) {
+                            webView.callAsyncJavaScript(
+                                "window.dispatchEvent(new CustomEvent('noteSaved', { detail: { content } }))",
+                                arguments: ["content": body],
+                                in: nil,
+                                in: .page,
+                                completionHandler: nil
+                            )
+                        } else {
                             self.onSaveFailure()
                         }
                     }

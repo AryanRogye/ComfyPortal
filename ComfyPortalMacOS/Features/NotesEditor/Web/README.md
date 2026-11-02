@@ -1,75 +1,40 @@
-# React + TypeScript + Vite
+# Notes editor
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + CodeMirror 6 editor embedded in the macOS notes WKWebView.
 
-Currently, two official plugins are available:
+- Markdown emphasis is styled inline, including inside indented bullets; headings keep the same 15px size. Source markers remain visible while editing. Indentation is treated as prose; use fenced blocks for code.
+- Edit / Preview switches to rendered Markdown with tables, task lists, and strikethrough via react-markdown and remark-gfm. The editor remains mounted, preserving undo, cursor position, and autosave. ⌘S works in both views.
+- Type `/` for bold, italic, heading, list, checklist, quote, or inline code commands. Enter/Tab chooses the highlighted command; Escape dismisses the menu. Command placeholders are selected for replacement.
+- Editor, command menu, and preview follow light/dark appearance automatically and update live.
+- The writing font picker offers Modern (Avenir Next), Book (Iowan Old Style), Mono, and System. It applies to Edit and Preview, remembers the choice locally, and remeasures hanging indentation when changed.
+- Optional Vim mode supports motions, registers, undo, and a status bar.
+- Tab/Shift-Tab indent/outdent four spaces. Enter continues a bullet; Enter or Backspace on an empty nested bullet outdents one level, then exits the list at the root. Vim Escape does not make the next Tab leave the editor.
+- `p`/`P` reads the system clipboard through the native notes bridge. A fresh internal yank/delete takes precedence until focus returns from another app. Explicit named registers keep normal Vim behavior. Standard ⌘V is also supported.
+- Offline English spellcheck skips code and URLs. Hover an underlined word to choose a correction; ⌘ShiftM opens the diagnostics panel.
+- ⌘S saves immediately. Every 10 seconds, changed content is sent to Swift. Only `noteSaved` acknowledges a successful write; unacknowledged saves are retried. Nothing is saved until `loadNote` arrives.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The bridge accepts `{ action, content }` messages:
 
-## React Compiler
+| Direction | Message/event | Purpose |
+| --- | --- | --- |
+| JS → Swift | `ready` | Request initial note |
+| Swift → JS | `loadNote`, `{ content }` | Replace document and clear undo history |
+| JS → Swift | `save` | Write Markdown content |
+| Swift → JS | `noteSaved`, `{ content }` | Confirm the exact text written |
+| Swift → JS | `requestSave`, mutable `{ content: null }` | Synchronously retrieve current text |
+| JS → Swift | `readClipboard`, request ID in `content` | Read macOS pasteboard |
+| Swift → JS | `clipboardRead`, `{ requestId, content }` | Return clipboard text |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Build and verification
 
-## Expanding the ESLint configuration
+Use Node 22.12+ (verified with 22.23.1):
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm ci
+npm run build
+npm run lint
+npx playwright install chromium webkit
+npm test
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+Build writes the self-contained HTML bundle to `ComfyPortalMacOS/Resources/NotesEditorDist/index.html`. Tests load that actual file in Chromium and WebKit with a simulated native bridge and clipboard. They cover formatting, correction actions, exact text round trips, autosave retries/acknowledgements, Vim, clipboard handling, undo isolation between notes, preview switching/saving, slash commands, and live light/dark changes. The clipboard bridge itself requires the updated native app build.
