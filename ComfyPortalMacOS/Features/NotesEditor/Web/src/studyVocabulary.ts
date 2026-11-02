@@ -1,0 +1,28 @@
+// Supplemental vocabulary for biology notes. Keep explicit spellings here:
+// accepting any unknown word would hide real mistakes in technical terms.
+export const studyVocabulary = `
+photosystem photosystems thylakoid thylakoids chemiosmosis chemiosmotic
+noncyclic photorespiration photorespiratory rubisco oxygenic anoxygenic
+carotenoid carotenoids carotenes xanthophyll xanthophylls chlorophylls
+photophosphorylation photophosphorylations photolysis photolyze photolyzes
+photolyzed photolytic plastoquinone plastoquinones plastocyanin plastocyanins
+ferredoxin ferredoxins cytochromes photoprotection photoprotective
+chloroplast chloroplasts chromoplast chromoplasts leucoplast leucoplasts
+proplastid proplastids granum grana stroma stromal endosymbiosis endosymbiotic
+mesophyll mesophylls rubp phosphoglycerate glyceraldehyde bisphosphate
+photoautotroph photoautotrophs photoautotrophic chemoautotroph chemoautotrophs
+chemoautotrophic autotroph autotrophs autotrophic heterotroph heterotrophs
+heterotrophic stomatal stomata glycolysis glycolytic gluconeogenesis
+gluconeogenic acetyl pyruvate pyruvates synthase synthases oxidoreductase
+oxidoreductases dehydrogenase dehydrogenases carboxylase carboxylases
+carboxylation carboxylations decarboxylation decarboxylations
+phosphorylation phosphorylations phosphorylate phosphorylates phosphorylated
+phosphorylating dephosphorylation substrate substrates proton protons
+electrochemical electrochemically endergonic exergonic exergonically
+adenosine triphosphate diphosphate nicotinamide adenine dinucleotide
+mitochondrion mitochondria mitochondrial crista cristae intermembrane
+endomembrane endomembranes endocytosis exocytosis phagocytosis pinocytosis
+prokaryote prokaryotes prokaryotic eukaryote eukaryotes eukaryotic
+nucleosome nucleosomes nucleotides nucleosides phospholipid phospholipids
+transmembrane osmoregulation osmoregulatory aquaporin aquaporins
+`.trim().split(/\s+/)

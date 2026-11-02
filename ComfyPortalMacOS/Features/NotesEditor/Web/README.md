@@ -10,7 +10,7 @@ React + CodeMirror 6 editor embedded in the macOS notes WKWebView.
 - Optional Vim mode supports motions, registers, undo, and a status bar.
 - Tab/Shift-Tab indent/outdent four spaces. Enter continues a bullet; Enter or Backspace on an empty nested bullet outdents one level, then exits the list at the root. Vim Escape does not make the next Tab leave the editor.
 - `p`/`P` reads the system clipboard through the native notes bridge. A fresh internal yank/delete takes precedence until focus returns from another app. Explicit named registers keep normal Vim behavior. Standard ⌘V is also supported.
-- Offline English spellcheck skips code and URLs. Hover an underlined word to choose a correction; ⌘ShiftM opens the diagnostics panel.
+- Offline English spellcheck includes supplemental biology vocabulary and skips code and URLs. Hover a valid flagged term and choose Learn to remember it locally across notes and reloads. Hover an underlined word to choose a correction; ⌘ShiftM opens the diagnostics panel.
 - ⌘S saves immediately. Every 10 seconds, changed content is sent to Swift. Only `noteSaved` acknowledges a successful write; unacknowledged saves are retried. Nothing is saved until `loadNote` arrives.
 
 The bridge accepts `{ action, content }` messages:

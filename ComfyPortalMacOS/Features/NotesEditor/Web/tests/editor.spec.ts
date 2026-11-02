@@ -416,3 +416,31 @@ test('Command B and I apply slash-command formatting with selected text and Vim 
     await page.keyboard.press('Meta+s')
     expect((await saves(page)).at(-1)?.content).toBe(await read(page))
 })
+
+test('biology vocabulary avoids false alarms while real misspellings retain corrections', async ({ page }) => {
+    const content = "Photosystem photosystems thylakoid thylakoids Chemiosmosis Noncyclic Photorespiration Rubisco oxygenic carotenoids PSII's H2O CO2 ATP NADPH café cafe\u0301\nCaratenoids orangle thylakoidd"
+    await open(page, content)
+    await expect(page.locator('.cm-lintRange-error')).toHaveCount(3)
+    for (const typo of ['Caratenoids', 'orangle', 'thylakoidd']) {
+        await expect(page.locator('.cm-lintRange-error').filter({ hasText: new RegExp('^' + typo + '$') })).toBeVisible()
+    }
+    await page.locator('.cm-lintRange-error').filter({ hasText: 'Caratenoids' }).hover()
+    await page.getByRole('button', { name: /Action: Carotenoids\./i }).click()
+    await expect(page.locator('.cm-lintRange-error')).toHaveCount(2)
+    expect(await read(page)).toContain('Carotenoids orangle thylakoidd')
+})
+
+test('Learn word clears all occurrences without editing text and persists after reload', async ({ page }) => {
+    const content = 'Zorboplast zorboplast zorboplast’s\nphotossystem'
+    await open(page, content)
+    await expect(page.locator('.cm-lintRange-error')).toHaveCount(4)
+    await page.locator('.cm-lintRange-error').filter({ hasText: /^Zorboplast$/ }).hover()
+    await page.getByRole('button', { name: /Action: Learn “Zorboplast”/ }).click()
+    await expect(page.locator('.cm-lintRange-error')).toHaveCount(1)
+    expect(await read(page)).toBe(content)
+    await page.reload()
+    await expect(page.getByRole('textbox')).toBeVisible()
+    await expect(page.locator('.cm-lintRange-error')).toHaveCount(1)
+    await expect(page.locator('.cm-lintRange-error')).toHaveText('photossystem')
+    expect(await read(page)).toBe(content)
+})
