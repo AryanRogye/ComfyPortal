@@ -16,6 +16,7 @@ struct ComfyPortalRoot: View {
     @Bindable var faviconService: FaviconService
     @Bindable var blockStatsStore: BlockStatsStore
     @Bindable var webDownloadManager: WebDownloadManager
+    @Bindable var defaultsManager: DefaultsManager
     @Bindable var updateController: UpdateController
     @State private var notesManager = NotesManager()
 
@@ -44,7 +45,10 @@ struct ComfyPortalRoot: View {
 
             if comfyPortalVM.isRequestingQuit {
                 Color.black.opacity(0.4).ignoresSafeArea()
-                QuitView(comfyPortalVM: comfyPortalVM)
+                QuitView(
+                    comfyPortalVM: comfyPortalVM,
+                    defaultsManager: defaultsManager,
+                )
             }
         }
         .ignoresSafeArea(edges: .top)
@@ -70,6 +74,7 @@ struct ComfyPortalRoot: View {
     @Previewable @State var passwordManager = PasswordManager()
     @Previewable @State var webDownloadManager = WebDownloadManager()
     @Previewable @State var updateController = UpdateController()
+    @Previewable @State var defaultsManager = DefaultsManager()
     @Previewable @State var blockStatsStore = BlockStatsStore()
 
     ComfyPortalRoot(
@@ -79,6 +84,7 @@ struct ComfyPortalRoot: View {
         faviconService: faviconService,
         blockStatsStore: blockStatsStore,
         webDownloadManager: webDownloadManager,
+        defaultsManager: defaultsManager,
         updateController: updateController
     )
 }

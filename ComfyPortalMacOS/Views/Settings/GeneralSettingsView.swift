@@ -44,6 +44,10 @@ struct GeneralSettingsView: View {
                     MCPGeneralSettings()
                         .padding(.vertical, 12)
 
+                    /// Warn Before Quitting
+                    WarnBeforeQuitting()
+                        .padding(.vertical, 12)
+
                     /// App Logging
                     AppLoggingGeneralSettings()
                         .padding(.vertical, 12)
@@ -291,6 +295,7 @@ private struct DesktopModeGeneralSettings: View {
     var body: some View {
         GeneralSettingsRow(header: "Desktop Mode") {
             Toggle("Desktop Mode", isOn: $desktopMode)
+                .labelsHidden()
                 .toggleStyle(.switch)
                 .onChange(of: desktopMode) {
                     postDesktopModeDidChange()
@@ -353,6 +358,7 @@ private struct AutoRetryGeneralSettings: View {
     var body: some View {
         GeneralSettingsRow(header: "Auto-Retry on Error") {
             Toggle("Auto-Retry on Error", isOn: $autoRetryEnabled)
+                .labelsHidden()
                 .toggleStyle(.switch)
                 .onChange(of: autoRetryEnabled) {
                     postAutoRetryEnabledDidChange()
@@ -388,6 +394,7 @@ private struct MCPGeneralSettings: View {
         GeneralSettingsOption(header: "MCP") {
             GeneralSettingsRow(header: "Enable MCP Server") {
                 Toggle("Enable MCP Server", isOn: $mcpManager.isEnabled)
+                    .labelsHidden()
                     .toggleStyle(.switch)
             }
 
@@ -447,6 +454,22 @@ private struct MCPGeneralSettings: View {
     }
 }
 
+private struct WarnBeforeQuitting: View {
+
+    @Environment(DefaultsManager.self) var defaultsManager
+
+    var body: some View {
+
+        @Bindable var defaultsManager = defaultsManager
+
+        GeneralSettingsRow(header: "Warn Before Quitting") {
+            Toggle("Warn Before Quitting", isOn: $defaultsManager.warnBeforeQuitting)
+                .labelsHidden()
+                .toggleStyle(.switch)
+        }
+    }
+}
+
 private struct AppLoggingGeneralSettings: View {
     @Default(.enableAppLogging) private var enableAppLogging
 
@@ -454,6 +477,7 @@ private struct AppLoggingGeneralSettings: View {
     var body: some View {
         GeneralSettingsRow(header: "Enable App Logging") {
             Toggle("Enable App Logging", isOn: $enableAppLogging)
+                .labelsHidden()
                 .toggleStyle(.switch)
         }
     }

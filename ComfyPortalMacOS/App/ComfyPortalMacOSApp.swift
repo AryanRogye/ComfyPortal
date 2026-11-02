@@ -74,6 +74,7 @@ struct ComfyPortalMacOSApp: App {
                             webDownloadManager: appDelegate.webDownloadManager,
                             mcpManager: appDelegate.mcpManager,
                             updateController: appDelegate.updateController,
+                            defaultsManager: appDelegate.defaultsManager,
                             thenLoad: url
                         )
                     } else {

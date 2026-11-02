@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import AppKit
 
 @Observable
 @MainActor
@@ -14,7 +15,18 @@ final class ComfyPortalViewModel {
     var isSearchFieldFocused: Bool = false
     var isRequestingQuit: Bool = false
 
+    var onQuitApp: (() -> Void)?
+    var onCancelQuit: (() -> Void)?
+
     public func toggleTabBar() {
         isTabBarShowing.toggle()
+    }
+
+    public func cancelQuit() {
+        onCancelQuit?()
+        isRequestingQuit = false
+    }
+    public func quitApp() {
+        onQuitApp?()
     }
 }

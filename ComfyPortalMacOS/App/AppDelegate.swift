@@ -44,7 +44,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             blockedStatsStore: blockedStatsStore,
             webDownloadManager: webDownloadManager,
             mcpManager: mcpManager,
-            updateController: updateController
+            updateController: updateController,
+            defaultsManager: defaultsManager
         )
         AppLogging[.startup].log("[AppDelegate]: Created AppCoordinator")
     }
@@ -66,7 +67,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     blockedStatsStore: blockedStatsStore,
                     webDownloadManager: webDownloadManager,
                     mcpManager: mcpManager,
-                    updateController: updateController
+                    updateController: updateController,
+                    defaultsManager: defaultsManager
                 )
             }
         }
@@ -97,6 +99,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     webDownloadManager: webDownloadManager,
                     mcpManager: mcpManager,
                     updateController: updateController,
+                    defaultsManager: defaultsManager,
                     thenLoad: url
                 )
             } else {
@@ -108,16 +111,40 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(
         _ sender: NSApplication
     ) -> NSApplication.TerminateReply {
+
+        print("applicationShouldTerminate CALLED")
         AppLogging[.startup].log("[AppDelegate]: applicationShouldTerminate")
 
-        mcpManager.stopServer { [weak self] in
-            DispatchQueue.main.async {
-                self?.appCoordinator?.saveTabs()
-                sender.reply(toApplicationShouldTerminate: true)
+        if !defaultsManager.warnBeforeQuitting {
+            self.mcpManager.stopServer { [weak self] in
+                DispatchQueue.main.async {
+                    self?.appCoordinator?.saveTabs()
+                    sender.reply(toApplicationShouldTerminate: true)
+                }
             }
-        }
+            return .terminateLater
+        } else {
 
-        return .terminateLater
+            comfyPortalVM.onQuitApp = { [weak self] in
+                guard let self else {
+                    sender.reply(toApplicationShouldTerminate: false)
+                    return
+                }
+                self.mcpManager.stopServer { [weak self] in
+                    DispatchQueue.main.async {
+                        self?.appCoordinator?.saveTabs()
+                        sender.reply(toApplicationShouldTerminate: true)
+                    }
+                }
+            }
+            comfyPortalVM.onCancelQuit = {
+                sender.reply(toApplicationShouldTerminate: false)
+            }
+
+            comfyPortalVM.isRequestingQuit = true
+
+            return .terminateLater
+        }
     }
 
     public func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

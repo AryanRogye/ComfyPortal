@@ -16,6 +16,7 @@ struct QuitView: View {
     }
 
     @Bindable var comfyPortalVM: ComfyPortalViewModel
+    @Bindable var defaultsManager: DefaultsManager
 
     @State private var monitor: Any?
 
@@ -57,7 +58,8 @@ struct QuitView: View {
 
             HStack {
                 Button {
-                    /// TODO
+                    defaultsManager.warnBeforeQuitting = false
+                    comfyPortalVM.quitApp()
                 } label: {
                     HStack {
                         Text("Always quit")
@@ -82,7 +84,7 @@ struct QuitView: View {
                 Spacer()
 
                 Button {
-                    comfyPortalVM.isRequestingQuit = false
+                    comfyPortalVM.cancelQuit()
                 } label: {
                     HStack {
                         Text("Cancel")
@@ -113,12 +115,13 @@ struct QuitView: View {
                         RoundedRectangle(cornerRadius: 8)
                             .fill(theme.quitSecondaryColor)
                     }
+                    .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
 
 
                 Button {
-                    NSApp.terminate(nil)
+                    comfyPortalVM.quitApp()
                 } label: {
                     HStack(spacing: 8) {
                         Text("Quit")
@@ -142,6 +145,7 @@ struct QuitView: View {
                             .fill(.red)
                     }
                     .frame(height: 18)
+                    .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
             }
@@ -166,10 +170,10 @@ struct QuitView: View {
         .onAppear {
             monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
                 if e.keyCode == 53 {
-                    comfyPortalVM.isRequestingQuit = false
+                    comfyPortalVM.cancelQuit()
                 }
                 if e.keyCode == 36 || e.keyCode == 76 {
-                    NSApp.terminate(nil)
+                    comfyPortalVM.quitApp()
                 }
                 return e
             }
@@ -184,7 +188,7 @@ struct QuitView: View {
 
 #Preview {
     VStack {
-        QuitView(comfyPortalVM: ComfyPortalViewModel())
+        QuitView(comfyPortalVM: ComfyPortalViewModel(), defaultsManager: DefaultsManager())
     }
     .frame(width: 550, height: 250)
     .background(.white)

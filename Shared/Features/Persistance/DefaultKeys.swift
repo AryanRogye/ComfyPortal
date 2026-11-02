@@ -82,6 +82,10 @@ extension Defaults.Keys {
         "mcpPort",
         default: 8080
     )
+    static let warnBeforeQuitting = Key<Bool>(
+        "warnBeforeQuitting",
+        default: true
+    )
     #endif
 
     #if DEBUG

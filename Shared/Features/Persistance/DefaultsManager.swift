@@ -17,5 +17,10 @@ final class DefaultsManager {
             Defaults[.showTopBarBorder] = showTopBarBorder
         }
     }
+    var warnBeforeQuitting: Bool = Defaults[.warnBeforeQuitting] {
+        didSet {
+            Defaults[.warnBeforeQuitting] = warnBeforeQuitting
+        }
+    }
     #endif
 }

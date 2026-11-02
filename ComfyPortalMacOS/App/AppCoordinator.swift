@@ -21,6 +21,7 @@ class AppCoordinator {
     private let blockedStatsStore: BlockStatsStore
     private let webDownloadManager: WebDownloadManager
     private let mcpManager: MCPManager
+    private let defaultsManager: DefaultsManager
     private let updateController: UpdateController
     private let windowCoordinator = WindowCoordinator()
 
@@ -36,6 +37,7 @@ class AppCoordinator {
         webDownloadManager: WebDownloadManager,
         mcpManager: MCPManager,
         updateController: UpdateController,
+        defaultsManager: DefaultsManager,
         thenLoad url: URL
     ) {
         self.shortcuts = shortcuts
@@ -46,6 +48,7 @@ class AppCoordinator {
         self.blockedStatsStore = blockedStatsStore
         self.webDownloadManager = webDownloadManager
         self.mcpManager = mcpManager
+        self.defaultsManager = defaultsManager
         self.updateController = updateController
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
@@ -64,7 +67,8 @@ class AppCoordinator {
         blockedStatsStore: BlockStatsStore,
         webDownloadManager: WebDownloadManager,
         mcpManager: MCPManager,
-        updateController: UpdateController
+        updateController: UpdateController,
+        defaultsManager: DefaultsManager
     ) {
         self.shortcuts = shortcuts
         self.tabManager = tabManager
@@ -74,6 +78,7 @@ class AppCoordinator {
         self.blockedStatsStore = blockedStatsStore
         self.webDownloadManager = webDownloadManager
         self.updateController = updateController
+        self.defaultsManager = defaultsManager
         self.mcpManager = mcpManager
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
@@ -139,6 +144,7 @@ class AppCoordinator {
                 faviconService: faviconService,
                 blockStatsStore: blockedStatsStore,
                 webDownloadManager: webDownloadManager,
+                defaultsManager: defaultsManager,
                 updateController: updateController,
             ),
             size: size,
@@ -155,7 +161,6 @@ class AppCoordinator {
                 y: frame.midY - window.frame.height / 2
             ))
         }
-
     }
 
     private func assignMCPClosures() {
@@ -209,10 +214,6 @@ class AppCoordinator {
             onFindInPage: { [weak self] in
                 guard let self else { return }
                 tabManager.activeTab?.activateFindOnPage()
-            },
-            onQuitApp: { [weak self] in
-                guard let self else { return }
-                comfyPortalVM.isRequestingQuit = true
             },
             onTabsSwitcher: { [weak self] in
                 guard let self else { return }
