@@ -9,45 +9,78 @@ import SwiftUI
 
 struct QuitView: View {
 
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var theme: Constants.Theme {
+        Constants.Theme(colorScheme)
+    }
+
     @Bindable var comfyPortalVM: ComfyPortalViewModel
+
+    @State private var monitor: Any?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-
             Group {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 42, height: 42)
+                    .frame(width: 48, height: 48)
             }
             .padding(2)
-            .background(Color.white)
+            .background(.windowBackground)
             .cornerRadius(12)
             .padding(.bottom, 16)
 
 
-            Text("Quit ComfyPortal?")
+            Text("Are you sure you want to quit ComfyPortal?")
                 .font(
                     .system(
-                        size: 22,
+                        size: 19,
                         weight: .semibold,
                     )
                 )
-                .foregroundStyle(.black)
+                .foregroundStyle(.primary)
 
-            Text("Are you sure you want to quit?")
+            Text("You may lose unsaved work in your tabs.")
                 .font(
                     .system(
-                        size: 13
+                        size: 13,
+                        weight: .medium
                     )
                 )
-                .foregroundColor(.gray.opacity(0.7))
+                .foregroundColor(.secondary.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
 
             Spacer()
 
             HStack {
+                Button {
+                    /// TODO
+                } label: {
+                    HStack {
+                        Text("Always quit")
+                            .font(
+                                .system(
+                                    size: 12,
+                                    weight: .regular
+                                )
+                            )
+                            .foregroundStyle(.primary)
+                    }
+                    .padding(.horizontal)
+                    .frame(height: 30)
+                    .background {
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(theme.quitSecondaryColor)
+                    }
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.cancelAction)
+
+                Spacer()
+
                 Button {
                     comfyPortalVM.isRequestingQuit = false
                 } label: {
@@ -59,91 +92,100 @@ struct QuitView: View {
                                     weight: .semibold
                                 )
                             )
-                            .foregroundStyle(.black)
+                            .foregroundStyle(.primary)
 
-                        Text("esc")
-                            .font(.system(size: 10, weight: .medium, design: .rounded))
-                            .foregroundStyle(.black.opacity(0.5))
-                            .frame(width: 30, height: 20)
+                        Text("ESC")
+                            .font(.system(size: 8, weight: .medium, design: .rounded))
+                            .foregroundStyle(.secondary.opacity(0.7))
+                            .frame(width: 25, height: 18, alignment: .center)
                             .background {
                                 RoundedRectangle(cornerRadius: 4)
-                                    .fill(.black.opacity(0.08))
+                                    .fill(.tertiary.opacity(0.08))
                             }
                             .overlay {
                                 RoundedRectangle(cornerRadius: 4)
-                                    .strokeBorder(.black.opacity(0.12), lineWidth: 0.5)
+                                    .strokeBorder(.tertiary.opacity(0.15), lineWidth: 0.5)
                             }
                     }
-                    .padding(.vertical, 7)
                     .padding(.horizontal)
+                    .frame(height: 30)
                     .background {
                         RoundedRectangle(cornerRadius: 8)
-                            .fill(Color(red: 0.92, green: 0.92, blue: 0.92))
-                            .shadow(
-                                color: .black.opacity(0.2),
-                                radius: 3,
-                                x: -3,
-                                y: 3
-                            )
+                            .fill(theme.quitSecondaryColor)
                     }
                 }
                 .buttonStyle(.plain)
-                .keyboardShortcut(.cancelAction)
 
-                Spacer()
 
                 Button {
                     NSApp.terminate(nil)
                 } label: {
-                    HStack {
+                    HStack(spacing: 8) {
                         Text("Quit")
                             .font(
                                 .system(
                                     size: 12,
-                                    weight: .semibold
+                                    weight: .regular
                                 )
                             )
                             .foregroundStyle(.white)
 
                         Text("↩")
                             .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.8))
-                            .frame(width: 30, height: 20)
-                            .background {
-                                RoundedRectangle(cornerRadius: 4)
-                                    .fill(.white.opacity(0.15))
-                            }
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 4)
-                                    .strokeBorder(.white.opacity(0.2), lineWidth: 0.5)
-                            }
+                            .foregroundStyle(.secondary.opacity(0.9))
+                            .padding(.top, 4)
                     }
-                    .padding(.vertical, 7)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 10)
+                    .frame(height: 30)
                     .background {
                         RoundedRectangle(cornerRadius: 8)
                             .fill(.red)
-                            .shadow(
-                                color: .red.opacity(0.6),
-                                radius: 3,
-                                x: -3,
-                                y: 3
-                            )
                     }
+                    .frame(height: 18)
                 }
                 .buttonStyle(.plain)
-                .keyboardShortcut(.defaultAction)
             }
         }
         .padding()
-        .frame(width: 500, height: 300, alignment: .topLeading)
+        .frame(width: 500, height: 200, alignment: .topLeading)
         .background {
             RoundedRectangle(cornerRadius: 18)
-                .fill(.white)
+                .fill(.windowBackground)
+                .shadow(
+                    color: .black.opacity(0.8),
+                    radius: 12,
+                    y: 4
+                )
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 18)
+                .stroke(
+                    Color.primary.opacity(0.1)
+                )
+        }
+        .onAppear {
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
+                if e.keyCode == 53 {
+                    comfyPortalVM.isRequestingQuit = false
+                }
+                if e.keyCode == 36 || e.keyCode == 76 {
+                    NSApp.terminate(nil)
+                }
+                return e
+            }
+        }
+        .onDisappear {
+            if let monitor {
+                NSEvent.removeMonitor(monitor)
+            }
         }
     }
 }
 
 #Preview {
-    QuitView(comfyPortalVM: ComfyPortalViewModel())
+    VStack {
+        QuitView(comfyPortalVM: ComfyPortalViewModel())
+    }
+    .frame(width: 550, height: 250)
+    .background(.white)
 }

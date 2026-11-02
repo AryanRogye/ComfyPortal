@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2BCC1DDCC17E4186860E0E2C /* colorExtractor.js in Resources */ = {isa = PBXBuildFile; fileRef = 90AE271710104DB2AE4F1A7D /* colorExtractor.js */; };
+		70104665B6E94B139AA5DC2F /* colorExtractor.js in Resources */ = {isa = PBXBuildFile; fileRef = 90AE271710104DB2AE4F1A7D /* colorExtractor.js */; };
 		9B0031AF308427AC00D360DE /* WebViewScriptMessageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */; };
 		9B0031B0308427AC00D360DE /* WebViewScriptMessageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */; };
 		9B0031B230843C7700D360DE /* NotesListsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031B130843C7700D360DE /* NotesListsView.swift */; };
@@ -264,6 +266,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		90AE271710104DB2AE4F1A7D /* colorExtractor.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = colorExtractor.js; sourceTree = "<group>"; };
 		9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewScriptMessageHandler.swift; sourceTree = "<group>"; };
 		9B0031B130843C7700D360DE /* NotesListsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesListsView.swift; sourceTree = "<group>"; };
 		9B0031B3308472E400D360DE /* NotesHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesHeader.swift; sourceTree = "<group>"; };
@@ -957,6 +960,7 @@
 		9B6F8AD8304E4E3000F6148E /* Javascript */ = {
 			isa = PBXGroup;
 			children = (
+				90AE271710104DB2AE4F1A7D /* colorExtractor.js */,
 				9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */,
 				9B3E8579308823B600CF5125 /* pictureInPicture.js */,
 				9B3635F7307826520066AB62 /* fillFocusedField.js */,
@@ -1654,6 +1658,7 @@
 				9B3635EC307821220066AB62 /* passwordManager.js in Resources */,
 				9B3635E73078205B0066AB62 /* mark.js in Resources */,
 				9BC79FE73097DA7A00BE9EC7 /* elementsOnPage.js in Resources */,
+				2BCC1DDCC17E4186860E0E2C /* colorExtractor.js in Resources */,
 				9B8E2922306C8A7A00190F1C /* ComfyPortal.icon in Resources */,
 				B0A100010000000000000004 /* uBOLite in Resources */,
 			);
@@ -1667,6 +1672,7 @@
 				9B8E2928306CA2FA00190F1C /* outlook-notification.js in Resources */,
 				9B6F8B23304E4E3000F6148E /* push-notification.js in Resources */,
 				9BC79FE83097DA7A00BE9EC7 /* elementsOnPage.js in Resources */,
+				70104665B6E94B139AA5DC2F /* colorExtractor.js in Resources */,
 				9B6F8B24304E4E3000F6148E /* NetworkBlockingRules.json in Resources */,
 				9B3635F9307826570066AB62 /* fillFocusedField.js in Resources */,
 				9B3E857A308823BD00CF5125 /* pictureInPicture.js in Resources */,

@@ -42,7 +42,7 @@ struct TopTabContainer: View {
             addButton
                 .padding(.trailing, 8)
         }
-        .padding(.leading, 90)
+        .padding(.leading, 80)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: height)
         .background(theme.tabBackground)

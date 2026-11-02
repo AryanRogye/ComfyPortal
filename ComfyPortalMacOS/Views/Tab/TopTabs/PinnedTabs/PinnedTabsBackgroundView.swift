@@ -64,12 +64,30 @@ final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
 
         translatesAutoresizingMaskIntoConstraints = false
         wantsLayer = true
-        layer?.backgroundColor = NSColor.gray.withAlphaComponent(0.2).cgColor
-        layer?.borderColor = NSColor.gray.withAlphaComponent(0.4).cgColor
+
+        updateAppearance()
+        layer?.borderColor = NSColor.gray.withAlphaComponent(0.2).cgColor
         layer?.borderWidth = 1
         layer?.cornerRadius = 12
     }
-    
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateAppearance()
+    }
+
+    private func updateAppearance() {
+        let isDarkMode = effectiveAppearance.bestMatch(
+            from: [.darkAqua, .aqua]
+        ) == .darkAqua
+
+        let theme = Constants.Theme(isDarkMode ? .dark : .light)
+
+        layer?.backgroundColor = NSColor(
+            theme.quitSecondaryColor.opacity(0.3)
+        ).cgColor
+    }
+
     @MainActor required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
@@ -81,10 +99,11 @@ final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
 
         let inset = PinnedTabLayoutMath.verticalInset
         let shift = PinnedTabLayoutMath.extraTopInset
+        let extraBottomInset = PinnedTabLayoutMath.extraBottomInset
 
         NSLayoutConstraint.activate([
             topAnchor.constraint(equalTo: superview.topAnchor, constant: inset + shift),
-            bottomAnchor.constraint(equalTo: superview.bottomAnchor, constant: -(inset - shift)),
+            bottomAnchor.constraint(equalTo: superview.bottomAnchor, constant: -(inset - shift + extraBottomInset)),
             leadingAnchor.constraint(equalTo: superview.leadingAnchor),
             trailingAnchor.constraint(equalTo: superview.trailingAnchor)
         ])

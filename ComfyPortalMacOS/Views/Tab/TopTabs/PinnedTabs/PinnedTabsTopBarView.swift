@@ -78,7 +78,8 @@ final class PinnedTabsTopBarView: NSView {
         // highlights stay inside it.
         let tabVerticalInset = PinnedTabLayoutMath.verticalInset
         let extraTopInset = PinnedTabLayoutMath.extraTopInset
-        let tabHeight = max(0, bounds.height - tabVerticalInset * 2)
+        let extraBottomInset = PinnedTabLayoutMath.extraBottomInset
+        let tabHeight = max(0, bounds.height - tabVerticalInset * 2 - extraBottomInset)
 
         var containsActiveTab: Bool = false
 
@@ -90,7 +91,7 @@ final class PinnedTabsTopBarView: NSView {
             /// create frame, pre determined by the widths array
             let frame = NSRect(
                 x: x,
-                y: bounds.minY + (tabVerticalInset - extraTopInset),
+                y: bounds.minY + (tabVerticalInset - extraTopInset + extraBottomInset),
                 width: widths[i],
                 height: tabHeight
             )

@@ -284,6 +284,7 @@ final class WebViewModel: Identifiable {
         Self.applyProxySettings(to: config.websiteDataStore)
         if !ProcessInfo.isSwiftUIPreview {
             Self.attachStreamingCompatibility(to: config.userContentController)
+            Self.attachDOMColorExtractor(to: config.userContentController)
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
@@ -593,6 +594,7 @@ extension WebViewModel {
 
         if !ProcessInfo.isSwiftUIPreview {
             Self.attachStreamingCompatibility(to: config.userContentController)
+            Self.attachDOMColorExtractor(to: config.userContentController)
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
@@ -664,22 +666,56 @@ extension WebViewModel {
         }
     }
     public func loadPageColor() {
-        self.webView?.takeSnapshot(with: nil) { image, error in
-            if error != nil {
-                /// silent error
-                return
-            }
-            if let image {
-                self.snapshot = image
-                self.dominantColorInPage = WebViewColorExtractor.getDominantColor(from: image)
-                guard let dominantColorInPage = self.dominantColorInPage else { return }
-                if dominantColorInPage.isDark() {
+        guard let webView else { return }
+        Task { @MainActor in
+            do {
+                let result = try await webView.evaluateJavaScript(
+                    "window.comfyExtractBackgroundColor()"
+                )
+
+                guard let dict = result as? [String: Any],
+                      let r = dict["r"] as? Double,
+                      let g = dict["g"] as? Double,
+                      let b = dict["b"] as? Double else {
+                    return
+                }
+
+                let a = (dict["a"] as? Double) ?? 1.0
+
+                let color = NSColor(
+                    srgbRed: CGFloat(r / 255.0),
+                    green: CGFloat(g / 255.0),
+                    blue: CGFloat(b / 255.0),
+                    alpha: CGFloat(a)
+                )
+
+                self.dominantColorInPage = color
+                if color.isDark() {
                     self.iconColor = .white.opacity(0.8)
                 } else {
                     self.iconColor = .black.opacity(0.8)
                 }
+            } catch {
+                // Silently handle if script hasn't loaded or page failed
             }
         }
+//        window.comfyExtractBackgroundColor
+//        self.webView?.takeSnapshot(with: nil) { image, error in
+//            if error != nil {
+//                /// silent error
+//                return
+//            }
+//            if let image {
+//                self.snapshot = image
+//                self.dominantColorInPage = WebViewColorExtractor.getDominantColor(from: image)
+//                guard let dominantColorInPage = self.dominantColorInPage else { return }
+//                if dominantColorInPage.isDark() {
+//                    self.iconColor = .white.opacity(0.8)
+//                } else {
+//                    self.iconColor = .black.opacity(0.8)
+//                }
+//            }
+//        }
     }
 }
 
@@ -1118,6 +1154,24 @@ extension WebViewModel {
             forMainFrameOnly: false,
             in: .page
         ))
+    }
+
+    private static func attachDOMColorExtractor(to controller: WKUserContentController) {
+        guard let url = Bundle.main.url(
+            forResource: "colorExtractor",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing colorExtractor.js")
+        }
+
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            controller.addUserScript(WKUserScript(
+                source: js,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
+        }
     }
 
     private static func attachPictureInPicture(to controller: WKUserContentController) {
