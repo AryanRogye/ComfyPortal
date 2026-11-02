@@ -246,13 +246,15 @@ final class WebViewModel: Identifiable {
     /// Performance Task, loads in a interval
     private var perfMonitor: Task<Void, Never>?
 
+    /// Javascript configuring for this current WKWebView
+    var javascript: String = ""
+
     /// Performance Variables
     private(set) var memory: Double?
     private(set) var threadCount: Int?
     private(set) var cpu: Double?
     private(set) var isFrozen = false
     private(set) var isHibernated = false
-
     private(set) var snapshot: NSImage?
 
     /// this is set internally by `WKWebView` imo this crashes in release in /Applications
@@ -282,9 +284,11 @@ final class WebViewModel: Identifiable {
         Self.applyProxySettings(to: config.websiteDataStore)
         if !ProcessInfo.isSwiftUIPreview {
             Self.attachStreamingCompatibility(to: config.userContentController)
+            Self.attachDOMColorExtractor(to: config.userContentController)
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
+            Self.attachElementsOnPage(to: config.userContentController)
             Self.attachPictureInPicture(to: config.userContentController)
         }
 
@@ -340,6 +344,7 @@ final class WebViewModel: Identifiable {
         startObserving()
 
         if !ProcessInfo.isSwiftUIPreview {
+            observeSearchField()
             observeProxyConfig()
             observeEnableProxy()
             observeBlockingAds()
@@ -358,6 +363,12 @@ final class WebViewModel: Identifiable {
         func remove(_ observer: NSObjectProtocol) {
             NotificationCenter.default.removeObserver(observer)
         }
+
+        clearKVOTokens()
+        retryTask?.cancel()
+        pendingLoadTask?.cancel()
+        networkingState.networkFilterTask?.cancel()
+
         if let enableProxyObserver { remove(enableProxyObserver) }
         if let proxyConfigObserver { remove(proxyConfigObserver) }
         if let enablePopupBlockingObserver { remove(enablePopupBlockingObserver) }
@@ -368,6 +379,10 @@ final class WebViewModel: Identifiable {
         if let autoRetryObserver { remove(autoRetryObserver) }
         if let retryDelayObserver { remove(retryDelayObserver) }
         if let searchEngineObserver { remove(searchEngineObserver) }
+    }
+
+    public func clearKVOTokens() {
+        kvoTokens.removeAll()
     }
 
     // MARK: – Public API
@@ -579,9 +594,11 @@ extension WebViewModel {
 
         if !ProcessInfo.isSwiftUIPreview {
             Self.attachStreamingCompatibility(to: config.userContentController)
+            Self.attachDOMColorExtractor(to: config.userContentController)
             Self.attachOutlookScripts(to: config.userContentController)
             Self.attachFillFocusedFieldScript(to: config.userContentController)
             Self.attachMarkJS(to: config.userContentController)
+            Self.attachElementsOnPage(to: config.userContentController)
             Self.attachPictureInPicture(to: config.userContentController)
         }
 
@@ -649,22 +666,56 @@ extension WebViewModel {
         }
     }
     public func loadPageColor() {
-        self.webView?.takeSnapshot(with: nil) { image, error in
-            if error != nil {
-                /// silent error
-                return
-            }
-            if let image {
-                self.snapshot = image
-                self.dominantColorInPage = WebViewColorExtractor.getDominantColor(from: image)
-                guard let dominantColorInPage = self.dominantColorInPage else { return }
-                if dominantColorInPage.isDark() {
+        guard let webView else { return }
+        Task { @MainActor in
+            do {
+                let result = try await webView.evaluateJavaScript(
+                    "window.comfyExtractBackgroundColor()"
+                )
+
+                guard let dict = result as? [String: Any],
+                      let r = dict["r"] as? Double,
+                      let g = dict["g"] as? Double,
+                      let b = dict["b"] as? Double else {
+                    return
+                }
+
+                let a = (dict["a"] as? Double) ?? 1.0
+
+                let color = NSColor(
+                    srgbRed: CGFloat(r / 255.0),
+                    green: CGFloat(g / 255.0),
+                    blue: CGFloat(b / 255.0),
+                    alpha: CGFloat(a)
+                )
+
+                self.dominantColorInPage = color
+                if color.isDark() {
                     self.iconColor = .white.opacity(0.8)
                 } else {
                     self.iconColor = .black.opacity(0.8)
                 }
+            } catch {
+                // Silently handle if script hasn't loaded or page failed
             }
         }
+//        window.comfyExtractBackgroundColor
+//        self.webView?.takeSnapshot(with: nil) { image, error in
+//            if error != nil {
+//                /// silent error
+//                return
+//            }
+//            if let image {
+//                self.snapshot = image
+//                self.dominantColorInPage = WebViewColorExtractor.getDominantColor(from: image)
+//                guard let dominantColorInPage = self.dominantColorInPage else { return }
+//                if dominantColorInPage.isDark() {
+//                    self.iconColor = .white.opacity(0.8)
+//                } else {
+//                    self.iconColor = .black.opacity(0.8)
+//                }
+//            }
+//        }
     }
 }
 
@@ -722,6 +773,27 @@ extension WebViewModel {
             name: WebViewModel.enableProxyDidChange,
             object: self
         )
+    }
+
+    public func observeSearchField() {
+        withObservationTracking {
+            _ = isSearchFocused;
+            _ = currentURL;
+            _ = pageTitle
+        } onChange: { [weak self] in
+            DispatchQueue.main.async {
+                guard let self else { return }
+
+                if !self.isSearchFocused {
+                    if let currentURL = self.currentURL {
+                        self.search = currentURL.absoluteString
+                    }
+                }
+
+                self.observeSearchField()
+            }
+        }
+
     }
 
     public func observeProxyConfig() {
@@ -1084,6 +1156,24 @@ extension WebViewModel {
         ))
     }
 
+    private static func attachDOMColorExtractor(to controller: WKUserContentController) {
+        guard let url = Bundle.main.url(
+            forResource: "colorExtractor",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing colorExtractor.js")
+        }
+
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            controller.addUserScript(WKUserScript(
+                source: js,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
+        }
+    }
+
     private static func attachPictureInPicture(to controller: WKUserContentController) {
         guard let url = Bundle.main.url(
             forResource: "pictureInPicture",
@@ -1091,6 +1181,24 @@ extension WebViewModel {
         ) else {
             fatalError("Missing pictureInPicture.js")
         }
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            controller.addUserScript(WKUserScript(
+                source: js,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
+        }
+    }
+
+    private static func attachElementsOnPage(to controller: WKUserContentController) {
+        guard let url = Bundle.main.url(
+            forResource: "elementsOnPage",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing elementsOnPage.js")
+        }
+
         if let js = try? String(contentsOf: url, encoding: .utf8) {
             controller.addUserScript(WKUserScript(
                 source: js,

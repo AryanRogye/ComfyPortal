@@ -21,6 +21,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public let webDownloadManager = WebDownloadManager()
     public let updateController = UpdateController()
     public let defaultsManager = DefaultsManager()
+    public let mcpManager = MCPManager()
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
@@ -42,6 +43,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             passwordManager: passwordManager,
             blockedStatsStore: blockedStatsStore,
             webDownloadManager: webDownloadManager,
+            mcpManager: mcpManager,
             updateController: updateController
         )
         AppLogging[.startup].log("[AppDelegate]: Created AppCoordinator")
@@ -63,6 +65,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     passwordManager: passwordManager,
                     blockedStatsStore: blockedStatsStore,
                     webDownloadManager: webDownloadManager,
+                    mcpManager: mcpManager,
                     updateController: updateController
                 )
             }
@@ -92,6 +95,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     passwordManager: passwordManager,
                     blockedStatsStore: blockedStatsStore,
                     webDownloadManager: webDownloadManager,
+                    mcpManager: mcpManager,
                     updateController: updateController,
                     thenLoad: url
                 )
@@ -112,6 +116,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     public func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        return true
+        return false
     }
 }

@@ -197,7 +197,7 @@ final class TabManager {
     /// - switchTo: If set to true once done creating we switch to this tab
     /// - loadingUrl: Only called by 1 function which is when browser is opened by url
     @discardableResult
-    func addTab(isPrivate: Bool = false, switchTo: Bool = true, loadingUrl: URL? = nil) -> WebViewModel? {
+    func addTab(isPrivate: Bool = false, switchTo: Bool = true, loadingUrl: URL? = nil, loadingSearch: String? = nil) -> WebViewModel? {
 
         if let lastAddedTab {
             let now = Date.now
@@ -220,10 +220,14 @@ final class TabManager {
             tabSwitcher.storeTabSwitch(tab)
         }
 
-        if let loadingUrl {
-            vm.loadURL(loadingUrl)
+        if let loadingSearch {
+            vm.loadURL(loadingSearch)
         } else {
-            vm.loadHome()
+            if let loadingUrl {
+                vm.loadURL(loadingUrl)
+            } else {
+                vm.loadHome()
+            }
         }
         lastAddedTab = .now
         return vm
@@ -392,5 +396,172 @@ extension TabManager {
             pinnedTabs.append(pinned)
         }
         saveTabs()
+    }
+}
+
+// MARK: - MCP
+extension TabManager {
+
+    public func runJavascript(javascript: String) async -> String? {
+        guard let activeTab else {
+            return "No focused tab"
+        }
+        guard let webView = activeTab.webView else {
+            return "Something went wrong getting the active WKWebView"
+        }
+
+        func formatJavascript(for result: Any?) -> String {
+                guard let result else {
+                    return "No result"
+                }
+
+                if result is NSNull {
+                    return "null"
+                }
+
+                if let data = try? JSONSerialization.data(
+                    withJSONObject: result,
+                    options: [.prettyPrinted, .fragmentsAllowed, .sortedKeys]
+                ),
+                   let string = String(data: data, encoding: .utf8) {
+                    return string
+                }
+
+                return String(describing: result)
+        }
+
+        do {
+            let result = try await webView.evaluateJavaScript(
+                javascript
+            )
+            return formatJavascript(for: result)
+        } catch {
+            return "Error Running Javascript: \(error.localizedDescription)"
+        }
+    }
+
+    public func typeTextIntoInput(mcpId: String, text: String, clearFirst: Bool, pressEnter: Bool) async -> String? {
+        guard let activeTab else {
+            return "No focused tab"
+        }
+        guard let webView = activeTab.webView else {
+            return "Something went wrong getting the active WKWebView"
+        }
+
+        do {
+            let result = try await webView.callAsyncJavaScript(
+                "return window.comfyTypeIntoElement(mcpId, text, clearFirst, pressEnter) ",
+                arguments: [
+                    "mcpId": mcpId,
+                    "text": text,
+                    "clearFirst": clearFirst,
+                    "pressEnter": pressEnter
+                ],
+                in: nil,
+                contentWorld: .page
+            )
+
+            guard let result,
+                  JSONSerialization.isValidJSONObject(result),
+                  let data = try? JSONSerialization.data(withJSONObject: result),
+                  let json = String(data: data, encoding: .utf8)
+                    else {
+                return "Invalid JavaScript result"
+            }
+
+            return json
+        } catch {
+            return "Error Running Javascript: \(error.localizedDescription)"
+        }
+    }
+
+    public func getElementsOnFocusedPage() async -> String? {
+        guard let activeTab else {
+            return "No focused tab"
+        }
+        guard let webView = activeTab.webView else {
+            return "Something went wrong getting the active WKWebView"
+        }
+
+        do {
+            if let elements = try await webView.evaluateJavaScript(
+                "window.comfyGetPageElements()"
+            ) as? [[String: Any]] {
+                let data = try JSONSerialization.data(
+                    withJSONObject: elements,
+                    options: [.prettyPrinted]
+                )
+                return String(decoding: data, as: UTF8.self)
+            } else {
+                return "Javascript Returned Wrong Format"
+            }
+        } catch {
+            return "Error Running Javascript: \(error.localizedDescription)"
+        }
+    }
+
+    public func clickElement(id: String) async -> Bool {
+        guard let activeTab else {
+            return false
+        }
+        guard let webView = activeTab.webView else {
+            return false
+        }
+
+        do {
+            let _ = try await webView.callAsyncJavaScript(
+                "return window.comfyClickElement(id)",
+                arguments: ["id": "\(id)"],
+                in: nil,
+                contentWorld: .page
+            )
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    public func focusTab(_ id: String) -> Bool {
+
+        let id = UUID(uuidString: id)
+
+        if let tab = self.tabs.first(where: { $0.id == id }) {
+            self.switchTo(tab: tab)
+            return true
+        }
+        if let tab = self.pinnedTabs.first(where: { $0.id == id }) {
+            self.switchTo(tab: tab)
+            return true
+        }
+        return false
+    }
+    public func getDescription() -> [String] {
+        var info: [String] = []
+        for tab in self.tabs {
+            info.append(
+                """
+                Title: \(tab.webViewModel.pageTitle)
+                ID: \(tab.id)
+                Current URL: \(tab.webViewModel.currentURL?.absoluteString ?? "NONE"),
+                isFocused: \(activeTabID == tab.id)
+                isPinned: False
+                isHibernated: False
+                """
+            )
+        }
+        for tab in self.pinnedTabs {
+            info.append(
+                """
+                Title: \(tab.webViewModel.pageTitle)
+                ID: \(tab.id)
+                Current URL: \(tab.webViewModel.currentURL?.absoluteString ?? "NONE")
+                isFocused: \(activeTabID == tab.id)
+                isPinned: True
+                isHibernated: \(tab.webViewModel.isHibernated ? "True" : "False")
+                """
+            )
+        }
+
+        return info
     }
 }

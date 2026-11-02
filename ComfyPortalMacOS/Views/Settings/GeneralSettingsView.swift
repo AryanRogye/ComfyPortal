@@ -14,6 +14,9 @@ struct GeneralSettingsView: View {
         ScrollView {
             Form {
                 VStack(alignment: .leading, spacing: 16) {
+
+                    DefaultBrowserSettings()
+
                     /// Downloads Location
                     DownloadsLocation()
 
@@ -35,6 +38,10 @@ struct GeneralSettingsView: View {
 
                     /// Retry Related
                     AutoRetryGeneralSettings()
+                        .padding(.vertical, 12)
+
+                    /// MCP Related
+                    MCPGeneralSettings()
                         .padding(.vertical, 12)
 
                     /// App Logging
@@ -77,6 +84,74 @@ private struct GeneralSettingsRow<Content: View>: View {
 
             content
         }
+    }
+}
+
+private struct DefaultBrowserSettings: View {
+
+    @State private var hasDeterminedDefaultBrowser: Bool = false
+    @State private var isDefaultBrowser: Bool = false
+    @State private var defaultBrowser: String? = nil
+
+    var body: some View {
+        HStack {
+            if hasDeterminedDefaultBrowser, !isDefaultBrowser, let defaultBrowser {
+                Text("ComfyPortal is not your default web browser.")
+                Spacer()
+                Text("Change From \(defaultBrowser)")
+                Button("Set Default...") {
+                    makeDefaultBrowser()
+                }
+            }
+        }
+        .onAppear {
+            checkDefaultBrowser()
+        }
+    }
+
+    func makeDefaultBrowser() {
+        let bundleID = "com.aryanrogye.ComfyPortalMacOS"
+
+        for scheme in ["http", "https"] {
+            let status = LSSetDefaultHandlerForURLScheme(
+                scheme as NSString,
+                bundleID as NSString
+            )
+
+            if status != noErr {
+                print("Failed to set \(scheme): \(status)")
+            }
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            checkDefaultBrowser()
+        }
+    }
+
+    func checkDefaultBrowser() {
+        let bundleIDs = [
+            "com.aryanrogye.ComfyPortalMacOS",
+            "com.aryanrogye.ComfyPortalMacOS.Debug"
+        ]
+
+        let http = LSCopyDefaultHandlerForURLScheme("http" as NSString)?
+            .takeRetainedValue() as String?
+
+        let https = LSCopyDefaultHandlerForURLScheme("https" as NSString)?
+            .takeRetainedValue() as String?
+
+        isDefaultBrowser =
+        http.map { bundleIDs.contains($0) } == true &&
+        https.map { bundleIDs.contains($0) } == true
+
+        if let https {
+            defaultBrowser = NSWorkspace.shared
+                .urlForApplication(withBundleIdentifier: https)?
+                .deletingPathExtension()
+                .lastPathComponent ?? https
+        }
+
+        hasDeterminedDefaultBrowser = true
     }
 }
 
@@ -292,6 +367,83 @@ private struct AutoRetryGeneralSettings: View {
             name: WebViewModel.autoRetryEnabledDidChange,
             object: self
         )
+    }
+}
+
+private struct MCPGeneralSettings: View {
+    @Environment(MCPManager.self) var mcpManager
+
+    @State private var editedIP = ""
+    @State private var editedPort = ""
+    @State private var validationError: String?
+
+    private var hasChanges: Bool {
+        editedIP != mcpManager.mcpIP ||
+        editedPort != String(mcpManager.mcpPort)
+    }
+
+    var body: some View {
+        @Bindable var mcpManager = mcpManager
+
+        GeneralSettingsOption(header: "MCP") {
+            GeneralSettingsRow(header: "Enable MCP Server") {
+                Toggle("Enable MCP Server", isOn: $mcpManager.isEnabled)
+                    .toggleStyle(.switch)
+            }
+
+            VStack(alignment: .leading, spacing: 12) {
+                TextField(
+                    "Host:",
+                    text: $editedIP,
+                    prompt: Text("127.0.0.1")
+                )
+                .textFieldStyle(.roundedBorder)
+
+                TextField(
+                    "Port:",
+                    text: $editedPort,
+                    prompt: Text("1080")
+                )
+                .textFieldStyle(.roundedBorder)
+
+                if let error = validationError ?? mcpManager.error {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+
+                HStack {
+                    Spacer()
+
+                    Button("Save") {
+                        saveSettings()
+                    }
+                    .disabled(!hasChanges)
+                }
+            }
+        }
+        .onAppear {
+            editedIP = mcpManager.mcpIP
+            editedPort = String(mcpManager.mcpPort)
+        }
+    }
+
+    private func saveSettings() {
+        guard let port = Int(editedPort),
+              (1024...65535).contains(port) else {
+            validationError = "Port must be between 1024 and 65535."
+            return
+        }
+
+        guard !editedIP.trimmingCharacters(in: .whitespaces).isEmpty else {
+            validationError = "Host cannot be empty."
+            return
+        }
+
+        validationError = nil
+
+        mcpManager.mcpIP = editedIP
+        mcpManager.mcpPort = port
     }
 }
 

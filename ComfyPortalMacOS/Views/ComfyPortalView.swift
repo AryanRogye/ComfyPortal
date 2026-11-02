@@ -200,6 +200,12 @@ struct ComfyPortalView: View {
                 )
                 .frame(width: effectiveSidebarWidth)
                 .transition(.move(edge: .trailing))
+            case .javascriptRunner:
+                JavascriptRunnerView(
+                    tabManager: tabManager
+                )
+                .frame(width: effectiveSidebarWidth)
+                .transition(.move(edge: .trailing))
             case .downloads:
                 DownloadsView(
                     webDownloadManager: webDownloadManager

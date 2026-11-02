@@ -43,7 +43,7 @@ struct ComfyPortalRoot: View {
             }
 
             if comfyPortalVM.isRequestingQuit {
-                Color.secondary.opacity(0.4).ignoresSafeArea()
+                Color.black.opacity(0.4).ignoresSafeArea()
                 QuitView(comfyPortalVM: comfyPortalVM)
             }
         }

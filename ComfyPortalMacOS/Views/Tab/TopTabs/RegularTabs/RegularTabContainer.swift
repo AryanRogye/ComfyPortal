@@ -1,36 +1,36 @@
 //
-//  PinnedContainerTab.swift
+//  ContainerTab.swift
 //  ComfyPortal
 //
-//  Created by Aryan Rogye on 10/19/26.
+//  Created by Aryan Rogye on 10/15/26.
 //
 
 import AppKit
 import SwiftUI
 
-final class PinnedContainerTab: NSView {
+final class RegularTabContainer: NSView {
 
     /// Information the SwiftUI View needs to update its flags for the `TabRowRoot`
     @Observable
     @MainActor
     fileprivate class TabRowRootVM {
-        let tab: PinnedTab
+        let tab: any Tab
         var isActive: Bool
         var tabCount: Int
         var iconColor: Color?
         var faviconService: FaviconService
-        var selectedBackgroundColor: Color
         var isDragging: Bool
+        var backgroundColor: Color
         var onCloseTab: (any Tab) -> Void
 
         public init(
-            tab: PinnedTab,
+            tab: any Tab,
             isActive: Bool,
             tabCount: Int,
             iconColor: Color?,
             faviconService: FaviconService,
-            selectedBackgroundColor: Color,
             isDragging: Bool,
+            backgroundColor: Color,
             onCloseTab: @escaping (any Tab) -> Void
         ) {
             self.tab = tab
@@ -38,8 +38,8 @@ final class PinnedContainerTab: NSView {
             self.tabCount = tabCount
             self.iconColor = iconColor
             self.faviconService = faviconService
-            self.selectedBackgroundColor = selectedBackgroundColor
             self.isDragging = isDragging
+            self.backgroundColor = backgroundColor
             self.onCloseTab = onCloseTab
         }
     }
@@ -58,16 +58,15 @@ final class PinnedContainerTab: NSView {
                 color: vm.iconColor,
                 faviconService: vm.faviconService,
                 onCloseTab: vm.onCloseTab,
-                backgroundColor: vm.selectedBackgroundColor,
+                backgroundColor: vm.backgroundColor,
                 useColorOnTabIcon: true
             )
             .background {
                 if vm.isDragging {
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(vm.selectedBackgroundColor)
+                    TabShape()
+                        .fill(vm.backgroundColor)
                 }
             }
-            .opacity(vm.tab.isHibernated ? 0.5 : 1)
             .ignoresSafeArea()
         }
     }
@@ -81,8 +80,7 @@ final class PinnedContainerTab: NSView {
 
     private let tab: any Tab
     private let onClick: (any Tab) -> Void
-    private let onHibernate: (any Tab) -> Void
-    private let onUnPinTab: (any Tab) -> Void
+    private let onPinTab: (any Tab) -> Void
 
     /// Hover Information
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
@@ -93,18 +91,18 @@ final class PinnedContainerTab: NSView {
     private let onHover: (Bool, NSRect) -> Void
 
     init(
-        tab: PinnedTab,
+        tab: any Tab,
         tabCount: Int,
         isActive: Bool,
         iconColor: Color?,
-        selectedBackgroundColor: Color,
         faviconService: FaviconService,
+        isDragging: Bool,
+        backgroundColor: Color,
         onCloseTab: @escaping (any Tab) -> Void,
         onClick: @escaping (any Tab) -> Void,
         onHover: @escaping (Bool, NSRect) -> Void,
         onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void,
-        onHibernate: @escaping (any Tab) -> Void,
-        onUnPinTab: @escaping (any Tab) -> Void,
+        onPinTab: @escaping (any Tab) -> Void,
         onDrag: @escaping (DragDirection) -> Void,
         onDragStop: @escaping () -> Void,
         frame: NSRect
@@ -112,17 +110,16 @@ final class PinnedContainerTab: NSView {
         self.tab = tab
         self.onClick = onClick
         self.onHover = onHover
-        self.onHibernate = onHibernate
-        self.onUnPinTab = onUnPinTab
-        self.onHoverAreaForTab = onHoverAreaForTab
+        self.onPinTab = onPinTab
         self.onDrag = onDrag
         self.onDragStop = onDragStop
+        self.onHoverAreaForTab = onHoverAreaForTab
 
         let vm = TabRowRootVM(
             tab: tab, isActive: isActive, tabCount: tabCount,
             iconColor: iconColor, faviconService: faviconService,
-            selectedBackgroundColor: selectedBackgroundColor,
-            isDragging: false,
+            isDragging: isDragging,
+            backgroundColor: backgroundColor,
             onCloseTab: onCloseTab
         )
         self.vm = vm
@@ -136,6 +133,7 @@ final class PinnedContainerTab: NSView {
         }
 
         wantsLayer = true
+        layer?.zPosition = 0
 
         hostingView.sizingOptions = []
         hostingView.translatesAutoresizingMaskIntoConstraints = false
@@ -161,19 +159,19 @@ final class PinnedContainerTab: NSView {
         super.viewWillMove(toSuperview: newSuperview)
     }
 
-    func cancelHover() {
-        hoverTask?.cancel()
-        hoverTask = nil
-        isPreviewVisible = false
-        onHoverAreaForTab(nil)
+    /// Updates the drag values
+    func isDragging(_ value: Bool, selectedTabBackgroundColor: Color) {
+        if vm.isDragging != value {
+            vm.isDragging = value
+            vm.backgroundColor = selectedTabBackgroundColor
+        }
     }
 
     /// Update only what changed so Observation doesn't invalidate for nothing
-    func update(isActive: Bool, tabCount: Int, iconColor: Color?, selectedBackgroundColor: Color) {
+    func update(isActive: Bool, tabCount: Int, iconColor: Color?) {
         if vm.isActive != isActive { vm.isActive = isActive }
         if vm.tabCount != tabCount { vm.tabCount = tabCount }
         if vm.iconColor != iconColor { vm.iconColor = iconColor }
-        if vm.selectedBackgroundColor != selectedBackgroundColor { vm.selectedBackgroundColor = selectedBackgroundColor }
     }
 
     /// Clicking on the tab
@@ -202,18 +200,10 @@ final class PinnedContainerTab: NSView {
     required init?(coder: NSCoder) {
         fatalError("Not Yet Implemented")
     }
-
-    /// Updates the drag values
-    func isDragging(_ value: Bool, selectedTabBackgroundColor: Color) {
-        if vm.isDragging != value {
-            vm.isDragging = value
-            vm.selectedBackgroundColor = selectedTabBackgroundColor
-        }
-    }
 }
 
 // MARK: - Dragging Related
-extension PinnedContainerTab {
+extension RegularTabContainer {
     override func mouseDragged(with event: NSEvent) {
         window?.isMovable = false
         let currentX = event.locationInWindow.x
@@ -236,7 +226,7 @@ extension PinnedContainerTab {
 }
 
 // MARK: - Hover Related
-extension PinnedContainerTab {
+extension RegularTabContainer {
 
     /// Allow Hover
     override func updateTrackingAreas() {
@@ -263,12 +253,14 @@ extension PinnedContainerTab {
         guard !isPreviewVisible else { return }
         guard hoverTask == nil else { return }
         guard let superview else { return }
+        guard !vm.isDragging else { return }
 
         onHover(true, frame)
 
         hoverTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1))
+            try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
+            guard !vm.isDragging else { return }
             isPreviewVisible = true
             let point = superview.convert(
                 event.locationInWindow,
@@ -278,8 +270,7 @@ extension PinnedContainerTab {
         }
     }
 
-    /// What happens when we exit hover
-    override func mouseExited(with event: NSEvent) {
+    func cancelHover() {
         onHover(false, frame)
         hoverTask?.cancel()
         hoverTask = nil
@@ -287,41 +278,44 @@ extension PinnedContainerTab {
         onHoverAreaForTab(nil)
     }
 
+    /// What happens when we exit hover
+    override func mouseExited(with event: NSEvent) {
+        cancelHover()
+    }
+
 }
 
 // MARK: - Context Menu
-extension PinnedContainerTab {
+extension RegularTabContainer {
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = NSMenu()
 
-        let hibernate = NSMenuItem(
-            title: "Hibernate",
-            action: #selector(hibernate),
-            keyEquivalent: ""
-        )
         let pinTab = NSMenuItem (
-            title: "UnPin Tab",
-            action: #selector(unPinTab),
+            title: "Pin Tab",
+            action: #selector(pinTab),
             keyEquivalent: ""
         )
 
-        [hibernate, pinTab].forEach {
+        [pinTab].forEach {
             $0.target = self
             menu.addItem($0)
         }
         return menu
     }
 
-    @objc private func hibernate() { onHibernate(tab) }
-    @objc private func unPinTab() { onUnPinTab(tab) }
+    @objc private func pinTab() { onPinTab(tab) }
 }
 
 // MARK: - Accessibility
 /// Accessibility Related
 /// this is for MacOS UI Testing
-extension PinnedContainerTab {
+extension RegularTabContainer {
     override func accessibilityLabel() -> String? {
         tab.webViewModel.pageTitle
+    }
+
+    override func accessibilityValue() -> Any? {
+        tab.id.uuidString
     }
 
     override func isAccessibilitySelected() -> Bool {

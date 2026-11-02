@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct RegularTabsTopBarContainer: NSViewRepresentable {
+struct RegularTabsTopBarNSContainer: NSViewRepresentable {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     @Binding var isSearchFieldFocused: Bool
@@ -17,8 +17,8 @@ struct RegularTabsTopBarContainer: NSViewRepresentable {
 
 }
 
-extension RegularTabsTopBarContainer {
-    func makeNSView(context: Context) -> TopRegularTabBarView {
+extension RegularTabsTopBarNSContainer {
+    func makeNSView(context: Context) -> RegularTabsTopBarView {
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {
             selectedTabBackgroundColor = Color(nsColor: nsColor)
@@ -26,7 +26,7 @@ extension RegularTabsTopBarContainer {
             selectedTabBackgroundColor = Color(nsColor: .windowBackgroundColor)
         }
 
-        let v = TopRegularTabBarView(
+        let v = RegularTabsTopBarView(
             topBarState: .init(
                 tabs: tabManager.tabs,
                 activeID: tabManager.activeTabID,
@@ -63,8 +63,8 @@ extension RegularTabsTopBarContainer {
     }
 }
 
-extension RegularTabsTopBarContainer {
-    func updateNSView(_ nsView: TopRegularTabBarView, context: Context) {
+extension RegularTabsTopBarNSContainer {
+    func updateNSView(_ nsView: RegularTabsTopBarView, context: Context) {
 
         let selectedTabBackgroundColor: Color
         if let target = tabManager.activeTab, let nsColor = target.dominantColorInPage {

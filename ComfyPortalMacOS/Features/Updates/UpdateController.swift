@@ -7,6 +7,7 @@
 
 
 import Sparkle
+import LoggingCore
 
 @MainActor
 @Observable
@@ -37,7 +38,7 @@ final class UpdateController {
                 updater.checkForUpdates()
             }
         } catch {
-            print("Failed To Start Update Controller: \(error.localizedDescription)")
+            LoggingCore.shared.log("Failed To Start Update Controller: \(error.localizedDescription)", category: "Updates")
         }
     }
 

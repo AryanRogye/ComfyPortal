@@ -37,6 +37,19 @@ final class FaviconService {
     private var inFlight: Set<String> = []
     private var failedKeys: Set<String> = []
 
+    private var savedThemedIcons: [String: Data] = [:]
+    private let themedCacheURL: URL?
+
+    init() {
+        themedCacheURL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)
+            .first?.appendingPathComponent("ComfyPortal-ThemedFavicons.plist")
+        if let themedCacheURL,
+           let data = try? Data(contentsOf: themedCacheURL),
+           let saved = try? PropertyListDecoder().decode([String: Data].self, from: data) {
+            savedThemedIcons = saved
+        }
+    }
+
     private static let userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 
     func favicon(
@@ -48,12 +61,25 @@ final class FaviconService {
     ) -> FaviconImage? {
         if useColorOnTabIcon, let backgroundColor {
             // The dark variant is artwork intended to contrast with a dark surface.
-            let preferredURL = backgroundColor.isDark() ? darkFaviconURL : lightFaviconURL
+            let isDark = backgroundColor.isDark()
+            let savedKey = normalizedDomain(from: pageURL).map {
+                "\($0):\(isDark ? "dark" : "light")"
+            }
+            let preferredURL = isDark ? darkFaviconURL : lightFaviconURL
             if let preferredURL {
                 let themeKey = "themed:\(preferredURL.absoluteString)"
                 if let cached = favicons[themeKey] { return cached }
                 if !failedKeys.contains(themeKey) {
-                    fetchThemed(key: themeKey, url: preferredURL, pageURL: pageURL)
+                    fetchThemed(key: themeKey, url: preferredURL, pageURL: pageURL, savedKey: savedKey)
+                }
+            }
+            // Restore the last matching artwork before the page discovers its icon URLs.
+            if let savedKey, let data = savedThemedIcons[savedKey] {
+                let memoryKey = "saved-themed:\(savedKey)"
+                if let cached = favicons[memoryKey] { return cached }
+                if let image = FaviconImage(data: data) {
+                    favicons[memoryKey] = image
+                    return image
                 }
             }
         }
@@ -83,14 +109,30 @@ final class FaviconService {
         return nil
     }
 
-    private func fetchThemed(key: String, url: URL, pageURL: URL?) {
+    private func fetchThemed(key: String, url: URL, pageURL: URL?, savedKey: String?) {
         guard !inFlight.contains(key) else { return }
         inFlight.insert(key)
 
         Task {
             defer { inFlight.remove(key) }
             do {
-                favicons[key] = try await fetchImage(from: url, referer: pageURL)
+                let image = try await fetchImage(from: url, referer: pageURL)
+                favicons[key] = image
+                if let savedKey {
+                    #if os(macOS)
+                    let data = image.tiffRepresentation
+                    #else
+                    let data = image.pngData()
+                    #endif
+                    if let data {
+                        savedThemedIcons[savedKey] = data
+                        favicons["saved-themed:\(savedKey)"] = image
+                        if let themedCacheURL,
+                           let encoded = try? PropertyListEncoder().encode(savedThemedIcons) {
+                            try? encoded.write(to: themedCacheURL, options: .atomic)
+                        }
+                    }
+                }
             } catch {
                 failedKeys.insert(key)
             }

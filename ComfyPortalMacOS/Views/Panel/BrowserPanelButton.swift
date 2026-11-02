@@ -15,18 +15,17 @@ struct BrowserPanelButton: View {
     let size: CGFloat
     let action: () -> Void
 
+    var buttonSide: CGFloat {
+        max(24, size - 8)
+    }
+
     var body: some View {
         Button(action: action) {
             Image(systemName: image)
-                .font(
-                    .system(
-                        size: size * 0.35,
-                        weight: .regular
-                    )
-                )
-                .foregroundStyle(iconColor)
-                .frame(width: size - 10, height: size - 10)
+                .font(.system(size: buttonSide * 0.48, weight: .medium))
+                .foregroundStyle(iconColor.opacity(0.85))
+                .frame(width: buttonSide, height: buttonSide)
         }
-        .buttonStyle(BrowserPanelButtonStyle(background: background))
+        .buttonStyle(BrowserPanelButtonStyle(background: background, cornerRadius: 7))
     }
 }

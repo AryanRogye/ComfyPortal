@@ -20,6 +20,7 @@ class AppCoordinator {
     private let passwordManager : PasswordManager
     private let blockedStatsStore: BlockStatsStore
     private let webDownloadManager: WebDownloadManager
+    private let mcpManager: MCPManager
     private let updateController: UpdateController
     private let windowCoordinator = WindowCoordinator()
 
@@ -33,6 +34,7 @@ class AppCoordinator {
         passwordManager : PasswordManager,
         blockedStatsStore: BlockStatsStore,
         webDownloadManager: WebDownloadManager,
+        mcpManager: MCPManager,
         updateController: UpdateController,
         thenLoad url: URL
     ) {
@@ -43,10 +45,12 @@ class AppCoordinator {
         self.passwordManager = passwordManager
         self.blockedStatsStore = blockedStatsStore
         self.webDownloadManager = webDownloadManager
+        self.mcpManager = mcpManager
         self.updateController = updateController
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
         openApp()
+        assignMCPClosures()
         registerShortcuts()
         open(url)
     }
@@ -59,6 +63,7 @@ class AppCoordinator {
         passwordManager : PasswordManager,
         blockedStatsStore: BlockStatsStore,
         webDownloadManager: WebDownloadManager,
+        mcpManager: MCPManager,
         updateController: UpdateController
     ) {
         self.shortcuts = shortcuts
@@ -69,9 +74,11 @@ class AppCoordinator {
         self.blockedStatsStore = blockedStatsStore
         self.webDownloadManager = webDownloadManager
         self.updateController = updateController
+        self.mcpManager = mcpManager
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         disableTracking()
         openApp()
+        assignMCPClosures()
         registerShortcuts()
     }
 
@@ -149,6 +156,37 @@ class AppCoordinator {
             ))
         }
 
+    }
+
+    private func assignMCPClosures() {
+        mcpManager.onListTabs = { [weak self] in
+            guard let self else { return [] }
+            return tabManager.getDescription()
+        }
+        mcpManager.onFocusTab = { [weak self] id in
+            guard let self else { return false }
+            return tabManager.focusTab(id)
+        }
+        mcpManager.getElementsOnPage = { [weak self] in
+            guard let self else { return nil }
+            return await tabManager.getElementsOnFocusedPage()
+        }
+        mcpManager.focusElementOnPage = { [weak self] id in
+            guard let self else { return false }
+            return await tabManager.clickElement(id: id)
+        }
+        mcpManager.runJavascript = { [weak self] javascript in
+            guard let self else { return nil }
+            return await tabManager.runJavascript(javascript: javascript)
+        }
+        mcpManager.typeIntoElement = { [weak self] mcpId, text, clearFirst, pressEnter in
+            guard let self else { return nil }
+            return await tabManager.typeTextIntoInput(mcpId: mcpId, text: text, clearFirst: clearFirst, pressEnter: pressEnter)
+        }
+        mcpManager.onSearchNewTab = { [weak self] search in
+            guard let self else { return false }
+            return tabManager.addTab(switchTo: true, loadingSearch: search) != nil
+        }
     }
 
     private func registerShortcuts() {

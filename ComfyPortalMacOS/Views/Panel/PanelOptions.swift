@@ -9,6 +9,7 @@ enum PanelOptions: String, CaseIterable {
     case notes = "Notes"
     case downloads = "Downloads"
     case taskManager = "Task Manager"
+    case javascriptRunner = "Javascript Runner"
     case llm = "LLM"
 
     var symbol: String {
@@ -17,8 +18,10 @@ enum PanelOptions: String, CaseIterable {
             "note.text"
         case .downloads:
             "arrow.down.circle"
+        case .javascriptRunner:
+            "terminal"
         case .taskManager:
-            "chart.bar.xaxis"
+            "chart.bar"
         case .llm:
             "sparkles"
         }
