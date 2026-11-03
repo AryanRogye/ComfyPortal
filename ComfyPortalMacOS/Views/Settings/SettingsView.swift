@@ -46,38 +46,40 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        SwiftUI.TabView(selection: selection) {
-            GeneralSettingsView()
-                .tabItem { Label(SettingsTab.general.rawValue, systemImage: SettingsTab.general.symbol) }
-                .tag(SettingsTab.general)
+        NavigationStack {
+            SwiftUI.TabView(selection: selection) {
+                GeneralSettingsView()
+                    .tabItem { Label(SettingsTab.general.rawValue, systemImage: SettingsTab.general.symbol) }
+                    .tag(SettingsTab.general)
 
-            PrivacySecuritySettingsView()
-                .tabItem {
-                    Label(SettingsTab.privacySecurity.rawValue, systemImage: SettingsTab.privacySecurity.symbol)
-                }
-                .tag(SettingsTab.privacySecurity)
+                PrivacySecuritySettingsView()
+                    .tabItem {
+                        Label(SettingsTab.privacySecurity.rawValue, systemImage: SettingsTab.privacySecurity.symbol)
+                    }
+                    .tag(SettingsTab.privacySecurity)
 
-            PasswordSettings()
-                .tabItem {
-                    Label(SettingsTab.passwords.rawValue, systemImage: SettingsTab.passwords.symbol)
-                }
-                .tag(SettingsTab.passwords)
+                PasswordSettings()
+                    .tabItem {
+                        Label(SettingsTab.passwords.rawValue, systemImage: SettingsTab.passwords.symbol)
+                    }
+                    .tag(SettingsTab.passwords)
 
-            NetworkSettings()
-                .tabItem {
-                    Label(SettingsTab.network.rawValue, systemImage: SettingsTab.network.symbol)
-                }
-                .tag(SettingsTab.network)
+                NetworkSettings()
+                    .tabItem {
+                        Label(SettingsTab.network.rawValue, systemImage: SettingsTab.network.symbol)
+                    }
+                    .tag(SettingsTab.network)
 
-            UpdateSettings()
-                .tabItem {
-                    Label(SettingsTab.updates.rawValue, systemImage: SettingsTab.updates.symbol)
-                }
-                .tag(SettingsTab.updates)
+                UpdateSettings()
+                    .tabItem {
+                        Label(SettingsTab.updates.rawValue, systemImage: SettingsTab.updates.symbol)
+                    }
+                    .tag(SettingsTab.updates)
+            }
+            .tabViewStyle(.automatic)
+            .frame(width: 860, height: 600)
+            .padding(0)
+            .controlSize(.regular)
         }
-        .tabViewStyle(.automatic)
-        .frame(width: 860, height: 600)
-        .padding(0)
-        .controlSize(.regular)
     }
 }

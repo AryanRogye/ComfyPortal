@@ -14,9 +14,19 @@ import MCP
 
 extension Router<BasicRequestContext> {
     func registerMCP(
-        with transport: StatelessHTTPServerTransport
+        with transport: StatelessHTTPServerTransport,
+        bearerToken: @escaping @Sendable () async -> String?
     ) {
         post("/mcp") { request, _ -> Response in
+            guard let token = await bearerToken(),
+                  !token.isEmpty,
+                  request.headers[.authorization] == "Bearer \(token)" else {
+                return Response(
+                    status: .unauthorized,
+                    headers: [.wwwAuthenticate: "Bearer"]
+                )
+            }
+
             let buffer = try await request.body.collect(upTo: 1_048_576)
 
             var headers: [String: String] = [:]

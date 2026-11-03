@@ -57,12 +57,15 @@ final class MCPManager {
         }
     }
 
+    var bearerToken: String?
+
     var startServerTask: Task<Void, Never>?
     var stopServerTask: Task<Void, Never>?
     var server: Server?
     var applicationServer: Application<RouterResponder<BasicRequestContext>>?
 
     var error: String?
+    var bearerError: String?
 
     var onListTabs: (() -> [String])?
     var onSearchNewTab: ((String) -> Bool)?
@@ -73,6 +76,7 @@ final class MCPManager {
     var typeIntoElement: ((String, String, Bool, Bool) async -> String?)?
 
     init() {
+        self.bearerToken = MCPTokenStore.load()
         if isEnabled {
             startServer()
         }
@@ -83,6 +87,16 @@ final class MCPManager {
         guard startServerTask == nil else { return }
         guard server == nil else { return }
         guard applicationServer == nil else { return }
+
+        if bearerToken == nil {
+            do {
+                self.bearerToken = try generateBearerToken()
+                self.bearerError = nil
+            } catch {
+                self.error = "Error Starting Server: \(error.localizedDescription)"
+                return
+            }
+        }
 
         self.error = nil
         LoggingCore.shared.log("Starting MCP Server", category: "MCP")
@@ -99,7 +113,9 @@ final class MCPManager {
 
         let transport = StatelessHTTPServerTransport()
         let router = Router()
-        router.registerMCP(with: transport)
+        router.registerMCP(with: transport) { [weak self] in
+            await self?.bearerToken
+        }
 
         applicationServer = Application(
             router: router,
@@ -114,6 +130,17 @@ final class MCPManager {
                 await registerMethodHandlers(for: server)
 
                 try await server.start(transport: transport)
+                // Stateless HTTP clients initialize independently, including on reconnect.
+                // The SDK's default handler only accepts one initialization per Server.
+                let capabilities = await server.capabilities
+                await server.withMethodHandler(Initialize.self) { params in
+                    Initialize.Result(
+                        protocolVersion: MCP.Version.supported.contains(params.protocolVersion)
+                            ? params.protocolVersion : MCP.Version.latest,
+                        capabilities: capabilities,
+                        serverInfo: Server.Info(name: "ComfyPortalMCP", version: "1.0.0")
+                    )
+                }
                 LoggingCore.shared.log("Started MCP Server", category: "MCP")
 
                 do {
@@ -151,6 +178,19 @@ final class MCPManager {
             )
         }
     }
+
+    private func generateBearerToken() throws -> String {
+        return try MCPTokenStore.generateBearerToken()
+    }
+
+    public func loadNewBearerToken() {
+        do {
+            self.bearerToken = try MCPTokenStore.generateBearerToken()
+            self.bearerError = nil
+        } catch {
+            self.bearerError = error.localizedDescription
+        }
+    }
 }
 
 extension MCPManager {
@@ -160,7 +200,7 @@ extension MCPManager {
                 Tool(
                     name: "ListTabs",
                     description: "Get a list of tabs open in ComfyPortal",
-                    inputSchema: .object([:]),
+                    inputSchema: .object(["type": "object", "properties": .object([:])]),
                 ),
                 Tool(
                     name: "CreateNewTab",
@@ -179,7 +219,7 @@ extension MCPManager {
                 Tool(
                     name: "GetElementsOnFocusedPage",
                     description: "Scans the focused webpage and returns a list of interactive HTML elements",
-                    inputSchema: .object([:])
+                    inputSchema: .object(["type": "object", "properties": .object([:])])
                 ),
                 Tool(
                     name: "RunJavascript",
