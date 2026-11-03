@@ -27,32 +27,3 @@ struct VisualEffectView: NSViewRepresentable {
         nsView.blendingMode = blendingMode
     }
 }
-
-struct GlassEffectView: NSViewRepresentable {
-    var style: NSGlassEffectView.Style = .regular
-    var cornerRadius: CGFloat = 12
-    var tintColor: NSColor? = nil
-    var isInteractive: Bool = false
-
-    func makeNSView(context: Context) -> NSGlassEffectView {
-        let view = NSGlassEffectView()
-
-        view.style = style
-        view.cornerRadius = cornerRadius
-        view.tintColor = tintColor
-        if #available(macOS 27.0, *) {
-            view.effectIsInteractive = isInteractive
-        }
-
-        return view
-    }
-
-    func updateNSView(_ nsView: NSGlassEffectView, context: Context) {
-        nsView.style = style
-        nsView.cornerRadius = cornerRadius
-        nsView.tintColor = tintColor
-        if #available(macOS 27.0, *) {
-            nsView.effectIsInteractive = isInteractive
-        }
-    }
-}

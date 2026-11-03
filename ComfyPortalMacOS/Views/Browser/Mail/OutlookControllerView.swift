@@ -5,10 +5,13 @@
 //  Created by Aryan Rogye on 9/29/26.
 //
 
+
+#if canImport(FoundationModels)
+import FoundationModels
 import SwiftUI
 import WebKit
-import FoundationModels
 
+@available(macOS 26.0, *)
 struct OutlookControllerView: View {
 
     let tab: WebViewModel
@@ -100,3 +103,4 @@ struct OutlookControllerView: View {
         }
     }
 }
+#endif
