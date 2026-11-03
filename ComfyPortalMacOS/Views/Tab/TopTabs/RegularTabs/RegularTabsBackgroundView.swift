@@ -31,6 +31,22 @@ final class RegularTabsBackgroundView: TopTabBarBackgroundProviding {
         var body: some View {
             TabShape()
                 .fill(vm.backgroundColor)
+                .overlay {
+                    TabShape()
+                        .strokeBorder(.white, lineWidth: 1)
+                        .mask {
+                            LinearGradient(
+                                stops: [
+                                    .init(color: .white.opacity(0.25), location: 0),
+                                    .init(color: .white.opacity(0.2), location: 0.3),
+                                    .init(color: .white.opacity(0.1), location: 0.5),
+                                    .init(color: .clear, location: 1)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        }
+                }
                 .shadow(
                     color: .black.opacity(0.2),
                     radius: 6,

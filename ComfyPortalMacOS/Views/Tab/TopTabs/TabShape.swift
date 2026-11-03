@@ -9,12 +9,23 @@ import SwiftUI
 import CoreGraphics
 import AppKit
 
-struct TabShape: Shape {
+struct TabShape: Shape, InsettableShape {
+    var insetAmount: CGFloat = 0
+
+    func inset(by amount: CGFloat) -> TabShape {
+        var shape = self
+        shape.insetAmount += amount
+        return shape
+    }
     // Fitted to the reference screenshot at its native pixel scale.
     var topRadius: CGFloat = 10
     var bottomRadius: CGFloat = 17
 
     func path(in rect: CGRect) -> Path {
+        let rect = rect.insetBy(
+            dx: insetAmount,
+            dy: insetAmount
+        )
         // Keep both corners tangent to the side, even at small sizes.
         let requestedTop = max(0, topRadius)
         let requestedBottom = max(0, bottomRadius)
