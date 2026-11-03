@@ -81,6 +81,9 @@ struct SearchView: View {
                     Color(nsColor: .windowBackgroundColor)
                 }
             }
+            .onChange(of: tabManager.activeTabID) {
+                isSearchFieldFocused = false
+            }
     }
 }
 

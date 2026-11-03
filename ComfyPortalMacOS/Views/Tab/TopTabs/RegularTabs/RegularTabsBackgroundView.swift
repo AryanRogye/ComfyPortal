@@ -37,7 +37,7 @@ final class RegularTabsBackgroundView: TopTabBarBackgroundProviding {
                         .mask {
                             LinearGradient(
                                 stops: [
-                                    .init(color: .white.opacity(0.25), location: 0),
+                                    .init(color: .white.opacity(0.3), location: 0),
                                     .init(color: .white.opacity(0.2), location: 0.3),
                                     .init(color: .white.opacity(0.1), location: 0.5),
                                     .init(color: .clear, location: 1)
