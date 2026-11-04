@@ -786,6 +786,7 @@
 				39E56208B55EA6C82D0FD5E5 /* Passwords */,
 				A54F9C778D782038CB08E6CB /* Network */,
 				2C7BAB33EA72B88206D2D882 /* Updates */,
+				9B3636143078465B0066AB62 /* SettingsView.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -1366,7 +1367,6 @@
 				9B4EFCA1308D3EC10059D101 /* Updates */,
 				9B06F89130828454007663F1 /* Panel */,
 				9B363613307846570066AB62 /* Settings */,
-				9B3636143078465B0066AB62 /* SettingsView.swift */,
 				9BA3D418307450D6006CCCC0 /* Tab */,
 				9B8E2902306C7D4A00190F1C /* Search */,
 				9B8E286E306C6D2200190F1C /* Browser */,
