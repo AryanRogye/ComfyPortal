@@ -10,6 +10,63 @@ import XCTest
 @MainActor
 final class ComfyPortalTabTest: ComfyPortalUITestCase {
 
+    func testPausedYouTubeFullscreenRepeatedly() async throws {
+        let app = makeApplication()
+        app.launchEnvironment["UI_TESTING"] = "1"
+        app.launch()
+        app.activate()
+        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 15))
+        let address = app.textFields.matching(NSPredicate(format: "placeholderValue CONTAINS %@", "enter address")).firstMatch
+        XCTAssertTrue(address.waitForExistence(timeout: 10))
+        address.click()
+        address.typeKey("a", modifierFlags: .command)
+        address.typeText("https://www.youtube.com/watch?v=aqz-KE-bpKQ")
+        address.typeKey(.return, modifierFlags: [])
+
+        let play = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?i)^Play($| \\(k\\)$| keyboard shortcut k$)")).firstMatch
+        let pause = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?i)^Pause($| \\(k\\)$| keyboard shortcut k$)")).firstMatch
+        let playerReady = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in play.exists || pause.exists },
+            object: nil
+        )
+        let ready = XCTWaiter.wait(for: [playerReady], timeout: 45)
+        if ready != .completed {
+            let hierarchy = XCTAttachment(string: app.debugDescription)
+            hierarchy.name = "YouTube player unavailable"
+            hierarchy.lifetime = .keepAlways
+            add(hierarchy)
+        }
+        XCTAssertEqual(ready, .completed, "YouTube must load and expose its player controls")
+        if !pause.exists {
+            play.click()
+        }
+        XCTAssertTrue(pause.waitForExistence(timeout: 15))
+
+        for cycle in 1...20 {
+            pause.click()
+            XCTAssertTrue(play.waitForExistence(timeout: 5), "Pause failed in cycle \(cycle)")
+            app.typeKey("f", modifierFlags: [])
+            try await Task.sleep(for: .seconds(2))
+            XCTAssertEqual(app.state, .runningForeground, "App stopped in cycle \(cycle)")
+
+            let exitFullscreen = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Exit full screen")).firstMatch
+            XCTAssertTrue(exitFullscreen.waitForExistence(timeout: 5), "Fullscreen entry failed in cycle \(cycle)")
+            for (screenIndex, screen) in XCUIScreen.screens.enumerated() {
+                let attachment = XCTAttachment(screenshot: screen.screenshot())
+                attachment.name = "Paused fullscreen cycle \(cycle), display \(screenIndex + 1)"
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
+            app.typeKey("f", modifierFlags: [])
+            try await Task.sleep(for: .seconds(2))
+            XCTAssertFalse(exitFullscreen.exists, "Fullscreen exit failed in cycle \(cycle)")
+            XCTAssertTrue(play.waitForExistence(timeout: 5))
+            play.click()
+            XCTAssertTrue(pause.waitForExistence(timeout: 5))
+            try await Task.sleep(for: .milliseconds(500))
+        }
+    }
+
     @MainActor
     func testRepeatedCommandSTogglesTabsAroundWebView() async throws {
         let app = makeApplication()

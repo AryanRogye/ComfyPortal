@@ -31,15 +31,12 @@ struct WebView: NSViewRepresentable {
 
         context.coordinator.attach(to: webView)
 
-        webView.translatesAutoresizingMaskIntoConstraints = false
+        // WebKit moves this view into a frame-based fullscreen hierarchy and
+        // copies its autoresizing mask to the placeholder left in this container.
+        webView.translatesAutoresizingMaskIntoConstraints = true
+        webView.frame = container.bounds
+        webView.autoresizingMask = [.width, .height]
         container.addSubview(webView)
-
-        NSLayoutConstraint.activate([
-            webView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            webView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            webView.topAnchor.constraint(equalTo: container.topAnchor),
-            webView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
-        ])
 
         return container
     }
@@ -384,6 +381,20 @@ extension WebView.Coordinator: WKScriptMessageHandler {
         _ userContentController: WKUserContentController,
         didReceive message: WKScriptMessage
     ) {
+
+        /// Incomplete For Now
+        if message.name == "notificationPermission" {
+            print("Got Request For Notifications")
+//            Task {
+//                if await WebNotificationService.shared.isGranted() {
+//                    await WebNotificationService.shared.createNotification(title: "ComfyPortal", body: "NOTI IS WORKING")
+//                } else {
+//                    print("Not Granted")
+//                }
+//            }
+            return
+        }
+
         guard message.name == "comfyPasswordManager",
               message.frameInfo.isMainFrame,
               message.frameInfo.securityOrigin.protocol == "https",
@@ -417,39 +428,62 @@ extension WebView.Coordinator: WKScriptMessageHandler {
 
     private func attachUserScripts(to webView: WKWebView) {
         attachPasswordManagerScript(to: webView)
+        attachNotificationInterceptor(to: webView)
+    }
+
+    private func attachNotificationInterceptor(to webView: WKWebView) {
+        guard let text = getScript(
+            forResource: "notificationInterceptor",
+            withExtension: "js"
+        ) else {
+            return
+        }
+
+        let controller = webView.configuration.userContentController
+
+        controller.addUserScript(
+            WKUserScript(
+                source: text,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            )
+        )
+
+        controller.removeScriptMessageHandler(
+            forName: "notificationPermission",
+            contentWorld: .page
+        )
+
+        print("Adding Notification Permission Script")
+        controller.add(
+            self,
+            contentWorld: .page,
+            name: "notificationPermission"
+        )
     }
 
     private func attachPasswordManagerScript(to webView: WKWebView) {
         guard let text = getScript(forResource: "passwordManager", withExtension: "js") else {
             return
         }
+        attach(script: text, to: webView, inWorld: "ComfyPortalPasswordManager", scriptName: "comfyPasswordManager")
+    }
 
+    private func attach(script: String, to webView: WKWebView, inWorld world : String, scriptName: String) {
         let world = WKContentWorld.world(
-            name: "ComfyPortalPasswordManager"
+            name: world
         )
 
         let script = WKUserScript(
-            source: text,
+            source: script,
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true,
             in: world
         )
         addUserScriptIfNeeded(script, to: webView.configuration.userContentController)
-        webView.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
-        webView.configuration.userContentController.add(self, contentWorld: world, name: "comfyPasswordManager")
-    }
-
-    private func getScript(forResource resource: String, withExtension `extension`: String) -> String? {
-        guard let url = Bundle.main.url(
-            forResource: resource,
-            withExtension: `extension`,
-        ) else {
-            return nil
-        }
-        guard let text = try? String(contentsOf: url, encoding: .utf8) else {
-            return nil
-        }
-        return text
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: scriptName, contentWorld: world)
+        webView.configuration.userContentController.add(self, contentWorld: world, name: scriptName)
     }
 
     private func addUserScriptIfNeeded(
@@ -463,6 +497,22 @@ extension WebView.Coordinator: WKScriptMessageHandler {
         }) else { return }
 
         controller.addUserScript(script)
+    }
+
+    /// Script Helper
+    private func getScript(forResource resource: String, withExtension `extension`: String) -> String? {
+        guard let url = Bundle.main.url(
+            forResource: resource,
+            withExtension: `extension`,
+        ) else {
+            print("cant find script")
+            return nil
+        }
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else {
+            print("cant convert to text")
+            return nil
+        }
+        return text
     }
 }
 

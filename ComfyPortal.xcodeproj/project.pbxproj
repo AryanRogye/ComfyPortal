@@ -160,6 +160,10 @@
 		9B6F8B41304E98DE00F6148E /* DebugSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B40304E98D700F6148E /* DebugSettingsView.swift */; };
 		9B6F8B4D304F3D3F00F6148E /* BrowserSplitLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B4C304F3D3F00F6148E /* BrowserSplitLayout.swift */; };
 		9B6F8B52304F4EB600F6148E /* SavePhotosUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B51304F4EB500F6148E /* SavePhotosUI.swift */; };
+		9B840822309BB05B0082ED9D /* notificationInterceptor.js in Sources */ = {isa = PBXBuildFile; fileRef = 9B840821309BB0530082ED9D /* notificationInterceptor.js */; };
+		9B840823309BB05B0082ED9D /* notificationInterceptor.js in Sources */ = {isa = PBXBuildFile; fileRef = 9B840821309BB0530082ED9D /* notificationInterceptor.js */; };
+		9B840824309BB4370082ED9D /* notificationInterceptor.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B840821309BB0530082ED9D /* notificationInterceptor.js */; };
+		9B840826309BB5250082ED9D /* WebNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840825309BB51D0082ED9D /* WebNotificationService.swift */; };
 		9B8E280F306C674B00190F1C /* ComfyPortalMacOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */; };
 		9B8E2810306C674B00190F1C /* ComfyPortalRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E280D306C674B00190F1C /* ComfyPortalRoot.swift */; };
 		9B8E2811306C674B00190F1C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9B8E280B306C674B00190F1C /* Assets.xcassets */; };
@@ -447,6 +451,8 @@
 		9B6F8B40304E98D700F6148E /* DebugSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugSettingsView.swift; sourceTree = "<group>"; };
 		9B6F8B4C304F3D3F00F6148E /* BrowserSplitLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserSplitLayout.swift; sourceTree = "<group>"; };
 		9B6F8B51304F4EB500F6148E /* SavePhotosUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavePhotosUI.swift; sourceTree = "<group>"; };
+		9B840821309BB0530082ED9D /* notificationInterceptor.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = notificationInterceptor.js; sourceTree = "<group>"; };
+		9B840825309BB51D0082ED9D /* WebNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebNotificationService.swift; sourceTree = "<group>"; };
 		9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal_Debug.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B8E280B306C674B00190F1C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalMacOSApp.swift; sourceTree = "<group>"; };
@@ -980,6 +986,7 @@
 		9B6F8AD8304E4E3000F6148E /* Javascript */ = {
 			isa = PBXGroup;
 			children = (
+				9B840821309BB0530082ED9D /* notificationInterceptor.js */,
 				90AE271710104DB2AE4F1A7D /* colorExtractor.js */,
 				9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */,
 				9B3E8579308823B600CF5125 /* pictureInPicture.js */,
@@ -1255,6 +1262,7 @@
 			children = (
 				9BA3D4E9307489A2006CCCC0 /* PrivateSymbols */,
 				9B54B343307DB00F00C78191 /* BlockStatsStore.swift */,
+				9B840825309BB51D0082ED9D /* WebNotificationService.swift */,
 				9B8E2812306C678700190F1C /* WebViewModel.swift */,
 				B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */,
 				FADE10103000000000000002 /* WebPopupPresenter.swift */,
@@ -1714,6 +1722,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9B840824309BB4370082ED9D /* notificationInterceptor.js in Resources */,
 				CF1000000000000000000001 /* NotesEditorDist in Resources */,
 				9B8E2854306C6C2300190F1C /* PopupFilters.json in Resources */,
 				9B8E2927306CA2FA00190F1C /* outlook-notification.js in Resources */,
@@ -1867,6 +1876,7 @@
 				9B8E285D306C6C2300190F1C /* SearchQueryIntent.swift in Sources */,
 				9B8E285E306C6C2300190F1C /* SearchEngine.swift in Sources */,
 				9B06F8993082A3FB007663F1 /* BrowserPanelButton.swift in Sources */,
+				9B840823309BB05B0082ED9D /* notificationInterceptor.js in Sources */,
 				9B54B3D4308008A700C78191 /* View+destroyViewWindow.swift in Sources */,
 				9B3E84F63085748E00CF5125 /* DownloadAnimationView.swift in Sources */,
 				9B8E291C306C865900190F1C /* ProcessInfo+isSwiftUIPreview.swift in Sources */,
@@ -1886,6 +1896,7 @@
 				9B8E2860306C6C2300190F1C /* NetworkFilteringService.swift in Sources */,
 				9B8E2908306C854D00190F1C /* SavedTab.swift in Sources */,
 				9B8E2906306C853E00190F1C /* TabRestoration.swift in Sources */,
+				9B840826309BB5250082ED9D /* WebNotificationService.swift in Sources */,
 				9B8E28A4306C6E6500190F1C /* View+windowTitlebarArea.swift in Sources */,
 				F0A7B10130A0000000000001 /* View+windowSharingIndicator.swift in Sources */,
 				9B8E2861306C6C2300190F1C /* UserSearchResolver.swift in Sources */,
@@ -1968,6 +1979,7 @@
 				9B9229B530524ACC006D97F5 /* HistoryRecord.swift in Sources */,
 				9B9229B630524ACC006D97F5 /* UserSearchResolver.swift in Sources */,
 				9B8E2935306DAF9200190F1C /* OutlookController.swift in Sources */,
+				9B840822309BB05B0082ED9D /* notificationInterceptor.js in Sources */,
 				9B9229B730524ACC006D97F5 /* SearchCoordinator.swift in Sources */,
 				9B9229B830524ACC006D97F5 /* SearchSuggestionProvider.swift in Sources */,
 				9B9229B930524ACC006D97F5 /* SuggestionIndex.swift in Sources */,
