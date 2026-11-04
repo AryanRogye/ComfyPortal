@@ -126,7 +126,12 @@ struct ComfyPortalMacOSApp: App {
             CommandMenu("Debug") {
                 Button("Print Elements On Page") {
                     Task {
-                        await self.appDelegate.tabManager.getElementsOnFocusedPage()
+                        do {
+                            let elements = try await self.appDelegate.tabManager.getElementsOnFocusedPage()
+                            print(elements ?? "No elements returned")
+                        } catch {
+                            print("Could not read page elements: \(error.localizedDescription)")
+                        }
                     }
                 }
                 Button("Create Test Tabs") {

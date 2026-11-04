@@ -401,13 +401,18 @@ extension TabManager {
 
 // MARK: - MCP
 extension TabManager {
+    private struct MCPPageError: LocalizedError {
+        let message: String
+        var errorDescription: String? { message }
+    }
 
-    public func runJavascript(javascript: String) async -> String? {
+
+    public func runJavascript(javascript: String) async throws -> String? {
         guard let activeTab else {
-            return "No focused tab"
+            throw MCPPageError(message: "No focused tab")
         }
         guard let webView = activeTab.webView else {
-            return "Something went wrong getting the active WKWebView"
+            throw MCPPageError(message: "Something went wrong getting the active WKWebView")
         }
 
         func formatJavascript(for result: Any?) -> String {
@@ -436,16 +441,16 @@ extension TabManager {
             )
             return formatJavascript(for: result)
         } catch {
-            return "Error Running Javascript: \(error.localizedDescription)"
+            throw error
         }
     }
 
-    public func typeTextIntoInput(mcpId: String, text: String, clearFirst: Bool, pressEnter: Bool) async -> String? {
+    public func typeTextIntoInput(mcpId: String, text: String, clearFirst: Bool, pressEnter: Bool) async throws -> String? {
         guard let activeTab else {
-            return "No focused tab"
+            throw MCPPageError(message: "No focused tab")
         }
         guard let webView = activeTab.webView else {
-            return "Something went wrong getting the active WKWebView"
+            throw MCPPageError(message: "Something went wrong getting the active WKWebView")
         }
 
         do {
@@ -466,21 +471,54 @@ extension TabManager {
                   let data = try? JSONSerialization.data(withJSONObject: result),
                   let json = String(data: data, encoding: .utf8)
                     else {
-                return "Invalid JavaScript result"
+                throw MCPPageError(message: "Invalid JavaScript result")
             }
 
             return json
         } catch {
-            return "Error Running Javascript: \(error.localizedDescription)"
+            throw error
         }
     }
 
-    public func getElementsOnFocusedPage() async -> String? {
+    public func scrollCurrentTab(direction: String, amount: Double) async throws -> String {
         guard let activeTab else {
-            return "No focused tab"
+            throw MCPPageError(message: "No focused tab found")
         }
         guard let webView = activeTab.webView else {
-            return "Something went wrong getting the active WKWebView"
+            throw MCPPageError(message: "Something went wrong getting the active WKWebView")
+        }
+
+        do {
+            let result = try await webView.callAsyncJavaScript(
+                "return window.comfyScrollTab(direction, amount)",
+                arguments: [
+                    "direction": direction,
+                    "amount": amount
+                ],
+                in: nil,
+                contentWorld: .page
+            )
+
+            guard let result,
+                  JSONSerialization.isValidJSONObject(result),
+                  let data = try? JSONSerialization.data(withJSONObject: result),
+                  let json = String(data: data, encoding: .utf8)
+                    else {
+                throw MCPPageError(message: "Invalid scroll result")
+            }
+
+            return json
+        } catch {
+            throw error
+        }
+    }
+
+    public func getElementsOnFocusedPage() async throws -> String? {
+        guard let activeTab else {
+            throw MCPPageError(message: "No focused tab")
+        }
+        guard let webView = activeTab.webView else {
+            throw MCPPageError(message: "Something went wrong getting the active WKWebView")
         }
 
         do {
@@ -493,10 +531,10 @@ extension TabManager {
                 )
                 return String(decoding: data, as: UTF8.self)
             } else {
-                return "Javascript Returned Wrong Format"
+                throw MCPPageError(message: "Javascript Returned Wrong Format")
             }
         } catch {
-            return "Error Running Javascript: \(error.localizedDescription)"
+            throw error
         }
     }
 
@@ -509,13 +547,13 @@ extension TabManager {
         }
 
         do {
-            let _ = try await webView.callAsyncJavaScript(
+            let result = try await webView.callAsyncJavaScript(
                 "return window.comfyClickElement(id)",
                 arguments: ["id": "\(id)"],
                 in: nil,
                 contentWorld: .page
             )
-            return true
+            return result as? Bool ?? false
         } catch {
             return false
         }
@@ -535,6 +573,14 @@ extension TabManager {
         }
         return false
     }
+
+    public func getScreenshotFor(tabID: String) async -> NSImage? {
+        guard let tab = allTabs.first(where: { $0.id.uuidString == tabID }) else {
+            return nil
+        }
+        return try? await tab.webView?.takeSnapshot(configuration: nil)
+    }
+
     public func getDescription() -> [String] {
         var info: [String] = []
         for tab in self.tabs {

@@ -11,6 +11,7 @@ import Defaults
 import LoggingCore
 import Hummingbird
 import HTTPTypes
+import AppKit
 
 @Observable
 @MainActor
@@ -70,10 +71,12 @@ final class MCPManager {
     var onListTabs: (() -> [String])?
     var onSearchNewTab: ((String) -> Bool)?
     var onFocusTab: ((String) -> Bool)?
-    var getElementsOnPage: (() async -> String?)?
+    var getElementsOnPage: (() async throws -> String?)?
     var focusElementOnPage: ((String) async -> Bool)?
-    var runJavascript: ((String) async -> String?)?
-    var typeIntoElement: ((String, String, Bool, Bool) async -> String?)?
+    var runJavascript: ((String) async throws -> String?)?
+    var typeIntoElement: ((String, String, Bool, Bool) async throws -> String?)?
+    var screenshotForTabID: ((String) async -> NSImage?)?
+    var scrollFocusedTab: ((String, Double) async throws -> String?)?
 
     init() {
         self.bearerToken = MCPTokenStore.load()
@@ -194,133 +197,146 @@ final class MCPManager {
 }
 
 extension MCPManager {
+
+    private struct ToolParameter {
+        let name: String
+        let type: String
+        let description: String
+
+        nonisolated func createProperty() -> [String: Value] {
+            return [
+                name: .object([
+                    "type": .string(type),
+                    "description": .string(description)
+                ])
+            ]
+        }
+    }
+
+    private nonisolated func createTool(
+        named name: String,
+        description: String,
+        parameters: ToolParameter...,
+        required: String...
+    ) -> Tool {
+
+        var properties: MCP.Value
+        if parameters.isEmpty {
+            properties = .object([:])
+        } else {
+            properties = .object(
+                parameters.reduce(into: [String: MCP.Value]()) { result, parameter in
+                    result.merge(parameter.createProperty()) { _, new in new }
+                }
+            )
+        }
+
+        return Tool(
+            name: name,
+            description: description,
+            inputSchema: .object([
+                "type": "object",
+                "properties": properties,
+                "required": .array(required.map{ .string($0) })
+            ]),
+        )
+    }
+
     public func registerMethodHandlers(for server: Server) async {
         await server.withMethodHandler(ListTools.self) { _ in
             let tools = [
-                Tool(
-                    name: "ListTabs",
+                self.createTool(
+                    named: "ListTabs",
                     description: "Get a list of tabs open in ComfyPortal",
-                    inputSchema: .object(["type": "object", "properties": .object([:])]),
                 ),
-                Tool(
-                    name: "CreateNewTab",
+                self.createTool(
+                    named: "CreateNewTab",
                     description: "Create New Tab With Search",
-                    inputSchema: .object([
-                        "type": "object",
-                        "properties": .object([
-                            "search-text": .object([
-                                "type": "string",
-                                "description": "text to search for on the new webpage"
-                            ])
-                        ]),
-                        "required": ["search-text"]
-                    ])
+                    parameters: .init(name: "search-text", type: "string", description: "text to search for on the new webpage"),
+                    required: "search-text"
                 ),
-                Tool(
-                    name: "GetElementsOnFocusedPage",
+                self.createTool(
+                    named: "GetElementsOnFocusedPage",
                     description: "Scans the focused webpage and returns a list of interactive HTML elements",
-                    inputSchema: .object(["type": "object", "properties": .object([:])])
                 ),
-                Tool(
-                    name: "RunJavascript",
+                self.createTool(
+                    named: "ImageForTab",
+                    description: "Returns a Image for a tab id",
+                    parameters: .init(name: "ID", type: "string", description: "The ID of the tab to get the image for"),
+                    required: "ID"
+                ),
+                self.createTool(
+                    named: "RunJavascript",
                     description: "Runs Javascript on the page",
-                    inputSchema: .object([
-                        "type": "object",
-                        "properties": .object([
-                            "javascript": .object([
-                                "type": "string",
-                                "description": "javascript that will run on the page"
-                            ])
-                        ]),
-                        "required": ["javascript"]
-                    ])
+                    parameters: .init(name: "javascript", type: "string", description: "javascript that will run on the page"),
+                    required: "javascript"
                 ),
-                Tool(
-                    name: "TypeIntoElement",
+                self.createTool(
+                    named: "TypeIntoElement",
                     description: "Types text into an input element identified by its mcp-id",
-                    inputSchema: .object([
-                        "type": "object",
-                        "properties": .object([
-                            "mcp-id": .object([
-                                "type": "string",
-                                "description": "The mcp-id of the input element"
-                            ]),
-                            "text": .object([
-                                "type": "string",
-                                "description": "The text to type into the element"
-                            ]),
-                            "clearFirst": .object([
-                                "type": "boolean",
-                                "description": "Whether to clear existing text before typing"
-                            ]),
-                            "pressEnter": .object([
-                                "type": "boolean",
-                                "description": "Whether to press enter after typing text"
-                            ])
-                        ]),
-                        "required": .array([
-                            "mcp-id",
-                            "text",
-                            "clearFirst",
-                            "pressEnter"
-                        ])
-                    ])
+                    parameters: .init(name: "mcp-id", type: "string", description: "The mcp-id of the input element"),
+                    .init(name: "text", type: "string", description: "The text to type into the element"),
+                    .init(name: "clearFirst", type: "boolean", description: "Whether to clear existing text before typing"),
+                    .init(name: "pressEnter", type: "boolean", description: "Whether to press enter after typing text"),
+                    required:  "mcp-id", "text", "clearFirst", "pressEnter"
                 ),
-                Tool(
-                    name: "ClickElementIdOnFocusedPage",
+                self.createTool(
+                    named: "ScrollFocusedTab",
+                    description: "Scroll the currently focused tab in the direction and amount given",
+                    parameters: .init(name: "direction", type: "string", description: "only can be 4 things: 'down', 'up', 'left', 'right'"),
+                    .init(name: "amount", type: "number", description: "amount to scroll"),
+                    required: "direction", "amount"
+                ),
+                self.createTool(
+                    named: "ClickElementIdOnFocusedPage",
                     description: """
                     Clicks an interactive element on the currently focused webpage.
                     Use GetElementsOnFocusedPage first to discover valid element IDs.
                     The click may trigger navigation, so inspect the page again afterward.
                     """,
-                    inputSchema: .object([
-                        "type": "object",
-                        "properties": .object([
-                            "mcp-id": .object([
-                                "type": "string",
-                                "description": "mcp-id to focus"
-                            ])
-                        ]),
-                        "required": ["mcp-id"]
-                    ])
+                    parameters: .init(name: "mcp-id", type: "string", description: "mcp-id to focus"),
+                    required: "mcp-id"
                 ),
-                Tool(
-                    name: "FocusTab",
+                self.createTool(
+                    named: "FocusTab",
                     description: "Focus a Tab",
-                    inputSchema: .object([
-                        "type": "object",
-                        "properties": .object([
-                            "ID": .object([
-                                "type": "string",
-                                "description": "Tab ID to focus"
-                            ])
-                        ]),
-                        "required": ["ID"]
-                    ])
+                    parameters: .init(name: "ID", type: "string", description: "Tab ID to focus"),
+                    required: "ID"
                 )
             ]
             return .init(tools: tools)
         }
 
         await server.withMethodHandler(CallTool.self) { params in
-            switch params.name {
-            case "FocusTab":
-                return await self.handleFocusTab(params: params)
-            case "TypeIntoElement":
-                return await self.handleTypeIntoElement(params: params)
-            case "RunJavascript":
-                return await self.handleRunJavascript(params: params)
-            case "GetElementsOnFocusedPage":
-                return await self.handleGetElementsOnFocusedPage(params: params)
-            case "ClickElementIdOnFocusedPage":
-                return await self.handleClickElementIdOnFocusedPage(params: params)
-            case "ListTabs":
-                return await self.handleListTabs(params: params)
-            case "CreateNewTab":
-                return await self.handleCreateNewTab(params: params)
-            default:
+            do {
+                switch params.name {
+                case "FocusTab":
+                    return await self.handleFocusTab(params: params)
+                case "TypeIntoElement":
+                    return try await self.handleTypeIntoElement(params: params)
+                case "RunJavascript":
+                    return try await self.handleRunJavascript(params: params)
+                case "GetElementsOnFocusedPage":
+                    return try await self.handleGetElementsOnFocusedPage(params: params)
+                case "ClickElementIdOnFocusedPage":
+                    return await self.handleClickElementIdOnFocusedPage(params: params)
+                case "ListTabs":
+                    return await self.handleListTabs(params: params)
+                case "CreateNewTab":
+                    return await self.handleCreateNewTab(params: params)
+                case "ImageForTab":
+                    return await self.handleScreenshotForTabID(params: params)
+                case "ScrollFocusedTab":
+                    return try await self.handleScrollFocusedTab(params: params)
+                default:
+                    return .init(
+                        content: [.text(text: "Unknown tool", annotations: .none, _meta: .none)],
+                        isError: true
+                    )
+                }
+            } catch {
                 return .init(
-                    content: [.text(text: "Unknown tool", annotations: .none, _meta: .none)],
+                    content: [.text(text: error.localizedDescription, annotations: .none, _meta: .none)],
                     isError: true
                 )
             }
@@ -338,7 +354,8 @@ extension MCPManager {
             }
             if let focused {
                 return .init(
-                    content: [.text(text: "Focused: \(focused ? "True" : "False")", annotations: .none, _meta: .none)]
+                    content: [.text(text: "Focused: \(focused ? "True" : "False")", annotations: .none, _meta: .none)],
+                    isError: !focused
                 )
             } else {
                 return .init(
@@ -347,23 +364,21 @@ extension MCPManager {
                 )
             }
         } else {
-            return .init(
-                content: [.text(text: "Error Focusing Couldnt Find ID In Params", annotations: .none, _meta: .none)],
-                isError: true
-            )
+            return paramError(params: "ID")
         }
     }
 
     // MARK: - TypeIntoElements
-    private func handleTypeIntoElement(params: CallTool.Parameters) async -> CallTool.Result {
+    private func handleTypeIntoElement(params: CallTool.Parameters) async throws -> CallTool.Result {
         if let mcp_id = params.arguments?["mcp-id"]?.stringValue,
            let text = params.arguments?["text"]?.stringValue,
            let clearFirst = params.arguments?["clearFirst"]?.boolValue,
            let pressEnter = params.arguments?["pressEnter"]?.boolValue {
-            let result = await self.typeIntoElement?(mcp_id, text, clearFirst, pressEnter)
+            let result = try await self.typeIntoElement?(mcp_id, text, clearFirst, pressEnter)
             if let result {
                 return .init(
                     content: [.text(text: result, annotations: .none, _meta: .none)],
+                    isError: pageResultFailed(result)
                 )
             } else {
                 return .init(
@@ -372,17 +387,14 @@ extension MCPManager {
                 )
             }
         } else {
-            return .init(
-                content: [.text(text: "Error Finding mcp-id, text, clearFirst, or pressEnter in Params", annotations: .none, _meta: .none)],
-                isError: true
-            )
+            return paramError(params: "mcp-id, text, clearFirst, or pressEnter")
         }
     }
 
     // MARK: - Handle Run Javascript
-    private func handleRunJavascript(params: CallTool.Parameters) async -> CallTool.Result {
+    private func handleRunJavascript(params: CallTool.Parameters) async throws -> CallTool.Result {
         if let javascript = params.arguments?["javascript"]?.stringValue {
-            let result = await self.runJavascript?(javascript)
+            let result = try await self.runJavascript?(javascript)
             if let result {
                 return .init(
                     content: [.text(text: result, annotations: .none, _meta: .none)],
@@ -394,16 +406,13 @@ extension MCPManager {
                 )
             }
         } else {
-            return .init(
-                content: [.text(text: "Error Finding Javascript In Params", annotations: .none, _meta: .none)],
-                isError: true
-            )
+            return paramError(params: "javascript")
         }
     }
 
     // MARK: - Get Elements On Focused Page
-    private func handleGetElementsOnFocusedPage(params: CallTool.Parameters) async -> CallTool.Result {
-        let element = await self.getElementsOnPage?()
+    private func handleGetElementsOnFocusedPage(params: CallTool.Parameters) async throws -> CallTool.Result {
+        let element = try await self.getElementsOnPage?()
 
         if let element {
             return .init(
@@ -424,7 +433,8 @@ extension MCPManager {
 
             if let clicked {
                 return .init(
-                    content: [.text(text: "Clicking: \(clicked)", annotations: .none, _meta: .none)]
+                    content: [.text(text: "Clicking: \(clicked)", annotations: .none, _meta: .none)],
+                    isError: !clicked
                 )
             } else {
                 return .init(
@@ -433,10 +443,7 @@ extension MCPManager {
                 )
             }
         } else {
-            return .init(
-                content: [.text(text: "Error Focusing Couldnt Find mcp-id In Params", annotations: .none, _meta: .none)],
-                isError: true
-            )
+            return paramError(params: "mcp-id")
         }
     }
 
@@ -474,7 +481,8 @@ extension MCPManager {
 
             if let created {
                 return .init(
-                    content: [.text(text: "CreatedTab: \(created)", annotations: .none, _meta: .none)]
+                    content: [.text(text: "CreatedTab: \(created)", annotations: .none, _meta: .none)],
+                    isError: !created
                 )
             } else {
                 return .init(
@@ -483,10 +491,69 @@ extension MCPManager {
                 )
             }
         } else {
-            return .init(
-                content: [.text(text: "Error Finding search-text in Params", annotations: .none, _meta: .none)],
-                isError: true
-            )
+            return paramError(params: "search-text")
         }
+    }
+
+    private func handleScreenshotForTabID(params: CallTool.Parameters) async -> CallTool.Result {
+        if let id = params.arguments?["ID"]?.stringValue {
+            let image = await screenshotForTabID?(id)
+            if let image {
+                if let base64 = image.base64 {
+                    return .init(
+                        content: [.image(data: base64, mimeType: "image/png", annotations: .none, _meta: .none)]
+                    )
+                } else {
+                    return .init(
+                        content: [.text(text: "Error Converting Image Into Base64", annotations: .none, _meta: .none)],
+                        isError: true
+                    )
+                }
+            } else {
+                return .init(
+                    content: [.text(text: "Error Getting Image For Tab: \(id)", annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
+        } else {
+            return paramError(params: "ID")
+        }
+    }
+
+    private func handleScrollFocusedTab(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let direction = params.arguments?["direction"]?.stringValue,
+           let amount = params.arguments?["amount"]?.doubleValue
+            ?? params.arguments?["amount"]?.intValue.map({ Double($0) }) {
+            let result = try await scrollFocusedTab?(direction, amount)
+
+            if let result {
+                return .init(
+                    content: [.text(text: "Scroll Result: \(result)", annotations: .none, _meta: .none)],
+                    isError: pageResultFailed(result)
+                )
+            } else {
+                return .init(
+                    content: [.text(text: "Error Scrolling Tab", annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
+        } else {
+            return paramError(params: "direction amount")
+        }
+    }
+
+    private func pageResultFailed(_ result: String) -> Bool {
+        guard let data = result.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return true
+        }
+        return object["success"] as? Bool != true
+    }
+
+    private func paramError(params: String) -> CallTool.Result {
+        return .init(
+            content: [.text(text: "Error Finding \(params) in Params", annotations: .none, _meta: .none)],
+            isError: true
+        )
     }
 }

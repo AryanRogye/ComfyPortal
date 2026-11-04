@@ -174,7 +174,7 @@ class AppCoordinator {
         }
         mcpManager.getElementsOnPage = { [weak self] in
             guard let self else { return nil }
-            return await tabManager.getElementsOnFocusedPage()
+            return try await tabManager.getElementsOnFocusedPage()
         }
         mcpManager.focusElementOnPage = { [weak self] id in
             guard let self else { return false }
@@ -182,15 +182,23 @@ class AppCoordinator {
         }
         mcpManager.runJavascript = { [weak self] javascript in
             guard let self else { return nil }
-            return await tabManager.runJavascript(javascript: javascript)
+            return try await tabManager.runJavascript(javascript: javascript)
         }
         mcpManager.typeIntoElement = { [weak self] mcpId, text, clearFirst, pressEnter in
             guard let self else { return nil }
-            return await tabManager.typeTextIntoInput(mcpId: mcpId, text: text, clearFirst: clearFirst, pressEnter: pressEnter)
+            return try await tabManager.typeTextIntoInput(mcpId: mcpId, text: text, clearFirst: clearFirst, pressEnter: pressEnter)
         }
         mcpManager.onSearchNewTab = { [weak self] search in
             guard let self else { return false }
             return tabManager.addTab(switchTo: true, loadingSearch: search) != nil
+        }
+        mcpManager.screenshotForTabID = { [weak self] id in
+            guard let self else { return nil }
+            return await tabManager.getScreenshotFor(tabID: id)
+        }
+        mcpManager.scrollFocusedTab = { [weak self] direction, amount in
+            guard let self else { return nil }
+            return try await tabManager.scrollCurrentTab(direction: direction, amount: amount)
         }
     }
 

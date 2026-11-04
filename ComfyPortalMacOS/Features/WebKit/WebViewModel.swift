@@ -283,13 +283,7 @@ final class WebViewModel: Identifiable {
 
         Self.applyProxySettings(to: config.websiteDataStore)
         if !ProcessInfo.isSwiftUIPreview {
-            Self.attachStreamingCompatibility(to: config.userContentController)
-            Self.attachDOMColorExtractor(to: config.userContentController)
-            Self.attachOutlookScripts(to: config.userContentController)
-            Self.attachFillFocusedFieldScript(to: config.userContentController)
-            Self.attachMarkJS(to: config.userContentController)
-            Self.attachElementsOnPage(to: config.userContentController)
-            Self.attachPictureInPicture(to: config.userContentController)
+            Self.attachScripts(to: config.userContentController)
         }
 
         /// Apply these flags on finish
@@ -593,13 +587,7 @@ extension WebViewModel {
         Self.applyProxySettings(to: config.websiteDataStore)
 
         if !ProcessInfo.isSwiftUIPreview {
-            Self.attachStreamingCompatibility(to: config.userContentController)
-            Self.attachDOMColorExtractor(to: config.userContentController)
-            Self.attachOutlookScripts(to: config.userContentController)
-            Self.attachFillFocusedFieldScript(to: config.userContentController)
-            Self.attachMarkJS(to: config.userContentController)
-            Self.attachElementsOnPage(to: config.userContentController)
-            Self.attachPictureInPicture(to: config.userContentController)
+            Self.attachScripts(to: config.userContentController)
         }
 
         var popupBlockingScript: WKUserScript?
@@ -1133,6 +1121,18 @@ extension WebViewModel {
 // MARK: - Scripts
 extension WebViewModel {
 
+    private static func attachScripts(to controller: WKUserContentController) {
+        Self.attachStreamingCompatibility(to: controller)
+        Self.attachDOMColorExtractor(to: controller)
+        Self.attachOutlookScripts(to: controller)
+        Self.attachFillFocusedFieldScript(to: controller)
+        Self.attachMarkJS(to: controller)
+        Self.attachElementsOnPage(to: controller)
+        Self.attachScrollTabJs(to: controller)
+        Self.attachPictureInPicture(to: controller)
+    }
+
+
     /// The CMake WebKit build omits HTMLMediaElement+RemotePlayback.idl, so
     /// assigning video.disableRemotePlayback does not set the reflected HTML
     /// attribute. ManagedMediaSource then waits indefinitely for an AirPlay
@@ -1197,6 +1197,24 @@ extension WebViewModel {
             withExtension: "js"
         ) else {
             fatalError("Missing elementsOnPage.js")
+        }
+
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            controller.addUserScript(WKUserScript(
+                source: js,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
+        }
+    }
+
+    private static func attachScrollTabJs(to controller: WKUserContentController) {
+        guard let url = Bundle.main.url(
+            forResource: "scrollTab",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing scrollTab.js")
         }
 
         if let js = try? String(contentsOf: url, encoding: .utf8) {
