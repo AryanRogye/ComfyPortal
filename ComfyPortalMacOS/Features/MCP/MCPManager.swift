@@ -197,142 +197,45 @@ final class MCPManager {
 }
 
 extension MCPManager {
-
-    private struct ToolParameter {
-        let name: String
-        let type: String
-        let description: String
-
-        nonisolated func createProperty() -> [String: Value] {
-            return [
-                name: .object([
-                    "type": .string(type),
-                    "description": .string(description)
-                ])
-            ]
-        }
-    }
-
-    private nonisolated func createTool(
-        named name: String,
-        description: String,
-        parameters: ToolParameter...,
-        required: String...
-    ) -> Tool {
-
-        var properties: MCP.Value
-        if parameters.isEmpty {
-            properties = .object([:])
-        } else {
-            properties = .object(
-                parameters.reduce(into: [String: MCP.Value]()) { result, parameter in
-                    result.merge(parameter.createProperty()) { _, new in new }
-                }
-            )
-        }
-
-        return Tool(
-            name: name,
-            description: description,
-            inputSchema: .object([
-                "type": "object",
-                "properties": properties,
-                "required": .array(required.map{ .string($0) })
-            ]),
-        )
-    }
-
     public func registerMethodHandlers(for server: Server) async {
         await server.withMethodHandler(ListTools.self) { _ in
-            let tools = [
-                self.createTool(
-                    named: "ListTabs",
-                    description: "Get a list of tabs open in ComfyPortal",
-                ),
-                self.createTool(
-                    named: "CreateNewTab",
-                    description: "Create New Tab With Search",
-                    parameters: .init(name: "search-text", type: "string", description: "text to search for on the new webpage"),
-                    required: "search-text"
-                ),
-                self.createTool(
-                    named: "GetElementsOnFocusedPage",
-                    description: "Scans the focused webpage and returns a list of interactive HTML elements",
-                ),
-                self.createTool(
-                    named: "ImageForTab",
-                    description: "Returns a Image for a tab id",
-                    parameters: .init(name: "ID", type: "string", description: "The ID of the tab to get the image for"),
-                    required: "ID"
-                ),
-                self.createTool(
-                    named: "RunJavascript",
-                    description: "Runs Javascript on the page",
-                    parameters: .init(name: "javascript", type: "string", description: "javascript that will run on the page"),
-                    required: "javascript"
-                ),
-                self.createTool(
-                    named: "TypeIntoElement",
-                    description: "Types text into an input element identified by its mcp-id",
-                    parameters: .init(name: "mcp-id", type: "string", description: "The mcp-id of the input element"),
-                    .init(name: "text", type: "string", description: "The text to type into the element"),
-                    .init(name: "clearFirst", type: "boolean", description: "Whether to clear existing text before typing"),
-                    .init(name: "pressEnter", type: "boolean", description: "Whether to press enter after typing text"),
-                    required:  "mcp-id", "text", "clearFirst", "pressEnter"
-                ),
-                self.createTool(
-                    named: "ScrollFocusedTab",
-                    description: "Scroll the currently focused tab in the direction and amount given",
-                    parameters: .init(name: "direction", type: "string", description: "only can be 4 things: 'down', 'up', 'left', 'right'"),
-                    .init(name: "amount", type: "number", description: "amount to scroll"),
-                    required: "direction", "amount"
-                ),
-                self.createTool(
-                    named: "ClickElementIdOnFocusedPage",
-                    description: """
-                    Clicks an interactive element on the currently focused webpage.
-                    Use GetElementsOnFocusedPage first to discover valid element IDs.
-                    The click may trigger navigation, so inspect the page again afterward.
-                    """,
-                    parameters: .init(name: "mcp-id", type: "string", description: "mcp-id to focus"),
-                    required: "mcp-id"
-                ),
-                self.createTool(
-                    named: "FocusTab",
-                    description: "Focus a Tab",
-                    parameters: .init(name: "ID", type: "string", description: "Tab ID to focus"),
-                    required: "ID"
-                )
-            ]
+            let tools = MCPTool.allTools
             return .init(tools: tools)
         }
 
         await server.withMethodHandler(CallTool.self) { params in
+
+            guard let tool = MCPTool(rawValue: params.name) else {
+                return .init(
+                    content: [.text(
+                        text: "Unknown tool",
+                        annotations: .none,
+                        _meta: .none
+                    )],
+                    isError: true
+                )
+            }
+
             do {
-                switch params.name {
-                case "FocusTab":
+                switch tool {
+                case .FocusTab:
                     return await self.handleFocusTab(params: params)
-                case "TypeIntoElement":
+                case .TypeIntoElement:
                     return try await self.handleTypeIntoElement(params: params)
-                case "RunJavascript":
+                case .RunJavascript:
                     return try await self.handleRunJavascript(params: params)
-                case "GetElementsOnFocusedPage":
+                case .GetElementsOnFocusedPage:
                     return try await self.handleGetElementsOnFocusedPage(params: params)
-                case "ClickElementIdOnFocusedPage":
+                case .ClickElementIdOnFocusedPage:
                     return await self.handleClickElementIdOnFocusedPage(params: params)
-                case "ListTabs":
+                case .ListTabs:
                     return await self.handleListTabs(params: params)
-                case "CreateNewTab":
+                case .CreateNewTab:
                     return await self.handleCreateNewTab(params: params)
-                case "ImageForTab":
+                case .ImageForTab:
                     return await self.handleScreenshotForTabID(params: params)
-                case "ScrollFocusedTab":
+                case .ScrollFocusedTab:
                     return try await self.handleScrollFocusedTab(params: params)
-                default:
-                    return .init(
-                        content: [.text(text: "Unknown tool", annotations: .none, _meta: .none)],
-                        isError: true
-                    )
                 }
             } catch {
                 return .init(

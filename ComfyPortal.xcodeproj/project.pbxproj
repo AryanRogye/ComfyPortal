@@ -180,6 +180,8 @@
 		9B840828309BBB590082ED9D /* NSImage+base64.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840827309BBB550082ED9D /* NSImage+base64.swift */; };
 		9B84082A309BBEF60082ED9D /* scrollTab.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B840829309BBEF60082ED9D /* scrollTab.js */; };
 		9B84082B309BBEF60082ED9D /* scrollTab.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B840829309BBEF60082ED9D /* scrollTab.js */; };
+		9B840833309BD18B0082ED9D /* MCPToolCreator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840832309BD18B0082ED9D /* MCPToolCreator.swift */; };
+		9B840835309BD1A90082ED9D /* MCPTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840834309BD1A90082ED9D /* MCPTool.swift */; };
 		9B8E280F306C674B00190F1C /* ComfyPortalMacOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */; };
 		9B8E2810306C674B00190F1C /* ComfyPortalRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E280D306C674B00190F1C /* ComfyPortalRoot.swift */; };
 		9B8E2811306C674B00190F1C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9B8E280B306C674B00190F1C /* Assets.xcassets */; };
@@ -486,6 +488,8 @@
 		9B840825309BB51D0082ED9D /* WebNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebNotificationService.swift; sourceTree = "<group>"; };
 		9B840827309BBB550082ED9D /* NSImage+base64.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSImage+base64.swift"; sourceTree = "<group>"; };
 		9B840829309BBEF60082ED9D /* scrollTab.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = scrollTab.js; sourceTree = "<group>"; };
+		9B840832309BD18B0082ED9D /* MCPToolCreator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPToolCreator.swift; sourceTree = "<group>"; };
+		9B840834309BD1A90082ED9D /* MCPTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPTool.swift; sourceTree = "<group>"; };
 		9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal_Debug.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B8E280B306C674B00190F1C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalMacOSApp.swift; sourceTree = "<group>"; };
@@ -1577,8 +1581,10 @@
 		9BC79FDE3097C04800BE9EC7 /* MCP */ = {
 			isa = PBXGroup;
 			children = (
-				9BC7A018309A33D600BE9EC7 /* MCPTokenStore.swift */,
 				9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */,
+				9B840834309BD1A90082ED9D /* MCPTool.swift */,
+				9B840832309BD18B0082ED9D /* MCPToolCreator.swift */,
+				9BC7A018309A33D600BE9EC7 /* MCPTokenStore.swift */,
 				9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */,
 			);
 			path = MCP;
@@ -1929,6 +1935,7 @@
 				9BA3D41D3074512C006CCCC0 /* Shortcuts.swift in Sources */,
 				9B8E2924306CA26A00190F1C /* OutlookControllerView.swift in Sources */,
 				EAA200000000000000000001 /* EmailRow.swift in Sources */,
+				9B840835309BD1A90082ED9D /* MCPTool.swift in Sources */,
 				9BA3D45930745B00006CCCC0 /* ComfyPortalViewModel.swift in Sources */,
 				9B54B35C307EDC2A00C78191 /* ProxyConfig.swift in Sources */,
 				9B840828309BBB590082ED9D /* NSImage+base64.swift in Sources */,
@@ -2043,6 +2050,7 @@
 				FE7A0E694CFD3C593D99002A /* UserAgentGeneralSettings.swift in Sources */,
 				3AFDE11A03B0E2A7008848BB /* AutoRetryGeneralSettings.swift in Sources */,
 				44B4FD080A65CE5951D50108 /* MCPSettings.swift in Sources */,
+				9B840833309BD18B0082ED9D /* MCPToolCreator.swift in Sources */,
 				2BB051B65C49C1252368E9F0 /* WarnBeforeQuitting.swift in Sources */,
 				2FAEB16822CFDF2BE786A84C /* AppLoggingGeneralSettings.swift in Sources */,
 				679F85ABC0FA49FF79591AC1 /* GeneralSettingsOption.swift in Sources */,
