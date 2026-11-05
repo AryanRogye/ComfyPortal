@@ -159,9 +159,6 @@ final class WebViewModel: Identifiable {
         /// this is because if we restore tabs then when we hover these pid's havnt been
         /// loaded yet
         didSet {
-            if isWebViewFocused && pid == nil {
-                self.loadPID()
-            }
             if isWebViewFocused {
                 self.loadPageColor()
             }
@@ -1345,6 +1342,7 @@ extension WebViewModel {
 
     public func loadPID() {
         guard let webView else { return }
+        guard self.pid == nil else { return }
         self.pid = WebKitProcessLocator.webProcessIdentifier(for: webView)
 
         let host = webView.url?.host ?? "Unknown"

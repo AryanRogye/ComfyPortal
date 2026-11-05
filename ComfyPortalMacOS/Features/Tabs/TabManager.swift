@@ -114,6 +114,9 @@ final class TabManager {
         /// Restore the Tab Switcher Logic
         tabSwitcher.tabSwitcherIndex = 0
 
+        /// Load PID
+        destination.loadPID()
+
         /// load the page color
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard self?.activeTabID == destination.id else { return }

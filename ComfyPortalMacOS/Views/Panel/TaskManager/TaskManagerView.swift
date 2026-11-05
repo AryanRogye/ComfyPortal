@@ -30,7 +30,17 @@ struct TaskManagerView: View {
                 memory: tab.webViewModel.memory,
                 threadCount: tab.webViewModel.threadCount,
                 cpu: tab.webViewModel.cpu,
-                isFrozen: tab.webViewModel.isFrozen
+                isFrozen: tab.webViewModel.isFrozen || tab.webViewModel.pid == nil
+            )
+        } + tabManager.pinnedTabs.map { tab in
+            TaskManagerInfo.init(
+                id: tab.webViewModel.id,
+                title: tab.webViewModel.pageTitle,
+                pid: tab.webViewModel.pid,
+                memory: tab.webViewModel.memory,
+                threadCount: tab.webViewModel.threadCount,
+                cpu: tab.webViewModel.cpu,
+                isFrozen: tab.webViewModel.isFrozen || tab.webViewModel.pid == nil
             )
         }
     }
@@ -39,25 +49,31 @@ struct TaskManagerView: View {
         Table(infos) {
             TableColumn("Name") { info in
                 Text(info.title)
+                    .foregroundStyle(info.isFrozen ? .secondary : .primary)
             }
             TableColumn("PID") { info in
                 Text(info.pid.map(String.init) ?? "N/A")
+                    .foregroundStyle(info.isFrozen ? .secondary : .primary)
             }
 
             TableColumn("CPU") { info in
                 Text(info.cpu.map { String(format: "%.1f%%", $0) } ?? "N/A")
+                    .foregroundStyle(info.isFrozen ? .secondary : .primary)
             }
 
             TableColumn("Memory") { info in
                 Text(info.memory.map { String(format: "%.1f MB", $0) } ?? "N/A")
+                    .foregroundStyle(info.isFrozen ? .secondary : .primary)
             }
 
             TableColumn("Threads") { info in
                 Text(info.threadCount.map(String.init) ?? "N/A")
+                    .foregroundStyle(info.isFrozen ? .secondary : .primary)
             }
 
             TableColumn("Status") { info in
                 Text(info.isFrozen ? "Frozen" : "Running")
+                    .foregroundStyle(info.isFrozen ? .secondary : .primary)
             }
         }
         .frame(maxHeight: .infinity)
