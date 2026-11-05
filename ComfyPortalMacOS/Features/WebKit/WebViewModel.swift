@@ -10,6 +10,7 @@ import WebKit
 import Combine
 import Defaults
 import os
+import LoggingCore
 
 final class WebViewModelServices {
     let networkFilteringService: NetworkFilteringService
@@ -28,6 +29,7 @@ final class WebViewModelServices {
 @MainActor
 @Observable
 final class WebViewModel: Identifiable {
+
 
     // MARK: – Public State
 
@@ -1131,7 +1133,6 @@ extension WebViewModel {
         Self.attachScrollTabJs(to: controller)
         Self.attachPictureInPicture(to: controller)
     }
-
 
     /// The CMake WebKit build omits HTMLMediaElement+RemotePlayback.idl, so
     /// assigning video.disableRemotePlayback does not set the reflected HTML

@@ -21,7 +21,7 @@ struct WebView: NSViewRepresentable {
     let onFinishDownload: (CGPoint, URL) -> Void
 
     func makeNSView(context: Context) -> NSView {
-        let container = NSView()
+        let container = WebViewHost()
         let webView = viewModel.webView
 
         guard let webView else { return NSView() }
@@ -31,12 +31,10 @@ struct WebView: NSViewRepresentable {
 
         context.coordinator.attach(to: webView)
 
-        // WebKit moves this view into a frame-based fullscreen hierarchy and
-        // copies its autoresizing mask to the placeholder left in this container.
         webView.translatesAutoresizingMaskIntoConstraints = true
-        webView.frame = container.bounds
         webView.autoresizingMask = [.width, .height]
         container.addSubview(webView)
+        container.needsLayout = true
 
         return container
     }
@@ -97,6 +95,36 @@ struct WebView: NSViewRepresentable {
         public func setPendingClick(_ point: CGPoint) {
             self.pendingClick = point
         }
+    }
+}
+
+/// Keeps SwiftUI's temporary zero size from shrinking the web view and losing its scroll position.
+private final class WebViewHost: NSView {
+    override func resizeSubviews(withOldSize oldSize: NSSize) {
+        /// Do not let autoresizing collapse the viewport during attachment.
+        guard bounds.width > 0, bounds.height > 0 else { return }
+        if let webView = subviews.first(where: { $0 is WebViewContainer }) {
+            /// Set the bounds to be the parent while resizing
+            webView.frame = bounds
+        } else {
+            /// WebKit's fullscreen placeholder still needs ordinary autoresizing.
+            super.resizeSubviews(withOldSize: oldSize)
+        }
+        needsLayout = true
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        needsLayout = true
+    }
+
+    override func layout() {
+        super.layout()
+        guard window != nil, bounds.width > 0, bounds.height > 0 else { return }
+        /// Fullscreen uses a placeholder here; never resize the reparented web view.
+        guard let webView = subviews.first(where: { $0 is WebViewContainer }) else { return }
+        webView.frame = bounds
+        webView.layoutSubtreeIfNeeded()
     }
 }
 

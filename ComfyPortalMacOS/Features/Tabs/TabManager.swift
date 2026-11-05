@@ -7,6 +7,7 @@
 
 import Foundation
 import WebKit
+import LoggingCore
 
 @Observable
 @MainActor
@@ -89,20 +90,34 @@ final class TabManager {
             }
         }
 
-        if let activeTab {
-            activeTab.enterPictureInPicture()
-        }
+        activateTab(tab)
+    }
 
-        self.activeTabID = vm.id
-        vm.exitPictureInPicture()
-        vm.activateExtension()
+    private func activateTab(_ tab: any Tab) {
+        let destination = tab.webViewModel
+
+        /// Set the last activeTab to enter picture to picture
+        activeTab?.enterPictureInPicture()
+
+        /// Set activeTab to the destination
+        activeTabID = destination.id
+
+        /// Activate Extensions
+        destination.activateExtension()
+
+        /// Exit PIP if we have to
+        destination.exitPictureInPicture()
+
+        /// Store into the tab switch
         tabSwitcher.storeTabSwitch(tab)
+
+        /// Restore the Tab Switcher Logic
         tabSwitcher.tabSwitcherIndex = 0
-        /// after a second of switching to the tab, we want to load in the colors,
-        /// we use this so that nothing can go wrong
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
-            guard self != nil else { return }
-            vm.loadPageColor()
+
+        /// load the page color
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard self?.activeTabID == destination.id else { return }
+            destination.loadPageColor()
         }
     }
 
@@ -185,9 +200,9 @@ final class TabManager {
         let vm = WebViewModel(isPrivate: false, services: services)
         vm.loadURL(url)
 
-        tabs.append(.init(vm: vm))
-        activeTabID = vm.id
-        vm.activateExtension()
+        let tab = RegularTab(vm: vm)
+        tabs.append(tab)
+        activateTab(tab)
         lastAddedTab = .now
     }
 
@@ -212,12 +227,7 @@ final class TabManager {
         tabs.append(tab)
 
         if switchTo {
-            if let activeTab {
-                activeTab.enterPictureInPicture()
-            }
-            activeTabID = vm.id
-            vm.activateExtension()
-            tabSwitcher.storeTabSwitch(tab)
+            activateTab(tab)
         }
 
         if let loadingSearch {
