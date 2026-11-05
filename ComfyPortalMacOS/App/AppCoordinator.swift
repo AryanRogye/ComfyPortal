@@ -225,19 +225,21 @@ class AppCoordinator {
             },
             onTabsSwitcher: { [weak self] in
                 guard let self else { return }
+
                 if tabManager.tabSwitcher.isTabSwitcherShown {
                     tabManager.tabSwitcher.nextTabSwitcher()
-                } else {
-                    tabManager.tabSwitcher.loadTabSwitchImageIfNeeded(
-                        regularTabs: tabManager.tabs,
-                        pinnedTabs: tabManager.pinnedTabs,
-                        activeRawTab: tabManager.activeRawTab,
-                    ) { [weak self] in
-                        guard let self else { return }
-                        tabManager.tabSwitcher.isTabSwitcherShown = true
-                        tabManager.tabSwitcher.nextTabSwitcher(isFirst: true)
-                    }
+                    return
                 }
+                guard !tabManager.tabSwitcher.tabsSwitchedTo.isEmpty else { return }
+
+                tabManager.tabSwitcher.isTabSwitcherShown = true
+                tabManager.tabSwitcher.nextTabSwitcher(isFirst: true)
+
+                tabManager.tabSwitcher.loadTabSwitchImageIfNeeded(
+                    regularTabs: tabManager.tabs,
+                    pinnedTabs: tabManager.pinnedTabs,
+                    activeRawTab: tabManager.activeRawTab,
+                ) {}
             },
             onTabsSwitcherReleased: { [weak self] in
                 guard let self, tabManager.tabSwitcher.isTabSwitcherShown else { return }

@@ -16,7 +16,14 @@ final class TabSwitcher {
     var isTabSwitcherShown: Bool = false
     var tabSwitcherIndex: Int = 0
 
-    struct TabSwitch: Hashable, Identifiable {
+    /// Class allows us to modify the image container and the view will reflect it
+    @Observable
+    @MainActor
+    class TabSwitch: Identifiable, Equatable {
+        static func == (lhs: borrowing TabSwitcher.TabSwitch, rhs: borrowing TabSwitcher.TabSwitch) -> Bool {
+            lhs.id == rhs.id
+        }
+        
         enum `Type` {
             case regular
             case pinned
@@ -40,11 +47,15 @@ final class TabSwitcher {
         var id: WebViewModel.ID
         var image: ImageContainer
         var type: `Type`
+
+        init(id: WebViewModel.ID, image: ImageContainer, type: Type) {
+            self.id = id
+            self.image = image
+            self.type = type
+        }
     }
 
     public func removeTabSwitch(_ tab: any Tab) {
-
-
         /// see if the tab removed is either selected, before selected, or after the selected
         let removeIndex = tabsSwitchedTo.firstIndex(where: { $0.id == tab.id })
 
@@ -150,7 +161,9 @@ extension TabSwitcher {
             /// handle pinned tabs
             if let pinned = pinnedTabs.first(where: { $0.id == tab.id }) {
                 if let index = self.tabsSwitchedTo.firstIndex(where: { $0.id == tab.id }) {
-                    guard self.tabsSwitchedTo[index].image.image == nil else { continue }
+                    if pinned.id != activeRawTab?.id {
+                        guard self.tabsSwitchedTo[index].image.image == nil else { continue }
+                    }
                     group.enter()
 
                     pinned.webViewModel.loadImage { [weak self] image in
@@ -164,7 +177,9 @@ extension TabSwitcher {
             /// handle regular tabs
             if let regular = regularTabs.first(where: { $0.id == tab.id }) {
                 if let index = self.tabsSwitchedTo.firstIndex(where: { $0.id == tab.id }) {
-                    guard self.tabsSwitchedTo[index].image.image == nil else { continue }
+                    if regular.id != activeRawTab?.id {
+                        guard self.tabsSwitchedTo[index].image.image == nil else { continue }
+                    }
                     group.enter()
 
                     regular.webViewModel.loadImage{ [weak self] image in

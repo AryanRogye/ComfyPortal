@@ -642,7 +642,11 @@ extension WebViewModel {
 // MARK: - Appearance
 extension WebViewModel {
     public func loadImage(completion: @escaping (NSImage?) -> Void) {
-        self.webView?.takeSnapshot(with: nil) { image, error in
+        guard let webView else {
+            completion(nil)
+            return
+        }
+        webView.takeSnapshot(with: nil) { image, error in
             guard error == nil else {
                 completion(nil)
                 return
