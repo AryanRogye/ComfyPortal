@@ -51,26 +51,26 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        AppLogging[.startup].log("[AppDelegate]: applicationShouldHandleReopen")
-        if !hasVisibleWindows {
-            if let appCoordinator {
-                AppLogging[.startup].log("[AppDelegate]: reopening main window")
-                appCoordinator.reopenMainWindow()
-            } else {
-                AppLogging[.startup].log("[AppDelegate]: creating AppCoordinator")
-                appCoordinator = AppCoordinator(
-                    shortcuts: shortcuts,
-                    tabManager: tabManager,
-                    faviconService: faviconService,
-                    comfyPortalVM: comfyPortalVM,
-                    passwordManager: passwordManager,
-                    blockedStatsStore: blockedStatsStore,
-                    webDownloadManager: webDownloadManager,
-                    mcpManager: mcpManager,
-                    updateController: updateController,
-                    defaultsManager: defaultsManager
-                )
-            }
+        AppLogging[.startup].log("[AppDelegate]: applicationShouldHandleReopen hasVisibleWindows: \(hasVisibleWindows)")
+
+        /// hasVisibleWindows is always set to true
+        if let appCoordinator {
+            AppLogging[.startup].log("[AppDelegate]: reopening main window")
+            appCoordinator.reopenMainWindow()
+        } else {
+            AppLogging[.startup].log("[AppDelegate]: creating AppCoordinator")
+            appCoordinator = AppCoordinator(
+                shortcuts: shortcuts,
+                tabManager: tabManager,
+                faviconService: faviconService,
+                comfyPortalVM: comfyPortalVM,
+                passwordManager: passwordManager,
+                blockedStatsStore: blockedStatsStore,
+                webDownloadManager: webDownloadManager,
+                mcpManager: mcpManager,
+                updateController: updateController,
+                defaultsManager: defaultsManager
+            )
         }
         return true
     }
@@ -150,6 +150,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     public func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        self.appCoordinator?.saveTabs()
+        self.appCoordinator?.closeWindow()
+        AppLogging[.lifecycle].log("[AppDelegate] applicationShouldTerminateAfterLastWindowClosed called saveTabs and closeWindow")
         return false
     }
 }

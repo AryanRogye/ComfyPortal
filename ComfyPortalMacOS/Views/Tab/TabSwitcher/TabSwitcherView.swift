@@ -10,6 +10,7 @@ import SwiftUI
 struct TabSwitcherView: View {
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var theme: Constants.Theme {
         Constants.Theme(colorScheme)
@@ -24,8 +25,8 @@ struct TabSwitcherView: View {
     var spacing: CGFloat { 0 }
 
     /// Card WxH
-    var cardWidth: CGFloat { 205 }
-    var cardHeight: CGFloat { 165 }
+    var cardWidth: CGFloat { 260 }
+    var cardHeight: CGFloat { (cardWidth - 4) * 10 / 16 }
 
     var columns: [GridItem] {
         Array(
@@ -40,7 +41,7 @@ struct TabSwitcherView: View {
         LazyVGrid(columns: columns, spacing: 0) {
             ForEach(
                 Array(tabManager.tabSwitcher.tabsSwitchedTo.enumerated()),
-                id: \.offset
+                id: \.element.id
             ) { index, tab in
                 WindowCard(
                     tab: tab,
@@ -56,12 +57,15 @@ struct TabSwitcherView: View {
         .accessibilityLabel("Tab switcher, \(tabManager.tabSwitcher.tabsSwitchedTo.count) tabs")
         .fixedSize(horizontal: true, vertical: false)
         .padding(spacingAround)
-        .animation(.spring, value: tabManager.tabSwitcher.tabsSwitchedTo)
+        .animation(
+            reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.86),
+            value: tabManager.tabSwitcher.tabSwitcherIndex
+        )
         .background {
             RoundedRectangle(cornerRadius: 22)
-                .fill(.black)
+                .fill(.black.opacity(0.8))
         }
-        .padding(.horizontal, 300)
+        .padding(.horizontal, 32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

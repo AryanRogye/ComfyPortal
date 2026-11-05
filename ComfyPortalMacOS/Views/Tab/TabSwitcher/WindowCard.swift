@@ -16,16 +16,6 @@ struct WindowCard: View {
     let cardHeight: CGFloat
     let selectionNamespace: Namespace.ID
 
-    /// 1/5 goes to the top
-    var topHeight: CGFloat {
-        cardHeight * 0.15
-    }
-
-    /// 4/5 goes to the bottom
-    var bottomHeight: CGFloat {
-        cardHeight * 0.85
-    }
-
     var paddingAround: CGFloat {
         2
     }
@@ -66,7 +56,7 @@ struct WindowCard: View {
             /// Bottom Area
             WindowPreview(snapshot: tab.image.image)
                 .frame(maxWidth: .infinity)
-                .aspectRatio(16 / 10, contentMode: .fit)
+                .frame(height: cardHeight)
                 .clipShape(shape)
         }
         .padding(paddingAround)
@@ -74,36 +64,19 @@ struct WindowCard: View {
             shape
                 .fill(backgroundColor)
                 .overlay {
-                    if selected {
-                        shape
-                            .stroke(
-                                .white.opacity(0.9),
-                                lineWidth: 1
-                            )
-                            .blur(radius: 20)
-                            .matchedGeometryEffect(
-                                id: "selected-glow",
-                                in: selectionNamespace
-                            )
-                    }
+                    shape
+                        .strokeBorder(cardStrokeColor.opacity(selected ? 0 : 1), lineWidth: 1)
                 }
                 .overlay {
                     if selected {
                         shape
-                            .stroke(
-                                Color.accentColor,
-                                lineWidth: 1.5
-                            )
+                            .strokeBorder(Color.accentColor, lineWidth: 1.5)
                             .matchedGeometryEffect(
                                 id: "selected-border",
-                                in: selectionNamespace
+                                in: selectionNamespace,
+                                properties: .frame
                             )
-                    } else {
-                        shape
-                            .stroke(
-                                cardStrokeColor,
-                                lineWidth: 1.5
-                            )
+                            .transition(.identity)
                     }
                 }
         }
@@ -112,7 +85,6 @@ struct WindowCard: View {
         .accessibilityLabel("Tab")
         .accessibilityValue(selected ? "Selected" : "Not selected")
         .accessibilityAddTraits(selected ? [.isSelected] : [])
-        .animation(.snappy(duration: 0.3, extraBounce: 0.1), value: selected)
     }
 }
 
@@ -124,11 +96,12 @@ struct WindowPreview: View {
             if let snapshot {
                 Image(nsImage: snapshot)
                     .resizable()
-                    .scaledToFit()
+                    .scaledToFill()
                     .frame(
                         width: geometry.size.width,
                         height: geometry.size.height
                     )
+                    .clipped()
             } else {
                 Rectangle()
                     .fill(Color.secondary.opacity(0.15))

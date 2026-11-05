@@ -25,7 +25,8 @@ class AppCoordinator {
     private let updateController: UpdateController
     private let windowCoordinator = WindowCoordinator()
 
-    let windowID = UUID().uuidString
+    var windowID = UUID().uuidString
+    var window: NSWindow?
 
     init(
         shortcuts : Shortcuts,
@@ -89,6 +90,7 @@ class AppCoordinator {
 
     public func open(_ url: URL) {
         tabManager.loadUrlOnLaunch(url)
+        window?.makeKeyAndOrderFront(nil)
     }
 
     public func saveTabs() {
@@ -97,6 +99,7 @@ class AppCoordinator {
 
     func reopenMainWindow() {
         openApp()
+        window?.makeKeyAndOrderFront(nil)
     }
 
     /**
@@ -122,9 +125,12 @@ class AppCoordinator {
 //        AppLogging.startupLog.log("[AppCoordinator]: WebView Tracking Disabled")
     }
 
-    private func openApp() {
+    func closeWindow() {
+        self.windowCoordinator.closeWindow(id: windowID)
+    }
 
-        AppLogging[.startup].log("[AppCoordinator]: Before Opening Window")
+    private func openApp() {
+        AppLogging[.startup].log("[AppCoordinator]: Opening App Window")
         let targetScreen = AppCoordinator.screenUnderMouse() ?? NSScreen.main
 
         let size: NSSize
@@ -150,6 +156,12 @@ class AppCoordinator {
             size: size,
             isMiniaturizable: true,
             alwaysActiveFocusedLook: true,
+            onClose: { [weak self] in
+                guard let self else { return }
+                AppLogging[.lifecycle].log("Close Window: \(windowID) Saving Tabs")
+                self.saveTabs()
+                self.windowID = UUID().uuidString
+            }
         )
         window.makeFirstResponder(window.contentView)
         AppLogging[.startup].log("[AppCoordinator]: Showed Window")
@@ -161,6 +173,7 @@ class AppCoordinator {
                 y: frame.midY - window.frame.height / 2
             ))
         }
+        self.window = window
     }
 
     private func assignMCPClosures() {
