@@ -10,7 +10,9 @@ import SwiftUI
 
 struct NotesHeader: View {
 
-    @Binding var isCreating: Bool
+    let onCreate: () -> Void
+    let onClose: () -> Void
+    let onTriggeredFlashcards: () -> Void
     @Binding var selectedNote: UserNote?
     @Bindable var vm: NotesViewModel
 
@@ -19,30 +21,23 @@ struct NotesHeader: View {
 
     var body: some View {
         HStack {
-            Text(vm.isSaving ? "Saving" : "Your notes").font(.title3.weight(.semibold))
+            Text(vm.isSaving ? "Saving" : "Your notes")
+                .font(.title3.weight(.semibold))
 
             if vm.isSaving {
                 ProgressView()
                     .controlSize(.small)
             }
 
+            if let selectedNote {
+                Button("Flashcards", action: onTriggeredFlashcards)
+            }
+
             Spacer()
 
             if selectedNote != nil, let notesController = vm.notesController {
                 Button {
-                    if vm.isSaving { return }
-                    Task {
-                        self.vm.isSaving = true
-                        defer { vm.isSaving = false }
-                        do {
-                            try await notesController.requestSave()
-                            self.selectedNote = nil
-                            self.vm.notesController = nil
-                        } catch {
-                            self.error = error.localizedDescription
-                            self.showError = true
-                        }
-                    }
+                    onClose()
                 } label: {
                     Image(systemName: "xmark")
                 }
@@ -52,7 +47,7 @@ struct NotesHeader: View {
             } else {
                 /// Create Note View
                 Button {
-                    isCreating = true
+                    onCreate()
                 } label: {
                     Image(systemName: "square.and.pencil")
                 }

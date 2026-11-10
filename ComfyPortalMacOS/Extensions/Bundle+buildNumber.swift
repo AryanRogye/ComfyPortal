@@ -5,6 +5,8 @@
 //  Created by Aryan Rogye on 5/24/25.
 //
 
+import Foundation
+
 extension Bundle {
     var buildNumber: String {
         return infoDictionary?["CFBundleVersion"] as! String

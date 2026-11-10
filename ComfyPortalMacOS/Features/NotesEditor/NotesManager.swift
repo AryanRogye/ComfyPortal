@@ -19,12 +19,6 @@ enum NotesError: LocalizedError {
     }
 }
 
-extension UserNote: Identifiable {
-    public var id: URL {
-        url
-    }
-}
-
 @Observable
 @MainActor
 public final class NotesManager {

@@ -8,6 +8,7 @@
 #if canImport(Hummingbird)
 #if canImport(HTTPTypes)
 #if canImport(MCP)
+import Foundation
 import Hummingbird
 import HTTPTypes
 import MCP
