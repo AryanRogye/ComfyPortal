@@ -92,4 +92,10 @@ extension LocalShortcuts.Name {
             keys: [.rightBracket]
         )
     )
+    static let reportFeedback = LocalShortcuts.Name(
+        "ReportFeedback", .init(
+            modifier: [.command, .shift],
+            keys: [.B]
+        )
+    )
 }

@@ -39,6 +39,20 @@ struct ComfyPortalRoot: View {
 
             ComfyPortalUpdateView(updateController: updateController)
 
+            if comfyPortalVM.onTriggeredFeedbackInApp {
+                Color.black.opacity(0.4)
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        comfyPortalVM.onTriggeredFeedbackInApp = false
+                    }
+
+                SubmitFeedbackView()
+                    .frame(width: 600, height: 600)
+                    .background(.regularMaterial)
+                    .clipShape(.rect(cornerRadius: 16))
+                    .shadow(radius: 20)
+            }
+
             if tabManager.tabSwitcher.isTabSwitcherShown {
                 TabSwitcherView(tabManager: tabManager)
             }

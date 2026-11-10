@@ -14,6 +14,7 @@ final class ComfyPortalViewModel {
     private(set) var isTabBarShowing = true
     var isSearchFieldFocused: Bool = false
     var isRequestingQuit: Bool = false
+    var onTriggeredFeedbackInApp: Bool = false
 
     var onQuitApp: (() -> Void)?
     var onCancelQuit: (() -> Void)?

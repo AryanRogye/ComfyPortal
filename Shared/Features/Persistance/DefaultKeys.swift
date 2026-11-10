@@ -70,6 +70,10 @@ extension Defaults.Keys {
         "enableAppLogging",
         default: false
     )
+    static let enableFeedbackInApp = Key<Bool>(
+        "enableFeedbackInApp",
+        default: false
+    )
     static let enableMCPServer = Key<Bool>(
         "enableMCPServer",
         default: false

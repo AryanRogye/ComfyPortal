@@ -49,6 +49,10 @@ struct GeneralSettingsView: View {
                     /// App Logging
                     AppLoggingGeneralSettings()
                         .padding(.vertical, 12)
+
+                    /// Feedback Reporting
+                    EnableReportFeedback()
+                        .padding(.vertical, 12)
                 }
                 .padding(.horizontal)
                 .padding(.top)

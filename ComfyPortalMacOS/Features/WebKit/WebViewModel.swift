@@ -1125,6 +1125,7 @@ extension WebViewModel {
 extension WebViewModel {
 
     private static func attachScripts(to controller: WKUserContentController) {
+        Self.attachStripGradient(to: controller)
         Self.attachStreamingCompatibility(to: controller)
         Self.attachDOMColorExtractor(to: controller)
         Self.attachOutlookScripts(to: controller)
@@ -1133,6 +1134,24 @@ extension WebViewModel {
         Self.attachElementsOnPage(to: controller)
         Self.attachScrollTabJs(to: controller)
         Self.attachPictureInPicture(to: controller)
+    }
+
+    private static func attachStripGradient(to controller: WKUserContentController) {
+        guard let url = Bundle.main.url(
+            forResource: "strip-gradient",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing strip-gradient.js")
+        }
+
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            controller.addUserScript(WKUserScript(
+                source: js,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
+        }
     }
 
     /// The CMake WebKit build omits HTMLMediaElement+RemotePlayback.idl, so

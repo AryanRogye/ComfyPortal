@@ -290,6 +290,13 @@ class AppCoordinator {
                 guard let self else { return }
                 tabManager.cycleTabRight()
             },
+            onReportFeedback: { [weak self] in
+                guard let self else { return }
+                if defaultsManager.enableFeedbackInApp {
+                    /// trigger here
+                    comfyPortalVM.onTriggeredFeedbackInApp = true
+                }
+            }
         )
         AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut Done")
     }

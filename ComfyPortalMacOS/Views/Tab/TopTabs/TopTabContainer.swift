@@ -26,13 +26,15 @@ struct TopTabContainer: View {
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 0) {
             PinnedTabsTopBarNSContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
                 isSearchFieldFocused: $isSearchFieldFocused,
                 onHoverAreaForTab: onHoverAreaForTab
             )
+            .padding(.trailing, 4)
+
             RegularTabsTopBarNSContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
@@ -41,6 +43,7 @@ struct TopTabContainer: View {
             )
             addButton
                 .padding(.trailing, 8)
+                .padding(.leading, 6)
         }
         .padding(.leading, 80)
         .frame(maxWidth: .infinity, alignment: .leading)

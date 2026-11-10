@@ -25,5 +25,10 @@ final class DefaultsManager {
             Defaults[.warnBeforeQuitting] = warnBeforeQuitting
         }
     }
+    var enableFeedbackInApp: Bool = Defaults[.enableFeedbackInApp] {
+        didSet {
+            Defaults[.enableFeedbackInApp] = enableFeedbackInApp
+        }
+    }
     #endif
 }

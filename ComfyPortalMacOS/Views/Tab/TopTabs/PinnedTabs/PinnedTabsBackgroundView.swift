@@ -10,6 +10,8 @@ import SwiftUI
 
 final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
 
+    static let cornerRadius: CGFloat = 14
+
     @Observable
     @MainActor
     fileprivate final class PinnedTabShapeContainerVM: TopTabBarBackgroundViewModelProviding {
@@ -27,7 +29,7 @@ final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
         @Bindable var vm: PinnedTabShapeContainerVM
 
         var body: some View {
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: PinnedTabsBackgroundView.cornerRadius)
                 .fill(vm.backgroundColor)
                 .shadow(
                     color: .black.opacity(0.2),
@@ -47,7 +49,7 @@ final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
 
     fileprivate struct PinnedTabHoverShape: View {
         var body: some View {
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: PinnedTabsBackgroundView.cornerRadius)
                 .fill(.gray.opacity(0.15))
                 .ignoresSafeArea()
         }
@@ -68,7 +70,7 @@ final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
         updateAppearance()
         layer?.borderColor = NSColor.gray.withAlphaComponent(0.2).cgColor
         layer?.borderWidth = 1
-        layer?.cornerRadius = 12
+        layer?.cornerRadius = PinnedTabsBackgroundView.cornerRadius
     }
 
     override func viewDidChangeEffectiveAppearance() {

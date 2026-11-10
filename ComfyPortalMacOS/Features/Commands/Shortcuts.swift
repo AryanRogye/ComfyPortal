@@ -26,6 +26,7 @@ final class Shortcuts {
         onOpenClosedTab: @escaping () -> Void,
         onCycleLeft: @escaping() -> Void,
         onCycleRight: @escaping() -> Void,
+        onReportFeedback: @escaping () -> Void
     ) {
         LocalShortcuts.Name.onKeyDown(for: .tabsSwitcher, consumesEvent: true) {
             onTabsSwitcher()
@@ -65,6 +66,9 @@ final class Shortcuts {
         }
         LocalShortcuts.Name.onKeyDown(for: .reverseTabSwitcher) {
             onReverseTabSwitcher()
+        }
+        LocalShortcuts.Name.onKeyDown(for: .reportFeedback) {
+            onReportFeedback()
         }
     }
 }
