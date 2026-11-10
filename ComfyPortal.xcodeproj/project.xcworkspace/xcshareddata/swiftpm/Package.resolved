@@ -1,5 +1,5 @@
 {
-  "originHash" : "3fd320a3657624cf162dcbfd1dedf2c57af329fb896086dae15ce58dfb901b36",
+  "originHash" : "203765959a97ab08a2db0e77d014450ff70bad3ff50cc7490fb68f0358452a73",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "4c005f955e83f888d5616e579717a36d2dfc6301",
         "version" : "1.36.2"
+      }
+    },
+    {
+      "identity" : "comfymarkdownstore",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/AryanRogye/ComfyMarkdownStore",
+      "state" : {
+        "branch" : "main",
+        "revision" : "c89f01ab03e4e773018e0c2223707d492f07ffe6"
       }
     },
     {
@@ -44,6 +53,15 @@
       "state" : {
         "revision" : "341e11f65d8e24cf87e9aae427c040f0084ada4e",
         "version" : "2.28.1"
+      }
+    },
+    {
+      "identity" : "localshortcuts",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/AryanRogye/LocalShortcuts",
+      "state" : {
+        "branch" : "main",
+        "revision" : "a00bda2c99150e03f8d6a22c3739b3db2c0224d8"
       }
     },
     {
