@@ -1,5 +1,5 @@
 {
-  "originHash" : "e472321483a1b8e765545ab4c35a7348dd34e8e2315b0040a4c8cf357c8751b7",
+  "originHash" : "3fd320a3657624cf162dcbfd1dedf2c57af329fb896086dae15ce58dfb901b36",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -98,6 +98,15 @@
       "state" : {
         "revision" : "84f03fafeca28c19f5fc4b528df3d22ce8896bd7",
         "version" : "1.21.1"
+      }
+    },
+    {
+      "identity" : "swift-cmark",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-cmark",
+      "state" : {
+        "branch" : "gfm",
+        "revision" : "437611671145d47e6d9679761b8a5987766f4ae5"
       }
     },
     {

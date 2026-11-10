@@ -265,6 +265,9 @@
 		9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */; };
 		9BB9F02330A3B5D1005C7C35 /* strip-gradient.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */; };
 		9BB9F02430A3B5D1005C7C35 /* strip-gradient.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */; };
+		9BB9F02830A3B91D005C7C35 /* PastReleasesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F02730A3B916005C7C35 /* PastReleasesView.swift */; };
+		9BB9F02B30A3BDFA005C7C35 /* ComfyMarkdownCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9BB9F02A30A3BDFA005C7C35 /* ComfyMarkdownCore */; };
+		9BB9F02D30A3BDFA005C7C35 /* ComfyMarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = 9BB9F02C30A3BDFA005C7C35 /* ComfyMarkdownUI */; };
 		9BC79FDD3097BFB300BE9EC7 /* MCP in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FDC3097BFB300BE9EC7 /* MCP */; };
 		9BC79FE03097C14C00BE9EC7 /* MCPManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */; };
 		9BC79FE33097CD3800BE9EC7 /* Hummingbird in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FE23097CD3800BE9EC7 /* Hummingbird */; };
@@ -552,6 +555,7 @@
 		9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitProcessLocator.swift; sourceTree = "<group>"; };
 		9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitHiddenPageThrottling.swift; sourceTree = "<group>"; };
 		9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "strip-gradient.js"; sourceTree = "<group>"; };
+		9BB9F02730A3B916005C7C35 /* PastReleasesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastReleasesView.swift; sourceTree = "<group>"; };
 		9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPManager.swift; sourceTree = "<group>"; };
 		9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Router+registerMCP.swift"; sourceTree = "<group>"; };
 		9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = elementsOnPage.js; sourceTree = "<group>"; };
@@ -610,6 +614,8 @@
 				9B4EFDF9308D60F80059D101 /* LoggingCore in Frameworks */,
 				ACF100000000000000000002 /* WebKit.framework in Frameworks */,
 				9BA3D45330745288006CCCC0 /* LocalShortcuts in Frameworks */,
+				9BB9F02B30A3BDFA005C7C35 /* ComfyMarkdownCore in Frameworks */,
+				9BB9F02D30A3BDFA005C7C35 /* ComfyMarkdownUI in Frameworks */,
 				9B8E2818306C67B100190F1C /* Defaults in Frameworks */,
 				9BC79FDD3097BFB300BE9EC7 /* MCP in Frameworks */,
 				9B8E2816306C67B100190F1C /* FaviconFinder in Frameworks */,
@@ -642,6 +648,7 @@
 				524E257C04DF58EF1E9EC3E3 /* HeaderImageInfo.swift */,
 				C5735FFD14154192880E582D /* AppInfo.swift */,
 				F15EE929E7A8F9D34DFD17A5 /* AppUpdates.swift */,
+				9BB9F02730A3B916005C7C35 /* PastReleasesView.swift */,
 			);
 			path = Updates;
 			sourceTree = "<group>";
@@ -1739,6 +1746,8 @@
 				9B4EFDF8308D60F80059D101 /* LoggingCore */,
 				9BC79FDC3097BFB300BE9EC7 /* MCP */,
 				9BC79FE23097CD3800BE9EC7 /* Hummingbird */,
+				9BB9F02A30A3BDFA005C7C35 /* ComfyMarkdownCore */,
+				9BB9F02C30A3BDFA005C7C35 /* ComfyMarkdownUI */,
 			);
 			productName = ComfyPortalMacOS;
 			productReference = 9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */;
@@ -1832,6 +1841,7 @@
 				9B4EFDF7308D60F80059D101 /* XCLocalSwiftPackageReference "../LoggingCore" */,
 				9BC79FDB3097BFB300BE9EC7 /* XCRemoteSwiftPackageReference "swift-sdk" */,
 				9BC79FE13097CD3700BE9EC7 /* XCRemoteSwiftPackageReference "hummingbird" */,
+				9BB9F02930A3BDFA005C7C35 /* XCLocalSwiftPackageReference "../ComfyMarkdownStore" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9BC8E5B42F5E2B58004C4DCD /* Products */;
@@ -1928,6 +1938,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9BB9F02830A3B91D005C7C35 /* PastReleasesView.swift in Sources */,
 				9B4EFACD308A80830059D101 /* Constants.swift in Sources */,
 				9B8E2955306DC86700190F1C /* AIChatView.swift in Sources */,
 				9B3E857D308846F200CF5125 /* DragDirection.swift in Sources */,
@@ -2649,6 +2660,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../LocalShortcuts;
 		};
+		9BB9F02930A3BDFA005C7C35 /* XCLocalSwiftPackageReference "../ComfyMarkdownStore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../ComfyMarkdownStore;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -2727,6 +2742,14 @@
 		9BA3D45230745288006CCCC0 /* LocalShortcuts */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = LocalShortcuts;
+		};
+		9BB9F02A30A3BDFA005C7C35 /* ComfyMarkdownCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ComfyMarkdownCore;
+		};
+		9BB9F02C30A3BDFA005C7C35 /* ComfyMarkdownUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ComfyMarkdownUI;
 		};
 		9BC79FDC3097BFB300BE9EC7 /* MCP */ = {
 			isa = XCSwiftPackageProductDependency;

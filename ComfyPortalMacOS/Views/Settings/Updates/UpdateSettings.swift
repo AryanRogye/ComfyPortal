@@ -22,6 +22,9 @@ struct UpdateSettings: View {
                     AppUpdates()
                         .padding(.vertical, 12)
 
+                    PastReleasesView()
+                        .padding(.vertical, 12)
+
                 }
                 .padding(.horizontal)
                 .padding(.top)
