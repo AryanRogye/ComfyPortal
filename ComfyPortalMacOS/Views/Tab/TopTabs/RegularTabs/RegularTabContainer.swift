@@ -176,7 +176,10 @@ final class RegularTabContainer: NSView {
 
     /// Clicking on the tab
     override func mouseDown(with event: NSEvent) {
-        window?.isMovable = false
+        if window?.isMovable == true {
+            window?.isMovable = false
+            AppLogging[.windowBehavior].log("[RegularTabContainer] Window Movable Set To \(window?.isMovable ?? false)")
+        }
         lastDragX = event.locationInWindow.x
         onClick(tab)
     }
@@ -185,10 +188,8 @@ final class RegularTabContainer: NSView {
         onDragStop()
         lastDragX = nil
 
-        if let bar = superview {
-            let point = bar.convert(event.locationInWindow, from: nil)
-            window?.isMovable = !bar.bounds.contains(point)
-        }
+        window?.isMovable = true
+        AppLogging[.windowBehavior].log("[RegularTabContainer] Window Movable Set To \(window?.isMovable ?? false)")
 
         super.mouseUp(with: event)
     }
@@ -205,7 +206,10 @@ final class RegularTabContainer: NSView {
 // MARK: - Dragging Related
 extension RegularTabContainer {
     override func mouseDragged(with event: NSEvent) {
-        window?.isMovable = false
+        if window?.isMovable == true {
+            window?.isMovable = false
+            AppLogging[.windowBehavior].log("[RegularTabContainer] Window Movable Set To \(window?.isMovable ?? false)")
+        }
         let currentX = event.locationInWindow.x
 
         guard let lastDragX else { return }
