@@ -59,8 +59,11 @@ final class RegularTabContainer: NSView {
                 faviconService: vm.faviconService,
                 onCloseTab: vm.onCloseTab,
                 backgroundColor: vm.backgroundColor,
-                useColorOnTabIcon: true
+                useColorOnTabIcon: true,
+                horizontalPadding: 6
             )
+            .padding(.bottom, 1)
+            .animation(.smooth(duration: 0.1), value: vm.isActive)
             .background {
                 if vm.isDragging {
                     TabShape()
@@ -89,6 +92,7 @@ final class RegularTabContainer: NSView {
     private var isPreviewVisible = false
 
     private let onHover: (Bool, NSRect) -> Void
+    public let zPosition: CGFloat = 3
 
     init(
         tab: any Tab,
@@ -133,7 +137,7 @@ final class RegularTabContainer: NSView {
         }
 
         wantsLayer = true
-        layer?.zPosition = 0
+        layer?.zPosition = zPosition
 
         hostingView.sizingOptions = []
         hostingView.translatesAutoresizingMaskIntoConstraints = false

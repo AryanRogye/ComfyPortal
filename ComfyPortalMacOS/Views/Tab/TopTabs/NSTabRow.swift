@@ -17,6 +17,7 @@ struct NSTabRow: View {
     let onCloseTab: (any Tab) -> Void
     var backgroundColor: Color? = nil
     var useColorOnTabIcon: Bool = false
+    var horizontalPadding: CGFloat = 0
 
     var iconColor: Color {
         if !isActive {
@@ -43,6 +44,7 @@ struct NSTabRow: View {
                     }
                 } else {
                     expandedTab(tab)
+                        .padding(.horizontal, horizontalPadding)
                 }
             }
             .frame(

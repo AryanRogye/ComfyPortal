@@ -54,9 +54,11 @@ struct DefaultBrowserSettings: View {
             "com.aryanrogye.ComfyPortalMacOS.Debug"
         ]
 
+        @diagnose(DeprecatedDeclaration, as: ignored)
         let http = LSCopyDefaultHandlerForURLScheme("http" as NSString)?
             .takeRetainedValue() as String?
 
+        @diagnose(DeprecatedDeclaration, as: ignored)
         let https = LSCopyDefaultHandlerForURLScheme("https" as NSString)?
             .takeRetainedValue() as String?
 

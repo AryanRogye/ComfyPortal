@@ -483,7 +483,6 @@ extension WebView.Coordinator: WKScriptMessageHandler {
             contentWorld: .page
         )
 
-        print("Adding Notification Permission Script")
         controller.add(
             self,
             contentWorld: .page,

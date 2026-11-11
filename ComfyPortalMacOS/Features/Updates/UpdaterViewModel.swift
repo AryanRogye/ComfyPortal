@@ -454,7 +454,7 @@ extension UpdaterViewModel {
         }
 
         /// Update Found
-        if let a = appcast, let s = updateState {
+        if let a = appcast, updateState != nil {
             return .updateFound(appcast: a)
         }
 

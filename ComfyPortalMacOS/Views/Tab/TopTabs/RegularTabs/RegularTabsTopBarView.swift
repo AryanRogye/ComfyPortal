@@ -30,6 +30,8 @@ final class RegularTabsTopBarView: NSView {
 
     private var tabViews: [UUID: RegularTabContainer] = [:]
     private var backgroundTabView: RegularTabsBackgroundView?
+    private var hoverBackgroundTabView: RegularTabsHoverBackgroundView?
+    private var regularTabsInactiveBackgroundView: RegularTabsInactiveBackgroundView?
     private var lastActiveID: WebViewModel.ID?
 
     private var draggingTabID: UUID?
@@ -47,14 +49,28 @@ final class RegularTabsTopBarView: NSView {
             selectedTabBackgroundColor: state.selectedTabBackgroundColor,
             frame: self.bounds
         )
+        let hoverBackground = RegularTabsHoverBackgroundView(
+            frame: self.bounds
+        )
+        let inactiveBackground = RegularTabsInactiveBackgroundView(
+            frame: self.bounds
+        )
 
         self.translatesAutoresizingMaskIntoConstraints = false
         addSubview(background)
+        addSubview(hoverBackground)
+        addSubview(inactiveBackground)
 
         setContentHuggingPriority(.defaultHigh, for: .horizontal)
         setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         self.backgroundTabView = background
+        self.hoverBackgroundTabView = hoverBackground
+        self.regularTabsInactiveBackgroundView = inactiveBackground
+
+        backgroundTabView?.layer?.zPosition = 2
+        hoverBackgroundTabView?.layer?.zPosition = 1
+        regularTabsInactiveBackgroundView?.layer?.zPosition = 2
     }
 
     override var intrinsicContentSize: NSSize {
@@ -153,19 +169,28 @@ final class RegularTabsTopBarView: NSView {
                     isDragging: false,
                     backgroundColor: state.selectedTabBackgroundColor,
                     onCloseTab: state.onCloseTab,
-                    onClick: state.onClick,
+                    onClick: { [weak self] tab in
+                        guard let self else { return }
+                        self.hoverBackgroundTabView?.clearHoverFrame()
+                        regularTabsInactiveBackgroundView?.removeFrame(for: tab.id)
+                        state.onClick(tab)
+                    },
                     onHover: { [weak self] hovering, frame in
                         guard let self else { return }
                         if hovering {
-                            self.backgroundTabView?.setHoverFrame(frame)
+                            if state.activeID != tab.id {
+                                self.hoverBackgroundTabView?.setHoverFrame(frame)
+                            } else {
+                                self.hoverBackgroundTabView?.clearHoverFrame()
+                            }
                         } else {
-                            self.backgroundTabView?.clearHoverFrame()
+                            self.hoverBackgroundTabView?.clearHoverFrame()
                         }
                     },
                     onHoverAreaForTab: state.onHoverAreaForTab,
                     onPinTab: { [weak self] tab in
                         guard let self else { return }
-                        backgroundTabView?.clearHoverFrame()
+                        self.hoverBackgroundTabView?.clearHoverFrame()
                         state.onPinTab(tab)
                     },
                     onDrag: { [weak self] dragDirection in
@@ -184,6 +209,7 @@ final class RegularTabsTopBarView: NSView {
 
                 /// set it in its map
                 tabViews[tab.id] = view
+
             }
 
             /// if this current index is active, we tell the backgroundTabView to move
@@ -191,7 +217,10 @@ final class RegularTabsTopBarView: NSView {
             if isActive {
                 containsActiveTab = true
                 backgroundTabView?.setActiveFrame(frame, animated: tab.id != lastActiveID)
+                regularTabsInactiveBackgroundView?.removeFrame(for: tab.id)
                 lastActiveID = tab.id
+            } else {
+                regularTabsInactiveBackgroundView?.addFrame(frame, withID: tab.id)
             }
         }
 
@@ -201,6 +230,7 @@ final class RegularTabsTopBarView: NSView {
 
         /// remove unseen views
         for id in tabViews.keys.filter({ !seen.contains($0) }) {
+            regularTabsInactiveBackgroundView?.removeFrame(for: id)
             tabViews[id]?.removeFromSuperview()
             tabViews[id] = nil
         }
@@ -218,7 +248,7 @@ final class RegularTabsTopBarView: NSView {
             self.lastDragFrame = nil
         }
         self.draggingTabID = nil
-        view.layer?.zPosition = 0
+        view.layer?.zPosition = view.zPosition
         layout()
     }
 
@@ -237,7 +267,7 @@ final class RegularTabsTopBarView: NSView {
                 return
             }
             view.frame.origin.x -= amount
-            self.backgroundTabView?.clearHoverFrame()
+            self.hoverBackgroundTabView?.clearHoverFrame()
 
             guard let index = state.tabs.firstIndex(where: { $0.id == tab.id }),
                   index > 0
@@ -259,7 +289,7 @@ final class RegularTabsTopBarView: NSView {
                 return
             }
             view.frame.origin.x += amount
-            self.backgroundTabView?.clearHoverFrame()
+            self.hoverBackgroundTabView?.clearHoverFrame()
 
             guard let index = state.tabs.firstIndex(where: { $0.id == tab.id }),
                   index + 1 < state.tabs.count
