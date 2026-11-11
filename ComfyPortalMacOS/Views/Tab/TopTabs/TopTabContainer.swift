@@ -44,6 +44,7 @@ struct TopTabContainer: View {
             addButton
                 .padding(.trailing, 8)
                 .padding(.leading, 6)
+                .padding(.top, 2)
         }
         .padding(.leading, 80)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -57,9 +58,14 @@ struct TopTabContainer: View {
             tabManager.addTab(switchTo: true)
             isSearchFieldFocused = true
         }) {
-            HoverBackground(cornerRadius: 12, innerColor: .black.opacity(0.1)) {
+            HoverBackground(
+                cornerRadius: 14,
+                innerColor: .black.opacity(0.1),
+                inactiveStrokeColor: .gray.opacity(0.2),
+                lineWidth: 1.3
+            ) {
                 Image(systemName: "plus")
-                    .frame(width: 35, height: 35)
+                    .frame(width: 36, height: 36)
                     .foregroundStyle(.primary)
                     .fontWeight(.medium)
             }
@@ -87,4 +93,19 @@ struct TopTabContainer: View {
             .transition(.opacity)
         }
     }
+}
+
+
+#Preview {
+    VStack {
+        TopTabContainer(
+            height: 40,
+            tabManager: TabManager(),
+            faviconService: FaviconService(),
+            isSearchFieldFocused: .constant(false)
+        ) { info in
+        }
+        .padding(.leading, -75)
+    }
+    .frame(width: 800, height: 500)
 }

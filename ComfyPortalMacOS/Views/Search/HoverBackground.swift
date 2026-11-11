@@ -14,6 +14,9 @@ struct HoverBackground<Content: View>: View {
     var cornerRadius: CGFloat = 6
     var innerColor: Color = .white.opacity(0.15)
     var outerColor: Color = .white.opacity(0.2)
+    var inactiveFillColor: Color = .clear
+    var inactiveStrokeColor: Color = .clear
+    var lineWidth: CGFloat = 1
 
     @ViewBuilder var content: Content
 
@@ -21,8 +24,11 @@ struct HoverBackground<Content: View>: View {
         content
             .background {
                 RoundedRectangle(cornerRadius: cornerRadius)
-                    .fill(isHovering ? innerColor : .clear)
-                    .stroke(isHovering ? outerColor : .clear)
+                    .fill(isHovering ? innerColor : inactiveFillColor)
+                    .stroke(
+                        isHovering ? outerColor : inactiveStrokeColor,
+                        style: .init(lineWidth: lineWidth)
+                    )
             }
             .onHover { hovering in
                 isHovering = hovering
