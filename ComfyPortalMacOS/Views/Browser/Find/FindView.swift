@@ -128,8 +128,10 @@ struct FindView: View {
 
     private func handleSearchTextChange(_ newValue: String) {
         if !newValue.isEmpty {
-            tab.findController?.highlight(newValue)
-            updateMatchCount()
+            tab.findController?.highlight(newValue) {
+                guard tab.findInScreenText == newValue else { return }
+                updateMatchCount()
+            }
         } else {
             tab.findController?.clearMatches()
             matchCount = 0
@@ -138,8 +140,10 @@ struct FindView: View {
     }
 
     private func updateMatchCount() {
+        let query = tab.findInScreenText
         tab.findController?.getMatchInfo { current, total in
             DispatchQueue.main.async {
+                guard tab.findInScreenText == query, !query.isEmpty else { return }
                 self.currentMatch = current
                 self.matchCount = total
             }

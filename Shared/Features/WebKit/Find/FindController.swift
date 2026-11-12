@@ -17,9 +17,10 @@ final class FindController {
     // MARK: - Highlight Text
 
 
-    func highlight(_ searchTerm: String) {
+    func highlight(_ searchTerm: String, completion: (() -> Void)? = nil) {
         guard !searchTerm.isEmpty else {
             clearMatches()
+            completion?()
             return
         }
 
@@ -65,6 +66,21 @@ final class FindController {
                     fc.markInstance.mark(searchTerm, {
                         className: "search-highlight",
                         separateWordSearch: false,
+                        filter: function(node) {
+                            const element = node.parentElement;
+                            if (!element || !element.isConnected) return false;
+                            for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
+                                const style = getComputedStyle(ancestor);
+                                if (style.display === "none" || style.visibility === "hidden" ||
+                                    style.visibility === "collapse" || Number(style.opacity) === 0 ||
+                                    ancestor.hidden || ancestor.hasAttribute("inert")) return false;
+                            }
+                            const range = document.createRange();
+                            range.selectNodeContents(node);
+                            return Array.from(range.getClientRects()).some(rect =>
+                                rect.width > 0 && rect.height > 0
+                            );
+                        },
 
                         done: function() {
                             fc.matches = Array.from(
@@ -112,7 +128,7 @@ final class FindController {
         })();
         """
 
-        webView.evaluateJavaScript(js)
+        webView.evaluateJavaScript(js) { _, _ in completion?() }
     }
 
     // MARK: - Next Match
