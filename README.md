@@ -45,7 +45,7 @@ then run:
 ### Writing What's New
 
 Write release notes for people using ComfyPortal, not as a list of code changes.
-Use the heading `ComfyPortal 1.7 — What's New`, replacing the version number for
+Use a level-one heading (`# ComfyPortal 1.7 — What's New`), replacing the version number for
 each release. List the changes as concise bullets:
 
 - Start each bullet with a short, descriptive label, followed by a colon.
@@ -58,7 +58,7 @@ each release. List the changes as concise bullets:
 For example:
 
 ```markdown
-## ComfyPortal 1.7 — What's New
+# ComfyPortal 1.7 — What's New
 
 - **Improved Tab Switcher:** Find your tabs more easily with larger previews and more reliable snapshots.
 - **Keep Your Place:** Fixed an issue that could cause webpages to lose their scroll position when switching tabs.
