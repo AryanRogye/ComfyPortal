@@ -41,3 +41,25 @@ then run:
 ```bash
 ./create_release.sh -u
 ```
+
+### Writing What's New
+
+Write release notes for people using ComfyPortal, not as a list of code changes.
+Use the heading `ComfyPortal 1.7 — What's New`, replacing the version number for
+each release. List the changes as concise bullets:
+
+- Start each bullet with a short, descriptive label, followed by a colon.
+- Explain what changed and how it helps the user in plain language.
+- For fixes, describe the problem users may have noticed and its resolution.
+- Include a setting, shortcut, or other next step when users need one.
+- Avoid internal implementation details, jargon, and unsupported claims.
+- Group related bullets under descriptive subheadings when a release has several themes.
+
+For example:
+
+```markdown
+## ComfyPortal 1.7 — What's New
+
+- **Improved Tab Switcher:** Find your tabs more easily with larger previews and more reliable snapshots.
+- **Keep Your Place:** Fixed an issue that could cause webpages to lose their scroll position when switching tabs.
+```
