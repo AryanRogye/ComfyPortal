@@ -5,7 +5,6 @@
 //  Created by Aryan Rogye on 10/23/26.
 //
 
-// TODO: Move To Folder inside of Tabs/
 import Foundation
 import AppKit
 
@@ -16,45 +15,6 @@ final class TabSwitcher {
     private(set) var tabsSwitchedTo: [TabSwitch] = []
     var isTabSwitcherShown: Bool = false
     var tabSwitcherIndex: Int = 0
-
-    /// Class allows us to modify the image container and the view will reflect it
-    @Observable
-    @MainActor
-    class TabSwitch: Identifiable, Equatable {
-        static func == (lhs: borrowing TabSwitcher.TabSwitch, rhs: borrowing TabSwitcher.TabSwitch) -> Bool {
-            lhs.id == rhs.id
-        }
-        
-        enum `Type` {
-            case regular
-            case pinned
-        }
-
-        struct ImageContainer: Hashable {
-            var image: NSImage?
-            var lastTaken: Date?
-
-            init() {
-                self.image = nil
-                self.lastTaken = nil
-            }
-
-            init(image: NSImage? = nil, lastTaken: Date = .now) {
-                self.image = image
-                self.lastTaken = lastTaken
-            }
-        }
-
-        var id: WebViewModel.ID
-        var image: ImageContainer
-        var type: `Type`
-
-        init(id: WebViewModel.ID, image: ImageContainer, type: Type) {
-            self.id = id
-            self.image = image
-            self.type = type
-        }
-    }
 
     public func removeTabSwitch(_ tab: any Tab) {
         /// see if the tab removed is either selected, before selected, or after the selected

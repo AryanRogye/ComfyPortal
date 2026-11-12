@@ -5,7 +5,6 @@
 //  Created by Aryan Rogye on 9/3/26.
 //
 
-// TODO: Move to Tabs Folder
 import Foundation
 
 struct SavedTab: Codable, Identifiable, Hashable {
