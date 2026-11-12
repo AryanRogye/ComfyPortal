@@ -19,20 +19,10 @@ struct FindNavigatorButtons: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            previousButton
             buttonSeparator
+            previousButton
             nextButton
         }
-        .background(navigationButtonsBackground)
-    }
-
-    private var navigationButtonsBackground: some View {
-        RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(backgroundColor.opacity(0.1))
-            .overlay(
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .stroke(backgroundColor.opacity(0.2), lineWidth: 1)
-            )
     }
 
     private var previousButton: some View {
@@ -44,7 +34,7 @@ struct FindNavigatorButtons: View {
         }) {
             Image(systemName: "chevron.up")
                 .font(.system(size: 12, weight: .semibold))
-                .frame(width: 28, height: 28)
+                .frame(width: 22, height: 22)
                 .foregroundStyle(secondaryColor.opacity(0.4))
         }
         .disabled(searchText.isEmpty || matchCount == 0)
@@ -65,7 +55,7 @@ struct FindNavigatorButtons: View {
         }) {
             Image(systemName: "chevron.down")
                 .font(.system(size: 12, weight: .semibold))
-                .frame(width: 28, height: 28)
+                .frame(width: 22, height: 22)
                 .foregroundStyle(secondaryColor.opacity(0.4))
         }
         .disabled(searchText.isEmpty || matchCount == 0)
@@ -80,7 +70,8 @@ struct FindNavigatorButtons: View {
     private var buttonSeparator: some View {
         Rectangle()
             .fill(Color.gray.opacity(0.3))
-            .frame(width: 1, height: 20)
+            .frame(width: 1)
+            .frame(maxHeight: .infinity)
+            .padding(.vertical, 8)
     }
-
 }

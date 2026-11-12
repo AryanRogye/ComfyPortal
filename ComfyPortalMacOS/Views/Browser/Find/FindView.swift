@@ -17,11 +17,12 @@ struct FindView: View {
     @FocusState private var isTextFieldFocused: Bool
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 4) {
             FindSearchTextField(
                 searchText: $tab.findInScreenText,
                 isFocused: $isTextFieldFocused,
                 secondaryColor: secondaryColor,
+                currentMatch: currentMatch,
                 matchCount: matchCount,
                 onSearchTextChange: handleSearchTextChange,
                 onSubmit: handleSearchSubmit,
@@ -35,13 +36,9 @@ struct FindView: View {
                     updateMatchCount()
                 }
             )
-            FindMatchCounter(
-                secondaryColor: secondaryColor,
-                backgroundColor: backgroundColor,
-                searchText: tab.findInScreenText,
-                matchCount: matchCount,
-                currentMatch: currentMatch
-            )
+
+            Color.clear
+                .frame(width: 2)
 
             FindNavigatorButtons(
                 tab: tab,
@@ -53,9 +50,16 @@ struct FindView: View {
                     updateMatchCount()
                 })
 
-            FindCloseButton(tab: tab)
+            Color.clear
+                .frame(width: 2)
+
+            FindCloseButton(tab: tab, secondaryColor: secondaryColor)
+
+            Color.clear
+                .frame(width: 4)
+
         }
-        .padding(8)
+        .frame(width: 350, height: 35)
         .background(backgroundView)
         .shadow(
             color: .black.opacity(0.15),
@@ -83,28 +87,30 @@ struct FindView: View {
     }
 
     private var backgroundColor: AnyShapeStyle {
-        if let dominantColorInPage = tab.dominantColorInPage {
-            AnyShapeStyle(Color(nsColor: dominantColorInPage))
-        } else {
-            AnyShapeStyle(.ultraThinMaterial)
+        switch colorScheme {
+        case .light:
+            AnyShapeStyle(Color.white)
+        case .dark:
+            AnyShapeStyle(.windowBackground)
+        @unknown default:
+            AnyShapeStyle(Color.white)
         }
     }
 
     private var secondaryColor: Color {
-        tab.iconColor ?? .white
+        switch colorScheme {
+        case .light:
+            Color.gray
+        case .dark:
+            Color.gray
+        @unknown default:
+            Color.gray
+        }
     }
 
     private var backgroundView: some View {
         RoundedRectangle(cornerRadius: 8, style: .continuous)
             .fill(backgroundColor)
-            .overlay(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(.black.opacity(0.6))
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(secondaryColor.opacity(0.5), lineWidth: 1)
-            }
     }
 
 
@@ -149,8 +155,12 @@ struct EnhancedFindButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundColor(buttonForegroundColor(configuration))
-            .background(buttonBackgroundColor(configuration))
+            .background {
+                if isHovering {
+                    Circle()
+                        .foregroundStyle(.secondary.opacity(0.2))
+                }
+            }
             .cornerRadius(4)
             .scaleEffect(configuration.isPressed && isEnabled ? 0.95 : 1.0)
             .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
@@ -161,41 +171,28 @@ struct EnhancedFindButtonStyle: ButtonStyle {
                 }
             }
     }
-
-    private func buttonForegroundColor(_ configuration: Configuration) -> Color {
-        if !isEnabled {
-            return colorScheme == .dark ? .white.opacity(0.3) : .black.opacity(0.3)
-        } else if configuration.isPressed {
-            return colorScheme == .dark ? .white : .black
-        } else if isHovering {
-            return colorScheme == .dark ? .white.opacity(0.9) : .black.opacity(0.8)
-        } else {
-            return colorScheme == .dark ? .white.opacity(0.7) : .black.opacity(0.6)
-        }
-    }
-
-    private func buttonBackgroundColor(_ configuration: Configuration) -> Color {
-        if !isEnabled {
-            return Color.clear
-        } else if configuration.isPressed {
-            return colorScheme == .dark ? Color.white.opacity(0.2) : Color.black.opacity(0.1)
-        } else if isHovering {
-            return colorScheme == .dark ? Color.white.opacity(0.1) : Color.black.opacity(0.05)
-        } else {
-            return Color.clear
-        }
-    }
 }
 
 #Preview {
+
+    @Previewable @State var tab = WebViewModel(services: WebViewModelServices(
+        networkFilteringService: NetworkFilteringService(),
+        popupFilteringService: PopupFilteringService(),
+        searchCoordinator: SearchCoordinator()
+    ))
+
     ZStack {
         Color.black.ignoresSafeArea()
-        FindView(
-            tab: WebViewModel(services: WebViewModelServices(
-                networkFilteringService: NetworkFilteringService(),
-                popupFilteringService: PopupFilteringService(),
-                searchCoordinator: SearchCoordinator()
-            )),
-        )
+        VStack {
+            FindView(
+                tab: tab,
+            )
+            .environment(\.colorScheme, .light)
+
+            FindView(
+                tab: tab,
+            )
+            .environment(\.colorScheme, .dark)
+        }
     }
 }

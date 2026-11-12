@@ -9,5 +9,4 @@
     const style = document.createElement("style");
     style.textContent = ".nl-blob > .gradient-strip { display: none !important; }";
     document.head.append(style);
-    setTimeout(() => style.remove(), 20_000);
 })();

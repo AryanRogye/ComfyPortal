@@ -286,7 +286,6 @@
 		9BC79FED30981FD400BE9EC7 /* JavascriptRunnerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */; };
 		9BC7A019309A33D600BE9EC7 /* MCPTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC7A018309A33D600BE9EC7 /* MCPTokenStore.swift */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
-		A1B2C3D40000000000000004 /* FindMatchCounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000003 /* FindMatchCounter.swift */; };
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		ACF100000000000000000002 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B6516803076269A00B0DEBE /* WebKit.framework */; };
 		B0A100010000000000000001 /* UBOLWebExtensionSpikeHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */; };
@@ -580,7 +579,6 @@
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BCC342D308423170043FCE2 /* ComfyPortalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ComfyPortalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D40000000000000001 /* FindSearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindSearchTextField.swift; sourceTree = "<group>"; };
-		A1B2C3D40000000000000003 /* FindMatchCounter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindMatchCounter.swift; sourceTree = "<group>"; };
 		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/CustomWebKit.xcconfig; sourceTree = SOURCE_ROOT; };
 		B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UBOLWebExtensionSpikeHost.swift; sourceTree = "<group>"; };
@@ -1044,7 +1042,6 @@
 				9B54B4193080815900C78191 /* FindNavigatorButtons.swift */,
 				9B54B4173080809200C78191 /* FindCloseButton.swift */,
 				9B54B41330807B8E00C78191 /* FindView.swift */,
-				A1B2C3D40000000000000003 /* FindMatchCounter.swift */,
 				A1B2C3D40000000000000001 /* FindSearchTextField.swift */,
 			);
 			path = Find;
@@ -2051,7 +2048,6 @@
 				9B8E2858306C6C2300190F1C /* SearchCoordinator.swift in Sources */,
 				9B54B41430807B8E00C78191 /* FindView.swift in Sources */,
 				9B06F89330828457007663F1 /* BrowserPanel.swift in Sources */,
-				A1B2C3D40000000000000004 /* FindMatchCounter.swift in Sources */,
 				9B4EFC9B308D30C20059D101 /* AlertMaker.swift in Sources */,
 				9B3E85043085C7BA00CF5125 /* TaskManagerView.swift in Sources */,
 				A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */,

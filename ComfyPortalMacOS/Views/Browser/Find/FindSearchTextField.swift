@@ -1,10 +1,11 @@
 import SwiftUI
 
 struct FindSearchTextField: View {
+
     @Binding var searchText: String
     @FocusState.Binding var isFocused: Bool
-
     let secondaryColor: Color
+    let currentMatch: Int
     let matchCount: Int
     let onSearchTextChange: (String) -> Void
     let onSubmit: () -> Void
@@ -13,6 +14,20 @@ struct FindSearchTextField: View {
     let onNextMatch: () -> Void
 
     var body: some View {
+        HStack {
+            textfield
+
+            if !searchText.isEmpty {
+                if matchCount > 0 {
+                    matchCounterBadge
+                } else {
+                    noMatchesBadge
+                }
+            }
+        }
+    }
+
+    private var textfield: some View {
         TextField(
             "Find in page",
             text: $searchText,
@@ -20,24 +35,9 @@ struct FindSearchTextField: View {
         )
         .textFieldStyle(.plain)
         .font(.system(size: 14, weight: .medium))
-        .frame(width: 200)
+        .frame(maxHeight: .infinity)
         .padding(.horizontal, 8)
-        .padding(.vertical, 8)
-        .background(.black)
-        .foregroundStyle(.white)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .overlay {
-            RoundedRectangle(
-                cornerRadius: 8,
-                style: .continuous
-            )
-            .stroke(
-                secondaryColor.opacity(
-                    isFocused ? 0.3 : 0.2
-                ),
-                lineWidth: 1
-            )
-        }
+        .foregroundStyle(.primary)
         .focused($isFocused)
         .onChange(of: searchText) { _, newValue in
             onSearchTextChange(newValue)
@@ -56,5 +56,31 @@ struct FindSearchTextField: View {
             }
             return .handled
         }
+    }
+
+    private var matchCounterBadge: some View {
+        HStack(spacing: 3) {
+            Text("\(currentMatch)")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(secondaryColor)
+                .monospacedDigit()
+            Text("/")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(secondaryColor.opacity(0.8))
+            Text("\(matchCount)")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(secondaryColor.opacity(0.9))
+                .monospacedDigit()
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+
+    private var noMatchesBadge: some View {
+        Text("No matches")
+            .font(.system(size: 9, weight: .medium))
+            .foregroundStyle(secondaryColor)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 }

@@ -9,7 +9,9 @@ import SwiftUI
 
 struct FindCloseButton: View {
 
+    @Environment(\.colorScheme) var colorScheme
     @Bindable var tab: WebViewModel
+    let secondaryColor: Color
 
     var body: some View {
         Button(action: {
@@ -17,9 +19,15 @@ struct FindCloseButton: View {
             tab.deactivateFindOnPage()
         }) {
             Image(systemName: "xmark")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(.white.opacity(0.6))
+                .font(.system(size: 12, weight: .semibold))
+                .frame(width: 22, height: 22)
+                .foregroundStyle(secondaryColor.opacity(0.4))
         }
-        .buttonStyle(PlainButtonStyle())
+        .buttonStyle(
+            EnhancedFindButtonStyle(
+                colorScheme: colorScheme,
+                isEnabled: true
+            )
+        )
     }
 }
