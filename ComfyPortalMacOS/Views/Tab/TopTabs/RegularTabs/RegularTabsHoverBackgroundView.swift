@@ -85,7 +85,7 @@ final class RegularTabsHoverBackgroundView: NSView {
             RoundedRectangle(cornerRadius: 14)
                 .fill(.gray.opacity(0.15))
                 .ignoresSafeArea()
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 4)
         }
     }
 }

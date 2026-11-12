@@ -83,7 +83,7 @@ final class RegularTabsInactiveBackgroundView: NSView {
                     style: .init(lineWidth: 1)
                 )
                 .ignoresSafeArea()
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 4)
         }
     }
 }

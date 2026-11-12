@@ -86,8 +86,7 @@ extension RegularTabsTopBarNSContainer {
 
 enum RegularTabLayoutMath {
     static let maxWidth: CGFloat = 180
-    static let padding: CGFloat = 6
-    static let minCap: CGFloat = 30
+    static let padding: CGFloat = 0
 
     static func determineWidthForRegularTabs(
         withCount count: Int
@@ -114,7 +113,7 @@ enum RegularTabLayoutMath {
         let inactiveCount = CGFloat(max(tabCount - 1, 1))
         let availableForInactive = availableWidth - full
         let fittingMinWidth = (availableForInactive / inactiveCount) - padding
-        let minWidth = min(minCap, max(0, fittingMinWidth))
+        let minWidth = min(maxWidth, max(0, fittingMinWidth))
 
         /// how many leading tabs have to be shrunk to min before the rest can be full
         var shrunkCount = 0

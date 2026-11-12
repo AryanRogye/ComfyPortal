@@ -171,15 +171,15 @@ final class RegularTabsTopBarView: NSView {
                     onCloseTab: state.onCloseTab,
                     onClick: { [weak self] tab in
                         guard let self else { return }
+                        self.regularTabsInactiveBackgroundView?.removeFrame(for: tab.id)
                         self.hoverBackgroundTabView?.clearHoverFrame()
-                        regularTabsInactiveBackgroundView?.removeFrame(for: tab.id)
                         state.onClick(tab)
                     },
                     onHover: { [weak self] hovering, frame in
                         guard let self else { return }
                         if hovering {
                             if state.activeID != tab.id {
-                                self.hoverBackgroundTabView?.setHoverFrame(frame)
+                                self.hoverBackgroundTabView?.setHoverFrame(self.inactiveBackgroundFrame(frame, for: tab.id))
                             } else {
                                 self.hoverBackgroundTabView?.clearHoverFrame()
                             }
@@ -220,7 +220,7 @@ final class RegularTabsTopBarView: NSView {
                 regularTabsInactiveBackgroundView?.removeFrame(for: tab.id)
                 lastActiveID = tab.id
             } else {
-                regularTabsInactiveBackgroundView?.addFrame(frame, withID: tab.id)
+                regularTabsInactiveBackgroundView?.addFrame(inactiveBackgroundFrame(frame, for: tab.id), withID: tab.id)
             }
         }
 
@@ -234,6 +234,14 @@ final class RegularTabsTopBarView: NSView {
             tabViews[id]?.removeFromSuperview()
             tabViews[id] = nil
         }
+    }
+
+    private func inactiveBackgroundFrame(_ frame: NSRect, for id: UUID) -> NSRect {
+        guard let index = state.tabs.firstIndex(where: { $0.id == id }) else { return frame }
+        let leftInset: CGFloat = index > 0 && state.tabs[index - 1].id != state.activeID ? 2 : 0
+        let rightInset: CGFloat = index + 1 < state.tabs.count && state.tabs[index + 1].id != state.activeID ? 2 : 0
+        return NSRect(x: frame.minX - leftInset, y: frame.minY,
+                      width: frame.width + leftInset + rightInset, height: frame.height)
     }
 
     private func didStopDrag(_ tab: any Tab) {

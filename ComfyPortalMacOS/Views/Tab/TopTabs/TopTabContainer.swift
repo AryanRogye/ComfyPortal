@@ -43,7 +43,7 @@ struct TopTabContainer: View {
             )
             addButton
                 .padding(.trailing, 8)
-                .padding(.leading, 6)
+                .padding(.leading, 4)
                 .padding(.top, 2)
         }
         .padding(.leading, 80)
