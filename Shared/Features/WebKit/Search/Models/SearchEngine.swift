@@ -12,6 +12,7 @@ enum SearchEngine: String, CaseIterable, Defaults.Serializable {
     case google = "Google"
     case duckDuckGo = "DuckDuckGo"
     case braveSearch = "Brave Search"
+    case yandex = "Yandex"
 
     /// The landing page used when a new tab is opened or the home action is selected.
     var homeURL: URL {
@@ -22,6 +23,8 @@ enum SearchEngine: String, CaseIterable, Defaults.Serializable {
             URL(string: "https://duckduckgo.com")!
         case .braveSearch:
             URL(string: "https://search.brave.com")!
+        case .yandex:
+            URL(string: "https://yandex.com/")!
         }
     }
 
@@ -65,9 +68,17 @@ enum SearchEngine: String, CaseIterable, Defaults.Serializable {
         case .braveSearch:
             components.host = "search.brave.com"
             components.path = "/search"
+        case .yandex:
+            components.host = "yandex.com"
+            components.path = "/search/"
         }
 
-        components.queryItems = [URLQueryItem(name: "q", value: query)]
+        switch self {
+        case .yandex:
+            components.queryItems = [URLQueryItem(name: "text", value: query)]
+        default:
+            components.queryItems = [URLQueryItem(name: "q", value: query)]
+        }
         return components.url
     }
 }
