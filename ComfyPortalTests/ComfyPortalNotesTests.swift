@@ -50,7 +50,7 @@ struct ComfyPortalNotesTests {
             let file = folder.appending(path: "Draft.md")
             try "keep me".write(to: file, atomically: true, encoding: .utf8)
 
-            #expect(throws: NotesError.self) { try manager.createNote(named: "Draft") }
+            #expect(throws: NSError.self) { try manager.createNote(named: "Draft") }
             #expect(try String(contentsOf: file, encoding: .utf8) == "keep me")
         }
     }
@@ -80,7 +80,7 @@ struct ComfyPortalNotesTests {
         try withManager { manager, folder in
             let escapedFile = folder.deletingLastPathComponent().appending(path: "Outside.md")
 
-            #expect(throws: NotesError.self) { try manager.createNote(named: "../Outside") }
+            #expect(throws: NSError.self) { try manager.createNote(named: "../Outside") }
             #expect(!FileManager.default.fileExists(atPath: escapedFile.path))
         }
     }

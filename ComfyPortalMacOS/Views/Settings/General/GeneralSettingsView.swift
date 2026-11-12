@@ -18,6 +18,9 @@ struct GeneralSettingsView: View {
                     /// Downloads Location
                     DownloadsLocation()
 
+                    /// Tab Expiration
+                    TabExpirationSettings()
+
                     /// Panel Options
                     PanelOptionSettings()
                         .padding(.vertical, 12)

@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct RegularTab: Tab {
+public struct RegularTab: Tab {
     var webViewModel: WebViewModel
 
     init(vm: WebViewModel) {

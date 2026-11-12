@@ -11,6 +11,6 @@ protocol Tab: Identifiable where ID == UUID {
     var webViewModel: WebViewModel { get set }
 }
 extension Tab {
-    var id: UUID { webViewModel.id }
+    public var id: UUID { webViewModel.id }
     var isPrivate: Bool { webViewModel.isPrivate }
 }

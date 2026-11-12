@@ -31,6 +31,7 @@ final class TabManager {
     }
 
     private let tabRestoration = TabRestoration()
+    public let tabExpiration = TabExpirationManager()
 
     var allTabs: [WebViewModel] {
         tabs.map(\.webViewModel) + pinnedTabs.map(\.webViewModel)
@@ -60,10 +61,27 @@ final class TabManager {
                 tabs: tabs,
             ) ?? allTabs.first?.id
             hibernateAllPinned()
+            for tab in tabs {
+                if tab.id == activeTabID { continue }
+                tab.webViewModel.lastActiveAt = .now
+            }
             if let activeRawTab {
                 tabSwitcher.storeTabSwitch(activeRawTab)
             }
         }
+
+        tabExpiration.assignClosures(
+            onGetTabs: { [weak self] in
+                guard let self else { return [] }
+                return self.tabs
+            },
+            onCloseTab: { [weak self] tab in
+                guard let self else { return }
+                if self.tabs.count == 1 { return }
+                if self.activeTabID == tab.id { return }
+                self.closeTab(tab: tab)
+            }
+        )
     }
 
     /// Function Saves Tabs to `TabRestoration`
@@ -99,6 +117,10 @@ final class TabManager {
         /// Set the last activeTab to enter picture to picture
         activeTab?.enterPictureInPicture()
 
+        /// set the last used to be now only if its not the
+        /// only regular tab alive
+        activeTab?.lastActiveAt = .now
+
         /// Set activeTab to the destination
         activeTabID = destination.id
 
@@ -113,6 +135,9 @@ final class TabManager {
 
         /// Restore the Tab Switcher Logic
         tabSwitcher.tabSwitcherIndex = 0
+
+        /// we set to nil so when focused set to nil
+        destination.lastActiveAt = nil
 
         /// Load PID
         destination.loadPID()
@@ -231,6 +256,9 @@ final class TabManager {
 
         if switchTo {
             activateTab(tab)
+        } else {
+            /// background tabs lastActive becomes now
+            vm.lastActiveAt = .now
         }
 
         if let loadingSearch {
@@ -294,6 +322,7 @@ extension TabManager {
 
         let tab = RegularTab(vm: .init(services: services))
         tab.webViewModel.loadURL(last.url)
+        tab.webViewModel.lastActiveAt = .now
 
         self.tabs.insert(tab, at: min(last.index, tabs.count))
         self.closedUrls.removeLast()
@@ -397,6 +426,7 @@ extension TabManager {
                 vm.wake(initialUrl: pinnedTab.initialUrl)
             }
         }
+        vm.lastActiveAt = .now
 
         tabs.append(pinnedTabs.removeAndGetRegular(at: index))
         saveTabs()

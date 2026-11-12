@@ -90,6 +90,10 @@ extension Defaults.Keys {
         "warnBeforeQuitting",
         default: true
     )
+    static let tabExpirationTime = Key<TabExpirationTime>(
+        "tabExpirationTime",
+        default: .never
+    )
     #endif
 
     #if DEBUG

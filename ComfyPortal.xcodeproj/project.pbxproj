@@ -272,6 +272,10 @@
 		9BB9F03830A3C2E7005C7C35 /* LoggingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9BB9F03730A3C2E7005C7C35 /* LoggingCore */; };
 		9BB9F12B30A4FDD2005C7C35 /* RegularTabsHoverBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F12A30A4FDCD005C7C35 /* RegularTabsHoverBackgroundView.swift */; };
 		9BB9F16C30A521F3005C7C35 /* RegularTabsInactiveBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F16B30A521ED005C7C35 /* RegularTabsInactiveBackgroundView.swift */; };
+		9BB9F1C730A56AC5005C7C35 /* TabExpirationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1C630A56AC0005C7C35 /* TabExpirationManager.swift */; };
+		9BB9F1C930A56F8F005C7C35 /* TabExpirationSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1C830A56F8E005C7C35 /* TabExpirationSettings.swift */; };
+		9BB9F1CE30A585FA005C7C35 /* TabExpirationTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1CD30A585FA005C7C35 /* TabExpirationTime.swift */; };
+		9BB9F1D030A58610005C7C35 /* TabExpirationProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1CF30A58610005C7C35 /* TabExpirationProviding.swift */; };
 		9BC79FDD3097BFB300BE9EC7 /* MCP in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FDC3097BFB300BE9EC7 /* MCP */; };
 		9BC79FE03097C14C00BE9EC7 /* MCPManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */; };
 		9BC79FE33097CD3800BE9EC7 /* Hummingbird in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FE23097CD3800BE9EC7 /* Hummingbird */; };
@@ -562,6 +566,10 @@
 		9BB9F02730A3B916005C7C35 /* PastReleasesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastReleasesView.swift; sourceTree = "<group>"; };
 		9BB9F12A30A4FDCD005C7C35 /* RegularTabsHoverBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabsHoverBackgroundView.swift; sourceTree = "<group>"; };
 		9BB9F16B30A521ED005C7C35 /* RegularTabsInactiveBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabsInactiveBackgroundView.swift; sourceTree = "<group>"; };
+		9BB9F1C630A56AC0005C7C35 /* TabExpirationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabExpirationManager.swift; sourceTree = "<group>"; };
+		9BB9F1C830A56F8E005C7C35 /* TabExpirationSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabExpirationSettings.swift; sourceTree = "<group>"; };
+		9BB9F1CD30A585FA005C7C35 /* TabExpirationTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabExpirationTime.swift; sourceTree = "<group>"; };
+		9BB9F1CF30A58610005C7C35 /* TabExpirationProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabExpirationProviding.swift; sourceTree = "<group>"; };
 		9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPManager.swift; sourceTree = "<group>"; };
 		9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Router+registerMCP.swift"; sourceTree = "<group>"; };
 		9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = elementsOnPage.js; sourceTree = "<group>"; };
@@ -675,6 +683,8 @@
 		63640409B2CC248504FC6318 /* General */ = {
 			isa = PBXGroup;
 			children = (
+				6E2774071193912C2E39317A /* Components */,
+				9BB9F1C830A56F8E005C7C35 /* TabExpirationSettings.swift */,
 				9B3B0CCC309D4E9600596F77 /* EnableReportFeedback.swift */,
 				BEB548F5FC5C7B4C64E73ACD /* GeneralSettingsView.swift */,
 				8E4D6C7F6064856A8053AD75 /* DefaultBrowserSettings.swift */,
@@ -687,7 +697,6 @@
 				15EC2EA6DE3E38BA06F253C8 /* MCPSettings.swift */,
 				EAC060FA8884F924AB6A0AB5 /* WarnBeforeQuitting.swift */,
 				F9A99457E826723392F3AF33 /* AppLoggingGeneralSettings.swift */,
-				6E2774071193912C2E39317A /* Components */,
 			);
 			path = General;
 			sourceTree = "<group>";
@@ -1389,6 +1398,7 @@
 		9B8E286B306C6CF200190F1C /* Tabs */ = {
 			isa = PBXGroup;
 			children = (
+				9BB9F1CC30A585EB005C7C35 /* Expiration */,
 				9B8E283E306C688300190F1C /* Models */,
 				9B8E2847306C689A00190F1C /* TabManager.swift */,
 				9B4EFB01308BEF260059D101 /* TabSwitcher.swift */,
@@ -1621,6 +1631,16 @@
 				9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */,
 			);
 			path = PrivateSymbols;
+			sourceTree = "<group>";
+		};
+		9BB9F1CC30A585EB005C7C35 /* Expiration */ = {
+			isa = PBXGroup;
+			children = (
+				9BB9F1CD30A585FA005C7C35 /* TabExpirationTime.swift */,
+				9BB9F1CF30A58610005C7C35 /* TabExpirationProviding.swift */,
+				9BB9F1C630A56AC0005C7C35 /* TabExpirationManager.swift */,
+			);
+			path = Expiration;
 			sourceTree = "<group>";
 		};
 		9BC79FDE3097C04800BE9EC7 /* MCP */ = {
@@ -2061,6 +2081,7 @@
 				9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */,
 				9B4EFC7B308C0CD80059D101 /* WindowCard.swift in Sources */,
 				9B8E285F306C6C2300190F1C /* MicrosoftSessionSnapshot.swift in Sources */,
+				9BB9F1D030A58610005C7C35 /* TabExpirationProviding.swift in Sources */,
 				9B4EFC95308D30930059D101 /* UpdateController.swift in Sources */,
 				9B8E2860306C6C2300190F1C /* NetworkFilteringService.swift in Sources */,
 				9B8E2908306C854D00190F1C /* SavedTab.swift in Sources */,
@@ -2069,6 +2090,7 @@
 				9B8E28A4306C6E6500190F1C /* View+windowTitlebarArea.swift in Sources */,
 				F0A7B10130A0000000000001 /* View+windowSharingIndicator.swift in Sources */,
 				9B8E2861306C6C2300190F1C /* UserSearchResolver.swift in Sources */,
+				9BB9F1CE30A585FA005C7C35 /* TabExpirationTime.swift in Sources */,
 				9B8E2862306C6C2300190F1C /* SearchSuggestionProvider.swift in Sources */,
 				9B54B4183080809200C78191 /* FindCloseButton.swift in Sources */,
 				9B36390A307C15A30066AB62 /* SearchSuggestionsList.swift in Sources */,
@@ -2098,6 +2120,7 @@
 				9B0031B230843C7700D360DE /* NotesListsView.swift in Sources */,
 				9B06F8973082A3EE007663F1 /* BrowserPanelButtonStyle.swift in Sources */,
 				9B4EFC98308D30A70059D101 /* UpdateUserDriver.swift in Sources */,
+				9BB9F1C730A56AC5005C7C35 /* TabExpirationManager.swift in Sources */,
 				9B4EFC99308D30A70059D101 /* UpdaterViewModel.swift in Sources */,
 				2211AF615D8EC0FDD066AE5E /* GeneralSettingsView.swift in Sources */,
 				86A6073E5F1025B7074FCA07 /* DefaultBrowserSettings.swift in Sources */,
@@ -2113,6 +2136,7 @@
 				2FAEB16822CFDF2BE786A84C /* AppLoggingGeneralSettings.swift in Sources */,
 				679F85ABC0FA49FF79591AC1 /* GeneralSettingsOption.swift in Sources */,
 				BD4525FC2A5EE532B87FAB58 /* GeneralSettingsRow.swift in Sources */,
+				9BB9F1C930A56F8F005C7C35 /* TabExpirationSettings.swift in Sources */,
 				51BEE4C7DC89CC95F832D709 /* PrivacySecuritySettingsView.swift in Sources */,
 				B8B462482FBDA99BDE811FCB /* PasswordSettings.swift in Sources */,
 				CF959062344426A6696A12BD /* PasswordRow.swift in Sources */,
@@ -2299,8 +2323,8 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
 				MARKETING_VERSION = 1.7;
-				PRODUCT_MODULE_NAME = ComfyPortal;
 				OTHER_SWIFT_FLAGS = "";
+				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = macosx;

@@ -29,6 +29,7 @@ struct ComfyPortalMacOSApp: App {
         // MARK: - Settings
         Settings {
             SettingsView()
+                .environment(appDelegate.tabManager.tabExpiration)
                 .environment(appDelegate.mcpManager)
                 .environment(appDelegate.updateController)
                 .environment(appDelegate.passwordManager)

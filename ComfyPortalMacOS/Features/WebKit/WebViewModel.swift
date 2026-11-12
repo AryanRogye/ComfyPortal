@@ -248,6 +248,10 @@ final class WebViewModel: Identifiable {
     /// Javascript configuring for this current WKWebView
     var javascript: String = ""
 
+    /// Created At flag to make sure we know when the `WebViewModel` was created at
+    /// during hibernation this is set to nil
+    var lastActiveAt: Date? = nil
+
     /// Performance Variables
     private(set) var memory: Double?
     private(set) var threadCount: Int?
@@ -542,6 +546,7 @@ extension WebViewModel {
         canGoForward = false
         isLoading = false
         estimatedProgress = 0
+        lastActiveAt = nil
 
         isHibernated = true
     }
