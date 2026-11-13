@@ -85,7 +85,7 @@ extension RegularTabsTopBarNSContainer {
 }
 
 enum RegularTabLayoutMath {
-    static let maxWidth: CGFloat = 180
+    static let maxWidth: CGFloat = 170
     static let padding: CGFloat = 0
 
     static func determineWidthForRegularTabs(

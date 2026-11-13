@@ -25,8 +25,8 @@ class AppCoordinator {
     private let updateController: UpdateController
     private let windowCoordinator = WindowCoordinator()
 
-    var windowID = UUID().uuidString
-    var window: NSWindow?
+    var mainWindowID: UUID?
+    var windows: [UUID: NSWindow] = [:]
 
     init(
         shortcuts : Shortcuts,
@@ -52,8 +52,7 @@ class AppCoordinator {
         self.defaultsManager = defaultsManager
         self.updateController = updateController
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
-        disableTracking()
-        openApp()
+        openMainApp()
         assignMCPClosures()
         registerShortcuts()
         open(url)
@@ -82,15 +81,17 @@ class AppCoordinator {
         self.defaultsManager = defaultsManager
         self.mcpManager = mcpManager
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
-        disableTracking()
-        openApp()
+        openMainApp()
         assignMCPClosures()
         registerShortcuts()
     }
 
+    /// Function Opens a URL
     public func open(_ url: URL) {
         tabManager.loadUrlOnLaunch(url)
-        window?.makeKeyAndOrderFront(nil)
+        if let mainWindowID, let window = windows[mainWindowID] {
+            window.makeKeyAndOrderFront(nil)
+        }
     }
 
     public func saveTabs() {
@@ -98,8 +99,11 @@ class AppCoordinator {
     }
 
     func reopenMainWindow() {
-        openApp()
-        window?.makeKeyAndOrderFront(nil)
+        if let mainWindowID, let window = windows[mainWindowID] {
+            window.makeKeyAndOrderFront(nil)
+        } else {
+            openMainApp()
+        }
     }
 
     /**
@@ -118,19 +122,54 @@ class AppCoordinator {
     }
 #endif
 
-    /// Disable Tracking seems to not work in a release build
-    private func disableTracking() {
-//        AppLogging.startupLog.log("[AppCoordinator]: Disabling WebView Tracking")
-//        WebViewModel.setTrackingPreventionEnabled(true)
-//        AppLogging.startupLog.log("[AppCoordinator]: WebView Tracking Disabled")
-    }
-
     func closeWindow() {
-        self.windowCoordinator.closeWindow(id: windowID)
+        for id in Array(windows.keys) {
+            self.windowCoordinator.closeWindow(id: id.uuidString)
+        }
     }
 
-    private func openApp() {
+    private func openMainApp() {
+        AppLogging[.startup].log("[AppCoordinator]: Opening Main App Window")
+        let (size, targetScreen) = getWindowSize()
+
+        if mainWindowID == nil {
+            mainWindowID = UUID()
+        }
+        let window = createNewWindow(id: mainWindowID!, withSize: size)
+        window.makeFirstResponder(window.contentView)
+        AppLogging[.startup].log("[AppCoordinator]: Showed Window")
+
+        if let targetScreen {
+            let frame = targetScreen.visibleFrame
+            window.setFrameOrigin(CGPoint(
+                x: frame.midX - window.frame.width / 2,
+                y: frame.midY - window.frame.height / 2
+            ))
+        }
+        self.windows[mainWindowID!] = window
+    }
+
+    /// Opens another browser window and retains it until it closes.
+    func openNewWindow() {
         AppLogging[.startup].log("[AppCoordinator]: Opening App Window")
+        let (size, targetScreen) = getWindowSize()
+
+        let id = UUID()
+        let window = createNewWindow(id: id, withSize: size)
+        window.makeFirstResponder(window.contentView)
+        AppLogging[.startup].log("[AppCoordinator]: Showed Window")
+
+        if let targetScreen {
+            let frame = targetScreen.visibleFrame
+            window.setFrameOrigin(CGPoint(
+                x: frame.midX - window.frame.width / 2,
+                y: frame.midY - window.frame.height / 2
+            ))
+        }
+        self.windows[id] = window
+    }
+
+    private func getWindowSize() -> (NSSize, NSScreen?) {
         let targetScreen = AppCoordinator.screenUnderMouse() ?? NSScreen.main
 
         let size: NSSize
@@ -139,9 +178,12 @@ class AppCoordinator {
         } else {
             size = .init(width: 500, height: 500)
         }
+        return (size, targetScreen)
+    }
 
+    private func createNewWindow(id: UUID, withSize size: NSSize) -> NSWindow {
         let window = windowCoordinator.showWindow(
-            id: windowID,
+            id: id.uuidString,
             title: "ComfyPortal",
             content: ComfyPortalRoot(
                 tabManager: tabManager,
@@ -158,23 +200,16 @@ class AppCoordinator {
             alwaysActiveFocusedLook: true,
             onClose: { [weak self] in
                 guard let self else { return }
-                AppLogging[.lifecycle].log("Close Window: \(windowID) Saving Tabs")
+                AppLogging[.lifecycle].log("Close Window: \(id.uuidString) Saving Tabs")
                 self.saveTabs()
-                self.windowID = UUID().uuidString
+                self.windows.removeValue(forKey: id)
             }
         )
-        window.makeFirstResponder(window.contentView)
-        AppLogging[.startup].log("[AppCoordinator]: Showed Window")
-
-        if let targetScreen {
-            let frame = targetScreen.visibleFrame
-            window.setFrameOrigin(CGPoint(
-                x: frame.midX - window.frame.width / 2,
-                y: frame.midY - window.frame.height / 2
-            ))
-        }
-        self.window = window
+        return window
     }
+}
+
+extension AppCoordinator {
 
     private func assignMCPClosures() {
         mcpManager.onListTabs = { [weak self] in
@@ -304,4 +339,5 @@ class AppCoordinator {
         )
         AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut Done")
     }
+
 }

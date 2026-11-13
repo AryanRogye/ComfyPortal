@@ -87,6 +87,12 @@ struct ComfyPortalMacOSApp: App {
         .handlesExternalEvents(matching: ["*"])
         .defaultLaunchBehavior(.suppressed)
         .commands {
+            CommandGroup(replacing: .newItem) {
+                Button("New Incognito Tab") {
+                    appDelegate.tabManager.addTab(isPrivate: true, switchTo: true)
+                }
+                .keyboardShortcut("t", modifiers: [.command, .shift])
+            }
             CommandGroup(replacing: .appSettings) {
                 Button("Settings…") {
                     openSettings()

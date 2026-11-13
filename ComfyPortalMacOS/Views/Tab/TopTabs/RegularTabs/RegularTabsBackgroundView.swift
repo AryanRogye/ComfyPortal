@@ -130,19 +130,19 @@ extension RegularTabsBackgroundView {
                 .fill(vm.backgroundColor)
                 .overlay {
                     TabShape()
-                        .strokeBorder(.white, lineWidth: 1)
-                        .mask {
+                        .strokeBorder(
                             LinearGradient(
                                 stops: [
-                                    .init(color: .white.opacity(0.3), location: 0),
-                                    .init(color: .white.opacity(0.2), location: 0.3),
-                                    .init(color: .white.opacity(0.1), location: 0.5),
+                                    .init(color: .white.opacity(0.4), location: 0),
+                                    .init(color: .white.opacity(0.35), location: 0.1),
+                                    .init(color: .white.opacity(0.3), location: 0.2),
                                     .init(color: .clear, location: 1)
                                 ],
                                 startPoint: .top,
                                 endPoint: .bottom
-                            )
-                        }
+                            ),
+                            lineWidth: 0.5
+                        )
                 }
                 .shadow(
                     color: .black.opacity(0.2),
