@@ -50,6 +50,12 @@ enum SearchEngine: String, CaseIterable, Defaults.Serializable {
     /// Output:
     ///     https://search.brave.com/search?q=comfy%20browser
     ///
+    /// Yandex:
+    /// Input:
+    ///     "comfy browser"
+    /// Output:
+    ///     https://yandex.com/search/text=comfy%20browser
+    ///
     /// - Parameter query: The raw search query entered by the user.
     /// - Returns: A fully encoded search URL for the selected search engine.
     func search(

@@ -77,6 +77,7 @@ final class MCPManager {
     var typeIntoElement: ((String, String, Bool, Bool) async throws -> String?)?
     var screenshotForTabID: ((String) async -> NSImage?)?
     var scrollFocusedTab: ((String, Double) async throws -> String?)?
+    var closeTab: ((String) throws -> Void)?
 
     init() {
         self.bearerToken = MCPTokenStore.load()
@@ -236,6 +237,8 @@ extension MCPManager {
                     return await self.handleScreenshotForTabID(params: params)
                 case .ScrollFocusedTab:
                     return try await self.handleScrollFocusedTab(params: params)
+                case .CloseTab:
+                    return try await self.handleCloseTab(params: params)
                 }
             } catch {
                 return .init(
@@ -442,6 +445,18 @@ extension MCPManager {
             }
         } else {
             return paramError(params: "direction amount")
+        }
+    }
+
+    private func handleCloseTab(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let tabID = params.arguments?["tabID"]?.stringValue {
+            try closeTab?(tabID)
+            return .init(
+                content: [.text(text: "Closed Tab", annotations: .none, _meta: .none)],
+                isError: false
+            )
+        } else {
+            return paramError(params: "tabID")
         }
     }
 

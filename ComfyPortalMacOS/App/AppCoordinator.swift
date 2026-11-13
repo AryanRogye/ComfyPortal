@@ -213,6 +213,10 @@ class AppCoordinator {
             guard let self else { return nil }
             return try await tabManager.scrollCurrentTab(direction: direction, amount: amount)
         }
+        mcpManager.closeTab = { [weak self] id in
+            guard let self else { return }
+            return try tabManager.closeRegularTabMCP(id)
+        }
     }
 
     private func registerShortcuts() {

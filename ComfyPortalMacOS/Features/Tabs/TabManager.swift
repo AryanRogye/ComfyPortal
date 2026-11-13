@@ -448,7 +448,20 @@ extension TabManager {
         let message: String
         var errorDescription: String? { message }
     }
+    private struct MCPActionError: LocalizedError {
+        let message: String
+        var errorDescription: String? { message }
+    }
 
+    public func closeRegularTabMCP(_ id: String) throws {
+        if tabs.count == 1 {
+            throw MCPActionError(message: "Cant close tab when theres only 1 remaining")
+        }
+        guard let tab = self.tabs.first(where: { $0.id.uuidString == id }) else {
+            throw MCPActionError(message: "No regular tab found with the id provided")
+        }
+        closeTab(tab: tab)
+    }
 
     public func runJavascript(javascript: String) async throws -> String? {
         guard let activeTab else {
@@ -632,7 +645,9 @@ extension TabManager {
                 Title: \(tab.webViewModel.pageTitle)
                 ID: \(tab.id)
                 Current URL: \(tab.webViewModel.currentURL?.absoluteString ?? "NONE"),
+                Page Title: \(tab.webViewModel.pageTitle)
                 isFocused: \(activeTabID == tab.id)
+                isLoadingCurrentUrl: \(tab.webViewModel.isLoading)
                 isPinned: False
                 isHibernated: False
                 """
@@ -644,7 +659,9 @@ extension TabManager {
                 Title: \(tab.webViewModel.pageTitle)
                 ID: \(tab.id)
                 Current URL: \(tab.webViewModel.currentURL?.absoluteString ?? "NONE")
+                Page Title: \(tab.webViewModel.pageTitle)
                 isFocused: \(activeTabID == tab.id)
+                isLoadingCurrentUrl: \(tab.webViewModel.isLoading)
                 isPinned: True
                 isHibernated: \(tab.webViewModel.isHibernated ? "True" : "False")
                 """

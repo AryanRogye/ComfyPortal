@@ -17,6 +17,7 @@ enum MCPTool: String, CaseIterable {
     case CreateNewTab
     case ImageForTab
     case ScrollFocusedTab
+    case CloseTab
 
     public nonisolated static var allTools: [MCP.Tool] {
         return Self.allCases.map(\.tool)
@@ -50,6 +51,9 @@ enum MCPTool: String, CaseIterable {
 
         case .ScrollFocusedTab:
             "arrow.up.and.down"
+
+        case .CloseTab:
+            "xmark.circle"
         }
     }
 
@@ -77,6 +81,8 @@ enum MCPTool: String, CaseIterable {
             "Returns a Image for a tab id"
         case .ScrollFocusedTab:
             "Scroll the currently focused tab in the direction and amount given"
+        case .CloseTab:
+            "Closes the tab with the given ID. The tab will not close if it's the last tab."
         }
     }
 
@@ -144,6 +150,13 @@ enum MCPTool: String, CaseIterable {
                 parameters: .init(name: "direction", type: "string", description: "only can be 4 things: 'down', 'up', 'left', 'right'"),
                 .init(name: "amount", type: "number", description: "amount to scroll"),
                 required: "direction", "amount"
+            )
+        case .CloseTab:
+            MCPToolCreator.createTool(
+                named: self.rawValue,
+                description: self.description,
+                parameters: .init(name: "tabID", type: "string", description: "the id of the regular tab to close"),
+                required: "tabID"
             )
         }
     }
