@@ -119,7 +119,16 @@ final class TabManager {
         let destination = tab.webViewModel
 
         /// Set the last activeTab to enter picture to picture
-        activeTab?.enterPictureInPicture()
+
+        if let regularTab = activeRawTab as? RegularTab {
+            if regularTab.split?.webViewModel.isWebViewFocused == true {
+                regularTab.split?.webViewModel.enterPictureInPicture()
+            } else {
+                regularTab.webViewModel.enterPictureInPicture()
+            }
+        } else {
+            activeTab?.enterPictureInPicture()
+        }
 
         /// set the last used to be now only if its not the
         /// only regular tab alive
