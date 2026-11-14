@@ -64,13 +64,78 @@ struct ComfyPortalView: View {
 
     var body: some View {
         ZStack {
+
+            if let target {
+                if let nsColor = target.webViewModel.dominantColorInPage {
+                    if let t = target as? RegularTab {
+                        Color(nsColor: nsColor)
+                            .padding(
+                                .top,
+                                (t.split == nil ? searchBarHeight : 0)
+                                + (comfyPortalVM.isTabBarShowing ? topTabBarHeight : 0)
+                            )
+                    } else {
+                        Color(nsColor: nsColor)
+                            .padding(
+                                .top,
+                                searchBarHeight
+                                + (comfyPortalVM.isTabBarShowing ? topTabBarHeight : 0)
+                            )
+                    }
+                }
+            }
+
             VStack(spacing: 0) {
                 if comfyPortalVM.isTabBarShowing {
                     topTabBar
                 }
-                searchView
 
-                if let activeTab = tabManager.activeTab {
+                if let tabID = tabManager.activeTabID,
+                   let primary = tabManager.tabs.first(where: { $0.id == tabID }),
+                   let split = primary.split {
+                    HStack(spacing: 0) {
+                        HStack(spacing: 12) {
+
+                            /// Regular Browser
+                            VStack(spacing: 0) {
+                                searchView(target: primary.webViewModel)
+                                browserView(activeTab: primary.webViewModel)
+                                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12))
+                            }
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(.white.opacity(
+                                        primary.webViewModel.isWebViewFocused
+                                        ? 0.4
+                                        : 0.2
+                                    ))
+                            }
+
+                            /// Split Browser
+                            VStack(spacing: 0) {
+                                searchView(target: split.webViewModel)
+                                browserView(activeTab: split.webViewModel)
+                                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12))
+                            }
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(.white.opacity(
+                                        split.webViewModel.isWebViewFocused
+                                        ? 0.4
+                                        : 0.2
+                                    ))
+                            }
+                        }
+
+                        sidebarPanelContentView
+
+                        Rectangle()
+                            .fill(.clear)
+                            .frame(width: browserPanelWidth)
+                    }
+                    .padding(4)
+                } else if let activeTab = tabManager.activeTab {
+                    searchView(target: activeTab)
                     HStack(spacing: 0) {
                         browserView(activeTab: activeTab)
 
@@ -127,9 +192,9 @@ struct ComfyPortalView: View {
     }
 
     // MARK: - Search View
-    private var searchView: some View {
+    private func searchView(target: WebViewModel) -> some View {
         SearchView(
-            target: tabManager.activeTab,
+            target: target,
             height: searchBarHeight,
             highlightedSuggestionID: $highlightedSuggestionID,
             searchSuggestions: searchSuggestions,
@@ -176,7 +241,24 @@ struct ComfyPortalView: View {
     // MARK: - Browser Panel
     @ViewBuilder
     private var browserPanel: some View {
-        if let activeTab = tabManager.activeTab {
+        if let tabID = tabManager.activeTabID,
+           let primary = tabManager.tabs.first(where: { $0.id == tabID }),
+           let split = primary.split {
+            /// TODO CHANGE THIS TO BE SPECIFIC PANEL
+            VStack(spacing: 0) {
+                topSpacerNoSpaceBarHeight
+                HStack(spacing: 0) {
+                    Spacer()
+                    BrowserPanel(
+                        webDownloadManager: webDownloadManager,
+                        downloadsPanelButton: $downloadsPanelButton,
+                        target: primary.webViewModel,
+                        width: browserPanelWidth,
+                        onClickOption: panelOptionSelected
+                    )
+                }
+            }
+        } else if let activeTab = tabManager.activeTab {
             VStack(spacing: 0) {
                 topSpacer
                 HStack(spacing: 0) {
@@ -293,6 +375,13 @@ struct ComfyPortalView: View {
     }
 
     // MARK: - Top Spacer
+    private var topSpacerNoSpaceBarHeight: some View {
+        /// we use combination of the height for the tabbar and avoiding the spaceBarHeight
+        Color.clear
+            .frame(
+                height: (comfyPortalVM.isTabBarShowing ? topTabBarHeight : 0)
+            )
+    }
     private var topSpacer: some View {
         /// we use combination of the height for the tabbar and the searchview
         Color.clear

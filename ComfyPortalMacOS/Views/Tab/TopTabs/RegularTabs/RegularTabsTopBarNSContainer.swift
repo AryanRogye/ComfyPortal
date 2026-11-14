@@ -44,7 +44,7 @@ extension RegularTabsTopBarNSContainer {
                     tabManager.pinTab(tab)
                 },
                 onSplitTab: { tab in
-                    /// TODO
+                    tabManager.splitTab(tab)
                 },
                 onDragLeft: { index in
                     tabManager.moveRegularLeft(index)

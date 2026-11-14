@@ -48,6 +48,7 @@ struct TopTabContainer: View {
         .padding(.leading, 80)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: height)
+        .clipped()
     }
 
     // MARK: - Tab Button

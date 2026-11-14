@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import WebKit
 
 public struct RegularTab: Tab {
     var webViewModel: WebViewModel
@@ -13,6 +14,24 @@ public struct RegularTab: Tab {
 
     init(vm: WebViewModel) {
         self.webViewModel = vm
+    }
+
+    public func zoomFocusedTabIn(by amount: CGFloat) {
+        if split?.webViewModel.isWebViewFocused == true {
+            split?.webViewModel.webView?.pageZoom += amount
+        } else {
+            webViewModel.webView?.pageZoom += amount
+        }
+    }
+
+    public func zoomFocusedTabOut(by amount: CGFloat) {
+        if split?.webViewModel.isWebViewFocused == true {
+            guard let webView = split?.webViewModel.webView else { return }
+            webView.pageZoom = max(0.25, webView.pageZoom - amount)
+        } else {
+            guard let webView = webViewModel.webView else { return }
+            webView.pageZoom = max(0.25, webView.pageZoom - amount)
+        }
     }
 
     public func duplicate() -> RegularTab {

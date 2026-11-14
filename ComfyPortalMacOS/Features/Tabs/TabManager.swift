@@ -201,6 +201,10 @@ final class TabManager {
 
         let vm = tabs[index].webViewModel
 
+        if let split = tabs[index].split {
+            cleanUpWebView(split.webViewModel)
+        }
+
         /// We store in internal history for command z behavior
         if let url = vm.webView?.url {
             closedUrls.append(.init(index: index, url: url, closedAt: .now))
@@ -232,7 +236,16 @@ final class TabManager {
     /// Function reloads the active tab
     /// used by `Command R` and pressing the reload button
     func reloadActiveTab() {
-        activeTab?.reload()
+        guard let activeRawTab else { return }
+        if let regular = activeRawTab as? RegularTab {
+            if regular.split?.webViewModel.isWebViewFocused == true {
+                regular.split?.webViewModel.reload()
+            } else {
+                regular.webViewModel.reload()
+            }
+        } else {
+            activeRawTab.webViewModel.reload()
+        }
     }
 
     /// Function is called when the browser is opened with a `URL`
@@ -290,15 +303,24 @@ final class TabManager {
 
     /// Function handles zooming the current active tab in
     public func zoomCurrentTabIn() {
-        guard let activeTab else { return }
-        activeTab.webView?.pageZoom += 0.25
+        guard let activeRawTab else { return }
+        if let regular = activeRawTab as? RegularTab {
+            regular.zoomFocusedTabIn(by: 0.25)
+        } else {
+            activeRawTab.webViewModel.webView?.pageZoom += 0.25
+        }
     }
 
     /// Function handles zooming the current active tab out
     public func zoomCurrentTabOut() {
-        guard let activeTab else { return }
-        guard let webView = activeTab.webView else { return }
-        webView.pageZoom = max(0.25, webView.pageZoom - 0.25)
+        guard let activeRawTab else { return }
+
+        if let regular = activeRawTab as? RegularTab {
+            regular.zoomFocusedTabOut(by: 0.25)
+        } else {
+            guard let webView = activeRawTab.webViewModel.webView else { return }
+            webView.pageZoom = max(0.25, webView.pageZoom - 0.25)
+        }
     }
 
     /// Function makes the selected index in the tab switcher active
@@ -315,6 +337,39 @@ final class TabManager {
             if let regular = tabs.first(where: { $0.id == tab.id }) {
                 switchTo(tab: regular)
             }
+        }
+    }
+}
+
+// MARK: - Split Tabs
+extension TabManager {
+    func splitTab(_ tab: any Tab) {
+        /// make sure tab is a regular tab + a split tab doesnt already exist
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }), tabs[index].split == nil else { return }
+        /// create split tab and load home
+        let split = WebViewModel(isPrivate: tabs[index].isPrivate, services: services)
+        split.loadHome()
+        /// assign it
+        tabs[index].split = SplitTabState(webViewModel: split)
+        print("Created New Split Tab")
+    }
+
+    /// Closes one pane, cleaning up only the web view that will be discarded.
+    /// not used, TODO: Plan how to close pane smoothly, right now as intended command w or close
+    /// closes both regular and split
+    func closePane(_ pane: WebViewModel, in tabID: UUID) {
+        guard let index = tabs.firstIndex(where: { $0.id == tabID }), let split = tabs[index].split else { return }
+
+        if pane === tabs[index].webViewModel {
+            cleanUpWebView(pane)
+            tabs[index].webViewModel = split.webViewModel
+            tabs[index].split = nil
+            if activeTabID == tabID {
+                activeTabID = tabs[index].id
+            }
+        } else if pane === split.webViewModel {
+            cleanUpWebView(split.webViewModel)
+            tabs[index].split = nil
         }
     }
 }

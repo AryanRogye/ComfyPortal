@@ -1161,7 +1161,10 @@ extension WebViewModel {
     public func updateWebAppearance() {
         guard let webView else { return }
         webView.appearance = AppAppearanceManager.shared.appearance.nsAppearance
-        loadPageColor()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self else { return }
+            loadPageColor()
+        }
     }
 }
 
