@@ -30,6 +30,12 @@
     <key>SUPublicEDKey</key>
     <string>taI+LYHIWwzdMURizdr5HG9kfibtBtqxnman2PKkZSU=</string>
 
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoadsInWebContent</key>
+        <true/>
+    </dict>
+
     <!-- Apple requires declaring http:// and https:// -->
     <key>CFBundleURLTypes</key>
     <array>
@@ -89,12 +95,175 @@
             <string>Alternate</string>
         </dict>
 
-    </array>
+        <!-- XHTML -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>XHTML Document</string>
 
-    <key>NSAppTransportSecurity</key>
-    <dict>
-        <key>NSAllowsArbitraryLoadsInWebContent</key>
-        <true/>
-    </dict>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.xhtml</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+
+        <!-- SVG -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>SVG Document</string>
+
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.svg-image</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+
+        <!-- WebP -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>WebP Document</string>
+
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>org.webmproject.webp</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+
+        <!-- PNG -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>PNG Document</string>
+
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.png</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+
+        <!-- JPEG -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>JPEG Document</string>
+
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.jpeg</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+
+        <!-- GIF -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>GIF Document</string>
+
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>com.compuserve.gif</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+
+        <!-- Text -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Text Document</string>
+
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.plain-text</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+
+        <!-- XML -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>XML Document</string>
+
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.xml</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+
+        <!-- CSS -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>CSS Document</string>
+
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.css</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+
+        <!-- JavaScript -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Javascript Document</string>
+
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>com.netscape.javascript-source</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+    </array>
 </dict>
 </plist>
