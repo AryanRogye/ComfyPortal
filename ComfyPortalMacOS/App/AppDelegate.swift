@@ -27,6 +27,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         guard !ProcessInfo.isSwiftUIPreview else { return }
 
         AppLogging[.startup].log("[AppDelegate]: applicationDidFinishLaunching")
+        AppAppearanceManager.shared.updateAppearance()
 
         // URL delivery may have already created the coordinator during launch.
         guard appCoordinator == nil else {

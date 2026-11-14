@@ -180,6 +180,12 @@ class WebViewContainer: WKWebView {
         /// Private API exposed through WebKit Fork
         _setShouldSuppressFirstResponderChanges(true)
         allowsMagnification = true
+        appearance = AppAppearanceManager.shared.appearance.nsAppearance
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        appearance = AppAppearanceManager.shared.appearance.nsAppearance
     }
 
     required init?(coder: NSCoder) {

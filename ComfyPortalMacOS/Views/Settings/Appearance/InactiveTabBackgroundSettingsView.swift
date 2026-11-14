@@ -62,7 +62,7 @@ struct InactiveTabBackgroundSettingsView: View {
                                 )
                         }
                 }
-                .buttonStyle(SettingImageButton())
+                .buttonStyle(AppearanceImageButton())
 
                 Button {
                     defaultsManager.isInactiveTabBackgroundVisible = true
@@ -82,18 +82,10 @@ struct InactiveTabBackgroundSettingsView: View {
                                 )
                         }
                 }
-                .buttonStyle(SettingImageButton())
+                .buttonStyle(AppearanceImageButton())
             }
             .animation(.smooth(duration: 0.2), value: defaultsManager.isInactiveTabBackgroundVisible)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-private struct SettingImageButton: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.smooth(duration: 0.2), value: configuration.isPressed)
     }
 }

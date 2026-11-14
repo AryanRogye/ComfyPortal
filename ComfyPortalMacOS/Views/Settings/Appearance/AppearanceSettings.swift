@@ -12,7 +12,11 @@ struct AppearanceSettings: View {
         ScrollView {
             Form {
                 VStack(alignment: .leading, spacing: 16) {
+
+                    AppAppearanceSettingsView()
+
                     InactiveTabBackgroundSettingsView()
+                        .padding(.vertical, 12)
                 }
                 .padding(.horizontal)
                 .padding(.top)

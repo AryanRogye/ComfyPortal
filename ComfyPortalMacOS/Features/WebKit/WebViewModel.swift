@@ -145,6 +145,9 @@ final class WebViewModel: Identifiable {
     /// Icon Color is applied based on the shade of the `dominantColorInPage`
     private(set) var iconColor: Color?
 
+    /// when icon color is requested we use this to handle color requests in order
+    private var colorTaskQueue = TaskQueue()
+
     /// what is typed in the search field of the `WKWebView`
     var search: String = ""
 
@@ -189,6 +192,8 @@ final class WebViewModel: Identifiable {
     public static let enableProxyDidChange = Notification.Name("WebViewModel.enableProxyDidChange")
     /// [proxyConfigDidChange](x-source-tag://settingsView_postProxyConfigDidChange)
     public static let proxyConfigDidChange = Notification.Name("WebViewModel.proxyConfigDidChange")
+    /// [appAppearanceDidChange](x-source-tag://settingsView_appAppearanceDidChange)
+    public static let appAppearanceDidChange = Notification.Name("WebViewModel.appAppearanceDidChange")
 
     /// Observers we keep internally to view NotificationCenter changes
     private var desktopModeObserver             : NSObjectProtocol?
@@ -201,6 +206,7 @@ final class WebViewModel: Identifiable {
     private var blockingAdsObserver             : NSObjectProtocol?
     private var enableProxyObserver             : NSObjectProtocol?
     private var proxyConfigObserver             : NSObjectProtocol?
+    private var appAppearanceObserver           : NSObjectProtocol?
 
     /// Default Values from above
     var desktopMode: Bool           = Defaults[.desktopMode]
@@ -337,10 +343,12 @@ final class WebViewModel: Identifiable {
             attachNetworkFilters()
         }
 
+        updateWebAppearance()
         applyUserAgent()
         startObserving()
 
         if !ProcessInfo.isSwiftUIPreview {
+            observeAppAppearance()
             observeSearchField()
             observeProxyConfig()
             observeEnableProxy()
@@ -376,6 +384,7 @@ final class WebViewModel: Identifiable {
         if let autoRetryObserver { remove(autoRetryObserver) }
         if let retryDelayObserver { remove(retryDelayObserver) }
         if let searchEngineObserver { remove(searchEngineObserver) }
+        if let appAppearanceObserver { remove(appAppearanceObserver) }
     }
 
     public func clearKVOTokens() {
@@ -559,6 +568,7 @@ extension WebViewModel {
         self.webView = wv
         self.findController = FindController(webView: wv)
 
+        updateWebAppearance()
         applyUserAgent()
         startObserving()
 
@@ -663,7 +673,7 @@ extension WebViewModel {
     }
     public func loadPageColor() {
         guard let webView else { return }
-        Task { @MainActor in
+        colorTaskQueue.enqueue {
             do {
                 let result = try await webView.evaluateJavaScript(
                     "window.comfyExtractBackgroundColor()"
@@ -737,7 +747,10 @@ extension WebViewModel {
             webView.observe(\.isLoading, options: .new) { [weak self] _, change in
                 guard let self else { return }
                 let val = change.newValue ?? false
-                Task { @MainActor in self.isLoading = val }
+                Task { @MainActor in
+                    self.loadPageColor()
+                    self.isLoading = val
+                }
             }
         )
         kvoTokens.append(
@@ -790,6 +803,19 @@ extension WebViewModel {
             }
         }
 
+    }
+
+    public func observeAppAppearance() {
+        appAppearanceObserver = NotificationCenter.default.addObserver(
+            forName: Self.appAppearanceDidChange,
+            object: nil,
+            queue: .main)
+        { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.updateWebAppearance()
+            }
+        }
     }
 
     public func observeProxyConfig() {
@@ -1123,6 +1149,15 @@ extension WebViewModel {
     }
     public func deactivateFindOnPage() {
         isFindOnPageShown = false
+    }
+}
+
+// MARK: - Appearance
+extension WebViewModel {
+    public func updateWebAppearance() {
+        guard let webView else { return }
+        webView.appearance = AppAppearanceManager.shared.appearance.nsAppearance
+        loadPageColor()
     }
 }
 
