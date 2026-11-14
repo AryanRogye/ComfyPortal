@@ -47,5 +47,54 @@
             <string>Viewer</string>
         </dict>
     </array>
+
+    <!-- ============================== -->
+    <!-- Document Type Registration     -->
+    <!-- ============================== -->
+    <!-- Registering file types ComfyPortal can open -->
+    <key>CFBundleDocumentTypes</key>
+
+    <array>
+        <!-- PDF -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>PDF Document</string>
+
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>com.adobe.pdf</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+
+        <!-- HTML -->
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>HTML Document</string>
+
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.html</string>
+            </array>
+
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+        </dict>
+
+    </array>
+
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoadsInWebContent</key>
+        <true/>
+    </dict>
 </dict>
 </plist>
