@@ -50,6 +50,10 @@ final class TabManager {
         if ProcessInfo.processInfo.environment["UI_TESTING"] != "1" {
             tabs = tabRestoration.restoreRegularTabs(services: services) ?? []
             pinnedTabs = tabRestoration.restorePinnedTabs(services: services) ?? []
+
+            /// restoring tabs shouldnt count its search focused
+            tabs.forEach { $0.webViewModel.isSearchFocused = false }
+            pinnedTabs.forEach { $0.webViewModel.isSearchFocused = false }
         }
 
 
