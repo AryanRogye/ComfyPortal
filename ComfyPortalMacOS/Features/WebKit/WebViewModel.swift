@@ -153,7 +153,11 @@ final class WebViewModel: Identifiable {
 
     /// Flag to know if the search field is currently focused or not
     /// see: [searchViewIsFocused](x-source-tag://SearchView_isSearchFocused)
-    var isSearchFocused: Bool = false
+    var isSearchFocused: Bool = false {
+        didSet {
+            self.webView?.isSearchFocused = self.isSearchFocused
+        }
+    }
 
     /// Flag to know if the `WKWebView` is focused or not
     /// see: [browserContentViewFocused](x-source-tag://BrowserContentView_isSearchFocused)

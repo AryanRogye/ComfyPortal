@@ -133,6 +133,21 @@ class WebViewContainer: WKWebView {
 
     var onFocus: ((Bool) -> Void)?
     var pendingClick: ((CGPoint) -> Void)?
+    var isFirstTimeFocusCalled = false
+    var isSearchFocused: Bool = false
+
+    override var acceptsFirstResponder: Bool {
+        true
+    }
+
+    func focus() {
+        guard let window else { return }
+        if isFirstTimeFocusCalled, isSearchFocused == false {
+            let _ = window.makeFirstResponder(self)
+        } else {
+            isFirstTimeFocusCalled = true
+        }
+    }
 
     override func magnify(with event: NSEvent) {
         guard let url,
