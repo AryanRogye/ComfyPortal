@@ -120,7 +120,6 @@ struct ComfyPortalView: View {
             tabManager: tabManager,
             defaultsManager: defaultsManager,
             faviconService: faviconService,
-            isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused,
             onHoverAreaForTab: { info in
                 hoverTabInfo = info
             }
@@ -130,12 +129,22 @@ struct ComfyPortalView: View {
     // MARK: - Search View
     private var searchView: some View {
         SearchView(
+            target: tabManager.activeTab,
             height: searchBarHeight,
-            tabManager: tabManager,
-            isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused,
-            searchSuggestions: $searchSuggestions,
             highlightedSuggestionID: $highlightedSuggestionID,
-            onSelectSuggestion: selectSuggestion
+            searchSuggestions: searchSuggestions,
+            onSelectSuggestion: selectSuggestion,
+            onSearching: { value in
+                guard let target = tabManager.activeTab else { return }
+                self.searchSuggestions = tabManager.services.searchCoordinator.suggestions(
+                    for: value,
+                    with: target.searchEngine,
+                    tabs: tabManager.tabs
+                )
+            },
+            clearSearchSuggestions: {
+                searchSuggestions = []
+            },
         )
     }
 
@@ -321,7 +330,7 @@ struct ComfyPortalView: View {
         guard let url = suggestion.url else { return }
         searchSuggestions = []
         highlightedSuggestionID = nil
-        comfyPortalVM.isSearchFieldFocused = false
+        tabManager.activeTab?.isSearchFocused = false
         tabManager.addTab(switchTo: true, loadingUrl: url)
     }
 }

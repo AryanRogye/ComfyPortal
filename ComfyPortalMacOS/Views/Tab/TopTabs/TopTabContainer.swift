@@ -21,7 +21,6 @@ struct TopTabContainer: View {
     @Bindable var tabManager: TabManager
     @Bindable var defaultsManager: DefaultsManager
     @Bindable var faviconService: FaviconService
-    @Binding var isSearchFieldFocused: Bool
 
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
@@ -31,7 +30,6 @@ struct TopTabContainer: View {
             PinnedTabsTopBarNSContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
-                isSearchFieldFocused: $isSearchFieldFocused,
                 onHoverAreaForTab: onHoverAreaForTab
             )
             .padding(.trailing, 4)
@@ -39,7 +37,6 @@ struct TopTabContainer: View {
             RegularTabsTopBarNSContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
-                isSearchFieldFocused: $isSearchFieldFocused,
                 isInactiveTabBackgroundVisible: defaultsManager.isInactiveTabBackgroundVisible,
                 onHoverAreaForTab: onHoverAreaForTab
             )
@@ -57,7 +54,6 @@ struct TopTabContainer: View {
     private var addButton: some View {
         Button(action: {
             tabManager.addTab(switchTo: true)
-            isSearchFieldFocused = true
         }) {
             HoverBackground(
                 cornerRadius: 14,
@@ -104,7 +100,6 @@ struct TopTabContainer: View {
             tabManager: TabManager(),
             defaultsManager: DefaultsManager(),
             faviconService: FaviconService(),
-            isSearchFieldFocused: .constant(false)
         ) { info in
         }
         .padding(.leading, -75)

@@ -10,7 +10,6 @@ import SwiftUI
 struct RegularTabsTopBarNSContainer: NSViewRepresentable {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
-    @Binding var isSearchFieldFocused: Bool
     let isInactiveTabBackgroundVisible: Bool
 
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab

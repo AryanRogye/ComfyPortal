@@ -260,7 +260,6 @@ extension AppCoordinator {
             onNewTab: { [weak self] in
                 guard let self else { return }
                 tabManager.addTab(switchTo: true)
-                comfyPortalVM.isSearchFieldFocused = true
             },
             onCloseTab: { [weak self] in
                 guard let self else { return }

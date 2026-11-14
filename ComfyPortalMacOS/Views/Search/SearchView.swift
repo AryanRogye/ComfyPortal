@@ -10,29 +10,13 @@ import Defaults
 
 struct SearchView: View {
 
+    let target: WebViewModel?
     let height: CGFloat
-    @Bindable var tabManager: TabManager
-    @Binding var isSearchFieldFocused: Bool
-    @Binding var searchSuggestions: [SearchSuggestion]
     @Binding var highlightedSuggestionID: SearchSuggestion.ID?
+    let searchSuggestions: [SearchSuggestion]
     var onSelectSuggestion: (SearchSuggestion) -> Void
-
-    private var target: WebViewModel? {
-        tabManager.activeTab
-    }
-
-    /// While Searching we can call this to get a list
-    /// of searchSuggestions (uses users history)
-    public func searching(
-        _ value: String
-    ) -> [SearchSuggestion] {
-        guard let target else { return [] }
-        return tabManager.services.searchCoordinator.suggestions(
-            for: value,
-            with: target.searchEngine,
-            tabs: tabManager.tabs
-        )
-    }
+    var onSearching: (String) -> Void
+    var clearSearchSuggestions: () -> Void
 
     var body: some View {
             HStack {
@@ -47,27 +31,28 @@ struct SearchView: View {
                 .disabled(target?.canGoForward != true)
 
                 SearchViewButton("arrow.clockwise", color: target?.iconColor, size: height) {
-                    tabManager.reloadActiveTab()
+                    target?.reload()
                 }
 
                 if let target {
                     SearchTextField(
                         target: target,
-                        isSearchFieldFocused: $isSearchFieldFocused,
-                        searchSuggestions: $searchSuggestions,
                         highlightedSuggestionID: $highlightedSuggestionID,
+                        searchSuggestions: searchSuggestions,
                         height: height,
                         onSearching: { str in
                             guard !str.isEmpty else {
-                                searchSuggestions = []
+                                clearSearchSuggestions()
                                 highlightedSuggestionID = nil
                                 return
                             }
-                            self.searchSuggestions = self.searching(str)
+                            self.onSearching(str)
                             highlightedSuggestionID = nil
                         },
                         onSelectSuggestion: onSelectSuggestion,
+                        clearSearchSuggestions: clearSearchSuggestions,
                     )
+                    .id(target.id)
                 }
             }
             .padding(.leading, 8)
@@ -84,8 +69,11 @@ struct SearchView: View {
                 return UnevenRoundedRectangle(topLeadingRadius: 12, topTrailingRadius: 12)
                     .fill(color)
             }
-            .onChange(of: tabManager.activeTabID) {
-                isSearchFieldFocused = false
+            .onChange(of: target?.id) {
+                /// do not clear search focused on id change
+                /// this causes searchView to not be focused on launch anymore
+                clearSearchSuggestions()
+                highlightedSuggestionID = nil
             }
     }
 }
@@ -94,13 +82,13 @@ struct SearchView: View {
 private struct SearchTextField: View {
 
     @Bindable var target: WebViewModel
-    @Binding var isSearchFieldFocused: Bool
-    @Binding var searchSuggestions: [SearchSuggestion]
     @Binding var highlightedSuggestionID: SearchSuggestion.ID?
+    let searchSuggestions: [SearchSuggestion]
     let height: CGFloat
 
     let onSearching: (String) -> Void
     let onSelectSuggestion: (SearchSuggestion) -> Void
+    let clearSearchSuggestions: () -> Void
 
     var iconColor: Color? {
         target.iconColor ?? nil
@@ -126,7 +114,7 @@ private struct SearchTextField: View {
     private var textFieldBackground: Color {
         let isDark = target.dominantColorInPage?.isDark() ?? false
 
-        if isSearchFieldFocused {
+        if target.isSearchFocused {
             return isDark
             ? Color(nsColor: NSColor(white: 0.10, alpha: 0.90))
             : .white
@@ -170,7 +158,7 @@ private struct SearchTextField: View {
     var body: some View {
         HStack(alignment: .center) {
             Button(action: {
-                isSearchFieldFocused = false
+                target.isSearchFocused = false
                 if let url = target.currentURL?.absoluteString {
                     let pasteboard = NSPasteboard.general
                     pasteboard.clearContents()
@@ -194,24 +182,33 @@ private struct SearchTextField: View {
             )
             .textFieldStyle(.plain)
             .focused($textFieldFocused)
-            .onChange(of: isSearchFieldFocused) { _, focused in
+            /// when target's searchFocused value is set we set the
+            /// textfield to focus it
+            .onChange(of: target.isSearchFocused) { _, focused in
                 if textFieldFocused != focused {
                     textFieldFocused = focused
                 }
+
+                if focused {
+                    hoveringOverSearch = false
+                }
             }
+            /// when the textfield focus value changes we apply it
             .onChange(of: textFieldFocused) { _, focused in
-                if isSearchFieldFocused != focused {
-                    isSearchFieldFocused = focused
+                if target.isSearchFocused != focused {
+                    target.isSearchFocused = focused
                 }
 
-                markSearchFieldFocused(focused)
-
+                /// clear search suggestions if not focused anymore
                 if !focused {
                     onSearching("")
                 }
             }
+            /// when the textfield text is changed
             .onChange(of: target.search) { _, newValue in
+                /// make sure textfield is in focus
                 guard textFieldFocused else { return }
+                /// start searching, this populates the search suggestions
                 onSearching(newValue)
             }
             .foregroundStyle(textColor)
@@ -222,8 +219,8 @@ private struct SearchTextField: View {
                     return
                 }
                 if target.search.isEmpty { return }
-                search(target.search)
-                isSearchFieldFocused = false
+                target.loadURL(target.search)
+                target.isSearchFocused = false
             }
             .onKeyPress(.downArrow) {
                 moveSelection(1)
@@ -235,12 +232,12 @@ private struct SearchTextField: View {
             }
             .onKeyPress(.escape) {
                 highlightedSuggestionID = nil
-                searchSuggestions = []
-                isSearchFieldFocused = false
+                clearSearchSuggestions()
+                target.isSearchFocused = false
                 return .handled
             }
             .onAppear {
-                textFieldFocused = isSearchFieldFocused
+                textFieldFocused = target.isSearchFocused
             }
         }
         .padding(.leading, 8)
@@ -249,7 +246,7 @@ private struct SearchTextField: View {
         .contentShape(Rectangle())
         .simultaneousGesture(
             TapGesture().onEnded {
-                isSearchFieldFocused = true
+                target.isSearchFocused = true
             }
         )
         .background {
@@ -257,23 +254,17 @@ private struct SearchTextField: View {
                 .fill(textFieldBackground)
                 .padding(.vertical, 3)
                 .onTapGesture {
-                    isSearchFieldFocused = true
+                    target.isSearchFocused = true
                 }
         }
         .onHover { hovering in
-            if isSearchFieldFocused {
+            if target.isSearchFocused {
                 hoveringOverSearch = false
             } else {
                 hoveringOverSearch = hovering
             }
         }
-        .onChange(of: isSearchFieldFocused) { _, newValue in
-            if newValue {
-                hoveringOverSearch = false
-            }
-        }
         .animation(.bouncy, value: hoveringOverSearch)
-
     }
 
     private func moveSelection(_ direction: Int) {
@@ -294,15 +285,6 @@ private struct SearchTextField: View {
         }
 
         highlightedSuggestionID = searchSuggestions[nextIndex].id
-    }
-
-    /// - Tag: SearchView_isSearchFocused
-    private func markSearchFieldFocused(_ value: Bool) {
-        target.isSearchFocused = value
-    }
-
-    private func search(_ search: String) {
-        target.loadURL(search)
     }
 }
 
@@ -343,11 +325,16 @@ private struct SearchViewButton: View {
 
 #Preview {
     SearchView(
+        target: .init(services: WebViewModelServices(
+            networkFilteringService: NetworkFilteringService(),
+            popupFilteringService: PopupFilteringService(),
+            searchCoordinator: SearchCoordinator()
+        )),
         height: 50,
-        tabManager: TabManager(),
-        isSearchFieldFocused: .constant(false),
-        searchSuggestions: .constant([]),
         highlightedSuggestionID: .constant(nil),
-        onSelectSuggestion: { _ in }
+        searchSuggestions: [],
+        onSelectSuggestion: { _ in },
+        onSearching: { _ in return },
+        clearSearchSuggestions: {}
     )
 }

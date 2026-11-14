@@ -10,7 +10,6 @@ import SwiftUI
 struct PinnedTabsTopBarNSContainer: NSViewRepresentable {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
-    @Binding var isSearchFieldFocused: Bool
 
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
