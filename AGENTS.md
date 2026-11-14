@@ -101,3 +101,6 @@ Add focused tests for behavior changes. Use the existing Swift Testing and XCTes
 ## Commits & Pull Requests
 
 Recent commits use short, informal descriptions of the change (for example, `fixing tests`); write a concise, specific summary. Pull requests should explain the behavior changed and how it was tested, link related issues when available, and include screenshots or recordings for visible macOS UI changes.
+
+## Writing Whats New
+Refer to the README.md for this
