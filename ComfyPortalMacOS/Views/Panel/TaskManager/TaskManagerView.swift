@@ -24,7 +24,7 @@ struct TaskManagerView: View {
     private var infos: [TaskManagerInfo] {
         tabManager.tabs.map { tab in
             TaskManagerInfo.init(
-                id: tab.webViewModel.id,
+                id: tab.id,
                 title: tab.webViewModel.pageTitle,
                 pid: tab.webViewModel.pid,
                 memory: tab.webViewModel.memory,
@@ -34,7 +34,7 @@ struct TaskManagerView: View {
             )
         } + tabManager.pinnedTabs.map { tab in
             TaskManagerInfo.init(
-                id: tab.webViewModel.id,
+                id: tab.id,
                 title: tab.webViewModel.pageTitle,
                 pid: tab.webViewModel.pid,
                 memory: tab.webViewModel.memory,

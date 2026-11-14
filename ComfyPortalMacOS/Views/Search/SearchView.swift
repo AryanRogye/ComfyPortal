@@ -16,9 +16,10 @@ struct SearchView: View {
     @Binding var searchSuggestions: [SearchSuggestion]
     @Binding var highlightedSuggestionID: SearchSuggestion.ID?
     var onSelectSuggestion: (SearchSuggestion) -> Void
+    var pane: WebViewModel? = nil
 
     private var target: WebViewModel? {
-        tabManager.activeTab
+        pane ?? tabManager.activeTab
     }
 
     /// While Searching we can call this to get a list
@@ -47,7 +48,7 @@ struct SearchView: View {
                 .disabled(target?.canGoForward != true)
 
                 SearchViewButton("arrow.clockwise", color: target?.iconColor, size: height) {
-                    tabManager.reloadActiveTab()
+                    target?.reload()
                 }
 
                 if let target {
@@ -68,6 +69,7 @@ struct SearchView: View {
                         },
                         onSelectSuggestion: onSelectSuggestion,
                     )
+                    .id(target.id)
                 }
             }
             .padding(.leading, 8)
@@ -84,8 +86,10 @@ struct SearchView: View {
                 return UnevenRoundedRectangle(topLeadingRadius: 12, topTrailingRadius: 12)
                     .fill(color)
             }
-            .onChange(of: tabManager.activeTabID) {
+            .onChange(of: target?.id) {
                 isSearchFieldFocused = false
+                searchSuggestions = []
+                highlightedSuggestionID = nil
             }
     }
 }

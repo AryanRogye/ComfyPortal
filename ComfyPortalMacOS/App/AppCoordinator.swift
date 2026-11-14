@@ -273,7 +273,7 @@ extension AppCoordinator {
             },
             onFindInPage: { [weak self] in
                 guard let self else { return }
-                tabManager.activeTab?.activateFindOnPage()
+                tabManager.activeCommandTarget?.activateFindOnPage()
             },
             onTabsSwitcher: { [weak self] in
                 guard let self else { return }

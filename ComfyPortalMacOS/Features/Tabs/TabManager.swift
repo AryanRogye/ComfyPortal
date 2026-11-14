@@ -30,6 +30,14 @@ final class TabManager {
         return allTabs.first { $0.id == activeTabID }
     }
 
+    /// Commands target the pane that currently owns keyboard focus.
+    var activeCommandTarget: WebViewModel? {
+        guard let regular = tabs.first(where: { $0.id == activeTabID }),
+              let secondary = regular.split?.webViewModel else { return activeTab }
+        return secondary.isSearchFocused || secondary.isWebViewFocused
+            ? secondary : regular.webViewModel
+    }
+
     private let tabRestoration = TabRestoration()
     public let tabExpiration = TabExpirationManager()
 
@@ -196,6 +204,9 @@ final class TabManager {
         }
 
         let vm = tabs[index].webViewModel
+        if let split = tabs[index].split {
+            cleanUpWebView(split.webViewModel)
+        }
 
         /// We store in internal history for command z behavior
         if let url = vm.webView?.url {
@@ -203,28 +214,33 @@ final class TabManager {
         }
 
         /// cleanup to do while closing a `WKWebView`
-        vm.webView?.stopLoading()
-        vm.webView?.loadHTMLString("", baseURL: nil)
-        vm.webView?.navigationDelegate = nil
-        vm.webView?.uiDelegate = nil
-        vm.webView?.onFocus = nil
-
-        let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
-        vm.webView?.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
-
-
-        vm.popupPresenter.closeAll()
-        vm.closeExtension()
+        cleanUpWebView(vm)
 
         /// Remove tab switch from the history
         tabSwitcher.removeTabSwitch(tabs[index])
         tabs.remove(at: index)
     }
 
+
+    /// Releases the WebKit delegates and related resources owned by a tab.
+    private func cleanUpWebView(_ tab: WebViewModel) {
+        tab.webView?.stopLoading()
+        tab.webView?.loadHTMLString("", baseURL: nil)
+        tab.webView?.navigationDelegate = nil
+        tab.webView?.uiDelegate = nil
+        tab.webView?.onFocus = nil
+        let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
+        tab.webView?.configuration.userContentController.removeScriptMessageHandler(
+            forName: "comfyPasswordManager", contentWorld: world
+        )
+        tab.popupPresenter.closeAll()
+        tab.closeExtension()
+    }
+
     /// Function reloads the active tab
     /// used by `Command R` and pressing the reload button
     func reloadActiveTab() {
-        activeTab?.reload()
+        activeCommandTarget?.reload()
     }
 
     /// Function is called when the browser is opened with a `URL`
@@ -280,13 +296,13 @@ final class TabManager {
 
     /// Function handles zooming the current active tab in
     public func zoomCurrentTabIn() {
-        guard let activeTab else { return }
+        guard let activeTab = activeCommandTarget else { return }
         activeTab.webView?.pageZoom += 0.25
     }
 
     /// Function handles zooming the current active tab out
     public func zoomCurrentTabOut() {
-        guard let activeTab else { return }
+        guard let activeTab = activeCommandTarget else { return }
         guard let webView = activeTab.webView else { return }
         webView.pageZoom = max(0.25, webView.pageZoom - 0.25)
     }
@@ -438,7 +454,11 @@ extension TabManager {
 
     /// Function handles pinning a regular tab
     func pinTab(_ tab: any Tab) {
-        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+        /// make sure that the tab we're not pinning doesnt have a split and its a regular tab
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }), tabs[index].split == nil
+        else {
+            return
+        }
         if let pinned = tabs.removeAndGetPinned(at: index) {
             pinnedTabs.append(pinned)
         }
@@ -673,5 +693,38 @@ extension TabManager {
         }
 
         return info
+    }
+}
+
+
+// MARK: - Split Tabs
+extension TabManager {
+    func splitTab(_ tab: any Tab) {
+        /// make sure tab is a regular tab + a split tab doesnt already exist
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }), tabs[index].split == nil else { return }
+        /// create split tab and load home
+        let split = WebViewModel(isPrivate: tabs[index].isPrivate, services: services)
+        split.loadHome()
+        /// assign it
+        tabs[index].split = SplitTabState(webViewModel: split)
+    }
+
+    /// Closes one pane, cleaning up only the web view that will be discarded.
+    /// not used, TODO: Plan how to close pane smoothly, right now as intended command w or close
+    /// closes both regular and split
+    func closePane(_ pane: WebViewModel, in tabID: UUID) {
+        guard let index = tabs.firstIndex(where: { $0.id == tabID }), let split = tabs[index].split else { return }
+
+        if pane === tabs[index].webViewModel {
+            cleanUpWebView(pane)
+            tabs[index].webViewModel = split.webViewModel
+            tabs[index].split = nil
+            if activeTabID == tabID {
+                activeTabID = tabs[index].id
+            }
+        } else if pane === split.webViewModel {
+            cleanUpWebView(split.webViewModel)
+            tabs[index].split = nil
+        }
     }
 }

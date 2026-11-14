@@ -9,6 +9,7 @@ import Foundation
 
 public struct RegularTab: Tab {
     var webViewModel: WebViewModel
+    var split: SplitTabState?
 
     init(vm: WebViewModel) {
         self.webViewModel = vm
@@ -45,5 +46,18 @@ extension [RegularTab] {
             self.remove(at: index)
         }
         return pinned
+    }
+}
+
+
+/// Session-only second page and divider position owned by a regular tab.
+@Observable
+@MainActor
+final class SplitTabState {
+    var webViewModel: WebViewModel
+    var dividerFraction: CGFloat = 0.5
+
+    init(webViewModel: WebViewModel) {
+        self.webViewModel = webViewModel
     }
 }

@@ -29,6 +29,7 @@ struct ComfyPortalView: View {
     @State private var searchSuggestions: [SearchSuggestion] = []
     @State private var highlightedSuggestionID: SearchSuggestion.ID?
     @State private var notesViewModel = NotesViewModel()
+    @State private var splitDragStart: CGFloat?
 
     @State private var error: String?
     @State private var showError: Bool = false
@@ -68,7 +69,9 @@ struct ComfyPortalView: View {
                 if comfyPortalVM.isTabBarShowing {
                     topTabBar
                 }
-                searchView
+                if tabManager.tabs.first(where: { $0.id == tabManager.activeTabID })?.split == nil {
+                    searchView
+                }
 
                 if let activeTab = tabManager.activeTab {
                     HStack(spacing: 0) {
@@ -85,7 +88,8 @@ struct ComfyPortalView: View {
 
             browserPanel
 
-            if !searchSuggestions.isEmpty {
+            if tabManager.tabs.first(where: { $0.id == tabManager.activeTabID })?.split == nil,
+               !searchSuggestions.isEmpty {
                 searchSuggestionsView
             }
 
@@ -141,27 +145,81 @@ struct ComfyPortalView: View {
 
     // MARK: - Browser View
     private func browserView(activeTab: WebViewModel) -> some View {
+        Group {
+            if let tabID = tabManager.activeTabID,
+               let regular = tabManager.tabs.first(where: { $0.id == tabID }),
+               let split = regular.split {
+                let primary = regular.webViewModel
+                GeometryReader { geometry in
+                    HStack(spacing: 0) {
+                        SplitBrowserPane(
+                            pane: primary,
+                            tabManager: tabManager,
+                            passwordManager: passwordManager,
+                            webDownloadManager: webDownloadManager,
+                            blockStatsStore: blockStatsStore,
+                            faviconService: faviconService,
+                            searchBarHeight: searchBarHeight,
+                            onFinishDownload: { point, url in
+                                downloadStartPosition = point
+                                downloadURL = url
+                            }
+                        )
+                            .frame(width: max(0, geometry.size.width * split.dividerFraction - 4))
+                        Rectangle()
+                            .fill(.clear)
+                            .frame(width: 8)
+                            .contentShape(Rectangle())
+                            .onHover { hovering in
+                                if hovering { NSCursor.resizeLeftRight.push() }
+                                else { NSCursor.pop() }
+                            }
+                            .gesture(DragGesture(minimumDistance: 0).onChanged { value in
+                                guard geometry.size.width > 0 else { return }
+                                if splitDragStart == nil { splitDragStart = split.dividerFraction }
+                                split.dividerFraction = min(0.8, max(0.2, (splitDragStart ?? 0.5) + value.translation.width / geometry.size.width))
+                            }.onEnded { _ in splitDragStart = nil })
+                        SplitBrowserPane(
+                            pane: split.webViewModel,
+                            tabManager: tabManager,
+                            passwordManager: passwordManager,
+                            webDownloadManager: webDownloadManager,
+                            blockStatsStore: blockStatsStore,
+                            faviconService: faviconService,
+                            searchBarHeight: searchBarHeight,
+                            onFinishDownload: { point, url in
+                                downloadStartPosition = point
+                                downloadURL = url
+                            }
+                        )
+                    }
+                }
+            } else {
+                browserPane(activeTab)
+                    .overlay(alignment: .topTrailing) {
+                        if activeTab.isFindOnPageShown {
+                            FindView(tab: activeTab)
+                        }
+                    }
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            PasswordPromptView(passwordManager: passwordManager)
+        }
+    }
+
+    private func browserPane(_ pane: WebViewModel) -> some View {
         BrowserContentView(
             tabManager: tabManager,
             passwordManager: passwordManager,
             webDownloadManager: webDownloadManager,
             blockStatsStore: blockStatsStore,
-            tab: activeTab,
+            tab: pane,
             onFinishDownload: { point, url in
                 downloadStartPosition = point
                 downloadURL = url
             }
         )
-        .overlay(alignment: .topTrailing) {
-            VStack(alignment: .trailing) {
-                /// Find On Page
-                if activeTab.isFindOnPageShown {
-                    FindView(tab: activeTab)
-                }
-                /// Password Prompt View
-                PasswordPromptView(passwordManager: passwordManager)
-            }
-        }
     }
 
     // MARK: - Browser Panel
@@ -323,5 +381,75 @@ struct ComfyPortalView: View {
         highlightedSuggestionID = nil
         comfyPortalVM.isSearchFieldFocused = false
         tabManager.addTab(switchTo: true, loadingUrl: url)
+    }
+}
+
+
+/// Owns the search field and suggestions for one page in a split tab.
+private struct SplitBrowserPane: View {
+    @Bindable var pane: WebViewModel
+    @Bindable var tabManager: TabManager
+    @Bindable var passwordManager: PasswordManager
+    @Bindable var webDownloadManager: WebDownloadManager
+    @Bindable var blockStatsStore: BlockStatsStore
+    @Bindable var faviconService: FaviconService
+    let searchBarHeight: CGFloat
+    let onFinishDownload: (CGPoint, URL) -> Void
+
+    @State private var isSearchFieldFocused = false
+    @State private var searchSuggestions: [SearchSuggestion] = []
+    @State private var highlightedSuggestionID: SearchSuggestion.ID?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SearchView(
+                height: searchBarHeight,
+                tabManager: tabManager,
+                isSearchFieldFocused: $isSearchFieldFocused,
+                searchSuggestions: $searchSuggestions,
+                highlightedSuggestionID: $highlightedSuggestionID,
+                onSelectSuggestion: { suggestion in
+                    guard let url = suggestion.url else { return }
+                    pane.loadURL(url)
+                    searchSuggestions = []
+                    highlightedSuggestionID = nil
+                    isSearchFieldFocused = false
+                },
+                pane: pane
+            )
+            BrowserContentView(
+                tabManager: tabManager,
+                passwordManager: passwordManager,
+                webDownloadManager: webDownloadManager,
+                blockStatsStore: blockStatsStore,
+                tab: pane,
+                onFinishDownload: onFinishDownload
+            )
+            .overlay(alignment: .topTrailing) {
+                if pane.isFindOnPageShown {
+                    FindView(tab: pane)
+                }
+            }
+        }
+        .overlay(alignment: .top) {
+            if !searchSuggestions.isEmpty {
+                FloatingOverlayPanel(
+                    overlayHeight: min(20 + CGFloat(searchSuggestions.count) * 48, 308)
+                ) {
+                    SearchSuggestionsList(
+                        faviconService: faviconService,
+                        suggestions: searchSuggestions,
+                        highlightedID: highlightedSuggestionID
+                    ) { suggestion in
+                        guard let url = suggestion.url else { return }
+                        pane.loadURL(url)
+                        searchSuggestions = []
+                        highlightedSuggestionID = nil
+                        isSearchFieldFocused = false
+                    }
+                }
+                .padding(.top, searchBarHeight)
+            }
+        }
     }
 }
