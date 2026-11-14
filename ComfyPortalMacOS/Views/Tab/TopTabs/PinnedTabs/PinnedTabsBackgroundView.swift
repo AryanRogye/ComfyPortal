@@ -86,7 +86,7 @@ final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
         let theme = Constants.Theme(isDarkMode ? .dark : .light)
 
         layer?.backgroundColor = NSColor(
-            theme.quitSecondaryColor.opacity(0.3)
+            theme.quitSecondaryColor
         ).cgColor
     }
 
