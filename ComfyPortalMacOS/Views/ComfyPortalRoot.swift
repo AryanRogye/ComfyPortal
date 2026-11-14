@@ -35,7 +35,7 @@ struct ComfyPortalRoot: View {
     }
     private var opacity: CGFloat {
         if colorScheme == .dark {
-            0.6
+            0.4
         } else {
             0.5
         }

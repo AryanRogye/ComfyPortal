@@ -6,12 +6,61 @@
 //
 
 import Foundation
+import WebKit
 
 public struct RegularTab: Tab {
     var webViewModel: WebViewModel
+    var split: SplitTabState?
 
     init(vm: WebViewModel) {
         self.webViewModel = vm
+    }
+
+    var isSplitFocused: Bool {
+        guard let split else { return false }
+        return split.webViewModel.isWebViewFocused || split.webViewModel.isSearchFocused
+    }
+
+    public func enterPictureInPicture() {
+        if isSplitFocused {
+            split?.webViewModel.enterPictureInPicture()
+        } else {
+            webViewModel.enterPictureInPicture()
+        }
+    }
+
+    public func activateFindOnPage() {
+        if isSplitFocused {
+            split?.webViewModel.activateFindOnPage()
+        } else {
+            webViewModel.activateFindOnPage()
+        }
+    }
+
+    public func reloadTab() {
+        if isSplitFocused {
+            split?.webViewModel.reload()
+        } else {
+            webViewModel.reload()
+        }
+    }
+
+    public func zoomFocusedTabIn(by amount: CGFloat) {
+        if isSplitFocused {
+            split?.webViewModel.webView?.pageZoom += amount
+        } else {
+            webViewModel.webView?.pageZoom += amount
+        }
+    }
+
+    public func zoomFocusedTabOut(by amount: CGFloat) {
+        if isSplitFocused {
+            guard let webView = split?.webViewModel.webView else { return }
+            webView.pageZoom = max(0.25, webView.pageZoom - amount)
+        } else {
+            guard let webView = webViewModel.webView else { return }
+            webView.pageZoom = max(0.25, webView.pageZoom - amount)
+        }
     }
 
     public func duplicate() -> RegularTab {
@@ -28,6 +77,17 @@ public struct RegularTab: Tab {
         }
 
         return duplicate
+    }
+}
+
+@Observable
+@MainActor
+final class SplitTabState {
+    var webViewModel: WebViewModel
+    var dividerFraction: CGFloat = 0.5
+
+    init(webViewModel: WebViewModel) {
+        self.webViewModel = webViewModel
     }
 }
 

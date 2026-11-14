@@ -42,6 +42,19 @@ struct TaskManagerView: View {
                 cpu: tab.webViewModel.cpu,
                 isFrozen: tab.webViewModel.isFrozen || tab.webViewModel.pid == nil
             )
+        } + tabManager.tabs.compactMap { tab in
+            guard let split = tab.split else { return nil }
+
+            return TaskManagerInfo(
+                id: split.webViewModel.id,
+                title: split.webViewModel.pageTitle,
+                pid: split.webViewModel.pid,
+                memory: split.webViewModel.memory,
+                threadCount: split.webViewModel.threadCount,
+                cpu: split.webViewModel.cpu,
+                isFrozen: split.webViewModel.isFrozen
+                || split.webViewModel.pid == nil
+            )
         }
     }
 

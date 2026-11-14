@@ -18,6 +18,7 @@ struct TopBarState {
     let onCloseTab: (any Tab) -> Void
     let onClick: (any Tab) -> Void
     let onPinTab: (any Tab) -> Void
+    let onSplitTab: (any Tab) -> Void
     let onDragLeft: (Int) -> Void
     let onDragRight: (Int) -> Void
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
@@ -160,7 +161,7 @@ final class RegularTabsTopBarView: NSView {
             /// we just update the ContainerTab
             if let containerTabView = tabViews[tab.id] {
                 containerTabView.frame = frame
-                containerTabView.update(isActive: isActive, tabCount: state.tabs.count, iconColor: state.iconColor)
+                containerTabView.update(tab: tab, isActive: isActive, tabCount: state.tabs.count, iconColor: state.iconColor)
             } else {
                 /// this would mean this is our first time creating the ContainerTab
                 let view = RegularTabContainer(
@@ -196,6 +197,7 @@ final class RegularTabsTopBarView: NSView {
                         self.hoverBackgroundTabView?.clearHoverFrame()
                         state.onPinTab(tab)
                     },
+                    onSplitTab: state.onSplitTab,
                     onDrag: { [weak self] dragDirection in
                         guard let self else { return }
                         didDrag(tab, direction: dragDirection)

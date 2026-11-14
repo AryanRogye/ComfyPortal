@@ -154,7 +154,138 @@ struct TabManagerTests {
         manager.closeActiveTab()
 
         #expect(manager.pinnedTabs.map(\.id) == [pinned.id])
-        #expect(pinned.isHibernated)
+        #expect(manager.pinnedTabs.first { $0.id == pinned.id }?.isHibernated == true)
         #expect(manager.activeTabID == regularID)
     }
+
+    @Test func `Splitting a tab creates a distinct pane and splitting again preserves it`() async throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.tabs.first)
+        let primary = tab.webViewModel
+
+        manager.splitTab(tab)
+
+        for tab in manager.tabs {
+            print("Tab: \(tab.webViewModel.pageTitle)")
+            print("Split: \(tab.split != nil)")
+        }
+
+        try? await Task.sleep(for: .seconds(1))
+        let split = try #require(manager.tabs.first { $0.id == tab.id }?.split?.webViewModel)
+        #expect(split !== primary)
+        #expect(split.isPrivate == primary.isPrivate)
+        #expect(manager.tabs.count == 1)
+        #expect(manager.activeTabID == tab.id)
+
+        let updatedTab = try #require(manager.tabs.first { $0.id == tab.id })
+        manager.splitTab(updatedTab)
+        #expect(manager.tabs.first { $0.id == tab.id }?.split?.webViewModel === split)
+    }
+
+    @Test func `Splitting an unknown tab does not change managed tabs`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.tabs.first)
+        let foreign = RegularTab(vm: WebViewModel(isPrivate: false, services: manager.services))
+
+        manager.splitTab(foreign)
+
+        #expect(manager.tabs.first?.split == nil)
+        #expect(foreign.split == nil)
+        #expect(manager.tabs.count == 1)
+        #expect(manager.activeTabID == tab.id)
+    }
+
+    @Test func `Closing the split pane preserves the primary pane`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.tabs.first)
+        let primary = tab.webViewModel
+        manager.splitTab(tab)
+        let split = try #require(manager.tabs.first { $0.id == tab.id }?.split?.webViewModel)
+
+        manager.closePane(split, in: tab.id)
+
+        let remaining = try #require(manager.tabs.first)
+        #expect(remaining.split == nil)
+        #expect(remaining.webViewModel === primary)
+        #expect(manager.activeTab === primary)
+        #expect(manager.tabs.count == 1)
+    }
+
+    @Test func `Closing the primary pane promotes the split pane`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.tabs.first)
+        let primary = tab.webViewModel
+        let originalID = tab.id
+        manager.splitTab(tab)
+        let split = try #require(manager.tabs.first { $0.id == tab.id }?.split?.webViewModel)
+
+        manager.closePane(primary, in: originalID)
+
+        let remaining = try #require(manager.tabs.first)
+        #expect(remaining.split == nil)
+        #expect(remaining.webViewModel === split)
+        #expect(manager.activeTab === split)
+        #expect(manager.activeTabID == remaining.id)
+        #expect(manager.tabs.count == 1)
+    }
+
+    @Test func `Closing an unrelated pane or using an unknown tab ID leaves the split intact`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.tabs.first)
+        let primary = tab.webViewModel
+        manager.splitTab(tab)
+        let split = try #require(manager.tabs.first { $0.id == tab.id }?.split?.webViewModel)
+        let foreign = WebViewModel(isPrivate: false, services: manager.services)
+
+        manager.closePane(foreign, in: tab.id)
+        manager.closePane(split, in: UUID())
+
+        let remaining = try #require(manager.tabs.first)
+        #expect(remaining.webViewModel === primary)
+        #expect(remaining.split?.webViewModel === split)
+        #expect(manager.activeTab === primary)
+    }
+
+    @Test func `Command W closes one pane of the only split tab`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.tabs.first)
+        let primary = tab.webViewModel
+        manager.splitTab(tab)
+        let split = try #require(manager.tabs.first { $0.id == tab.id }?.split?.webViewModel)
+
+        manager.closeActiveTab()
+
+        let remaining = try #require(manager.tabs.first)
+        #expect(manager.tabs.count == 1)
+        #expect(remaining.split == nil)
+        #expect(remaining.webViewModel === primary || remaining.webViewModel === split)
+        #expect(manager.activeTab === remaining.webViewModel)
+    }
+
+    @Test func `Closing a split tab closes one pane and keeps the tab selected`() async throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let other = try #require(manager.tabs.first)
+        try await Task.sleep(for: .milliseconds(150))
+        let active = try #require(manager.addTab())
+        let tab = try #require(manager.tabs.first { $0.id == active.id })
+        let primary = tab.webViewModel
+        manager.splitTab(tab)
+        let split = try #require(manager.tabs.first { $0.id == tab.id }?.split?.webViewModel)
+
+        manager.closeTab(tab: tab)
+
+        #expect(manager.tabs.count == 2)
+        #expect(manager.tabs.contains { $0.id == other.id })
+        let remaining = try #require(manager.tabs.first { $0.webViewModel === primary || $0.webViewModel === split })
+        #expect(remaining.split == nil)
+        #expect(manager.activeTab === remaining.webViewModel)
+    }
+
 }
