@@ -264,7 +264,6 @@ extension AppCoordinator {
             },
             onCloseTab: { [weak self] in
                 guard let self else { return }
-                if tabManager.tabs.count == 1 { return }
                 tabManager.closeActiveTab()
             },
             onReload: { [weak self] in

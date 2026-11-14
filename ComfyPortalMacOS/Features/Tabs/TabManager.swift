@@ -164,7 +164,7 @@ final class TabManager {
             hibernate(pinned)
             return
         }
-
+        if tabs.count == 1 { return }
         guard let tab = tabs.first(where: { $0.id == activeTabID }) else { return }
         closeTab(tab: tab)
     }
@@ -244,12 +244,14 @@ final class TabManager {
     /// - switchTo: If set to true once done creating we switch to this tab
     /// - loadingUrl: Only called by 1 function which is when browser is opened by url
     @discardableResult
-    func addTab(isPrivate: Bool = false, switchTo: Bool = true, loadingUrl: URL? = nil, loadingSearch: String? = nil) -> WebViewModel? {
+    func addTab(isPrivate: Bool = false, switchTo: Bool = true, ignoreLastAddedTab: Bool = false, loadingUrl: URL? = nil, loadingSearch: String? = nil) -> WebViewModel? {
 
-        if let lastAddedTab {
-            let now = Date.now
-            if now.timeIntervalSince(lastAddedTab) <= 0.1 {
-                return nil
+        if !ignoreLastAddedTab {
+            if let lastAddedTab {
+                let now = Date.now
+                if now.timeIntervalSince(lastAddedTab) <= 0.1 {
+                    return nil
+                }
             }
         }
 
@@ -437,10 +439,13 @@ extension TabManager {
     }
 
     /// Function handles pinning a regular tab
-    func pinTab(_ tab: any Tab) {
+    func pinTab(_ tab: any Tab, ignoreLastAddedTab: Bool = false) {
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
         if let pinned = tabs.removeAndGetPinned(at: index) {
             pinnedTabs.append(pinned)
+        }
+        if tabs.count == 0 {
+            self.addTab(switchTo: false, ignoreLastAddedTab: ignoreLastAddedTab)
         }
         saveTabs()
     }
