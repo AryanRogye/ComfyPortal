@@ -70,7 +70,8 @@ if [ "$UPDATE" = true ]; then
         mv -- "$release_app" "$update_app"
     fi
     NOTARY_PROFILE="$NOTARY_PROFILE" "$project_root/updates/create_dmg.sh" "$update_app"
-    open ./ComfyPortalPublic/updates/
+    open "$project_root/ComfyPortalPublic/updates/"
+    python3 "$project_root/Scripts/release/open_github_release.py"
 fi
 
 if [ "$OPEN_APP" = true ]; then
