@@ -16,8 +16,37 @@ public struct RegularTab: Tab {
         self.webViewModel = vm
     }
 
+    var isSplitFocused: Bool {
+        guard let split else { return false }
+        return split.webViewModel.isWebViewFocused || split.webViewModel.isSearchFocused
+    }
+
+    public func enterPictureInPicture() {
+        if isSplitFocused {
+            split?.webViewModel.enterPictureInPicture()
+        } else {
+            webViewModel.enterPictureInPicture()
+        }
+    }
+
+    public func activateFindOnPage() {
+        if isSplitFocused {
+            split?.webViewModel.activateFindOnPage()
+        } else {
+            webViewModel.activateFindOnPage()
+        }
+    }
+
+    public func reloadTab() {
+        if isSplitFocused {
+            split?.webViewModel.reload()
+        } else {
+            webViewModel.reload()
+        }
+    }
+
     public func zoomFocusedTabIn(by amount: CGFloat) {
-        if split?.webViewModel.isWebViewFocused == true {
+        if isSplitFocused {
             split?.webViewModel.webView?.pageZoom += amount
         } else {
             webViewModel.webView?.pageZoom += amount
@@ -25,7 +54,7 @@ public struct RegularTab: Tab {
     }
 
     public func zoomFocusedTabOut(by amount: CGFloat) {
-        if split?.webViewModel.isWebViewFocused == true {
+        if isSplitFocused {
             guard let webView = split?.webViewModel.webView else { return }
             webView.pageZoom = max(0.25, webView.pageZoom - amount)
         } else {

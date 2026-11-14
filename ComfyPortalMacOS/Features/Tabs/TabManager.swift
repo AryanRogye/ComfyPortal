@@ -121,11 +121,7 @@ final class TabManager {
         /// Set the last activeTab to enter picture to picture
 
         if let regularTab = activeRawTab as? RegularTab {
-            if regularTab.split?.webViewModel.isWebViewFocused == true {
-                regularTab.split?.webViewModel.enterPictureInPicture()
-            } else {
-                regularTab.webViewModel.enterPictureInPicture()
-            }
+            regularTab.enterPictureInPicture()
         } else {
             activeTab?.enterPictureInPicture()
         }
@@ -247,11 +243,7 @@ final class TabManager {
     func reloadActiveTab() {
         guard let activeRawTab else { return }
         if let regular = activeRawTab as? RegularTab {
-            if regular.split?.webViewModel.isWebViewFocused == true {
-                regular.split?.webViewModel.reload()
-            } else {
-                regular.webViewModel.reload()
-            }
+           regular.reloadTab()
         } else {
             activeRawTab.webViewModel.reload()
         }
@@ -346,6 +338,15 @@ final class TabManager {
             if let regular = tabs.first(where: { $0.id == tab.id }) {
                 switchTo(tab: regular)
             }
+        }
+    }
+
+    public func activateFindOnPage() {
+        guard let activeRawTab else { return }
+        if let regular = activeRawTab as? RegularTab {
+            regular.activateFindOnPage()
+        } else {
+            activeRawTab.webViewModel.activateFindOnPage()
         }
     }
 }
