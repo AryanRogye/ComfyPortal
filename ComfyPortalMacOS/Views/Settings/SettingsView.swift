@@ -9,6 +9,7 @@ import SwiftUI
 
 enum SettingsTab: String, Hashable {
     case general = "General"
+    case appearance = "Appearance"
     case privacySecurity = "Privacy"
     case passwords = "Passwords"
     case network = "Network"
@@ -17,15 +18,14 @@ enum SettingsTab: String, Hashable {
     var symbol: String {
         switch self {
         case .general: return "gearshape"
+        case .appearance: return "paintbrush"
         case .privacySecurity: return "lock.shield"
         case .passwords: return "key"
         case .network: return "network"
         case .updates: return "arrow.2.circlepath"
         }
     }
-
 }
-
 enum SettingsRouter {
     static func open(_ tab: SettingsTab) {
         UserDefaults.standard.set(tab.rawValue, forKey: SettingsView.selectedTabDefaultsKey)
@@ -51,6 +51,10 @@ struct SettingsView: View {
                 GeneralSettingsView()
                     .tabItem { Label(SettingsTab.general.rawValue, systemImage: SettingsTab.general.symbol) }
                     .tag(SettingsTab.general)
+
+                AppearanceSettings()
+                    .tabItem { Label(SettingsTab.appearance.rawValue, systemImage: SettingsTab.appearance.symbol) }
+                    .tag(SettingsTab.appearance)
 
                 PrivacySecuritySettingsView()
                     .tabItem {

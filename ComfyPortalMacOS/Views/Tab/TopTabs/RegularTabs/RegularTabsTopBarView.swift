@@ -14,6 +14,7 @@ struct TopBarState {
     var iconColor: Color?
     var selectedTabBackgroundColor: Color
     let faviconService: FaviconService
+    var isInactiveTabBackgroundVisible: Bool
     let onCloseTab: (any Tab) -> Void
     let onClick: (any Tab) -> Void
     let onPinTab: (any Tab) -> Void
@@ -100,6 +101,8 @@ final class RegularTabsTopBarView: NSView {
 
     /// Fits Tabs in its needed location
     private func updateTabs() {
+
+        self.regularTabsInactiveBackgroundView?.isHidden = !state.isInactiveTabBackgroundVisible
 
         /// calculate widths of the count including the selected index
         /// this is because selectedIndex could be in the compact area

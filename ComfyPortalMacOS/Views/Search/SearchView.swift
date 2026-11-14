@@ -75,11 +75,14 @@ struct SearchView: View {
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .background {
+                let color: Color
                 if let target, let nsColor = target.dominantColorInPage {
-                    Color(nsColor: nsColor)
+                    color = Color(nsColor: nsColor)
                 } else {
-                    Color(nsColor: .windowBackgroundColor)
+                    color = Color(nsColor: .windowBackgroundColor)
                 }
+                return UnevenRoundedRectangle(topLeadingRadius: 12, topTrailingRadius: 12)
+                    .fill(color)
             }
             .onChange(of: tabManager.activeTabID) {
                 isSearchFieldFocused = false

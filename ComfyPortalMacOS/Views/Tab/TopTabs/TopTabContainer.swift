@@ -19,6 +19,7 @@ struct TopTabContainer: View {
 
     let height: CGFloat
     @Bindable var tabManager: TabManager
+    @Bindable var defaultsManager: DefaultsManager
     @Bindable var faviconService: FaviconService
     @Binding var isSearchFieldFocused: Bool
 
@@ -39,6 +40,7 @@ struct TopTabContainer: View {
                 tabManager: tabManager,
                 faviconService: faviconService,
                 isSearchFieldFocused: $isSearchFieldFocused,
+                isInactiveTabBackgroundVisible: defaultsManager.isInactiveTabBackgroundVisible,
                 onHoverAreaForTab: onHoverAreaForTab
             )
             addButton
@@ -49,7 +51,6 @@ struct TopTabContainer: View {
         .padding(.leading, 80)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: height)
-        .background(theme.tabBackground)
     }
 
     // MARK: - Tab Button
@@ -101,6 +102,7 @@ struct TopTabContainer: View {
         TopTabContainer(
             height: 40,
             tabManager: TabManager(),
+            defaultsManager: DefaultsManager(),
             faviconService: FaviconService(),
             isSearchFieldFocused: .constant(false)
         ) { info in

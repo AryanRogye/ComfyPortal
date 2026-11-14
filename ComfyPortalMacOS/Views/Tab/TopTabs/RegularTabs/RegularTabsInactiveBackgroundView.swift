@@ -76,10 +76,13 @@ final class RegularTabsInactiveBackgroundView: NSView {
     }
 
     fileprivate struct InactiveTabView: View {
+
+        @Environment(\.colorScheme) var colorScheme
+
         var body: some View {
             RoundedRectangle(cornerRadius: 14)
                 .stroke(
-                    .gray.opacity(0.2),
+                    .gray.opacity(colorScheme == .dark ? 0.2 : 0.6),
                     style: .init(lineWidth: 1)
                 )
                 .ignoresSafeArea()

@@ -182,6 +182,8 @@
 		9B84082B309BBEF60082ED9D /* scrollTab.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B840829309BBEF60082ED9D /* scrollTab.js */; };
 		9B840833309BD18B0082ED9D /* MCPToolCreator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840832309BD18B0082ED9D /* MCPToolCreator.swift */; };
 		9B840835309BD1A90082ED9D /* MCPTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840834309BD1A90082ED9D /* MCPTool.swift */; };
+		9B8AECF630A7EEBE002CA64F /* AppearanceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8AECF530A7EEBB002CA64F /* AppearanceSettings.swift */; };
+		9B8AECF830A7F277002CA64F /* InactiveTabBackgroundSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8AECF730A7F26C002CA64F /* InactiveTabBackgroundSettingsView.swift */; };
 		9B8E280F306C674B00190F1C /* ComfyPortalMacOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */; };
 		9B8E2810306C674B00190F1C /* ComfyPortalRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E280D306C674B00190F1C /* ComfyPortalRoot.swift */; };
 		9B8E2811306C674B00190F1C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9B8E280B306C674B00190F1C /* Assets.xcassets */; };
@@ -507,6 +509,8 @@
 		9B840829309BBEF60082ED9D /* scrollTab.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = scrollTab.js; sourceTree = "<group>"; };
 		9B840832309BD18B0082ED9D /* MCPToolCreator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPToolCreator.swift; sourceTree = "<group>"; };
 		9B840834309BD1A90082ED9D /* MCPTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPTool.swift; sourceTree = "<group>"; };
+		9B8AECF530A7EEBB002CA64F /* AppearanceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettings.swift; sourceTree = "<group>"; };
+		9B8AECF730A7F26C002CA64F /* InactiveTabBackgroundSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InactiveTabBackgroundSettingsView.swift; sourceTree = "<group>"; };
 		9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal_Debug.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B8E280B306C674B00190F1C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalMacOSApp.swift; sourceTree = "<group>"; };
@@ -684,9 +688,9 @@
 			isa = PBXGroup;
 			children = (
 				6E2774071193912C2E39317A /* Components */,
+				BEB548F5FC5C7B4C64E73ACD /* GeneralSettingsView.swift */,
 				9BB9F1C830A56F8E005C7C35 /* TabExpirationSettings.swift */,
 				9B3B0CCC309D4E9600596F77 /* EnableReportFeedback.swift */,
-				BEB548F5FC5C7B4C64E73ACD /* GeneralSettingsView.swift */,
 				8E4D6C7F6064856A8053AD75 /* DefaultBrowserSettings.swift */,
 				08CBD07322048DA243C92B7F /* DownloadsLocation.swift */,
 				D59041AC5E85F15EB46EEA93 /* PanelOptionSettings.swift */,
@@ -820,6 +824,7 @@
 			isa = PBXGroup;
 			children = (
 				63640409B2CC248504FC6318 /* General */,
+				9B8AECF430A7EEB0002CA64F /* Appearance */,
 				C6B096EF11AAB89A1D8FEE3F /* PrivacySecurity */,
 				39E56208B55EA6C82D0FD5E5 /* Passwords */,
 				A54F9C778D782038CB08E6CB /* Network */,
@@ -1294,6 +1299,15 @@
 				9B6F8AF8304E4E3000F6148E /* WebView.swift */,
 			);
 			path = Browser;
+			sourceTree = "<group>";
+		};
+		9B8AECF430A7EEB0002CA64F /* Appearance */ = {
+			isa = PBXGroup;
+			children = (
+				9B8AECF530A7EEBB002CA64F /* AppearanceSettings.swift */,
+				9B8AECF730A7F26C002CA64F /* InactiveTabBackgroundSettingsView.swift */,
+			);
+			path = Appearance;
 			sourceTree = "<group>";
 		};
 		9B8E280E306C674B00190F1C /* ComfyPortalMacOS */ = {
@@ -2134,6 +2148,7 @@
 				13249E8E20B20C798D8A3723 /* DownloadsLocation.swift in Sources */,
 				9BB9F1D430A588EC005C7C35 /* TabSwitch.swift in Sources */,
 				6E6718F388C6A91706593D03 /* PanelOptionSettings.swift in Sources */,
+				9B8AECF630A7EEBE002CA64F /* AppearanceSettings.swift in Sources */,
 				1AA44FCF73705793BBF9272F /* SearchEngineGeneralSettings.swift in Sources */,
 				C3F185D5A0EA3C6067C1B63D /* DesktopModeGeneralSettings.swift in Sources */,
 				FE7A0E694CFD3C593D99002A /* UserAgentGeneralSettings.swift in Sources */,
@@ -2147,6 +2162,7 @@
 				9BB9F1C930A56F8F005C7C35 /* TabExpirationSettings.swift in Sources */,
 				51BEE4C7DC89CC95F832D709 /* PrivacySecuritySettingsView.swift in Sources */,
 				B8B462482FBDA99BDE811FCB /* PasswordSettings.swift in Sources */,
+				9B8AECF830A7F277002CA64F /* InactiveTabBackgroundSettingsView.swift in Sources */,
 				CF959062344426A6696A12BD /* PasswordRow.swift in Sources */,
 				33ED4A1A6BC3F86475655E40 /* NetworkSettings.swift in Sources */,
 				2551EC8657FFECA139E925E0 /* EnableProxyNetworkSettings.swift in Sources */,

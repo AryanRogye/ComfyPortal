@@ -30,5 +30,10 @@ final class DefaultsManager {
             Defaults[.enableFeedbackInApp] = enableFeedbackInApp
         }
     }
+    var isInactiveTabBackgroundVisible: Bool = Defaults[.isInactiveTabBackgroundVisible] {
+        didSet {
+            Defaults[.isInactiveTabBackgroundVisible] = isInactiveTabBackgroundVisible
+        }
+    }
     #endif
 }

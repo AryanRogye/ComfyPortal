@@ -11,6 +11,7 @@ struct RegularTabsTopBarNSContainer: NSViewRepresentable {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     @Binding var isSearchFieldFocused: Bool
+    let isInactiveTabBackgroundVisible: Bool
 
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
@@ -33,6 +34,7 @@ extension RegularTabsTopBarNSContainer {
                 iconColor: tabManager.activeTab?.iconColor,
                 selectedTabBackgroundColor: selectedTabBackgroundColor,
                 faviconService: faviconService,
+                isInactiveTabBackgroundVisible: isInactiveTabBackgroundVisible,
                 onCloseTab: tabManager.closeTab,
                 onClick: { tab in
                     withAnimation(.snappy(duration: 0.1)) {
@@ -77,6 +79,7 @@ extension RegularTabsTopBarNSContainer {
         nsView.state.activeID = tabManager.activeTabID
         nsView.state.iconColor = tabManager.activeTab?.iconColor
         nsView.state.selectedTabBackgroundColor = selectedTabBackgroundColor
+        nsView.state.isInactiveTabBackgroundVisible = isInactiveTabBackgroundVisible
 
         nsView.invalidateIntrinsicContentSize()
         nsView.changeTabBackgroundIfNeeded()

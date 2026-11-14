@@ -22,6 +22,10 @@ enum Constants {
             color(light: "#E5E5E5", dark: "#2E2E2E")
         }
 
+        var windowBackground: Color {
+            color(light: "#E0E0E0", dark: "#161616")
+        }
+
         // MARK: - Tab Background
         var tabBackground: Color {
             color(light: "#E0E0E0", dark: "#3A3A3C")
@@ -38,6 +42,22 @@ enum Constants {
 
         var panelButtonPressedColor: Color {
             color(light: "#D6D6D6", dark: "#48484A")
+        }
+
+        var inactiveTabBackgroundDisabled: Image {
+            if self == .dark {
+                Image("DarkInactiveTabBackgroundDisabled")
+            } else {
+                Image("LightInactiveTabBackgroundDisabled")
+            }
+        }
+
+        var inactiveTabBackgroundEnabled: Image {
+            if self == .dark {
+                Image("DarkInactiveTabBackgroundEnabled")
+            } else {
+                Image("LightInactiveTabBackgroundEnabled")
+            }
         }
 
         private func color(light: String, dark: String) -> Color {

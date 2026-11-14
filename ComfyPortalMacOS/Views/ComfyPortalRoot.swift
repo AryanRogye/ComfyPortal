@@ -10,6 +10,12 @@ import Defaults
 
 struct ComfyPortalRoot: View {
 
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var theme: Constants.Theme {
+        Constants.Theme(colorScheme)
+    }
+
     @Bindable var tabManager: TabManager
     @Bindable var comfyPortalVM: ComfyPortalViewModel
     @Bindable var passwordManager: PasswordManager
@@ -20,13 +26,34 @@ struct ComfyPortalRoot: View {
     @Bindable var updateController: UpdateController
     @State private var notesManager = NotesManager()
 
+    private var selectedMaterial: NSVisualEffectView.Material {
+        if colorScheme == .dark {
+            .headerView
+        } else {
+            .hudWindow
+        }
+    }
+    private var opacity: CGFloat {
+        if colorScheme == .dark {
+            0.6
+        } else {
+            0.5
+        }
+    }
+
     var body: some View {
         ZStack {
-            VisualEffectView(material: .windowBackground)
+            VisualEffectView(material: selectedMaterial)
+                .ignoresSafeArea()
+
+            theme.windowBackground
+                .opacity(opacity)
+                .ignoresSafeArea()
 
             ComfyPortalView(
                 tabManager: tabManager,
                 comfyPortalVM: comfyPortalVM,
+                defaultsManager: defaultsManager,
                 passwordManager: passwordManager,
                 faviconService: faviconService,
                 blockStatsStore: blockStatsStore,
@@ -34,7 +61,7 @@ struct ComfyPortalRoot: View {
                 webDownloadManager: webDownloadManager
             )
             .clipShape(.rect(cornerRadius: 12))
-            .padding(8)
+            .padding(4)
             .allowsHitTesting(!tabManager.tabSwitcher.isTabSwitcherShown)
 
             ComfyPortalUpdateView(updateController: updateController)
@@ -67,8 +94,8 @@ struct ComfyPortalRoot: View {
         }
         .ignoresSafeArea(edges: .top)
         .windowTitlebarArea(
-            moveRight: 11,
-            moveDown: 15,
+            moveRight: 7,
+            moveDown: 11,
             shouldShowContent: .constant(true),
             shouldHideTrafficLights: !comfyPortalVM.isTabBarShowing,
             content: { }

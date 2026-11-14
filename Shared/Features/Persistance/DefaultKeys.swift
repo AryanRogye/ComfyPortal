@@ -74,6 +74,10 @@ extension Defaults.Keys {
         "enableFeedbackInApp",
         default: false
     )
+    static let isInactiveTabBackgroundVisible = Key<Bool>(
+        "isInactiveTabBackgroundVisible",
+        default: true,
+    )
     static let enableMCPServer = Key<Bool>(
         "enableMCPServer",
         default: false

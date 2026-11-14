@@ -17,6 +17,7 @@ struct HoverTabInfo {
 struct ComfyPortalView: View {
     @Bindable var tabManager: TabManager
     @Bindable var comfyPortalVM: ComfyPortalViewModel
+    @Bindable var defaultsManager: DefaultsManager
     @Bindable var passwordManager: PasswordManager
     @Bindable var faviconService: FaviconService
     @Bindable var blockStatsStore: BlockStatsStore
@@ -117,6 +118,7 @@ struct ComfyPortalView: View {
         TopTabContainer(
             height: topTabBarHeight,
             tabManager: tabManager,
+            defaultsManager: defaultsManager,
             faviconService: faviconService,
             isSearchFieldFocused: $comfyPortalVM.isSearchFieldFocused,
             onHoverAreaForTab: { info in
