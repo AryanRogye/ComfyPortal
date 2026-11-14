@@ -14,13 +14,25 @@ struct AppAppearanceSettingsView: View {
     @ObservedObject var appearance = AppAppearanceManager.shared
 
     private var lightImage: Image {
-        Image("ComfyPortalLight")
+        if defaultsManager.isInactiveTabBackgroundVisible {
+            Image("TabActiveComfyPortalLight")
+        } else {
+            Image("TabInactiveComfyPortalLight")
+        }
     }
     private var darkImage: Image {
-        Image("ComfyPortalDark")
+        if defaultsManager.isInactiveTabBackgroundVisible {
+            Image("TabActiveComfyPortalDark")
+        } else {
+            Image("TabInactiveComfyPortalDark")
+        }
     }
     private var systemImage: Image {
-        Image("ComfyPortalSystem")
+        if defaultsManager.isInactiveTabBackgroundVisible {
+            Image("TabActiveComfyPortalSystem")
+        } else {
+            Image("TabInactiveComfyPortalSystem")
+        }
     }
 
     private var scale: CGFloat {
