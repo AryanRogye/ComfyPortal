@@ -276,6 +276,27 @@ extension WebView.Coordinator {
             return
         }
 
+        /// Handle external app URL schemes
+        if let url = navigationAction.request.url,
+           let scheme = url.scheme?.lowercased(),
+           !["http", "https", "about", "blob", "data", "file", "javascript"].contains(scheme),
+           let applicationURL = NSWorkspace.shared.urlForApplication(toOpen: url) {
+
+            decisionHandler(.cancel)
+
+            let alert = NSAlert()
+            alert.messageText = "Open External Application?"
+            alert.informativeText = "This website wants to open \(applicationURL.deletingPathExtension().lastPathComponent)."
+            alert.addButton(withTitle: "Open")
+            alert.addButton(withTitle: "Cancel")
+
+            if alert.runModal() == .alertFirstButtonReturn {
+                NSWorkspace.shared.open(url)
+            }
+
+            return
+        }
+
         // Let eligible new-window requests reach the UI delegate. WebKit
         // checks user interaction for window.open() because this web view
         // has javaScriptCanOpenWindowsAutomatically disabled.
