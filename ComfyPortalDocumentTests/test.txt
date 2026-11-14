@@ -1,0 +1,12 @@
+ComfyPortal Document Test — Plain Text
+=======================================
+
+This file verifies that ComfyPortal can open and display plain UTF-8 text.
+
+Pangram: The quick brown fox jumps over the lazy dog.
+Unicode: café • naïve • résumé • 日本語 • 한국어 • العربية • ✓ ✗ ★
+
+Fibonacci sequence:
+  0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987 …
+
+Expected result: readable monospaced text in WKWebView.

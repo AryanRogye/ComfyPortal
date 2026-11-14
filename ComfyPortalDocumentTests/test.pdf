@@ -1,0 +1,72 @@
+%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R 6 0 R 9 0 R]/Count 3>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
+4 0 obj<</Length 200>>
+stream
+BT
+/F1 36 Tf
+100 700 Td
+(ComfyPortal) Tj
+/F1 18 Tf
+0 -60 Td
+(Page 1 of 3: PDF test) Tj
+/F1 14 Tf
+0 -40 Td
+(This PDF exercises multi-page rendering.) Tj
+0 -30 Td
+(Open With ComfyPortal to verify.) Tj
+ET
+endstream
+endobj
+5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
+6 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 7 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
+7 0 obj<</Length 150>>
+stream
+BT
+/F1 28 Tf
+100 700 Td
+(Page 2 of 3) Tj
+/F1 14 Tf
+0 -50 Td
+(Typography test: the quick brown fox) Tj
+0 -25 Td
+(jumps over the lazy dog.) Tj
+0 -25 Td
+(1234567890) Tj
+ET
+endstream
+endobj
+8 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 9 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
+9 0 obj<</Length 150>>
+stream
+BT
+/F1 28 Tf
+100 700 Td
+(Page 3 of 3) Tj
+/F1 14 Tf
+0 -50 Td
+(Graphics primitives check.) Tj
+ET
+0.8 0.2 0.2 rg
+100 400 200 150 re f
+0.2 0.4 0.8 rg
+350 400 m 450 550 l 250 550 l h f
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f
+0000000009 00000 n
+0000000058 00000 n
+0000000115 00000 n
+0000000261 00000 n
+0000000513 00000 n
+0000000581 00000 n
+0000000727 00000 n
+0000000929 00000 n
+0000001075 00000 n
+trailer<</Size 10/Root 1 0 R>>
+startxref
+1277
+%%EOF

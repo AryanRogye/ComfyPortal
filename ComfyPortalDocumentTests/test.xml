@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<comfyportal-test xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <metadata>
+    <dc:title>ComfyPortal XML Test</dc:title>
+    <dc:description>Verifies XML rendering in WKWebView</dc:description>
+    <dc:date>2026-11-13</dc:date>
+  </metadata>
+  <document-types>
+    <type id="1"  ext="pdf"   uti="com.adobe.pdf"                   status="pending"/>
+    <type id="2"  ext="html"  uti="public.html"                     status="pending"/>
+    <type id="3"  ext="xhtml" uti="public.xhtml"                    status="pending"/>
+    <type id="4"  ext="svg"   uti="public.svg-image"                status="pending"/>
+    <type id="5"  ext="webp"  uti="org.webmproject.webp"            status="pending"/>
+    <type id="6"  ext="png"   uti="public.png"                      status="pending"/>
+    <type id="7"  ext="jpg"   uti="public.jpeg"                     status="pending"/>
+    <type id="8"  ext="gif"   uti="com.compuserve.gif"              status="pending"/>
+    <type id="9"  ext="txt"   uti="public.plain-text"               status="pending"/>
+    <type id="10" ext="xml"   uti="public.xml"                      status="pending"/>
+    <type id="11" ext="css"   uti="public.css"                      status="pending"/>
+    <type id="12" ext="js"    uti="com.netscape.javascript-source"  status="pending"/>
+  </document-types>
+  <notes>
+    Open each file via Finder → Open With → ComfyPortal.
+    &lt;WKWebView&gt; should render all twelve formats.
+  </notes>
+</comfyportal-test>

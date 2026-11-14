@@ -1,0 +1,98 @@
+/*
+ * ComfyPortal Document Test — CSS
+ * Open this file directly; WKWebView should display styled source or a
+ * formatted view, confirming the CSS UTI handler is wired up.
+ */
+
+/* ── Reset ─────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Design tokens ─────────────────────────────────────────────────────── */
+:root {
+  --color-brand:      #4f8ef7;
+  --color-accent:     #f74f8e;
+  --color-bg:         #0d1117;
+  --color-surface:    #161b22;
+  --color-text:       #e6edf3;
+  --color-muted:      #8b949e;
+  --radius-lg:        1rem;
+  --radius-pill:      9999px;
+  --shadow-card:      0 4px 24px rgba(0,0,0,.45);
+  --transition-fast:  150ms cubic-bezier(.4,0,.2,1);
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+  padding: 2rem;
+}
+
+.container { max-width: 900px; margin-inline: auto; }
+
+/* ── Typography ─────────────────────────────────────────────────────────── */
+h1 { font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.5rem; color: var(--color-brand); margin-block: 1.5rem 0.75rem; }
+p  { color: var(--color-muted); }
+
+/* ── Card component ─────────────────────────────────────────────────────── */
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--transition-fast);
+}
+.card:hover { transform: translateY(-3px); }
+
+/* ── Button ─────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.4rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter var(--transition-fast);
+}
+.btn:hover  { filter: brightness(1.15); }
+.btn:active { filter: brightness(0.90); }
+
+/* ── Animations ─────────────────────────────────────────────────────────── */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* ── Responsive grid ─────────────────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-block-start: 2rem;
+}
+
+/* ── Dark-mode media query (already dark, but here for completeness) ──── */
+@media (prefers-color-scheme: light) {
+  :root {
+    --color-bg:      #f6f8fa;
+    --color-surface: #ffffff;
+    --color-text:    #24292f;
+    --color-muted:   #57606a;
+  }
+}

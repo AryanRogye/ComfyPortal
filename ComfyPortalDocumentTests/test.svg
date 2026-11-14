@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 800 600" width="800" height="600">
+
+  <title>ComfyPortal SVG Test</title>
+  <desc>Multi-shape scalable vector graphic for WKWebView verification.</desc>
+
+  <defs>
+    <!-- Radial gradient: deep-space background -->
+    <radialGradient id="bg" cx="50%" cy="50%" r="70%">
+      <stop offset="0%"   stop-color="#1a2240"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </radialGradient>
+
+    <!-- Linear gradient: brand stripe -->
+    <linearGradient id="stripe" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#4f8ef7"/>
+      <stop offset="50%"  stop-color="#8e4ff7"/>
+      <stop offset="100%" stop-color="#f74f8e"/>
+    </linearGradient>
+
+    <!-- Drop-shadow filter -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="blur"/>
+      <feFlood flood-color="#4f8ef7" flood-opacity="0.6" result="color"/>
+      <feComposite in="color" in2="blur" operator="in" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- Clip path: hexagon -->
+    <clipPath id="hex-clip">
+      <polygon points="400,180 480,220 480,300 400,340 320,300 320,220"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="600" fill="url(#bg)"/>
+
+  <!-- Grid lines -->
+  <g stroke="#ffffff" stroke-opacity="0.05" stroke-width="1">
+    <line x1="0" y1="100" x2="800" y2="100"/>
+    <line x1="0" y1="200" x2="800" y2="200"/>
+    <line x1="0" y1="300" x2="800" y2="300"/>
+    <line x1="0" y1="400" x2="800" y2="400"/>
+    <line x1="0" y1="500" x2="800" y2="500"/>
+    <line x1="100" y1="0" x2="100" y2="600"/>
+    <line x1="200" y1="0" x2="200" y2="600"/>
+    <line x1="300" y1="0" x2="300" y2="600"/>
+    <line x1="400" y1="0" x2="400" y2="600"/>
+    <line x1="500" y1="0" x2="500" y2="600"/>
+    <line x1="600" y1="0" x2="600" y2="600"/>
+    <line x1="700" y1="0" x2="700" y2="600"/>
+  </g>
+
+  <!-- Brand stripe bar -->
+  <rect x="0" y="0" width="800" height="8" fill="url(#stripe)"/>
+
+  <!-- Large glowing circle (bottom-right accent) -->
+  <circle cx="680" cy="480" r="140" fill="#f74f8e" fill-opacity="0.08"/>
+  <circle cx="680" cy="480" r="90"  fill="#f74f8e" fill-opacity="0.12"/>
+
+  <!-- Triangle (upper-left accent) -->
+  <polygon points="60,540 160,380 260,540"
+           fill="#4f8ef7" fill-opacity="0.25"
+           stroke="#4f8ef7" stroke-width="2" stroke-opacity="0.6"/>
+
+  <!-- Hexagon (centre, with clip + glow) -->
+  <polygon points="400,180 480,220 480,300 400,340 320,300 320,220"
+           fill="url(#stripe)" fill-opacity="0.9"
+           stroke="#ffffff" stroke-width="2"
+           filter="url(#glow)"/>
+
+  <!-- Star (5-pointed, upper right) -->
+  <polygon points="650,80 663,120 705,120 672,145 684,185 650,160 616,185 628,145 595,120 637,120"
+           fill="#f7c94f" stroke="#f7a500" stroke-width="1.5"
+           filter="url(#glow)"/>
+
+  <!-- Rounded rectangles (bottom row) -->
+  <rect x="60"  y="430" width="100" height="60" rx="12" ry="12" fill="#4f8ef7" fill-opacity="0.8"/>
+  <rect x="180" y="430" width="100" height="60" rx="12" ry="12" fill="#8e4ff7" fill-opacity="0.8"/>
+  <rect x="300" y="430" width="100" height="60" rx="12" ry="12" fill="#f74f8e" fill-opacity="0.8"/>
+
+  <!-- Bezier path: wave -->
+  <path d="M 0 350 C 100 300, 200 400, 300 350 S 500 300, 600 350 S 750 400, 800 350"
+        fill="none" stroke="url(#stripe)" stroke-width="3" stroke-opacity="0.5"/>
+
+  <!-- Ellipses (scattered) -->
+  <ellipse cx="150" cy="150" rx="60" ry="35" fill="#4f8ef7" fill-opacity="0.3"
+           stroke="#4f8ef7" stroke-width="1.5"/>
+  <ellipse cx="600" cy="200" rx="40" ry="70" fill="#f74f8e" fill-opacity="0.3"
+           stroke="#f74f8e" stroke-width="1.5"/>
+
+  <!-- Title text -->
+  <text x="400" y="260" text-anchor="middle" dominant-baseline="middle"
+        font-family="-apple-system, Helvetica, sans-serif"
+        font-size="22" font-weight="700" fill="#ffffff" letter-spacing="1">
+    ComfyPortal
+  </text>
+  <text x="400" y="290" text-anchor="middle" dominant-baseline="middle"
+        font-family="-apple-system, Helvetica, sans-serif"
+        font-size="12" fill="#8b949e" letter-spacing="2">
+    SVG TEST · WKWebView
+  </text>
+
+  <!-- Legend -->
+  <text x="400" y="570" text-anchor="middle"
+        font-family="monospace" font-size="11" fill="#8b949e">
+    public.svg-image — scalable · multi-shape · gradient · filter · clip
+  </text>
+
+  <!-- Animated rotation on the star group -->
+  <animateTransform attributeName="transform" type="rotate"
+                    from="0 650 80" to="360 650 80"
+                    dur="10s" repeatCount="indefinite"
+                    xlink:href="#star-grp"/>
+</svg>

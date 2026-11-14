@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+    "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>ComfyPortal XHTML Test</title>
+  <style type="text/css">
+    body {
+      font-family: -apple-system, Helvetica, sans-serif;
+      background: #0d1117; color: #e6edf3;
+      margin: 0; padding: 2rem;
+      line-height: 1.7;
+    }
+    h1  { color: #4f8ef7; font-size: 2rem; margin-bottom: 0.25rem; }
+    h2  { color: #8e4ff7; border-bottom: 1px solid #30363d;
+          padding-bottom: 0.3rem; margin-top: 2rem; }
+    p   { color: #8b949e; }
+    code, pre {
+      background: #161b22; border-radius: 6px;
+      font-family: "SF Mono", Menlo, monospace; font-size: 0.85rem;
+    }
+    code { padding: 0.15em 0.45em; }
+    pre  { padding: 1rem; overflow-x: auto; }
+    .badge {
+      display: inline-block;
+      background: #f74f8e;
+      color: #fff;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.7rem;
+      margin-left: 0.5rem;
+      vertical-align: middle;
+    }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+    th, td { border: 1px solid #30363d; padding: 0.4rem 0.9rem; }
+    th { background: #161b22; color: #4f8ef7; }
+    .ok { color: #3fb950; }
+    .warn { color: #f7c94f; }
+  </style>
+</head>
+<body>
+  <h1>ComfyPortal XHTML Test <span class="badge">XHTML 1.1</span></h1>
+  <p>This document is well-formed XHTML 1.1 served with the
+     <code>public.xhtml</code> UTI. WKWebView should render it identically
+     to HTML5.</p>
+
+  <h2>Well-formedness Requirements</h2>
+  <ul>
+    <li>All elements are properly closed: <code>&lt;br /&gt;</code>, <code>&lt;img /&gt;</code>.</li>
+    <li>Attribute values are always quoted.</li>
+    <li>No deprecated presentational attributes.</li>
+    <li>XML declaration present with <code>encoding="UTF-8"</code>.</li>
+  </ul>
+
+  <h2>Unicode Stress Test</h2>
+  <p>
+    Greek: αβγδεζηθικλμνξοπρστυφχψω<br />
+    Cyrillic: АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ<br />
+    CJK: 日本語 中文 한국어<br />
+    Emoji: 🚀 🎨 ✅ ❌ ⭐ 🌈
+  </p>
+
+  <h2>Semantic Table</h2>
+  <table>
+    <thead>
+      <tr><th>Element</th><th>HTML5?</th><th>XHTML 1.1?</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>&lt;section&gt;</code></td>
+          <td class="ok">✅ yes</td><td class="warn">⚠ not in DTD</td></tr>
+      <tr><td><code>&lt;article&gt;</code></td>
+          <td class="ok">✅ yes</td><td class="warn">⚠ not in DTD</td></tr>
+      <tr><td><code>&lt;div&gt;</code></td>
+          <td class="ok">✅ yes</td><td class="ok">✅ yes</td></tr>
+      <tr><td><code>&lt;p&gt;</code></td>
+          <td class="ok">✅ yes</td><td class="ok">✅ yes</td></tr>
+      <tr><td><code>&lt;br /&gt;</code></td>
+          <td class="ok">✅ yes</td><td class="ok">✅ yes</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Inline Script (XHTML-safe)</h2>
+  <script type="text/javascript">
+  //<![CDATA[
+  (function() {
+    var el = document.createElement("pre");
+    el.style.cssText = "background:#161b22;padding:1rem;border-radius:8px;" +
+                       "font-family:'SF Mono',Menlo,monospace;font-size:.85rem;color:#e6edf3";
+    el.textContent   = "XHTML parsed as: " + document.contentType + "
+" +
+                       "readyState: "       + document.readyState + "
+" +
+                       "URL: "              + window.location.href;
+    document.body.appendChild(el);
+  })();
+  //]]>
+  </script>
+</body>
+</html>

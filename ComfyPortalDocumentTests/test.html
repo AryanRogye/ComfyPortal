@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ComfyPortal HTML Test</title>
+  <link rel="stylesheet" href="test.css"/>
+  <style>
+    /* Inline overrides for standalone viewing */
+    body { padding: 2rem; }
+    table { border-collapse: collapse; width: 100%; margin-block: 1rem; }
+    th, td { border: 1px solid #30363d; padding: 0.5rem 1rem; text-align: left; }
+    th { background: #161b22; color: #4f8ef7; }
+    tr:nth-child(even) td { background: #0d1117; }
+    code { background: #161b22; padding: 0.1em 0.4em; border-radius: 4px;
+           font-family: "SF Mono", Menlo, monospace; font-size: 0.85em; }
+    .status-pending { color: #8b949e; }
+    .hero { display: flex; gap: 2rem; align-items: center;
+            margin-block: 2rem; flex-wrap: wrap; }
+    .hero img  { border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.5); }
+    .hero figure { text-align: center; }
+    figcaption { font-size: 0.75rem; color: #8b949e; margin-block-start: 0.4rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>ComfyPortal Document Test
+    <span class="badge">HTML</span>
+  </h1>
+  <p>This HTML file references local CSS, JavaScript, and image files.<br>
+     Open via <strong>Finder → Open With → ComfyPortal</strong>.</p>
+
+  <section class="hero">
+    <figure>
+      <img src="test.png" width="200" height="150" alt="PNG gradient test"/>
+      <figcaption><code>test.png</code> — PNG gradient</figcaption>
+    </figure>
+    <figure>
+      <img src="test.svg" width="240" height="180" alt="SVG multi-shape"/>
+      <figcaption><code>test.svg</code> — SVG multi-shape</figcaption>
+    </figure>
+    <figure>
+      <img src="test.gif" width="100" height="100" alt="Animated GIF"/>
+      <figcaption><code>test.gif</code> — Animated GIF</figcaption>
+    </figure>
+    <figure>
+      <img src="test.webp" width="128" height="96" alt="WebP gradient"/>
+      <figcaption><code>test.webp</code> — WebP</figcaption>
+    </figure>
+    <figure>
+      <img src="test.jpg" width="160" height="120" alt="JPEG gradient"/>
+      <figcaption><code>test.jpg</code> — JPEG</figcaption>
+    </figure>
+  </section>
+
+  <h2>Document-Type Checklist</h2>
+  <table>
+    <thead>
+      <tr><th>#</th><th>File</th><th>UTI</th><th>Status</th></tr>
+    </thead>
+    <tbody id="checklist">
+      <tr><td>1</td><td><code>test.pdf</code></td><td><code>com.adobe.pdf</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+      <tr><td>2</td><td><code>test.html</code></td><td><code>public.html</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+      <tr><td>3</td><td><code>test.xhtml</code></td><td><code>public.xhtml</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+      <tr><td>4</td><td><code>test.svg</code></td><td><code>public.svg-image</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+      <tr><td>5</td><td><code>test.webp</code></td><td><code>org.webmproject.webp</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+      <tr><td>6</td><td><code>test.png</code></td><td><code>public.png</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+      <tr><td>7</td><td><code>test.jpg</code></td><td><code>public.jpeg</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+      <tr><td>8</td><td><code>test.gif</code></td><td><code>com.compuserve.gif</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+      <tr><td>9</td><td><code>test.txt</code></td><td><code>public.plain-text</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+      <tr><td>10</td><td><code>test.xml</code></td><td><code>public.xml</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+      <tr><td>11</td><td><code>test.css</code></td><td><code>public.css</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+      <tr><td>12</td><td><code>test.js</code></td><td><code>com.netscape.javascript-source</code></td>
+          <td class="status-pending">⏳ pending</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Inline Script Demo</h2>
+  <pre id="output" style="background:#161b22;padding:1rem;border-radius:8px;
+       font-family:'SF Mono',Menlo,monospace;font-size:0.85rem;color:#e6edf3;
+       overflow-x:auto;"></pre>
+
+</div>
+
+<script>
+  // Inline JS (also references external test.js via type=module below)
+  const pre = document.getElementById("output");
+  const lines = [
+    "navigator.userAgent  : " + navigator.userAgent,
+    "window.innerWidth    : " + window.innerWidth + "px",
+    "window.devicePixelRatio: " + window.devicePixelRatio,
+    "document.readyState  : " + document.readyState,
+    "Date.now()           : " + new Date().toISOString(),
+    "",
+    "Local CSS loaded     : " + (
+        getComputedStyle(document.body).getPropertyValue("--color-brand").trim()
+        ? "✅ yes (--color-brand = " +
+          getComputedStyle(document.body).getPropertyValue("--color-brand").trim() + ")"
+        : "❌ no"
+    ),
+  ];
+  pre.textContent = lines.join("\n");
+</script>
+<script type="module" src="test.js"></script>
+
+</body>
+</html>
