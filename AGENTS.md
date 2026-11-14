@@ -98,6 +98,8 @@ Never hardcode a developer-specific path such as:
 
 Add focused tests for behavior changes. Use the existing Swift Testing and XCTest patterns, with descriptive test names. Every macOS UI test class must inherit from `ComfyPortalUITestCase` and launch apps through `makeApplication()` so tests load the custom WebKit build; see `ComfyPortalMacOSUITests/README.md`. Run the relevant tests above before submitting changes.
 
+`RegularTab` and `PinnedTab` are value types. In `TabManager` tests, re-read tabs from the manager after an operation that changes them before asserting on their properties. A local tab captured before the operation is a copy and may contain stale state. Its `WebViewModel` is a reference, so retain that reference when a test needs to check pane identity.
+
 ## Commits & Pull Requests
 
 Recent commits use short, informal descriptions of the change (for example, `fixing tests`); write a concise, specific summary. Pull requests should explain the behavior changed and how it was tested, link related issues when available, and include screenshots or recordings for visible macOS UI changes.
