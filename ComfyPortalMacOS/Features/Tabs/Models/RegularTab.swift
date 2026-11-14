@@ -9,6 +9,7 @@ import Foundation
 
 public struct RegularTab: Tab {
     var webViewModel: WebViewModel
+    var split: SplitTabState?
 
     init(vm: WebViewModel) {
         self.webViewModel = vm
@@ -28,6 +29,17 @@ public struct RegularTab: Tab {
         }
 
         return duplicate
+    }
+}
+
+@Observable
+@MainActor
+final class SplitTabState {
+    var webViewModel: WebViewModel
+    var dividerFraction: CGFloat = 0.5
+
+    init(webViewModel: WebViewModel) {
+        self.webViewModel = webViewModel
     }
 }
 

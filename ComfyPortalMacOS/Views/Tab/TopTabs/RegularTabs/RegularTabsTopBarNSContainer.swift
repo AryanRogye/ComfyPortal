@@ -43,6 +43,9 @@ extension RegularTabsTopBarNSContainer {
                 onPinTab: { tab in
                     tabManager.pinTab(tab)
                 },
+                onSplitTab: { tab in
+                    /// TODO
+                },
                 onDragLeft: { index in
                     tabManager.moveRegularLeft(index)
                     NSHapticFeedbackManager.defaultPerformer.perform(

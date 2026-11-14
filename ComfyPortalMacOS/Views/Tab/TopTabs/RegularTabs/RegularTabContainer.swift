@@ -81,9 +81,10 @@ final class RegularTabContainer: NSView {
     private let onDrag: (DragDirection) -> Void
     private let onDragStop: () -> Void
 
-    private let tab: any Tab
+    private var tab: any Tab
     private let onClick: (any Tab) -> Void
     private let onPinTab: (any Tab) -> Void
+    private let onSplitTab: (any Tab) -> Void
 
     /// Hover Information
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
@@ -107,6 +108,7 @@ final class RegularTabContainer: NSView {
         onHover: @escaping (Bool, NSRect) -> Void,
         onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void,
         onPinTab: @escaping (any Tab) -> Void,
+        onSplitTab: @escaping (any Tab) -> Void,
         onDrag: @escaping (DragDirection) -> Void,
         onDragStop: @escaping () -> Void,
         frame: NSRect
@@ -115,6 +117,7 @@ final class RegularTabContainer: NSView {
         self.onClick = onClick
         self.onHover = onHover
         self.onPinTab = onPinTab
+        self.onSplitTab = onSplitTab
         self.onDrag = onDrag
         self.onDragStop = onDragStop
         self.onHoverAreaForTab = onHoverAreaForTab
@@ -172,7 +175,8 @@ final class RegularTabContainer: NSView {
     }
 
     /// Update only what changed so Observation doesn't invalidate for nothing
-    func update(isActive: Bool, tabCount: Int, iconColor: Color?) {
+    func update(tab: any Tab, isActive: Bool, tabCount: Int, iconColor: Color?) {
+        self.tab = tab
         if vm.isActive != isActive { vm.isActive = isActive }
         if vm.tabCount != tabCount { vm.tabCount = tabCount }
         if vm.iconColor != iconColor { vm.iconColor = iconColor }
@@ -304,13 +308,23 @@ extension RegularTabContainer {
             keyEquivalent: ""
         )
 
-        [pinTab].forEach {
+        let splitTab = NSMenuItem(
+            title: "Split Tab",
+            action: #selector(splitTab),
+            keyEquivalent: ""
+        )
+        let isSplit = (tab as? RegularTab)?.split != nil
+        splitTab.isEnabled = !isSplit
+        pinTab.isEnabled = !isSplit
+
+        [splitTab, pinTab].forEach {
             $0.target = self
             menu.addItem($0)
         }
         return menu
     }
 
+    @objc private func splitTab() { onSplitTab(tab) }
     @objc private func pinTab() { onPinTab(tab) }
 }
 
