@@ -203,22 +203,26 @@ final class TabManager {
         }
 
         /// cleanup to do while closing a `WKWebView`
-        vm.webView?.stopLoading()
-        vm.webView?.loadHTMLString("", baseURL: nil)
-        vm.webView?.navigationDelegate = nil
-        vm.webView?.uiDelegate = nil
-        vm.webView?.onFocus = nil
-
-        let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
-        vm.webView?.configuration.userContentController.removeScriptMessageHandler(forName: "comfyPasswordManager", contentWorld: world)
-
-
-        vm.popupPresenter.closeAll()
-        vm.closeExtension()
+        cleanUpWebView(vm)
 
         /// Remove tab switch from the history
         tabSwitcher.removeTabSwitch(tabs[index])
         tabs.remove(at: index)
+    }
+
+    /// Releases the WebKit delegates and related resources owned by a tab.
+    private func cleanUpWebView(_ tab: WebViewModel) {
+        tab.webView?.stopLoading()
+        tab.webView?.loadHTMLString("", baseURL: nil)
+        tab.webView?.navigationDelegate = nil
+        tab.webView?.uiDelegate = nil
+        tab.webView?.onFocus = nil
+        let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
+        tab.webView?.configuration.userContentController.removeScriptMessageHandler(
+            forName: "comfyPasswordManager", contentWorld: world
+        )
+        tab.popupPresenter.closeAll()
+        tab.closeExtension()
     }
 
     /// Function reloads the active tab
