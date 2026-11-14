@@ -26,8 +26,6 @@ struct ComfyPortalView: View {
 
     @State private var showMoreInfoContextMenu: Bool = false
     @State private var openNotes: Bool = false
-    @State private var searchSuggestions: [SearchSuggestion] = []
-    @State private var highlightedSuggestionID: SearchSuggestion.ID?
     @State private var notesViewModel = NotesViewModel()
 
     @State private var error: String?
@@ -105,7 +103,7 @@ struct ComfyPortalView: View {
                             .overlay {
                                 RoundedRectangle(cornerRadius: 12)
                                     .stroke(.white.opacity(
-                                        primary.webViewModel.isWebViewFocused
+                                        primary.webViewModel.isWebViewFocused || primary.webViewModel.isSearchFocused
                                         ? 0.4
                                         : 0.2
                                     ))
@@ -120,7 +118,7 @@ struct ComfyPortalView: View {
                             .overlay {
                                 RoundedRectangle(cornerRadius: 12)
                                     .stroke(.white.opacity(
-                                        split.webViewModel.isWebViewFocused
+                                        split.webViewModel.isWebViewFocused || split.webViewModel.isSearchFocused
                                         ? 0.4
                                         : 0.2
                                     ))
@@ -149,10 +147,6 @@ struct ComfyPortalView: View {
             }
 
             browserPanel
-
-            if !searchSuggestions.isEmpty {
-                searchSuggestionsView
-            }
 
             if let downloadStartPosition, let downloadURL {
                 DownloadAnimationView(
@@ -196,20 +190,17 @@ struct ComfyPortalView: View {
         SearchView(
             target: target,
             height: searchBarHeight,
-            highlightedSuggestionID: $highlightedSuggestionID,
-            searchSuggestions: searchSuggestions,
-            onSelectSuggestion: selectSuggestion,
+            faviconService: faviconService,
+            onSelectSuggestion: { suggestion in
+                selectSuggestion(suggestion, from: target)
+            },
             onSearching: { value in
-                guard let target = tabManager.activeTab else { return }
-                self.searchSuggestions = tabManager.services.searchCoordinator.suggestions(
+                tabManager.services.searchCoordinator.suggestions(
                     for: value,
                     with: target.searchEngine,
                     tabs: tabManager.tabs
                 )
-            },
-            clearSearchSuggestions: {
-                searchSuggestions = []
-            },
+            }
         )
     }
 
@@ -243,7 +234,7 @@ struct ComfyPortalView: View {
     private var browserPanel: some View {
         if let tabID = tabManager.activeTabID,
            let primary = tabManager.tabs.first(where: { $0.id == tabID }),
-           let split = primary.split {
+           primary.split != nil {
             /// TODO CHANGE THIS TO BE SPECIFIC PANEL
             VStack(spacing: 0) {
                 topSpacerNoSpaceBarHeight
@@ -316,28 +307,6 @@ struct ComfyPortalView: View {
         }
     }
 
-    // MARK: - Search Suggestions View
-    private var searchSuggestionsView: some View {
-        VStack {
-            topSpacer
-            FloatingOverlayPanel(
-                overlayHeight: min(20 + CGFloat(searchSuggestions.count) * 48, 308)
-            ) {
-                SearchSuggestionsList(
-                    faviconService: faviconService,
-                    suggestions: searchSuggestions,
-                    highlightedID: highlightedSuggestionID
-                ) { suggestion in
-                    selectSuggestion(suggestion)
-                }
-            }
-            .frame(maxWidth: .infinity)
-
-            Spacer()
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
     // MARK: - Dividier
     private var divider: some View {
         Rectangle()
@@ -383,7 +352,7 @@ struct ComfyPortalView: View {
             )
     }
     private var topSpacer: some View {
-        /// we use combination of the height for the tabbar and the searchview
+        /// Keep the browser panel below the tab bar and search field.
         Color.clear
             .frame(
                 height: searchBarHeight +
@@ -415,11 +384,9 @@ struct ComfyPortalView: View {
         self.currentOptionSelected = option
     }
 
-    private func selectSuggestion(_ suggestion: SearchSuggestion) {
+    private func selectSuggestion(_ suggestion: SearchSuggestion, from target: WebViewModel) {
         guard let url = suggestion.url else { return }
-        searchSuggestions = []
-        highlightedSuggestionID = nil
-        tabManager.activeTab?.isSearchFocused = false
+        target.isSearchFocused = false
         tabManager.addTab(switchTo: true, loadingUrl: url)
     }
 }
