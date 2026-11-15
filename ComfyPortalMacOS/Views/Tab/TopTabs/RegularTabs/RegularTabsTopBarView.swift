@@ -161,7 +161,7 @@ final class RegularTabsTopBarView: NSView {
             /// we just update the ContainerTab
             if let containerTabView = tabViews[tab.id] {
                 containerTabView.frame = frame
-                containerTabView.update(tab: tab, isActive: isActive, tabCount: state.tabs.count, iconColor: state.iconColor)
+                containerTabView.update(tab: tab, isActive: isActive, tabCount: state.tabs.count, iconColor: state.iconColor, selectedBackgroundColor: state.selectedTabBackgroundColor)
             } else {
                 /// this would mean this is our first time creating the ContainerTab
                 let view = RegularTabContainer(

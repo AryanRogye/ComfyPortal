@@ -175,8 +175,10 @@ final class RegularTabContainer: NSView {
     }
 
     /// Update only what changed so Observation doesn't invalidate for nothing
-    func update(tab: any Tab, isActive: Bool, tabCount: Int, iconColor: Color?) {
+    func update(tab: any Tab, isActive: Bool, tabCount: Int, iconColor: Color?, selectedBackgroundColor: Color) {
         self.tab = tab
+        /// Keeps the favicon's light/dark pick in sync with the page color after the tab was created
+        if vm.backgroundColor != selectedBackgroundColor { vm.backgroundColor = selectedBackgroundColor }
         if vm.isActive != isActive { vm.isActive = isActive }
         if vm.tabCount != tabCount { vm.tabCount = tabCount }
         if vm.iconColor != iconColor { vm.iconColor = iconColor }
