@@ -8,6 +8,7 @@
 import Foundation
 import WebKit
 import LoggingCore
+import UniformTypeIdentifiers
 
 @Observable
 @MainActor
@@ -578,6 +579,39 @@ extension TabManager {
                 javascript
             )
             return formatJavascript(for: result)
+        } catch {
+            throw error
+        }
+    }
+
+    public func dropFilePathIntoInput(mcpId: String, filePath: String) async throws -> Bool {
+        guard let activeTab else {
+            throw MCPPageError(message: "No focused tab")
+        }
+        guard let webView = activeTab.webView else {
+            throw MCPPageError(message: "Something went wrong getting the active WKWebView")
+        }
+
+        let url: URL = URL(fileURLWithPath: filePath)
+        let data = try Data(contentsOf: url)
+        let base64 = data.base64EncodedString()
+        let fileName = url.lastPathComponent
+        let mimeType = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+
+        do {
+            let result = try await webView.callAsyncJavaScript(
+                "return window.comfyDropFile(mcpId, base64, fileName, mimeType)",
+                arguments: [
+                    "mcpId": mcpId,
+                    "base64": base64,
+                    "fileName": fileName,
+                    "mimeType": mimeType
+                ],
+                in: nil,
+                contentWorld: .page
+            )
+
+            return result as? Bool ?? false
         } catch {
             throw error
         }

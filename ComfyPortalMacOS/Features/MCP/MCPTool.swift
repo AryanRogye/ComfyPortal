@@ -18,6 +18,7 @@ enum MCPTool: String, CaseIterable {
     case ImageForTab
     case ScrollFocusedTab
     case CloseTab
+    case DropFileIntoElement
 
     public nonisolated static var allTools: [MCP.Tool] {
         return Self.allCases.map(\.tool)
@@ -54,6 +55,8 @@ enum MCPTool: String, CaseIterable {
 
         case .CloseTab:
             "xmark.circle"
+        case .DropFileIntoElement:
+            "document.badge.arrow.up"
         }
     }
 
@@ -76,13 +79,19 @@ enum MCPTool: String, CaseIterable {
         case .ListTabs:
             "Get a list of tabs open in ComfyPortal"
         case .CreateNewTab:
-            "Create New Tab With Search"
+            "Create New Tab With Search. Returns the ID of the new tab"
         case .ImageForTab:
             "Returns a Image for a tab id"
         case .ScrollFocusedTab:
             "Scroll the currently focused tab in the direction and amount given"
         case .CloseTab:
             "Closes the tab with the given ID. The tab will not close if it's the last tab."
+        case .DropFileIntoElement:
+            """
+            Attaches a local file to a webpage element by simulating a drag-and-drop event. Requires 
+            an MCP element ID and an absolute local file path. Useful for uploading documents, images, 
+            and other files without opening a native file picker. Returns whether the drop event was successfully dispatched
+            """
         }
     }
 
@@ -158,6 +167,13 @@ enum MCPTool: String, CaseIterable {
                 parameters: .init(name: "tabID", type: "string", description: "the id of the regular tab to close"),
                 required: "tabID"
             )
+        case .DropFileIntoElement:
+            MCPToolCreator.createTool(
+                named: self.rawValue,
+                description: self.description,
+                parameters: .init(name: "mcp-id", type: "string", description: "the mcp id on which to drop the file in"),
+                .init(name: "filePath", type: "string", description: "the file to drop onto the mcp-id, required to be a valid and full path"),
+                required: "mcp-id", "filePath")
         }
     }
 }

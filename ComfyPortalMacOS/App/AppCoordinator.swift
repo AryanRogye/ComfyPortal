@@ -237,8 +237,8 @@ extension AppCoordinator {
             return try await tabManager.typeTextIntoInput(mcpId: mcpId, text: text, clearFirst: clearFirst, pressEnter: pressEnter)
         }
         mcpManager.onSearchNewTab = { [weak self] search in
-            guard let self else { return false }
-            return tabManager.addTab(switchTo: true, loadingSearch: search) != nil
+            guard let self else { return nil }
+            return tabManager.addTab(switchTo: true, loadingSearch: search)
         }
         mcpManager.screenshotForTabID = { [weak self] id in
             guard let self else { return nil }
@@ -251,6 +251,10 @@ extension AppCoordinator {
         mcpManager.closeTab = { [weak self] id in
             guard let self else { return }
             return try tabManager.closeRegularTabMCP(id)
+        }
+        mcpManager.onDropFileIntoMCPId = { [weak self] mcpId, filePath in
+            guard let self else { return false }
+            return try await tabManager.dropFilePathIntoInput(mcpId: mcpId, filePath: filePath)
         }
     }
 

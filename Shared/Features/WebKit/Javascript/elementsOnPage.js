@@ -47,6 +47,33 @@ window.comfyGetPageElements = function () {
     });
 };
 
+window.comfyDropFile = function (mcpId, base64, fileName, mimeType) {
+    const el = document.querySelector(
+                                      `[data-mcp-id="${CSS.escape(mcpId)}"]`
+                                      );
+
+    if (!el) return false;
+
+    const bytes = Uint8Array.from(
+                                  atob(base64),
+                                  c => c.charCodeAt(0)
+                                  );
+
+    const file = new File([bytes], fileName, {
+        type: mimeType
+    });
+
+    const dt = new DataTransfer();
+    dt.items.add(file);
+
+    el.dispatchEvent(new DragEvent("drop", {
+        bubbles: true,
+        cancelable: true,
+        dataTransfer: dt
+    }));
+
+    return true;
+};
 
 window.comfyTypeIntoElement = function(mcpId, text, clearFirst, pressEnter) {
     // 1. Locate element by MCP attribute or HTML ID

@@ -69,7 +69,7 @@ final class MCPManager {
     var bearerError: String?
 
     var onListTabs: (() -> [String])?
-    var onSearchNewTab: ((String) -> Bool)?
+    var onSearchNewTab: ((String) -> WebViewModel?)?
     var onFocusTab: ((String) -> Bool)?
     var getElementsOnPage: (() async throws -> String?)?
     var focusElementOnPage: ((String) async -> Bool)?
@@ -77,6 +77,7 @@ final class MCPManager {
     var typeIntoElement: ((String, String, Bool, Bool) async throws -> String?)?
     var screenshotForTabID: ((String) async -> NSImage?)?
     var scrollFocusedTab: ((String, Double) async throws -> String?)?
+    var onDropFileIntoMCPId: ((String, String) async throws -> Bool)?
     var closeTab: ((String) throws -> Void)?
 
     init() {
@@ -239,6 +240,8 @@ extension MCPManager {
                     return try await self.handleScrollFocusedTab(params: params)
                 case .CloseTab:
                     return try await self.handleCloseTab(params: params)
+                case .DropFileIntoElement:
+                    return try await self.handleDropFileIntoElement(params: params)
                 }
             } catch {
                 return .init(
@@ -381,14 +384,13 @@ extension MCPManager {
     // MARK: - Create New Tab
     private func handleCreateNewTab(params: CallTool.Parameters) async -> CallTool.Result {
         if let search = params.arguments?["search-text"]?.stringValue {
-            let created = await MainActor.run {
+            let webViewModel = await MainActor.run {
                 self.onSearchNewTab?(search)
             }
 
-            if let created {
+            if let webViewModel {
                 return .init(
-                    content: [.text(text: "CreatedTab: \(created)", annotations: .none, _meta: .none)],
-                    isError: !created
+                    content: [.text(text: "Created Tab With ID: \(webViewModel.id)", annotations: .none, _meta: .none)],
                 )
             } else {
                 return .init(
@@ -457,6 +459,27 @@ extension MCPManager {
             )
         } else {
             return paramError(params: "tabID")
+        }
+    }
+
+    private func handleDropFileIntoElement(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let mcpId = params.arguments?["mcp-id"]?.stringValue,
+           let filePath = params.arguments?["filePath"]?.stringValue {
+            let dropped = try await onDropFileIntoMCPId?(mcpId, filePath)
+
+            if let dropped {
+                return .init(
+                    content: [.text(text: "Dropped File Result: \(dropped)", annotations: .none, _meta: .none)],
+                    isError: !dropped
+                )
+            } else {
+                return .init(
+                    content: [.text(text: "Error Dropping File", annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
+        } else {
+            return paramError(params: "mcp-id, filePath")
         }
     }
 
