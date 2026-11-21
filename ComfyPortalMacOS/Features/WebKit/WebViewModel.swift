@@ -333,6 +333,9 @@ final class WebViewModel: Identifiable {
         wv.isInspectable = true
 
         self.webView = wv
+
+        print("WebViewModel At Init Address:", ObjectIdentifier(wv))
+
         self.findController = .init(webView: wv)
 
         self.popupBlockingState.popupBlockingScript = popupBlockingScript
@@ -529,6 +532,19 @@ final class WebViewModel: Identifiable {
 
 // MARK: - Hibernation
 extension WebViewModel {
+    /// Shows a favicon for a tab without loading its page in a `WKWebView`.
+    /// The tab row asks `FaviconService` for an icon using `currentURL`, so setting
+    /// it to the URL the tab would open is enough. The service then tries
+    /// `/favicon.ico`, FaviconFinder, and the Google/DuckDuckGo icon CDNs.
+    /// Call after `hibernate()` for restored tabs that are not active at launch.
+    ///
+    /// Example: a restored tab for `https://github.com/apple/swift` shows
+    /// GitHub's icon, and `wake()` later loads the page from `requestedURL`.
+    func loadFaviconWithoutOpening(_ url: URL? = nil) {
+        guard let url = url ?? requestedURL else { return }
+        currentURL = url
+    }
+
     func hibernate() {
         guard !isHibernated, let webView else { return }
 
@@ -555,16 +571,16 @@ extension WebViewModel {
         threadCount = nil
         isFrozen = false
 
+        snapshot = nil
         canGoBack = false
         canGoForward = false
         isLoading = false
         estimatedProgress = 0
         lastActiveAt = nil
-
         isHibernated = true
     }
 
-    func wake(initialUrl: URL) {
+    func wake(initialUrl: URL? = nil) {
         guard isHibernated else { return }
 
         let wv = createWebView()
@@ -582,7 +598,13 @@ extension WebViewModel {
 
         isHibernated = false
 
-        loadURL(initialUrl)
+        if let initialUrl {
+            loadURL(initialUrl)
+        } else if let requestedURL {
+            loadURL(requestedURL)
+        } else {
+            loadHome()
+        }
     }
 
     private func createWebView() -> WebViewContainer {
@@ -1602,11 +1624,16 @@ extension WebViewModel {
     private func startObservingFaviconURL() {
         guard let webView else { return }
         kvoTokens.append(
-            webView.observe(\.url, options: [.initial, .new]) { [weak self] _, change in
+            webView.observe(\.url, options: [.initial, .new]) { [weak self] observedWebView, change in
                 guard let self else { return }
                 let url = change.newValue ?? nil
 
                 Task { @MainActor in
+                    /// This Task runs later, so the web view may have been hibernated
+                    /// or replaced by then. Ignore stale updates, otherwise they wipe
+                    /// the `currentURL` set by `loadFaviconWithoutOpening`.
+                    guard self.webView === observedWebView else { return }
+
                     let oldOrigin = Self.originIdentifier(for: self.currentURL)
                     let newOrigin = Self.originIdentifier(for: url)
                     self.currentURL = url

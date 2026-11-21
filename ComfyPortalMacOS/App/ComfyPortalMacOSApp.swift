@@ -49,6 +49,7 @@ struct ComfyPortalMacOSApp: App {
         .handlesExternalEvents(matching: [])
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
+        .commandsRemoved()
 
         Window("App Logs", id: "app-logs") {
             AppLogsView()
@@ -58,6 +59,7 @@ struct ComfyPortalMacOSApp: App {
         .handlesExternalEvents(matching: [])
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
+        .commandsRemoved()
 
         // MARK: - Main Window
         WindowGroup {

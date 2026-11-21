@@ -47,31 +47,44 @@ final class TabManager {
     )
 
     init() {
-        /// if we're ui testing dont restore
-        if ProcessInfo.processInfo.environment["UI_TESTING"] != "1" {
-            tabs = tabRestoration.restoreRegularTabs(services: services) ?? []
-            pinnedTabs = tabRestoration.restorePinnedTabs(services: services) ?? []
+        /// `TabManager` is created while `AppDelegate` initializes, before the run
+        /// loop starts, so anything autoreleased here lands in the app's outermost
+        /// pool, which never drains. WebKit/AppKit autorelease each new `WKWebView`,
+        /// so without this pool the web views of tabs hibernated at launch never deinit.
+        autoreleasepool {
+            /// if we're ui testing dont restore
+            if ProcessInfo.processInfo.environment["UI_TESTING"] != "1" {
+                tabs = tabRestoration.restoreRegularTabs(services: services) ?? []
+                pinnedTabs = tabRestoration.restorePinnedTabs(services: services) ?? []
 
-            /// restoring tabs shouldnt count its search focused
-            tabs.forEach { $0.webViewModel.isSearchFocused = false }
-            pinnedTabs.forEach { $0.webViewModel.isSearchFocused = false }
-        }
-
-
-        if allTabs.isEmpty {
-            addTab(switchTo: true)
-        } else {
-            activeTabID = tabRestoration.restoreActiveTabID(
-                pinnedTabs: pinnedTabs,
-                tabs: tabs,
-            ) ?? allTabs.first?.id
-            hibernateAllPinned()
-            for tab in tabs {
-                if tab.id == activeTabID { continue }
-                tab.webViewModel.lastActiveAt = .now
+                /// restoring tabs shouldnt count its search focused
+                tabs.forEach { $0.webViewModel.isSearchFocused = false }
+                pinnedTabs.forEach { $0.webViewModel.isSearchFocused = false }
             }
-            if let activeRawTab {
-                tabSwitcher.storeTabSwitch(activeRawTab)
+
+
+            if allTabs.isEmpty {
+                addTab(switchTo: true)
+            } else {
+                activeTabID = tabRestoration.restoreActiveTabID(
+                    pinnedTabs: pinnedTabs,
+                    tabs: tabs,
+                ) ?? allTabs.first?.id
+                hibernateAllPinned()
+                for tab in tabs {
+                    if tab.id == activeTabID { continue }
+                    tab.webViewModel.lastActiveAt = .now
+                    tab.webViewModel.hibernate()
+                    tab.webViewModel.loadFaviconWithoutOpening()
+                }
+                for tab in pinnedTabs {
+                    if tab.id == activeTabID { continue }
+                    tab.webViewModel.hibernate()
+                    tab.webViewModel.loadFaviconWithoutOpening(tab.initialUrl)
+                }
+                if let activeRawTab {
+                    tabSwitcher.storeTabSwitch(activeRawTab)
+                }
             }
         }
 
@@ -110,6 +123,8 @@ final class TabManager {
         if vm.isHibernated {
             if let pinnedTab = tab as? PinnedTab {
                 vm.wake(initialUrl: pinnedTab.initialUrl)
+            } else {
+                vm.wake()
             }
         }
 
@@ -231,10 +246,11 @@ final class TabManager {
         tab.webView?.navigationDelegate = nil
         tab.webView?.uiDelegate = nil
         tab.webView?.onFocus = nil
-        let world = WKContentWorld.world(name: "ComfyPortalPasswordManager")
-        tab.webView?.configuration.userContentController.removeScriptMessageHandler(
-            forName: "comfyPasswordManager", contentWorld: world
-        )
+        /// The `WebView.Coordinator` is registered as a script message handler
+        /// (comfyPasswordManager, notificationPermission). WebKit retains handlers
+        /// strongly and the Coordinator retains the `WebViewModel`, which retains the
+        /// web view, so every handler must be removed or the tab never deinits.
+        tab.webView?.configuration.userContentController.removeAllScriptMessageHandlers()
         tab.popupPresenter.closeAll()
         tab.closeExtension()
     }
@@ -267,7 +283,14 @@ final class TabManager {
     /// - switchTo: If set to true once done creating we switch to this tab
     /// - loadingUrl: Only called by 1 function which is when browser is opened by url
     @discardableResult
-    func addTab(isPrivate: Bool = false, switchTo: Bool = true, ignoreLastAddedTab: Bool = false, loadingUrl: URL? = nil, loadingSearch: String? = nil) -> WebViewModel? {
+    func addTab(
+        isPrivate: Bool = false,
+        switchTo: Bool = true,
+        ignoreLastAddedTab: Bool = false,
+        loadingUrl: URL? = nil,
+        loadingSearch: String? = nil,
+        onTabCreated: ((any Tab?) -> Void) = { _ in }
+    ) -> WebViewModel? {
 
         if !ignoreLastAddedTab {
             if let lastAddedTab {
@@ -300,6 +323,8 @@ final class TabManager {
             }
         }
         lastAddedTab = .now
+
+        onTabCreated(tabs.first(where: { $0.webViewModel.id == vm.id }))
         return vm
     }
 

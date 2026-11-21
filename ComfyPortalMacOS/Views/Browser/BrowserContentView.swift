@@ -23,8 +23,12 @@ struct BrowserContentView: View {
                 webDownloadManager: webDownloadManager,
                 blockStatsStore: blockStatsStore,
                 viewModel: tab,
-                onFocus: onFocus,
-                onFinishDownload: onFinishDownload
+                onFocus: { [weak tab] value in
+                    tab?.isWebViewFocused = value
+                },
+                onFinishDownload: { point, url in
+                    onFinishDownload(point, url)
+                }
             )
             .id(tab.id)
 
@@ -54,11 +58,6 @@ struct BrowserContentView: View {
         .onDisappear {
             passwordManager.dismissFillSuggestion(for: tab.id)
         }
-    }
-
-    /// - Tag: BrowserContentView_isSearchFocused
-    private func onFocus(_ value: Bool) {
-        tab.isWebViewFocused = value
     }
 
     @ViewBuilder

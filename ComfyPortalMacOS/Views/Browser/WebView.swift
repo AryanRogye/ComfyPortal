@@ -140,6 +140,11 @@ class WebViewContainer: WKWebView {
         true
     }
 
+    deinit {
+        print("WebViewModel At Deinit Address:", ObjectIdentifier(self))
+        print("🔥 WebViewContainer DEINITIALIZED")
+    }
+
     func focus() {
         guard let window else { return }
         if isFirstTimeFocusCalled, isSearchFocused == false {
