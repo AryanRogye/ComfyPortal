@@ -395,83 +395,13 @@ struct MCPConfigurationView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 // Header & Status
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "server.rack")
-                            .font(.title2)
-                            .foregroundStyle(.tint)
-                        Text("MCP Client Configuration")
-                            .font(.title2.bold())
-                    }
-                    Text("Copy and paste these snippets into your agent or editor configuration to connect to ComfyPortal.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+                header
 
                 // Bearer Token Card
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Label("Authentication", systemImage: "key.fill")
-                            .font(.headline)
-                        Spacer()
-                        Button {
-                            withAnimation(.snappy(duration: 0.2)) {
-                                self.mcpManager.loadNewBearerToken()
-                            }
-                        } label: {
-                            Label("Regenerate Token", systemImage: "arrow.triangle.2.circlepath")
-                                .font(.caption)
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                    }
+                    loadNewBearerToken
 
-                    if let bearerToken = mcpManager.bearerToken {
-                        HStack(spacing: 10) {
-                            Group {
-                                if showToken {
-                                    Text(bearerToken)
-                                        .font(.system(.body, design: .monospaced))
-                                        .textSelection(.enabled)
-                                } else {
-                                    Text("••••••••••••••••••••••••••••••••")
-                                        .font(.system(.body, design: .monospaced))
-                                }
-                            }
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .background(Color(nsColor: .textBackgroundColor).opacity(0.6))
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .stroke(Color.primary.opacity(0.1), lineWidth: 1)
-                            )
-
-                            Button {
-                                withAnimation(.snappy(duration: 0.15)) {
-                                    showToken.toggle()
-                                }
-                            } label: {
-                                Image(systemName: showToken ? "eye.slash.fill" : "eye.fill")
-                                    .frame(width: 16, height: 16)
-                            }
-                            .buttonStyle(.borderless)
-                            .help(showToken ? "Hide Token" : "Show Token")
-
-                            Button {
-                                copyToClipboard(bearerToken, id: "token")
-                            } label: {
-                                Image(systemName: copiedSnippet == "token" ? "checkmark" : "doc.on.doc")
-                                    .foregroundColor(copiedSnippet == "token" ? .green : .primary)
-                                    .frame(width: 16, height: 16)
-                            }
-                            .buttonStyle(.borderless)
-                            .help("Copy Bearer Token")
-                        }
-                    }
+                    bearerTokenView
 
                     if let bearerError = mcpManager.bearerError {
                         HStack(spacing: 6) {
@@ -547,6 +477,90 @@ struct MCPConfigurationView: View {
             .padding(20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: "server.rack")
+                    .font(.title2)
+                    .foregroundStyle(.tint)
+                Text("MCP Client Configuration")
+                    .font(.title2.bold())
+            }
+            Text("Copy and paste these snippets into your agent or editor configuration to connect to ComfyPortal.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var loadNewBearerToken: some View {
+        HStack {
+            Label("Authentication", systemImage: "key.fill")
+                .font(.headline)
+            Spacer()
+            Button {
+                withAnimation(.snappy(duration: 0.2)) {
+                    self.mcpManager.loadNewBearerToken()
+                }
+            } label: {
+                Label("Regenerate Token", systemImage: "arrow.triangle.2.circlepath")
+                    .font(.caption)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+        }
+    }
+
+    @ViewBuilder
+    private var bearerTokenView: some View {
+        if let bearerToken = mcpManager.bearerToken {
+            HStack(spacing: 10) {
+                Group {
+                    if showToken {
+                        Text(bearerToken)
+                            .font(.system(.body, design: .monospaced))
+                            .textSelection(.enabled)
+                    } else {
+                        Text("••••••••••••••••••••••••••••••••")
+                            .font(.system(.body, design: .monospaced))
+                    }
+                }
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(Color(nsColor: .textBackgroundColor).opacity(0.6))
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(Color.primary.opacity(0.1), lineWidth: 1)
+                )
+
+                Button {
+                    withAnimation(.snappy(duration: 0.15)) {
+                        showToken.toggle()
+                    }
+                } label: {
+                    Image(systemName: showToken ? "eye.slash.fill" : "eye.fill")
+                        .frame(width: 16, height: 16)
+                }
+                .buttonStyle(.borderless)
+                .help(showToken ? "Hide Token" : "Show Token")
+
+                Button {
+                    copyToClipboard(bearerToken, id: "token")
+                } label: {
+                    Image(systemName: copiedSnippet == "token" ? "checkmark" : "doc.on.doc")
+                        .foregroundColor(copiedSnippet == "token" ? .green : .primary)
+                        .frame(width: 16, height: 16)
+                }
+                .buttonStyle(.borderless)
+                .help("Copy Bearer Token")
+            }
+        }
+
     }
 
     private func copyToClipboard(_ text: String, id: String) {

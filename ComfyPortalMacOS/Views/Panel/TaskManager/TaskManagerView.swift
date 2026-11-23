@@ -22,6 +22,10 @@ struct TaskManagerView: View {
     @Bindable var tabManager: TabManager
 
     private var infos: [TaskManagerInfo] {
+        regularTabs + pinnedTabs + splitTabs
+    }
+
+    private var regularTabs: [TaskManagerInfo] {
         tabManager.tabs.map { tab in
             TaskManagerInfo.init(
                 id: tab.id,
@@ -32,7 +36,11 @@ struct TaskManagerView: View {
                 cpu: tab.webViewModel.cpu,
                 isFrozen: tab.webViewModel.isFrozen || tab.webViewModel.pid == nil
             )
-        } + tabManager.pinnedTabs.map { tab in
+        }
+    }
+
+    private var pinnedTabs: [TaskManagerInfo] {
+        tabManager.pinnedTabs.map { tab in
             TaskManagerInfo.init(
                 id: tab.id,
                 title: tab.webViewModel.pageTitle,
@@ -42,7 +50,11 @@ struct TaskManagerView: View {
                 cpu: tab.webViewModel.cpu,
                 isFrozen: tab.webViewModel.isFrozen || tab.webViewModel.pid == nil
             )
-        } + tabManager.tabs.compactMap { tab in
+        }
+    }
+
+    private var splitTabs: [TaskManagerInfo] {
+        tabManager.tabs.compactMap { tab in
             guard let split = tab.split else { return nil }
 
             return TaskManagerInfo(

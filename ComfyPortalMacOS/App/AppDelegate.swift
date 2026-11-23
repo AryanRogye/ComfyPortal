@@ -76,7 +76,26 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    public func applicationWillTerminate(_ notification: Notification) {
+    public func applicationWillTerminate(_ notification: Notification) {}
+
+    public func openUrl(_ url: URL) {
+        if appCoordinator == nil {
+            appCoordinator = AppCoordinator(
+                shortcuts: shortcuts,
+                tabManager: tabManager,
+                faviconService: faviconService,
+                comfyPortalVM: comfyPortalVM,
+                passwordManager: passwordManager,
+                blockedStatsStore: blockedStatsStore,
+                webDownloadManager: webDownloadManager,
+                mcpManager: mcpManager,
+                updateController: updateController,
+                defaultsManager: defaultsManager,
+                thenLoad: url
+            )
+        } else {
+            appCoordinator?.open(url)
+        }
     }
 
     func application(

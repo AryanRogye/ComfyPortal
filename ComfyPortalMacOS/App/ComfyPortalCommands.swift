@@ -127,7 +127,9 @@ struct ComfyPortalCommands: Commands {
     /// History/
     private var history: some View {
         ForEach(appDelegate.tabManager.services.searchCoordinator.history) { history in
-            Button {} label: {
+            Button {
+                appDelegate.tabManager.addTab(switchTo: true, loadingUrl: history.url)
+            } label: {
                 if let image = appDelegate.faviconService.favicon(
                     for: history.url,
                     declaredAt: nil

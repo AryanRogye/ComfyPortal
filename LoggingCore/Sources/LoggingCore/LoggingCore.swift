@@ -45,18 +45,15 @@ public final class LoggingCore {
         qos: .utility
     )
 
-    private var bundleID: String? {
-        Bundle.main.bundleIdentifier
-    }
-    private var baseLogs: URL? {
-        return FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)
-            .first?
-            .appendingPathComponent("Logs", isDirectory: true)
-    }
-    public var logsURL: URL? {
-        guard let bundleID else { return nil }
-        return baseLogs?
-            .appendingPathComponent(bundleID, isDirectory: true)
+    /// Logs live next to notes and uBOL in Application Support/ComfyPortal instead of
+    /// ~/Library/Logs, because Mac cleaners (Mole, CleanMyMac, ...) wipe ~/Library/Logs
+    /// but leave app data alone.
+    ///
+    /// Example: ~/Library/Application Support/ComfyPortal/Logs
+    public var logsURL: URL {
+        URL.applicationSupportDirectory
+            .appending(path: "ComfyPortal", directoryHint: .isDirectory)
+            .appending(path: "Logs", directoryHint: .isDirectory)
     }
 
     nonisolated var style: Date.ISO8601FormatStyle {
@@ -69,10 +66,6 @@ public final class LoggingCore {
     }
 
     public init() {
-        guard let logsURL else {
-            print("Cant Log ComfyPortal Due To: BundleID: \(bundleID ?? "NIL") Library/Logs: \(baseLogs?.path ?? "NIL")")
-            return
-        }
         /// create logsURL
         do {
             try FileManager.default.createDirectory(at: logsURL, withIntermediateDirectories: true)
@@ -83,8 +76,7 @@ public final class LoggingCore {
     }
 
     public func loadLogs() {
-        guard let folder = logsURL else { return }
-        let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
+        let files = try? FileManager.default.contentsOfDirectory(at: logsURL, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
         guard let files else { return }
 
         decodeQueue.async { [weak self] in
@@ -111,7 +103,7 @@ public final class LoggingCore {
 
     public func log(_ message: String, category: String, level: LogEntry.Level = .notice, date: Date = .now) {
         /// Create File
-        guard let file = logsURL?.appendingPathComponent(logFileName, isDirectory: false) else { return }
+        let file = logsURL.appendingPathComponent(logFileName, isDirectory: false)
 
         /// Create Entry To Append to logs
         let entry = LogEntry(date: date, category: category, level: level, message: message)

@@ -30,23 +30,7 @@ struct ComfyPortalMacOSApp: App {
             EmptyView().destroyViewWindow()
                 .onAppear {}
                 .onOpenURL { url in
-                    if appDelegate.appCoordinator == nil {
-                        appDelegate.appCoordinator = .init(
-                            shortcuts: appDelegate.shortcuts,
-                            tabManager: appDelegate.tabManager,
-                            faviconService: appDelegate.faviconService,
-                            comfyPortalVM: appDelegate.comfyPortalVM,
-                            passwordManager: appDelegate.passwordManager,
-                            blockedStatsStore: appDelegate.blockedStatsStore,
-                            webDownloadManager: appDelegate.webDownloadManager,
-                            mcpManager: appDelegate.mcpManager,
-                            updateController: appDelegate.updateController,
-                            defaultsManager: appDelegate.defaultsManager,
-                            thenLoad: url
-                        )
-                    } else {
-                        appDelegate.appCoordinator?.open(url)
-                    }
+                    appDelegate.openUrl(url)
                     dismiss()
                 }
         }
