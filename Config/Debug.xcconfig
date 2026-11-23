@@ -11,4 +11,4 @@ APP_DISPLAY_NAME=ComfyPortal_Debug
 PRODUCT_NAME = $(APP_DISPLAY_NAME)
 PRODUCT_BUNDLE_IDENTIFIER = com.aryanrogye.ComfyPortalMacOS.Debug
 
-OTHER_SWIFT_FLAGS = $(inherited) -Xfrontend -warn-long-expression-type-checking=100 -Xfrontend -warn-long-function-bodies=100 -driver-batch-count=12 -j12
+OTHER_SWIFT_FLAGS = $(inherited) -Xfrontend -warn-long-expression-type-checking=100 -Xfrontend -warn-long-function-bodies=100

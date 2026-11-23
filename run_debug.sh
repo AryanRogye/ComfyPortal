@@ -8,14 +8,19 @@ build_args=(
     -configuration Debug
     -destination 'platform=macOS,arch=arm64'
     -derivedDataPath "$project_root/build/debug-derived-data"
+    -skipPackageUpdates
 )
 
 echo "Building ComfyPortal Debug..."
 xcodebuild "${build_args[@]}" build
 
-settings_file="$(mktemp -t comfyportal-debug-settings)"
-trap 'rm -f "$settings_file"' EXIT
-xcodebuild "${build_args[@]}" -showBuildSettings -json > "$settings_file"
+# Asking xcodebuild for build settings takes several seconds, so cache them and
+# refresh only when the project file or an xcconfig is newer than the cache.
+settings_file="$project_root/build/debug-derived-data/comfyportal-debug-settings.json"
+if [[ ! -s "$settings_file" ]] || [[ -n "$(find "$project_root/ComfyPortal.xcodeproj/project.pbxproj" "$project_root/Config" -newer "$settings_file" -print -quit)" ]]; then
+    xcodebuild "${build_args[@]}" -showBuildSettings -json > "$settings_file.tmp"
+    mv "$settings_file.tmp" "$settings_file"
+fi
 
 # Resolve the actual product name and custom WebKit location from Xcode.
 # Launch the executable directly so its environment reaches dyld without LLDB.

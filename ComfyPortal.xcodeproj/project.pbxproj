@@ -283,6 +283,7 @@
 		9BB9F1CE30A585FA005C7C35 /* TabExpirationTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1CD30A585FA005C7C35 /* TabExpirationTime.swift */; };
 		9BB9F1D030A58610005C7C35 /* TabExpirationProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1CF30A58610005C7C35 /* TabExpirationProviding.swift */; };
 		9BB9F1D430A588EC005C7C35 /* TabSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1D330A588EC005C7C35 /* TabSwitch.swift */; };
+		9BBCC25130B4F952000B94BE /* ComfyPortalCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBCC25030B4F952000B94BE /* ComfyPortalCommands.swift */; };
 		9BC79FDD3097BFB300BE9EC7 /* MCP in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FDC3097BFB300BE9EC7 /* MCP */; };
 		9BC79FE03097C14C00BE9EC7 /* MCPManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */; };
 		9BC79FE33097CD3800BE9EC7 /* Hummingbird in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FE23097CD3800BE9EC7 /* Hummingbird */; };
@@ -583,6 +584,7 @@
 		9BB9F1CD30A585FA005C7C35 /* TabExpirationTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabExpirationTime.swift; sourceTree = "<group>"; };
 		9BB9F1CF30A58610005C7C35 /* TabExpirationProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabExpirationProviding.swift; sourceTree = "<group>"; };
 		9BB9F1D330A588EC005C7C35 /* TabSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSwitch.swift; sourceTree = "<group>"; };
+		9BBCC25030B4F952000B94BE /* ComfyPortalCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalCommands.swift; sourceTree = "<group>"; };
 		9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPManager.swift; sourceTree = "<group>"; };
 		9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Router+registerMCP.swift"; sourceTree = "<group>"; };
 		9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = elementsOnPage.js; sourceTree = "<group>"; };
@@ -1499,6 +1501,7 @@
 			children = (
 				9B4EFC9C308D31320059D101 /* Helpers */,
 				9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */,
+				9BBCC25030B4F952000B94BE /* ComfyPortalCommands.swift */,
 				9B8E2916306C863800190F1C /* AppDelegate.swift */,
 				9B8E2920306C866900190F1C /* AppCoordinator.swift */,
 				9B4EFACC308A80810059D101 /* Constants.swift */,
@@ -2129,6 +2132,7 @@
 				9BA3D3C4307438E2006CCCC0 /* TabShape.swift in Sources */,
 				9B8E291E306C865900190F1C /* View+if.swift in Sources */,
 				9B3638CA307C0F580066AB62 /* PasswordFillSuggestion.swift in Sources */,
+				9BBCC25130B4F952000B94BE /* ComfyPortalCommands.swift in Sources */,
 				9B8E291F306C865900190F1C /* Color+hex.swift in Sources */,
 				9BA3D275307426D7006CCCC0 /* WebViewColorExtractor.swift in Sources */,
 				9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */,
@@ -2381,7 +2385,6 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
 				MARKETING_VERSION = 1.10;
-				OTHER_SWIFT_FLAGS = "";
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;

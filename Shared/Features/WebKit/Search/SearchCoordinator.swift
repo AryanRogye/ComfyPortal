@@ -25,7 +25,8 @@ final class SearchCoordinator {
     let suggestionProvider = SearchSuggestionProvider()
     private var didLoadHistory = false
     private var pendingVisits: [(url: URL, title: String?)] = []
-    
+    private(set) var history: [HistoryRecord] = []
+
     init() {
         loadSearchHistory()
     }
@@ -63,7 +64,8 @@ extension SearchCoordinator {
             let recent = await store.recent(limit: 2000)
             
             historyStore = store
-            
+            history = Array(recent.prefix(15))
+
             suggestionIndex.warm(with: recent)
             
             didLoadHistory = true
@@ -100,6 +102,7 @@ extension SearchCoordinator {
             ) else { return }
             
             suggestionIndex.update(with: record)
+            history = await historyStore.recent(limit: 15)
         }
     }
 }
