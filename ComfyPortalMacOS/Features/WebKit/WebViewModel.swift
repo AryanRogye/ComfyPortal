@@ -159,6 +159,10 @@ final class WebViewModel: Identifiable {
         }
     }
 
+    /// Flag to know if we're currently observing searchField or not
+    @ObservationIgnored
+    var isObservingSearchField: Bool = false
+
     /// Flag to know if the `WKWebView` is focused or not
     /// see: [browserContentViewFocused](x-source-tag://BrowserContentView_isSearchFocused)
     var isWebViewFocused: Bool = false {
@@ -167,7 +171,7 @@ final class WebViewModel: Identifiable {
         /// loaded yet
         didSet {
             if isWebViewFocused {
-                self.loadPageColor()
+                self.updateWebAppearance()
             }
         }
     }
@@ -355,31 +359,24 @@ final class WebViewModel: Identifiable {
         startObserving()
 
         if !ProcessInfo.isSwiftUIPreview {
-            observeAppAppearance()
-            observeSearchField()
-            observeProxyConfig()
-            observeEnableProxy()
-            observeBlockingAds()
-            observeEnableNetworkBlocking()
-            observeEnablePopupBlocking()
-            observeDesktopMode()
-            observeCustomUserAgent()
-            observeAutoRetryEnabled()
-            observeRetryDelay()
-            observeSearchEngine()
+            attachAllObservers()
         }
     }
 
     @MainActor
     deinit {
-        func remove(_ observer: NSObjectProtocol) {
-            NotificationCenter.default.removeObserver(observer)
-        }
-
         clearKVOTokens()
         retryTask?.cancel()
         pendingLoadTask?.cancel()
         networkingState.networkFilterTask?.cancel()
+
+        removeAllObservers()
+    }
+
+    public func removeAllObservers() {
+        func remove(_ observer: NSObjectProtocol) {
+            NotificationCenter.default.removeObserver(observer)
+        }
 
         if let enableProxyObserver { remove(enableProxyObserver) }
         if let proxyConfigObserver { remove(proxyConfigObserver) }
@@ -392,6 +389,19 @@ final class WebViewModel: Identifiable {
         if let retryDelayObserver { remove(retryDelayObserver) }
         if let searchEngineObserver { remove(searchEngineObserver) }
         if let appAppearanceObserver { remove(appAppearanceObserver) }
+
+
+        enableProxyObserver = nil
+        proxyConfigObserver = nil
+        enablePopupBlockingObserver = nil
+        blockingAdsObserver = nil
+        enableNetworkBlockingObserver = nil
+        desktopModeObserver = nil
+        customUserAgentObserver = nil
+        autoRetryObserver = nil
+        retryDelayObserver = nil
+        searchEngineObserver = nil
+        appAppearanceObserver = nil
     }
 
     public func clearKVOTokens() {
@@ -697,7 +707,7 @@ extension WebViewModel {
             completion(image)
         }
     }
-    public func loadPageColor() {
+    private func loadPageColor() {
         guard let webView else { return }
         colorTaskQueue.enqueue {
             do {
@@ -774,7 +784,7 @@ extension WebViewModel {
                 guard let self else { return }
                 let val = change.newValue ?? false
                 Task { @MainActor in
-                    self.loadPageColor()
+                    self.updateWebAppearance()
                     self.isLoading = val
                 }
             }
@@ -810,7 +820,23 @@ extension WebViewModel {
         )
     }
 
+    public func attachAllObservers() {
+        if !isObservingSearchField { observeSearchField() }
+        if appAppearanceObserver == nil { observeAppAppearance() }
+        if proxyConfigObserver == nil { observeProxyConfig() }
+        if enableProxyObserver == nil { observeEnableProxy() }
+        if blockingAdsObserver == nil { observeBlockingAds() }
+        if enableNetworkBlockingObserver == nil { observeEnableNetworkBlocking() }
+        if enablePopupBlockingObserver == nil { observeEnablePopupBlocking() }
+        if desktopModeObserver == nil { observeDesktopMode() }
+        if customUserAgentObserver == nil { observeCustomUserAgent() }
+        if autoRetryObserver == nil { observeAutoRetryEnabled() }
+        if retryDelayObserver == nil { observeRetryDelay() }
+        if searchEngineObserver == nil { observeSearchEngine() }
+    }
+
     public func observeSearchField() {
+        isObservingSearchField = true
         withObservationTracking {
             _ = isSearchFocused;
             _ = currentURL;
@@ -828,7 +854,6 @@ extension WebViewModel {
                 self.observeSearchField()
             }
         }
-
     }
 
     public func observeAppAppearance() {

@@ -437,7 +437,7 @@ extension WebView.Coordinator {
         Task { @MainActor in
             viewModel.clearError()
             viewModel.refreshFaviconURL()
-            viewModel.loadPageColor()
+            viewModel.updateWebAppearance()
             viewModel.loadPID()
             viewModel.navigationDidFinish()
 

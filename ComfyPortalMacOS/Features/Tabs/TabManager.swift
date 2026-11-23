@@ -174,7 +174,7 @@ final class TabManager {
             /// Focus the webview on loading
             destination.webView?.focus()
             /// Grab Color
-            destination.loadPageColor()
+            destination.updateWebAppearance()
         }
     }
 
