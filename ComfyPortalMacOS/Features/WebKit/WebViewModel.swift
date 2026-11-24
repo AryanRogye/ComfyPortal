@@ -11,6 +11,7 @@ import Combine
 import Defaults
 import os
 import LoggingCore
+import Deinit
 
 final class WebViewModelServices {
     let networkFilteringService: NetworkFilteringService
@@ -28,6 +29,7 @@ final class WebViewModelServices {
 /// Owns a WKWebView and publishes navigation state for the UI.
 @MainActor
 @Observable
+@DeinitClass
 final class WebViewModel: Identifiable {
 
 
@@ -280,6 +282,7 @@ final class WebViewModel: Identifiable {
         WKWebsiteDataStore.setTrackingPreventionEnabled(value)
     }
 
+    @DeinitAttach
     init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices) {
         self.id = id
         self.isPrivate = isPrivate
@@ -338,8 +341,6 @@ final class WebViewModel: Identifiable {
 
         self.webView = wv
 
-        print("WebViewModel At Init Address:", ObjectIdentifier(wv))
-
         self.findController = .init(webView: wv)
 
         self.popupBlockingState.popupBlockingScript = popupBlockingScript
@@ -364,9 +365,13 @@ final class WebViewModel: Identifiable {
     }
 
     @MainActor
+    @DeinitAttach
     deinit {
+        webView?.pendingClick = nil
+        webView?.onFocus = nil
         clearKVOTokens()
         retryTask?.cancel()
+        perfMonitor?.cancel()
         pendingLoadTask?.cancel()
         networkingState.networkFilterTask?.cancel()
 
@@ -769,23 +774,23 @@ extension WebViewModel {
             webView.observe(\.canGoBack, options: .new) { [weak self] _, change in
                 guard let self else { return }
                 let val = change.newValue ?? false
-                Task { @MainActor in self.canGoBack = val }
+                Task { @MainActor [weak self] in self?.canGoBack = val }
             }
         )
         kvoTokens.append(
             webView.observe(\.canGoForward, options: .new) { [weak self] _, change in
                 guard let self else { return }
                 let val = change.newValue ?? false
-                Task { @MainActor in self.canGoForward = val }
+                Task { @MainActor [weak self] in self?.canGoForward = val }
             }
         )
         kvoTokens.append(
             webView.observe(\.isLoading, options: .new) { [weak self] _, change in
                 guard let self else { return }
                 let val = change.newValue ?? false
-                Task { @MainActor in
-                    self.updateWebAppearance()
-                    self.isLoading = val
+                Task { @MainActor [weak self] in
+                    self?.updateWebAppearance()
+                    self?.isLoading = val
                 }
             }
         )
@@ -796,7 +801,7 @@ extension WebViewModel {
                 // Preserve this tab's last title until a new one is available.
                 guard let title = change.newValue ?? nil,
                       !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-                Task { @MainActor in self.pageTitle = title }
+                Task { @MainActor [weak self] in self?.pageTitle = title }
             }
         )
         startObservingFaviconURL()
@@ -804,7 +809,7 @@ extension WebViewModel {
             webView.observe(\.estimatedProgress, options: .new) { [weak self] _, change in
                 guard let self else { return }
                 let val = change.newValue ?? 0
-                Task { @MainActor in self.estimatedProgress = val }
+                Task { @MainActor [weak self] in self?.estimatedProgress = val }
             }
         )
     }
@@ -1164,7 +1169,8 @@ extension WebViewModel {
         networkingState.networkFilterTask?.cancel()
         networkingState.networkFilterGeneration += 1
         let generation = networkingState.networkFilterGeneration
-        networkingState.networkFilterTask = Task {
+        networkingState.networkFilterTask = Task { [weak self] in
+            guard let self else { return }
             defer {
                 if self.networkingState.networkFilterGeneration == generation {
                     self.networkingState.isCompilingNetworkFiltering = false
@@ -1520,6 +1526,7 @@ extension WebViewModel {
 
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(5))
+                if Task.isCancelled { return }
                 guard let self else { return }
                 guard let pid = await pid else { continue }
 

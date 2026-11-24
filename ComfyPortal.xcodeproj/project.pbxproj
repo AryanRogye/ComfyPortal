@@ -293,6 +293,8 @@
 		9BC79FED30981FD400BE9EC7 /* JavascriptRunnerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */; };
 		9BC7A019309A33D600BE9EC7 /* MCPTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC7A018309A33D600BE9EC7 /* MCPTokenStore.swift */; };
 		9BD1C5BC30A9252B001DDF77 /* SearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */; };
+		9BE88DAE30B642A6003F4E32 /* Deinit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88DAD30B642A6003F4E32 /* Deinit */; };
+		9BE88DB130B650CB003F4E32 /* Deinit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88DB030B650CB003F4E32 /* Deinit */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		ACF100000000000000000002 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B6516803076269A00B0DEBE /* WebKit.framework */; };
@@ -641,8 +643,10 @@
 				9B4EFC91308D272E0059D101 /* Sparkle in Frameworks */,
 				9BC79FE33097CD3800BE9EC7 /* Hummingbird in Frameworks */,
 				9BB9F03530A3C28D005C7C35 /* LocalShortcuts in Frameworks */,
+				9BE88DB130B650CB003F4E32 /* Deinit in Frameworks */,
 				9B4EFDF9308D60F80059D101 /* LoggingCore in Frameworks */,
 				ACF100000000000000000002 /* WebKit.framework in Frameworks */,
+				9BE88DAE30B642A6003F4E32 /* Deinit in Frameworks */,
 				9BA3D45330745288006CCCC0 /* LocalShortcuts in Frameworks */,
 				9BB9F02B30A3BDFA005C7C35 /* ComfyMarkdownCore in Frameworks */,
 				9BB9F03030A3C241005C7C35 /* ComfyMarkdownCore in Frameworks */,
@@ -1838,6 +1842,8 @@
 				9BB9F03130A3C241005C7C35 /* ComfyMarkdownUI */,
 				9BB9F03430A3C28D005C7C35 /* LocalShortcuts */,
 				9BB9F03730A3C2E7005C7C35 /* LoggingCore */,
+				9BE88DAD30B642A6003F4E32 /* Deinit */,
+				9BE88DB030B650CB003F4E32 /* Deinit */,
 			);
 			productName = ComfyPortalMacOS;
 			productReference = 9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */;
@@ -1932,6 +1938,7 @@
 				9BB9F02E30A3C241005C7C35 /* XCRemoteSwiftPackageReference "ComfyMarkdownStore" */,
 				9BB9F03330A3C28D005C7C35 /* XCRemoteSwiftPackageReference "LocalShortcuts" */,
 				9BB9F03630A3C2E7005C7C35 /* XCLocalSwiftPackageReference "LoggingCore" */,
+				9BE88DAF30B650CB003F4E32 /* XCRemoteSwiftPackageReference "Deinit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9BC8E5B42F5E2B58004C4DCD /* Products */;
@@ -2821,6 +2828,14 @@
 				minimumVersion = 2.28.1;
 			};
 		};
+		9BE88DAF30B650CB003F4E32 /* XCRemoteSwiftPackageReference "Deinit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/AryanRogye/Deinit";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -2893,6 +2908,15 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9BC79FE13097CD3700BE9EC7 /* XCRemoteSwiftPackageReference "hummingbird" */;
 			productName = Hummingbird;
+		};
+		9BE88DAD30B642A6003F4E32 /* Deinit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Deinit;
+		};
+		9BE88DB030B650CB003F4E32 /* Deinit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9BE88DAF30B650CB003F4E32 /* XCRemoteSwiftPackageReference "Deinit" */;
+			productName = Deinit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -9,6 +9,7 @@ import Foundation
 import WebKit
 import LoggingCore
 import UniformTypeIdentifiers
+import Deinit
 
 @Observable
 @MainActor
@@ -251,6 +252,12 @@ final class TabManager {
 
     /// Releases the WebKit delegates and related resources owned by a tab.
     private func cleanUpWebView(_ tab: WebViewModel) {
+        if let webView = tab.webView {
+            DeinitRegistery.shouldDeinit(webView)
+            DeinitRegistery.shouldDeinit(tab)
+        }
+        tab.webView?.onFocus = nil
+        tab.webView?.pendingClick = nil
         tab.webView?.stopLoading()
         tab.webView?.loadHTMLString("", baseURL: nil)
         tab.webView?.navigationDelegate = nil

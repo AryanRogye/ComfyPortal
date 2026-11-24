@@ -8,6 +8,7 @@
 import SwiftUI
 import WebKit
 import CoreServices
+import Deinit
 
 /// Bridges a `WKWebView` from `WebViewModel` into SwiftUI.
 struct WebView: NSViewRepresentable {
@@ -129,7 +130,8 @@ private final class WebViewHost: NSView {
 }
 
 // MARK: - WebViewContainer
-class WebViewContainer: WKWebView {
+@DeinitClass
+final class WebViewContainer: WKWebView {
 
     var onFocus: ((Bool) -> Void)?
     var pendingClick: ((CGPoint) -> Void)?
@@ -140,10 +142,18 @@ class WebViewContainer: WKWebView {
         true
     }
 
-    deinit {
-        print("WebViewModel At Deinit Address:", ObjectIdentifier(self))
-        print("🔥 WebViewContainer DEINITIALIZED")
+    @DeinitAttach
+    override init(frame: CGRect, configuration: WKWebViewConfiguration) {
+        super.init(frame: frame, configuration: configuration)
+        /// Private API exposed through WebKit Fork
+        _setShouldSuppressFirstResponderChanges(true)
+        allowsMagnification = true
+        appearance = AppAppearanceManager.shared.appearance.nsAppearance
     }
+
+    @MainActor
+    @DeinitAttach
+    deinit {}
 
     func focus() {
         guard let window else { return }
@@ -193,14 +203,6 @@ class WebViewContainer: WKWebView {
         if let wheelEvent = NSEvent(cgEvent: scrollEvent) {
             super.scrollWheel(with: wheelEvent)
         }
-    }
-
-    override init(frame: CGRect, configuration: WKWebViewConfiguration) {
-        super.init(frame: frame, configuration: configuration)
-        /// Private API exposed through WebKit Fork
-        _setShouldSuppressFirstResponderChanges(true)
-        allowsMagnification = true
-        appearance = AppAppearanceManager.shared.appearance.nsAppearance
     }
 
     override func viewDidChangeEffectiveAppearance() {

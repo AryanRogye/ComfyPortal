@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Defaults
+import Deinit
 
 struct ComfyPortalCommands: Commands {
 
@@ -26,6 +27,7 @@ struct ComfyPortalCommands: Commands {
         }
         CommandGroup(after: .toolbar) {
             ToggleSidebarButton(appDelegate: appDelegate)
+            ListAllocations()
         }
         CommandMenu("History") {
             RecentlyVisitedSection(appDelegate: appDelegate)
@@ -130,6 +132,69 @@ struct ComfyPortalCommands: Commands {
                 }
             }
             .keyboardShortcut("s", modifiers: .command)
+        }
+    }
+
+    // MARK: - List Allocations
+    /// View/
+    ///    Allocations
+    private struct ListAllocations: View {
+
+        @Bindable var vm = DeinitViewModel.shared
+
+        var body: some View {
+            Menu {
+                ForEach(vm.allocations, id: \.self) { allocation in
+                    Menu {
+                        Button("View Leaks In Terminal") {
+                            let pid = ProcessInfo.processInfo.processIdentifier
+                            let address = String(describing: allocation.objectIdentifier)
+                                .trimmingPrefix("ObjectIdentifier(")
+                                .dropLast()
+
+                            let command = "leaks -traceTree \(address) \(pid)"
+                            runInDefaultTerminal(command)
+                        }
+                        .disabled(allocation.status == "Normal")
+                    } label: {
+                        Text("\(allocation.name) - \(allocation.status)")
+                    }
+                }
+            } label: {
+                Text("Allocations")
+            }
+        }
+
+        func runInDefaultTerminal(_ command: String, in directory: String? = nil) {
+            print("Running Script: \(command)")
+            let cd = directory.map { "cd \"\($0)\"\n" } ?? ""
+            let script = "#!/bin/zsh\n\(cd)\(command)\nexec $SHELL\n"
+
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent("run-\(UUID().uuidString).command")
+
+            try? script.write(to: url, atomically: true, encoding: .utf8)
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    @Observable
+    @MainActor
+    final class DeinitViewModel {
+        static let shared = DeinitViewModel()
+        var allocations: [DeinitRegistery.ListResult] = []
+
+        private init() {
+            start()
+        }
+
+        public func start() {
+            DeinitRegistery.assignOnUpdate { [weak self] list in
+                guard let self else { return }
+                self.allocations = list
+            }
         }
     }
 
