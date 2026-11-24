@@ -13,7 +13,10 @@ import UniformTypeIdentifiers
 @Observable
 @MainActor
 final class TabManager {
-    private var closedUrls: [ClosedTab] = []
+
+    private(set) var closedUrls: [ClosedTab] = []
+    private let maxClosedUrls = 50
+
     private(set) var tabs: [RegularTab] = []
     private(set) var pinnedTabs: [PinnedTab] = []
 
@@ -227,8 +230,15 @@ final class TabManager {
         }
 
         /// We store in internal history for command z behavior
-        if let url = vm.webView?.url {
-            closedUrls.append(.init(index: index, url: url, closedAt: .now))
+        /// A hibernated tab (for example one restored at launch and never opened)
+        /// has no `webView`, so fall back to the URL the tab still remembers.
+        if let url = vm.webView?.url ?? vm.currentURL ?? vm.requestedURL {
+            closedUrls.append(.init(index: index, url: url, displayTitle: vm.pageTitle, closedAt: .now))
+
+            /// Drop the oldest entries so reopen history stays capped at `maxClosedUrls`
+            if closedUrls.count > maxClosedUrls {
+                closedUrls.removeFirst(closedUrls.count - maxClosedUrls)
+            }
         }
 
         /// cleanup to do while closing a `WKWebView`
@@ -414,10 +424,19 @@ extension TabManager {
 extension TabManager {
 
     /// Closed Tab Related
-    private struct ClosedTab {
+    struct ClosedTab: Identifiable, Hashable, Sendable {
+        let id = UUID()
         let index: Int
         let url: URL
+        let displayTitle: String
         let closedAt: Date
+
+        init(index: Int, url: URL, displayTitle: String, closedAt: Date) {
+            self.index = index
+            self.url = url
+            self.displayTitle = displayTitle
+            self.closedAt = closedAt
+        }
     }
     public func openLastClosedTab() {
         /// grab the last closed tab

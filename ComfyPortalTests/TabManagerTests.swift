@@ -140,6 +140,25 @@ struct TabManagerTests {
         #expect(manager.activeTabID == second.id)
     }
 
+    @Test func `Closing a hibernated tab still records its URL in closed tabs`() async throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+
+        try await Task.sleep(for: .milliseconds(150))
+        let url = try #require(URL(string: "https://example.com"))
+        let background = try #require(manager.addTab(switchTo: false, loadingUrl: url))
+
+        /// Same state as a tab restored at launch and never opened: no `webView`
+        background.hibernate()
+        background.loadFaviconWithoutOpening()
+        #expect(background.webView == nil)
+
+        let tab = try #require(manager.tabs.first { $0.id == background.id })
+        manager.closeTab(tab: tab)
+
+        #expect(manager.closedUrls.last?.url == url)
+    }
+
     @Test func `Closing a pinned tab hibernates it and selects a regular tab`() throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
