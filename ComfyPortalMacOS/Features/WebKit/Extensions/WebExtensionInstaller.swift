@@ -21,17 +21,44 @@ enum WebExtensionInstaller {
         let imageFileName: String
     }
 
+    /// Deletes `Application Support/ComfyPortal/<appName>-Extension/`, the folder
+    /// `copyIntoApplicationSupport` created for this extension.
+    ///
+    /// Uses `appName` instead of `url`, so this works for both an installed extension
+    /// (`url` is `.../Bitwarden-Extension/Resources`) and a discovered one (`url` is the `.appex`).
+    /// Returns false if the extension is not installed or the folder could not be removed.
+    static func uninstallWebExtension(
+        _ `extension`: SafariExtension
+    ) -> Bool {
+        let fileManager = FileManager.default
+        let installedURL = URL.applicationSupportDirectory
+            .appendingPathComponent("ComfyPortal", isDirectory: true)
+            .appendingPathComponent("\(`extension`.appName)-Extension", isDirectory: true)
+
+        guard fileManager.fileExists(atPath: installedURL.path) else { return false }
+
+        do {
+            try fileManager.removeItem(at: installedURL)
+            return true
+        } catch {
+            LoggingCore.shared.log(
+                "Failed to uninstall \(installedURL.path): \(error.localizedDescription)",
+                category: "WebExtensionInstaller"
+            )
+            return false
+        }
+    }
+
     static func installWebExtension(
         _ `extension`: SafariExtension
     ) -> Bool {
         guard doesEndInAppexAndInFolder(url: `extension`.url) else { return false }
         guard let resourcesFolder = resourcesFolder(for: `extension`.url) else { return false }
-        copyIntoApplicationSupport(
+        return copyIntoApplicationSupport(
             resourcesFolder,
             named: `extension`.appName,
             image: `extension`.image
         )
-        return true
     }
 
     /// Function returns true if the url ends in .appex and is a folder
@@ -74,11 +101,14 @@ enum WebExtensionInstaller {
     ///
     /// If `Name-Extension` already exists it is replaced,
     /// so installing the same extension again acts as an update.
+    ///
+    /// Returns false if any step fails. The half-copied `Name-Extension` folder is
+    /// removed in that case so it is not left behind as a broken install.
     public static func copyIntoApplicationSupport(
         _ url: URL,
         named: String,
         image: NSImage
-    ) {
+    ) -> Bool {
         let fileManager = FileManager.default
         let destinationURL = URL.applicationSupportDirectory
             .appendingPathComponent("ComfyPortal", isDirectory: true)
@@ -109,11 +139,14 @@ enum WebExtensionInstaller {
                 to: destinationURL.appendingPathComponent("info.json"),
                 options: .atomic
             )
+            return true
         } catch {
             LoggingCore.shared.log(
                 "Failed to copy \(url.path) into \(destinationURL.path): \(error.localizedDescription)",
                 category: "WebExtensionInstaller"
             )
+            try? fileManager.removeItem(at: destinationURL)
+            return false
         }
     }
 }

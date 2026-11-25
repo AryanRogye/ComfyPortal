@@ -9,7 +9,10 @@ import AppKit
 
 /// `nonisolated` so `WebExtensionDiscovery` can build these off the main thread.
 nonisolated struct SafariExtension: Hashable, Identifiable {
-    let id = UUID()
+    /// Stable across reloads so SwiftUI keeps the same row instead of treating it as new.
+    /// Installed extensions point at `.../Name-Extension/Resources` and discovered ones at the `.appex`,
+    /// so the two never collide.
+    var id: URL { url }
     let appName: String
     let url: URL
     let image: NSImage
