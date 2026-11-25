@@ -299,6 +299,7 @@
 		9BE88E8530B69739003F4E32 /* WebExtensionDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8430B69734003F4E32 /* WebExtensionDiscovery.swift */; };
 		9BE88E8730B69E5F003F4E32 /* WebExtensionInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */; };
 		9BE88E8A30B6A04C003F4E32 /* SafariExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8930B6A04C003F4E32 /* SafariExtension.swift */; };
+		9BE88E8D30B76AAB003F4E32 /* WebExtensionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8C30B76AA7003F4E32 /* WebExtensionStore.swift */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		ACF100000000000000000002 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B6516803076269A00B0DEBE /* WebKit.framework */; };
@@ -603,6 +604,7 @@
 		9BE88E8430B69734003F4E32 /* WebExtensionDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebExtensionDiscovery.swift; sourceTree = "<group>"; };
 		9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebExtensionInstaller.swift; sourceTree = "<group>"; };
 		9BE88E8930B6A04C003F4E32 /* SafariExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariExtension.swift; sourceTree = "<group>"; };
+		9BE88E8C30B76AA7003F4E32 /* WebExtensionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebExtensionStore.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000001 /* FindSearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindSearchTextField.swift; sourceTree = "<group>"; };
 		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/CustomWebKit.xcconfig; sourceTree = SOURCE_ROOT; };
@@ -1782,6 +1784,7 @@
 				9BE88E8830B6A046003F4E32 /* Models */,
 				9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */,
 				9BE88E8430B69734003F4E32 /* WebExtensionDiscovery.swift */,
+				9BE88E8C30B76AA7003F4E32 /* WebExtensionStore.swift */,
 				B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */,
 			);
 			path = Extensions;
@@ -2120,6 +2123,7 @@
 				9B06F89B3082A599007663F1 /* PanelOptions.swift in Sources */,
 				9B54B41E30808C4F00C78191 /* QuitView.swift in Sources */,
 				9B3E84F4308572EF00CF5125 /* HoverTabInfoContainer.swift in Sources */,
+				9BE88E8D30B76AAB003F4E32 /* WebExtensionStore.swift in Sources */,
 				9B06F8A33082EF5B007663F1 /* NotesManager.swift in Sources */,
 				EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */,
 				9B3E83AB308535BB00CF5125 /* NotesViewModel.swift in Sources */,

@@ -14,10 +14,11 @@ enum WebExtensionInstaller {
     /// Written next to the copied resources so the installed extension keeps
     /// the name and icon of the app it came from.
     ///
-    /// Example `info.json`: `{ "appName": "Bitwarden", "imageFileName": "icon.png" }`
+    /// Example `info.json`: `{ "appName": "Bitwarden", "bundleIdentifier": "com.bitwarden.desktop.safari", "imageFileName": "icon.png" }`
     /// `nonisolated` so `WebExtensionDiscovery` can decode it off the main thread.
     nonisolated struct InstalledExtensionInfo: Codable {
         let appName: String
+        let bundleIdentifier: String
         let imageFileName: String
     }
 
@@ -57,6 +58,7 @@ enum WebExtensionInstaller {
         return copyIntoApplicationSupport(
             resourcesFolder,
             named: `extension`.appName,
+            bundleIdentifier: `extension`.bundleIdentifier,
             image: `extension`.image
         )
     }
@@ -107,6 +109,7 @@ enum WebExtensionInstaller {
     public static func copyIntoApplicationSupport(
         _ url: URL,
         named: String,
+        bundleIdentifier: String,
         image: NSImage
     ) -> Bool {
         let fileManager = FileManager.default
@@ -125,7 +128,11 @@ enum WebExtensionInstaller {
                 to: destinationURL.appendingPathComponent("Resources", isDirectory: true)
             )
 
-            let info = InstalledExtensionInfo(appName: named, imageFileName: "icon.png")
+            let info = InstalledExtensionInfo(
+                appName: named,
+                bundleIdentifier: bundleIdentifier,
+                imageFileName: "icon.png"
+            )
 
             if let tiffData = image.tiffRepresentation,
                let pngData = NSBitmapImageRep(data: tiffData)?.representation(using: .png, properties: [:]) {

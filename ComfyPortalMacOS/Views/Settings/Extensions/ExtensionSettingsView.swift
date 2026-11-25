@@ -193,6 +193,9 @@ private struct DetailedExtensionView: View {
     let cameFromInstalled: Bool
     let dismiss: () -> Void
 
+    @State private var error: String?
+    @State private var showError: Bool = false
+
     var body: some View {
         VStack(alignment: .leading) {
             HStack(alignment: .top) {
@@ -214,12 +217,19 @@ private struct DetailedExtensionView: View {
                     if cameFromInstalled {
                         Button("Uninstall") {
                             if WebExtensionInstaller.uninstallWebExtension(safariExtension) {
-                                dismiss()
+                                do {
+                                    try WebExtensionHost.shared.unloadExtension(safariExtension.bundleIdentifier)
+                                    dismiss()
+                                } catch {
+                                    self.error = error.localizedDescription
+                                    self.showError = true
+                                }
                             }
                         }
                     } else {
                         Button("Install") {
                             if WebExtensionInstaller.installWebExtension(safariExtension) {
+                                WebExtensionHost.shared.loadExtensionSync()
                                 dismiss()
                             }
                         }
@@ -230,6 +240,12 @@ private struct DetailedExtensionView: View {
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .alert(isPresented: $showError) {
+            Alert(
+                title: Text("Error"),
+                message: Text("\(error, default: "Unknown Error")")
+            )
+        }
     }
 }
 

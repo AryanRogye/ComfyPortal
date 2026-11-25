@@ -14,6 +14,9 @@ nonisolated struct SafariExtension: Hashable, Identifiable {
     /// so the two never collide.
     var id: URL { url }
     let appName: String
+    /// The `.appex`'s own bundle identifier, not the containing app's.
+    /// Example: `com.bitwarden.desktop.safari`
+    let bundleIdentifier: String
     let url: URL
     let image: NSImage
 }

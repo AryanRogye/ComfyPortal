@@ -291,7 +291,7 @@ final class WebViewModel: Identifiable {
 
         let config = WKWebViewConfiguration()
         if Defaults[.blockingAds] {
-            UBOLWebExtensionSpikeHost.shared.configure(config)
+            WebExtensionHost.shared.configure(config)
         }
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
@@ -347,9 +347,7 @@ final class WebViewModel: Identifiable {
         self.popupBlockingState.popupBlockingError = popupBlockingError
         self.popupBlockingState.appliedPopupBlocking = appliedPopupBlocking
 
-        if Defaults[.blockingAds] {
-            UBOLWebExtensionSpikeHost.shared.register(wv)
-        }
+        WebExtensionHost.shared.register(wv)
 
         if !ProcessInfo.isSwiftUIPreview {
             attachNetworkFilters()
@@ -626,9 +624,7 @@ extension WebViewModel {
         let config = WKWebViewConfiguration()
 
 
-        if Defaults[.blockingAds] {
-            UBOLWebExtensionSpikeHost.shared.configure(config)
-        }
+        WebExtensionHost.shared.configure(config)
 
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
@@ -687,9 +683,8 @@ extension WebViewModel {
         wv.isInspectable = true
 
         // MARK: - Register Extension
-        if Defaults[.blockingAds] {
-            UBOLWebExtensionSpikeHost.shared.register(wv)
-        }
+
+        WebExtensionHost.shared.register(wv)
 
         return wv
     }
@@ -1116,12 +1111,12 @@ extension WebViewModel {
     public func activateExtension() {
         guard blockingAds else { return }
         guard let webView else { return }
-        UBOLWebExtensionSpikeHost.shared.activate(webView)
+        WebExtensionHost.shared.activate(webView)
     }
     public func closeExtension() {
         guard blockingAds else { return }
         guard let webView else { return }
-        UBOLWebExtensionSpikeHost.shared.close(webView)
+        WebExtensionHost.shared.close(webView)
     }
 }
 

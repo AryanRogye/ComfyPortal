@@ -80,6 +80,7 @@ nonisolated extension WebExtensionDiscovery {
             safariExtensions.append(
                 SafariExtension(
                     appName: info.appName,
+                    bundleIdentifier: info.bundleIdentifier,
                     url: resourcesURL,
                     image: image
                 )
@@ -114,7 +115,8 @@ nonisolated extension WebExtensionDiscovery {
 
             enumerator.skipDescendants()
 
-            guard doesContainSafariWebExtension(for: fileURL) else { continue }
+            guard doesContainSafariWebExtension(for: fileURL),
+                  let bundleIdentifier = Bundle(url: fileURL)?.bundleIdentifier else { continue }
 
             /// The `.appex` icon and name are usually generic, so prefer the app that ships it.
             /// Example: `/Applications/Foo.app/Contents/PlugIns/Foo Extension.appex` uses `Foo.app`'s icon and name.
@@ -146,6 +148,7 @@ nonisolated extension WebExtensionDiscovery {
             safariExtensions.append(
                 SafariExtension(
                     appName: appName,
+                    bundleIdentifier: bundleIdentifier,
                     url: fileURL,
                     image: NSWorkspace.shared.icon(forFile: appURL.path)
                 )
