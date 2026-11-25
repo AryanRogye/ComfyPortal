@@ -144,20 +144,26 @@ struct ComfyPortalCommands: Commands {
 
         var body: some View {
             Menu {
-                ForEach(vm.allocations, id: \.self) { allocation in
+                ForEach(vm.allocationNames.sorted(by: { $0.key < $1.key }), id: \.key) { name, allocations in
                     Menu {
-                        Button("View Leaks In Terminal") {
-                            let pid = ProcessInfo.processInfo.processIdentifier
-                            let address = String(describing: allocation.objectIdentifier)
-                                .trimmingPrefix("ObjectIdentifier(")
-                                .dropLast()
+                        ForEach(allocations, id: \.id) { allocation in
+                            Menu {
+                                Button("View Leaks In Terminal") {
+                                    let pid = ProcessInfo.processInfo.processIdentifier
+                                    let address = String(describing: allocation.objectIdentifier)
+                                        .trimmingPrefix("ObjectIdentifier(")
+                                        .dropLast()
 
-                            let command = "leaks -traceTree \(address) \(pid)"
-                            runInDefaultTerminal(command)
+                                    let command = "leaks -traceTree \(address) \(pid)"
+                                    runInDefaultTerminal(command)
+                                }
+                                .disabled(allocation.status == .normal)
+                            } label: {
+                                Text("\(name) - \(allocation.status.rawValue)")
+                            }
                         }
-                        .disabled(allocation.status == "Normal")
                     } label: {
-                        Text("\(allocation.name) - \(allocation.status)")
+                        Text("\(name) - \(allocations.count)")
                     }
                 }
             } label: {
@@ -177,24 +183,6 @@ struct ComfyPortalCommands: Commands {
             try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
 
             NSWorkspace.shared.open(url)
-        }
-    }
-
-    @Observable
-    @MainActor
-    final class DeinitViewModel {
-        static let shared = DeinitViewModel()
-        var allocations: [DeinitRegistery.ListResult] = []
-
-        private init() {
-            start()
-        }
-
-        public func start() {
-            DeinitRegistery.assignOnUpdate { [weak self] list in
-                guard let self else { return }
-                self.allocations = list
-            }
         }
     }
 

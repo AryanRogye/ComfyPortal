@@ -253,8 +253,8 @@ final class TabManager {
     /// Releases the WebKit delegates and related resources owned by a tab.
     private func cleanUpWebView(_ tab: WebViewModel) {
         if let webView = tab.webView {
-            DeinitRegistery.shouldDeinit(webView)
-            DeinitRegistery.shouldDeinit(tab)
+            DeinitRegistry.shouldDeinit(webView)
+            DeinitRegistry.shouldDeinit(tab)
         }
         tab.webView?.onFocus = nil
         tab.webView?.pendingClick = nil
