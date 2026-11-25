@@ -11,6 +11,7 @@ enum SettingsTab: String, Hashable {
     case general = "General"
     case appearance = "Appearance"
     case privacySecurity = "Privacy"
+    case extensions = "Extensions"
     case passwords = "Passwords"
     case network = "Network"
     case updates = "Updates"
@@ -20,6 +21,7 @@ enum SettingsTab: String, Hashable {
         case .general: return "gearshape"
         case .appearance: return "paintbrush"
         case .privacySecurity: return "lock.shield"
+        case .extensions: return "puzzlepiece.extension"
         case .passwords: return "key"
         case .network: return "network"
         case .updates: return "arrow.2.circlepath"
@@ -61,6 +63,12 @@ struct SettingsView: View {
                         Label(SettingsTab.privacySecurity.rawValue, systemImage: SettingsTab.privacySecurity.symbol)
                     }
                     .tag(SettingsTab.privacySecurity)
+
+                ExtensionSettingsView()
+                    .tabItem {
+                        Label(SettingsTab.extensions.rawValue, systemImage: SettingsTab.extensions.symbol)
+                    }
+                    .tag(SettingsTab.extensions)
 
                 PasswordSettings()
                     .tabItem {

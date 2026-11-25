@@ -295,6 +295,7 @@
 		9BD1C5BC30A9252B001DDF77 /* SearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */; };
 		9BE88DAE30B642A6003F4E32 /* Deinit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88DAD30B642A6003F4E32 /* Deinit */; };
 		9BE88DB130B650CB003F4E32 /* Deinit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88DB030B650CB003F4E32 /* Deinit */; };
+		9BE88E8230B69648003F4E32 /* ExtensionSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8130B69644003F4E32 /* ExtensionSettingsView.swift */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		ACF100000000000000000002 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B6516803076269A00B0DEBE /* WebKit.framework */; };
@@ -595,6 +596,7 @@
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BCC342D308423170043FCE2 /* ComfyPortalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ComfyPortalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchTextField.swift; sourceTree = "<group>"; };
+		9BE88E8130B69644003F4E32 /* ExtensionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionSettingsView.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000001 /* FindSearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindSearchTextField.swift; sourceTree = "<group>"; };
 		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/CustomWebKit.xcconfig; sourceTree = SOURCE_ROOT; };
@@ -841,6 +843,7 @@
 				63640409B2CC248504FC6318 /* General */,
 				9B8AECF430A7EEB0002CA64F /* Appearance */,
 				C6B096EF11AAB89A1D8FEE3F /* PrivacySecurity */,
+				9BE88E8030B6963B003F4E32 /* Extensions */,
 				39E56208B55EA6C82D0FD5E5 /* Passwords */,
 				A54F9C778D782038CB08E6CB /* Network */,
 				2C7BAB33EA72B88206D2D882 /* Updates */,
@@ -1759,6 +1762,14 @@
 			path = Microsoft;
 			sourceTree = "<group>";
 		};
+		9BE88E8030B6963B003F4E32 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				9BE88E8130B69644003F4E32 /* ExtensionSettingsView.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
 		A54F9C778D782038CB08E6CB /* Network */ = {
 			isa = PBXGroup;
 			children = (
@@ -2064,6 +2075,7 @@
 				9B8E2844306C688400190F1C /* RegularTab.swift in Sources */,
 				9B06F8A03082EA55007663F1 /* NotesStore.mm in Sources */,
 				9B3E85333086C6A100CF5125 /* PinnedTabsBackgroundView.swift in Sources */,
+				9BE88E8230B69648003F4E32 /* ExtensionSettingsView.swift in Sources */,
 				9B252BA33081FD25007EA10E /* NotesView.swift in Sources */,
 				9B8E2901306C7CF100190F1C /* SearchView.swift in Sources */,
 				9B8E2952306DBDF600190F1C /* EmailView.swift in Sources */,
