@@ -296,6 +296,9 @@
 		9BE88DAE30B642A6003F4E32 /* Deinit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88DAD30B642A6003F4E32 /* Deinit */; };
 		9BE88DB130B650CB003F4E32 /* Deinit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88DB030B650CB003F4E32 /* Deinit */; };
 		9BE88E8230B69648003F4E32 /* ExtensionSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8130B69644003F4E32 /* ExtensionSettingsView.swift */; };
+		9BE88E8530B69739003F4E32 /* WebExtensionDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8430B69734003F4E32 /* WebExtensionDiscovery.swift */; };
+		9BE88E8730B69E5F003F4E32 /* WebExtensionInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */; };
+		9BE88E8A30B6A04C003F4E32 /* SafariExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8930B6A04C003F4E32 /* SafariExtension.swift */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		ACF100000000000000000002 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B6516803076269A00B0DEBE /* WebKit.framework */; };
@@ -597,6 +600,9 @@
 		9BCC342D308423170043FCE2 /* ComfyPortalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ComfyPortalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchTextField.swift; sourceTree = "<group>"; };
 		9BE88E8130B69644003F4E32 /* ExtensionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionSettingsView.swift; sourceTree = "<group>"; };
+		9BE88E8430B69734003F4E32 /* WebExtensionDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebExtensionDiscovery.swift; sourceTree = "<group>"; };
+		9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebExtensionInstaller.swift; sourceTree = "<group>"; };
+		9BE88E8930B6A04C003F4E32 /* SafariExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariExtension.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000001 /* FindSearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindSearchTextField.swift; sourceTree = "<group>"; };
 		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/CustomWebKit.xcconfig; sourceTree = SOURCE_ROOT; };
@@ -1460,11 +1466,11 @@
 		9B8E286C306C6D0800190F1C /* WebKit */ = {
 			isa = PBXGroup;
 			children = (
+				9BE88E8330B6971A003F4E32 /* Extensions */,
 				9BA3D4E9307489A2006CCCC0 /* PrivateSymbols */,
 				9B54B343307DB00F00C78191 /* BlockStatsStore.swift */,
 				9B840825309BB51D0082ED9D /* WebNotificationService.swift */,
 				9B8E2812306C678700190F1C /* WebViewModel.swift */,
-				B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */,
 				FADE10103000000000000002 /* WebPopupPresenter.swift */,
 			);
 			path = WebKit;
@@ -1770,6 +1776,25 @@
 			path = Extensions;
 			sourceTree = "<group>";
 		};
+		9BE88E8330B6971A003F4E32 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				9BE88E8830B6A046003F4E32 /* Models */,
+				9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */,
+				9BE88E8430B69734003F4E32 /* WebExtensionDiscovery.swift */,
+				B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		9BE88E8830B6A046003F4E32 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				9BE88E8930B6A04C003F4E32 /* SafariExtension.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
 		A54F9C778D782038CB08E6CB /* Network */ = {
 			isa = PBXGroup;
 			children = (
@@ -2071,6 +2096,7 @@
 				9B3E851D3086B67300CF5125 /* RegularTabsTopBarNSContainer.swift in Sources */,
 				9B8E2867306C6CBE00190F1C /* DefaultsManager.swift in Sources */,
 				9B8E28AF306C719000190F1C /* VisualEffectView.swift in Sources */,
+				9BE88E8530B69739003F4E32 /* WebExtensionDiscovery.swift in Sources */,
 				9B8E2868306C6CBE00190F1C /* DefaultKeys.swift in Sources */,
 				9B8E2844306C688400190F1C /* RegularTab.swift in Sources */,
 				9B06F8A03082EA55007663F1 /* NotesStore.mm in Sources */,
@@ -2080,6 +2106,7 @@
 				9B8E2901306C7CF100190F1C /* SearchView.swift in Sources */,
 				9B8E2952306DBDF600190F1C /* EmailView.swift in Sources */,
 				9B8E284C306C693700190F1C /* BrowserContentView.swift in Sources */,
+				9BE88E8730B69E5F003F4E32 /* WebExtensionInstaller.swift in Sources */,
 				9B8E28B3306C75BD00190F1C /* NSTabRow.swift in Sources */,
 				9BA3D41D3074512C006CCCC0 /* Shortcuts.swift in Sources */,
 				9B8E2924306CA26A00190F1C /* OutlookControllerView.swift in Sources */,
@@ -2159,6 +2186,7 @@
 				9B8E285F306C6C2300190F1C /* MicrosoftSessionSnapshot.swift in Sources */,
 				9BB9F1D030A58610005C7C35 /* TabExpirationProviding.swift in Sources */,
 				9B4EFC95308D30930059D101 /* UpdateController.swift in Sources */,
+				9BE88E8A30B6A04C003F4E32 /* SafariExtension.swift in Sources */,
 				9B8E2860306C6C2300190F1C /* NetworkFilteringService.swift in Sources */,
 				9B8E2908306C854D00190F1C /* SavedTab.swift in Sources */,
 				9B8E2906306C853E00190F1C /* TabRestoration.swift in Sources */,
