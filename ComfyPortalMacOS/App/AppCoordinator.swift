@@ -53,6 +53,7 @@ class AppCoordinator {
         self.updateController = updateController
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         openMainApp()
+        assignWebExtensionClosures()
         assignMCPClosures()
         registerShortcuts()
         open(url)
@@ -82,6 +83,7 @@ class AppCoordinator {
         self.mcpManager = mcpManager
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         openMainApp()
+        assignWebExtensionClosures()
         assignMCPClosures()
         registerShortcuts()
     }
@@ -210,6 +212,17 @@ class AppCoordinator {
 }
 
 extension AppCoordinator {
+
+    private func assignWebExtensionClosures() {
+        WebExtensionHost.shared.onOpenNewTab = { [weak self] url, isActive in
+            guard let self else { return nil }
+            return self.tabManager.addTab(
+                switchTo: isActive,
+                ignoreLastAddedTab: true,
+                loadingUrl: url
+            )?.id
+        }
+    }
 
     private func assignMCPClosures() {
         mcpManager.onListTabs = { [weak self] in

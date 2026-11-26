@@ -347,7 +347,7 @@ final class WebViewModel: Identifiable {
         self.popupBlockingState.popupBlockingError = popupBlockingError
         self.popupBlockingState.appliedPopupBlocking = appliedPopupBlocking
 
-        WebExtensionHost.shared.register(wv)
+        WebExtensionHost.shared.register(id: id, wv)
 
         if !ProcessInfo.isSwiftUIPreview {
             attachNetworkFilters()
@@ -684,7 +684,7 @@ extension WebViewModel {
 
         // MARK: - Register Extension
 
-        WebExtensionHost.shared.register(wv)
+        WebExtensionHost.shared.register(id: id, wv)
 
         return wv
     }

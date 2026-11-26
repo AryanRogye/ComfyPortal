@@ -128,7 +128,6 @@
 		9B54B4293081356F00C78191 /* RegularTabsBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4283081356F00C78191 /* RegularTabsBackgroundView.swift */; };
 		9B54B42B3081390E00C78191 /* RegularTabContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B42A3081390E00C78191 /* RegularTabContainer.swift */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
-		9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F85CD304A091A00F6148E /* FaviconFinder */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
 		9B6F8AFD304E4E3000F6148E /* ComfyPortalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AC3304E4E3000F6148E /* ComfyPortalApp.swift */; };
 		9B6F8AFE304E4E3000F6148E /* Root.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AC4304E4E3000F6148E /* Root.swift */; };
@@ -193,7 +192,6 @@
 		9B8E2810306C674B00190F1C /* ComfyPortalRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E280D306C674B00190F1C /* ComfyPortalRoot.swift */; };
 		9B8E2811306C674B00190F1C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9B8E280B306C674B00190F1C /* Assets.xcassets */; };
 		9B8E2813306C678700190F1C /* WebViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2812306C678700190F1C /* WebViewModel.swift */; };
-		9B8E2816306C67B100190F1C /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9B8E2815306C67B100190F1C /* FaviconFinder */; };
 		9B8E2818306C67B100190F1C /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B8E2817306C67B100190F1C /* Defaults */; };
 		9B8E2844306C688400190F1C /* RegularTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2840306C688400190F1C /* RegularTab.swift */; };
 		9B8E2846306C688400190F1C /* Tab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2841306C688400190F1C /* Tab.swift */; };
@@ -300,10 +298,11 @@
 		9BE88E8730B69E5F003F4E32 /* WebExtensionInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */; };
 		9BE88E8A30B6A04C003F4E32 /* SafariExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8930B6A04C003F4E32 /* SafariExtension.swift */; };
 		9BE88E8D30B76AAB003F4E32 /* WebExtensionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8C30B76AA7003F4E32 /* WebExtensionStore.swift */; };
+		9BE88E9030B78F50003F4E32 /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88E8F30B78F50003F4E32 /* FaviconFinder */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		ACF100000000000000000002 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B6516803076269A00B0DEBE /* WebKit.framework */; };
-		B0A100010000000000000001 /* UBOLWebExtensionSpikeHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */; };
+		B0A100010000000000000001 /* WebExtensionHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000002 /* WebExtensionHost.swift */; };
 		B0A100010000000000000004 /* uBOLite in Resources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000005 /* uBOLite */; };
 		B8B462482FBDA99BDE811FCB /* PasswordSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D870DF1E22B5543AA092183 /* PasswordSettings.swift */; };
 		BD4525FC2A5EE532B87FAB58 /* GeneralSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B83D4CB04BEDA8A85D5020 /* GeneralSettingsRow.swift */; };
@@ -608,7 +607,7 @@
 		A1B2C3D40000000000000001 /* FindSearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindSearchTextField.swift; sourceTree = "<group>"; };
 		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/CustomWebKit.xcconfig; sourceTree = SOURCE_ROOT; };
-		B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UBOLWebExtensionSpikeHost.swift; sourceTree = "<group>"; };
+		B0A100010000000000000002 /* WebExtensionHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebExtensionHost.swift; sourceTree = "<group>"; };
 		B0A100010000000000000005 /* uBOLite */ = {isa = PBXFileReference; lastKnownFileType = folder; path = uBOLite; sourceTree = "<group>"; };
 		BEB548F5FC5C7B4C64E73ACD /* GeneralSettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeneralSettingsView.swift; sourceTree = "<group>"; };
 		C5735FFD14154192880E582D /* AppInfo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
@@ -661,11 +660,11 @@
 				9BB9F02B30A3BDFA005C7C35 /* ComfyMarkdownCore in Frameworks */,
 				9BB9F03030A3C241005C7C35 /* ComfyMarkdownCore in Frameworks */,
 				9BB9F02D30A3BDFA005C7C35 /* ComfyMarkdownUI in Frameworks */,
+				9BE88E9030B78F50003F4E32 /* FaviconFinder in Frameworks */,
 				9BB9F03830A3C2E7005C7C35 /* LoggingCore in Frameworks */,
 				9B8E2818306C67B100190F1C /* Defaults in Frameworks */,
 				9BC79FDD3097BFB300BE9EC7 /* MCP in Frameworks */,
 				9BB9F03230A3C241005C7C35 /* ComfyMarkdownUI in Frameworks */,
-				9B8E2816306C67B100190F1C /* FaviconFinder in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -674,7 +673,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */,
-				9B6F85CE304A091A00F6148E /* FaviconFinder in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1785,7 +1783,7 @@
 				9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */,
 				9BE88E8430B69734003F4E32 /* WebExtensionDiscovery.swift */,
 				9BE88E8C30B76AA7003F4E32 /* WebExtensionStore.swift */,
-				B0A100010000000000000002 /* UBOLWebExtensionSpikeHost.swift */,
+				B0A100010000000000000002 /* WebExtensionHost.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -1868,7 +1866,6 @@
 			);
 			name = ComfyPortalMacOS;
 			packageProductDependencies = (
-				9B8E2815306C67B100190F1C /* FaviconFinder */,
 				9B8E2817306C67B100190F1C /* Defaults */,
 				9BA3D45230745288006CCCC0 /* LocalShortcuts */,
 				9B4EFC90308D272E0059D101 /* Sparkle */,
@@ -1883,6 +1880,7 @@
 				9BB9F03730A3C2E7005C7C35 /* LoggingCore */,
 				9BE88DAD30B642A6003F4E32 /* Deinit */,
 				9BE88DB030B650CB003F4E32 /* Deinit */,
+				9BE88E8F30B78F50003F4E32 /* FaviconFinder */,
 			);
 			productName = ComfyPortalMacOS;
 			productReference = 9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */;
@@ -1902,7 +1900,6 @@
 			);
 			name = ComfyPortal;
 			packageProductDependencies = (
-				9B6F85CD304A091A00F6148E /* FaviconFinder */,
 				9B6F8680304B3C4F00F6148E /* Defaults */,
 			);
 			productName = ComfyPortal;
@@ -1969,7 +1966,6 @@
 			mainGroup = 9BC8E5AA2F5E2B58004C4DCD;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */,
 				9B6F867F304B3C4F00F6148E /* XCRemoteSwiftPackageReference "Defaults" */,
 				9B4EFC8F308D272E0059D101 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				9BC79FDB3097BFB300BE9EC7 /* XCRemoteSwiftPackageReference "swift-sdk" */,
@@ -1978,6 +1974,7 @@
 				9BB9F03330A3C28D005C7C35 /* XCRemoteSwiftPackageReference "LocalShortcuts" */,
 				9BB9F03630A3C2E7005C7C35 /* XCLocalSwiftPackageReference "LoggingCore" */,
 				9BE88DAF30B650CB003F4E32 /* XCRemoteSwiftPackageReference "Deinit" */,
+				9BE88E8E30B78F50003F4E32 /* XCRemoteSwiftPackageReference "FaviconFinder" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9BC8E5B42F5E2B58004C4DCD /* Products */;
@@ -2091,7 +2088,7 @@
 				9B54B41A3080815900C78191 /* FindNavigatorButtons.swift in Sources */,
 				9B8E2813306C678700190F1C /* WebViewModel.swift in Sources */,
 				9B0031B4308472E400D360DE /* NotesHeader.swift in Sources */,
-				B0A100010000000000000001 /* UBOLWebExtensionSpikeHost.swift in Sources */,
+				B0A100010000000000000001 /* WebExtensionHost.swift in Sources */,
 				9B3E850B3086785C00CF5125 /* LLMProviderModel.swift in Sources */,
 				9B4083BE30A8039E00AB2826 /* AppAppearanceSettingsView.swift in Sources */,
 				FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */,
@@ -2824,14 +2821,6 @@
 				minimumVersion = 2.10.0;
 			};
 		};
-		9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/will-lumley/FaviconFinder";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 5.1.5;
-			};
-		};
 		9B6F867F304B3C4F00F6148E /* XCRemoteSwiftPackageReference "Defaults" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/sindresorhus/Defaults.git";
@@ -2880,6 +2869,14 @@
 				kind = branch;
 			};
 		};
+		9BE88E8E30B78F50003F4E32 /* XCRemoteSwiftPackageReference "FaviconFinder" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/AryanRogye/FaviconFinder";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -2892,20 +2889,10 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = LoggingCore;
 		};
-		9B6F85CD304A091A00F6148E /* FaviconFinder */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */;
-			productName = FaviconFinder;
-		};
 		9B6F8680304B3C4F00F6148E /* Defaults */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 9B6F867F304B3C4F00F6148E /* XCRemoteSwiftPackageReference "Defaults" */;
 			productName = Defaults;
-		};
-		9B8E2815306C67B100190F1C /* FaviconFinder */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9B6F85CC304A091A00F6148E /* XCRemoteSwiftPackageReference "FaviconFinder" */;
-			productName = FaviconFinder;
 		};
 		9B8E2817306C67B100190F1C /* Defaults */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -2961,6 +2948,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9BE88DAF30B650CB003F4E32 /* XCRemoteSwiftPackageReference "Deinit" */;
 			productName = Deinit;
+		};
+		9BE88E8F30B78F50003F4E32 /* FaviconFinder */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9BE88E8E30B78F50003F4E32 /* XCRemoteSwiftPackageReference "FaviconFinder" */;
+			productName = FaviconFinder;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

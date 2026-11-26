@@ -23,6 +23,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public let defaultsManager = DefaultsManager()
     public let mcpManager = MCPManager()
 
+    override init() {
+        setenv("FAVICON_FINDER_IGNORE_INFO_PRINTS", "1", 1)
+        setenv("FAVICON_FINDER_IGNORE_ERROR_PRINTS", "1", 1)
+        super.init()
+    }
+
     public func applicationDidFinishLaunching(_ notification: Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
 

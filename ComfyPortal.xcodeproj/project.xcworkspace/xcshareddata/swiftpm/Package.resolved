@@ -1,5 +1,5 @@
 {
-  "originHash" : "3ad061e0bdbd14c1945bf1821de9909b2be79acc5ae20f8492524a270544842c",
+  "originHash" : "325874138b2a224b97b65322837fce18124e63115b6623a9129fb6672011d71d",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -49,10 +49,10 @@
     {
       "identity" : "faviconfinder",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/will-lumley/FaviconFinder",
+      "location" : "https://github.com/AryanRogye/FaviconFinder",
       "state" : {
-        "revision" : "11c2b27fbdc5fdfe0bf3addac01d27c40299a819",
-        "version" : "5.1.5"
+        "branch" : "main",
+        "revision" : "e1e227b7ac203ffa4ebfdc3ccf86eac5a246aa30"
       }
     },
     {
