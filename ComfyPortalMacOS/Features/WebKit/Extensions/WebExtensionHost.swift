@@ -5,7 +5,16 @@ import LoggingCore
 @MainActor
 final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebExtensionWindow {
     static let shared = WebExtensionHost()
+
+    private static let safariExtensionScheme: String = {
+        let scheme = "safari-web-extension"
+        WKWebExtension.MatchPattern.registerCustomURLScheme(scheme)
+        return scheme
+    }()
+
     private let controller: WKWebExtensionController = {
+        // WebKit configures each process pool for the extension schemes registered at attachment time.
+        _ = safariExtensionScheme
         let config = WKWebExtensionController.Configuration.default()
         config.webViewConfiguration.applicationNameForUserAgent = "Version/18.6 Safari/605.1.15"
         return WKWebExtensionController(configuration: config)
@@ -106,8 +115,7 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebE
 
             do {
                 let webExtension = try await WKWebExtension(resourceBaseURL: install.url)
-                let context = WKWebExtensionContext(for: webExtension)
-                context.uniqueIdentifier = install.bundleIdentifier
+                let context = Self.makeContext(for: webExtension, bundleIdentifier: install.bundleIdentifier)
                 let expiration = Date.distantFuture
                 context.grantedPermissions = Dictionary(
                     uniqueKeysWithValues: webExtension.requestedPermissions.map { ($0, expiration) }
@@ -129,6 +137,23 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebE
     }
 }
 
+// MARK: - Helpers
+extension WebExtensionHost {
+    /// Gives Bitwarden the Safari extension origin its inline autofill menu accepts.
+    static func makeContext(for webExtension: WKWebExtension, bundleIdentifier: String) -> WKWebExtensionContext {
+        let context = WKWebExtensionContext(for: webExtension)
+        context.uniqueIdentifier = bundleIdentifier
+
+        if let host = context.baseURL.host,
+           let safariBaseURL = URL(string: "\(safariExtensionScheme)://\(host)/") {
+            context.baseURL = safariBaseURL
+        }
+
+        return context
+    }
+}
+
+// MARK: - Delegate Functions
 extension WebExtensionHost {
 
     /// tells WebKit which browser windows are currently open and available to an extension.
