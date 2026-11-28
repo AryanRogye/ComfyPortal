@@ -45,6 +45,14 @@ public struct RegularTab: Tab {
         }
     }
 
+    public func resetZoom() {
+        if isSplitFocused {
+            split?.webViewModel.webView?.pageZoom = 1
+        } else {
+            webViewModel.webView?.pageZoom = 1
+        }
+    }
+
     public func zoomFocusedTabIn(by amount: CGFloat) {
         if isSplitFocused {
             split?.webViewModel.webView?.pageZoom += amount

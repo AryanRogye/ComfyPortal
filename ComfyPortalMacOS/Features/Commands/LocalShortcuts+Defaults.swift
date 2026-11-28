@@ -62,6 +62,12 @@ extension LocalShortcuts.Name {
             keys: [.escape]
         )
     )
+    static let resetZoom = LocalShortcuts.Name(
+        "ResetZoom", .init(
+            modifier: [.command],
+            keys: [.zero]
+        )
+    )
     static let zoomIn = LocalShortcuts.Name(
         "ZoomIn", .init(
             modifier: [.command],

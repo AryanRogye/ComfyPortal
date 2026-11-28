@@ -311,6 +311,10 @@ extension AppCoordinator {
                     tabManager.tabSwitcher.isTabSwitcherShown = false
                 }
             },
+            onResetZoom: { [weak self] in
+                guard let self else { return }
+                tabManager.resetZoom()
+            },
             onZoomIn: { [weak self] in
                 guard let self else { return }
                 tabManager.zoomCurrentTabIn()

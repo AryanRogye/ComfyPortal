@@ -345,6 +345,16 @@ final class TabManager {
         return vm
     }
 
+    /// Function handles resetting zoom
+    public func resetZoom() {
+        guard let activeRawTab else { return }
+        if let regular = activeRawTab as? RegularTab {
+            regular.resetZoom()
+        } else {
+            activeRawTab.webViewModel.webView?.pageZoom = 1
+        }
+    }
+
     /// Function handles zooming the current active tab in
     public func zoomCurrentTabIn() {
         guard let activeRawTab else { return }
