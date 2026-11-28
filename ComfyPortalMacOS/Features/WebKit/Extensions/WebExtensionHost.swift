@@ -78,7 +78,9 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebE
         }
         openTabs.append(tab)
         controller.didOpenTab(tab)
-        if activeWebView == nil { activate(webView) }
+        if activeWebView == nil {
+            activate(webView)
+        }
     }
 
     func close(_ webView: WKWebView) {
@@ -95,6 +97,7 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebE
         controller.didActivateTab(tab, previousActiveTab: previous)
     }
 
+    /// non async loadExtension
     public func loadExtensionSync() {
         guard loadExtensionTask == nil else { return }
         loadExtensionTask = Task {
@@ -171,6 +174,25 @@ extension WebExtensionHost {
 }
 
 // MARK: - Delegate Functions
+
+/// Choosing Not To Implement:
+///
+///  - tells our browser to open a new window
+///     ```swift
+///     func webExtensionController(
+///         _ controller: WKWebExtensionController,
+///         openNewWindowUsing configuration: WKWebExtension.WindowConfiguration,
+///         for extensionContext: WKWebExtensionContext
+///     ) async throws -> (any WKWebExtensionWindow)?
+///     ```
+///
+/// - Tells our browser to open options or settings
+///     ```swift
+///     func webExtensionController(
+///         _ controller: WKWebExtensionController,
+///         openOptionsPageFor extensionContext: WKWebExtensionContext
+///     )
+///     ```
 extension WebExtensionHost {
 
     /// tells WebKit which browser windows are currently open and available to an extension.
@@ -205,25 +227,6 @@ extension WebExtensionHost {
         return openTabs.first(where: { $0.id == id})
     }
 
-    /// tells our browser to open a new window
-    /// we will not implement this for now
-    func webExtensionController(
-        _ controller: WKWebExtensionController,
-        openNewWindowUsing configuration: WKWebExtension.WindowConfiguration,
-        for extensionContext: WKWebExtensionContext
-    ) async throws -> (any WKWebExtensionWindow)? {
-        return nil
-    }
-
-    /// Tells our browser to open options or settings
-    /// we will not implement this
-    func webExtensionController(
-        _ controller: WKWebExtensionController,
-        openOptionsPageFor extensionContext: WKWebExtensionContext
-    ) async throws {
-
-    }
-
     /// Presents the popover for the Extension
     func webExtensionController(
         _ controller: WKWebExtensionController,
@@ -241,7 +244,6 @@ extension WebExtensionHost {
             preferredEdge: .maxY
         )
     }
-
 }
 
 @MainActor
