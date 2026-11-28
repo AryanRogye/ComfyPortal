@@ -547,8 +547,13 @@ extension TabManager {
 
     /// Function hanldes UnPinning a tab if the tab is marked as
     /// hibernated then we make sure to wake it before adding it back to the tabs
-    func unPinTab(_ tab: any Tab) {
-        guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else { return }
+    ///
+    /// - index: where the tab lands in `tabs`, `nil` appends it.
+    ///   Dragging a pinned tab out passes `0` so it lands right next to the pinned area
+    /// - returns: `true` if the tab moved
+    @discardableResult
+    func unPinTab(_ tab: any Tab, at insertionIndex: Int? = nil) -> Bool {
+        guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else { return false }
 
         let vm = tab.webViewModel
 
@@ -559,20 +564,32 @@ extension TabManager {
         }
         vm.lastActiveAt = .now
 
-        tabs.append(pinnedTabs.removeAndGetRegular(at: index))
+        let regular = pinnedTabs.removeAndGetRegular(at: index)
+        tabs.insert(regular, at: min(insertionIndex ?? tabs.count, tabs.count))
         saveTabs()
+        return true
     }
 
     /// Function handles pinning a regular tab
-    func pinTab(_ tab: any Tab, ignoreLastAddedTab: Bool = false) {
-        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
-        if let pinned = tabs.removeAndGetPinned(at: index) {
-            pinnedTabs.append(pinned)
-        }
+    ///
+    /// Split tabs are refused because `PinnedTab` only keeps the main pane,
+    /// the split pane would be dropped.
+    /// Tabs without a url are refused because `PinnedTab` needs one.
+    ///
+    /// - index: where the tab lands in `pinnedTabs`, `nil` appends it
+    /// - returns: `true` if the tab moved
+    @discardableResult
+    func pinTab(_ tab: any Tab, at insertionIndex: Int? = nil, ignoreLastAddedTab: Bool = false) -> Bool {
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return false }
+        guard tabs[index].split == nil else { return false }
+        guard let pinned = tabs.removeAndGetPinned(at: index) else { return false }
+
+        pinnedTabs.insert(pinned, at: min(insertionIndex ?? pinnedTabs.count, pinnedTabs.count))
         if tabs.count == 0 {
             self.addTab(switchTo: false, ignoreLastAddedTab: ignoreLastAddedTab)
         }
         saveTabs()
+        return true
     }
 }
 

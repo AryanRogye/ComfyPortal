@@ -28,7 +28,7 @@ enum AppLogging {
             write(message, level: .notice)
         }
 
-        let showMessagesInConsole = true
+        let showMessagesInConsole = false
 
         func debug(_ message: String) { write(message, level: .debug) }
         func info(_ message: String) { write(message, level: .info) }
