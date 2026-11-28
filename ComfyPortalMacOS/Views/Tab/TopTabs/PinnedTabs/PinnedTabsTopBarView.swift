@@ -20,6 +20,7 @@ struct TopPinnedState {
     let onUnPinTab: (any Tab) -> Void
     let onDragLeft: (Int) -> Void
     let onDragRight: (Int) -> Void
+    let onBeginDrag: (any Tab, NSEvent) -> Void
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 }
 
@@ -33,6 +34,7 @@ final class PinnedTabsTopBarView: NSView {
 
     private var draggingTabID: UUID?
     private var lastDragFrame: NSRect?
+    private var dragGrabOffset: CGFloat = 0
 
     init(state: TopPinnedState) {
         self.state = state
@@ -151,13 +153,9 @@ final class PinnedTabsTopBarView: NSView {
                         backgroundTabView?.clearHoverFrame()
                         state.onUnPinTab(tab)
                     },
-                    onDrag: { [weak self] dragDirection in
+                    onBeginDrag: { [weak self] event in
                         guard let self else { return }
-                        didDrag(tab, direction: dragDirection)
-                    },
-                    onDragStop: { [weak self] in
-                        guard let self else { return }
-                        didStopDrag(tab)
+                        state.onBeginDrag(tab, event)
                     },
                     frame: frame
                 )
@@ -222,10 +220,7 @@ final class PinnedTabsTopBarView: NSView {
         self.draggingTabID = tab.id
         switch direction {
         case .left(let amount):
-            if view.frame.origin.x - amount <= frame.minX {
-                return
-            }
-            view.frame.origin.x -= amount
+            view.frame.origin.x = max(view.frame.origin.x - amount, bounds.minX)
             self.backgroundTabView?.clearHoverFrame()
 
             guard let index = state.pinnedTabs.firstIndex(where: { $0.id == tab.id }),
@@ -244,9 +239,6 @@ final class PinnedTabsTopBarView: NSView {
             }
 
         case .right(let amount):
-            if view.frame.origin.x + amount >= frame.maxX {
-                return
-            }
             view.frame.origin.x = min(
                 view.frame.origin.x + amount,
                 bounds.maxX - view.frame.width
@@ -272,5 +264,47 @@ final class PinnedTabsTopBarView: NSView {
 
     required init?(coder: NSCoder) {
         fatalError("Not Yet Implemented")
+    }
+}
+
+// MARK: - Drag Controller
+extension PinnedTabsTopBarView: TopTabsDraggableBar {
+
+    /// Places the tab under the cursor at the same spot it was grabbed, then
+    /// lets `didDrag` reorder it.
+    ///
+    /// The first call of a drag works out the grab offset from `sectionStartWindowX`.
+    /// For a tab that just came from the regular bar, that is where the cursor
+    /// was when it crossed over, clamped onto the tab.
+    func dragTab(withID id: UUID, cursorWindowX: CGFloat, sectionStartWindowX: CGFloat) {
+        guard let tab = state.pinnedTabs.first(where: { $0.id == id }), let view = tabViews[id] else {
+            return
+        }
+
+        if draggingTabID != id {
+            let startX = convert(NSPoint(x: sectionStartWindowX, y: 0), from: nil).x
+            dragGrabOffset = min(max(startX - view.frame.minX, 0), view.frame.width)
+        }
+
+        let cursorX = convert(NSPoint(x: cursorWindowX, y: 0), from: nil).x
+        let deltaX = (cursorX - dragGrabOffset) - view.frame.minX
+
+        view.cancelHover()
+
+        if deltaX < 0 {
+            didDrag(tab, direction: .left(-deltaX))
+        } else if deltaX > 0 {
+            didDrag(tab, direction: .right(deltaX))
+        }
+    }
+
+    func endTabDrag(withID id: UUID) {
+        guard let tab = state.pinnedTabs.first(where: { $0.id == id }) else { return }
+        didStopDrag(tab)
+    }
+
+    func forgetTabDrag() {
+        draggingTabID = nil
+        lastDragFrame = nil
     }
 }

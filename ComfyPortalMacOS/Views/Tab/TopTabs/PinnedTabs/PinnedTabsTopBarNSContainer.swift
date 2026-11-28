@@ -58,9 +58,14 @@ extension PinnedTabsTopBarNSContainer {
                         performanceTime: .now
                     )
                 },
+                onBeginDrag: { [dragController] tab, event in
+                    dragController.beginDrag(tabID: tab.id, in: .pinned, with: event)
+                },
                 onHoverAreaForTab: onHoverAreaForTab
             )
         )
+        dragController.pinnedBar = v
+        dragController.tabManager = tabManager
 
         return v
     }

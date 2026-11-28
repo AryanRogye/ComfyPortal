@@ -61,9 +61,15 @@ extension RegularTabsTopBarNSContainer {
                         performanceTime: .now
                     )
                 },
+                onBeginDrag: { [dragController] tab, event in
+                    dragController.beginDrag(tabID: tab.id, in: .regular, with: event)
+                },
                 onHoverAreaForTab: onHoverAreaForTab
             )
         )
+        dragController.regularBar = v
+        dragController.tabManager = tabManager
+
         return v
     }
 }
