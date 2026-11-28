@@ -11,16 +11,23 @@ import UniformTypeIdentifiers
 
 /// `nonisolated` so the folder walk does not inherit the target's default `MainActor` isolation.
 nonisolated enum WebExtensionDiscovery: Sendable {
+    static let installationDirectory = URL.applicationSupportDirectory
+        .appendingPathComponent("ComfyPortal", isDirectory: true)
+
     @concurrent
-    static func installedExtensions() async -> sending [SafariExtension] {
-        return findAllExtensionsInApplicationsSupport()
+    static func installedExtensions(in directory: URL = installationDirectory) async -> sending [SafariExtension] {
+        return findAllExtensionsInApplicationsSupport(in: directory)
     }
 
     /// Walks `url` on a background thread so large folders like `/Applications`
     /// do not block the UI.
     @concurrent
-    static func discover(in url: URL) async -> sending [SafariExtension] {
-        return findAllAppexDirectory(in: url)
+    static func discover(
+        in url: URL,
+        installationDirectory: URL = WebExtensionDiscovery.installationDirectory
+    ) async -> sending [SafariExtension] {
+        let installedBundleIdentifiers = Set(installedExtensionFolders(in: installationDirectory).map { $0.info.bundleIdentifier })
+        return findAllAppexDirectory(in: url, excluding: installedBundleIdentifiers)
     }
 }
 
@@ -45,32 +52,30 @@ nonisolated extension WebExtensionDiscovery {
 
 nonisolated extension WebExtensionDiscovery {
 
-    /// Reads every extension installed by `WebExtensionInstaller`.
-    ///
-    /// Looks for folders like `Application Support/ComfyPortal/Bitwarden-Extension/`
-    /// that contain an `info.json`. The returned `url` is that folder's `Resources/`,
-    /// which is what gets loaded with `WKWebExtension(resourceBaseURL:)`.
-    /// Folders without a readable `info.json` are skipped.
-    private static func findAllExtensionsInApplicationsSupport() -> [SafariExtension] {
-        let comfyPortalURL = URL.applicationSupportDirectory
-            .appendingPathComponent("ComfyPortal", isDirectory: true)
-
-        guard let folderURLs = try? FileManager.default.contentsOfDirectory(
-            at: comfyPortalURL,
-            includingPropertiesForKeys: [.isDirectoryKey],
+    /// Reads install metadata from both bundle-ID and legacy app-name folders.
+    private static func installedExtensionFolders(
+        in directory: URL
+    ) -> [(url: URL, info: WebExtensionInstaller.InstalledExtensionInfo)] {
+        let folders = (try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: nil,
             options: [.skipsHiddenFiles]
-        ) else {
-            return []
-        }
+        )) ?? []
 
+        return folders.compactMap { folder in
+            guard folder.lastPathComponent.hasSuffix("-Extension"),
+                  let info = WebExtensionInstaller.readInstalledInfo(in: folder) else {
+                return nil
+            }
+            return (folder, info)
+        }
+    }
+
+    /// Returns installed extensions with URLs pointing to their copied Resources directories.
+    private static func findAllExtensionsInApplicationsSupport(in directory: URL) -> [SafariExtension] {
         var safariExtensions: [SafariExtension] = []
 
-        for folderURL in folderURLs where folderURL.lastPathComponent.hasSuffix("-Extension") {
-            guard let infoData = try? Data(contentsOf: folderURL.appendingPathComponent("info.json")),
-                  let info = try? JSONDecoder().decode(WebExtensionInstaller.InstalledExtensionInfo.self, from: infoData) else {
-                continue
-            }
-
+        for (folderURL, info) in installedExtensionFolders(in: directory) {
             let resourcesURL = folderURL.appendingPathComponent("Resources", isDirectory: true)
 
             /// Falls back to the generic extension icon if `icon.png` failed to save during install.
@@ -95,7 +100,10 @@ nonisolated extension WebExtensionDiscovery {
     ///
     /// Example: passing `/Applications` returns URLs like
     /// `/Applications/Foo.app/Contents/PlugIns/Foo Extension.appex`.
-    private static func findAllAppexDirectory(in url: URL) -> [SafariExtension] {
+    private static func findAllAppexDirectory(
+        in url: URL,
+        excluding installedBundleIdentifiers: Set<String>
+    ) -> [SafariExtension] {
         guard let enumerator = FileManager.default.enumerator(
             at: url,
             includingPropertiesForKeys: [.isDirectoryKey],
@@ -116,7 +124,8 @@ nonisolated extension WebExtensionDiscovery {
             enumerator.skipDescendants()
 
             guard doesContainSafariWebExtension(for: fileURL),
-                  let bundleIdentifier = Bundle(url: fileURL)?.bundleIdentifier else { continue }
+                  let bundleIdentifier = Bundle(url: fileURL)?.bundleIdentifier,
+                  !installedBundleIdentifiers.contains(bundleIdentifier) else { continue }
 
             /// The `.appex` icon and name are usually generic, so prefer the app that ships it.
             /// Example: `/Applications/Foo.app/Contents/PlugIns/Foo Extension.appex` uses `Foo.app`'s icon and name.
@@ -135,15 +144,6 @@ nonisolated extension WebExtensionDiscovery {
             let appName = appInfoDictionary?["CFBundleDisplayName"] as? String
                 ?? appInfoDictionary?["CFBundleName"] as? String
                 ?? appURL.deletingPathExtension().lastPathComponent
-
-            /// Skip extensions already installed by `WebExtensionInstaller`, which saves them as
-            /// `Application Support/ComfyPortal/<appName>-Extension/info.json`.
-            /// Example: if `Bitwarden-Extension/info.json` exists, Bitwarden's appex is not returned.
-            let installedInfoURL = URL.applicationSupportDirectory
-                .appendingPathComponent("ComfyPortal", isDirectory: true)
-                .appendingPathComponent("\(appName)-Extension", isDirectory: true)
-                .appendingPathComponent("info.json")
-            if FileManager.default.fileExists(atPath: installedInfoURL.path) { continue }
 
             safariExtensions.append(
                 SafariExtension(

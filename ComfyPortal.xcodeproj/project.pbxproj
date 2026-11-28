@@ -298,6 +298,7 @@
 		9BE88E8730B69E5F003F4E32 /* WebExtensionInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */; };
 		9BE88E8A30B6A04C003F4E32 /* SafariExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8930B6A04C003F4E32 /* SafariExtension.swift */; };
 		9BE88E8D30B76AAB003F4E32 /* WebExtensionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8C30B76AA7003F4E32 /* WebExtensionStore.swift */; };
+		9BE88E9130B78F50003F4E32 /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88E9230B78F50003F4E32 /* FaviconFinder */; };
 		9BE88E9030B78F50003F4E32 /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88E8F30B78F50003F4E32 /* FaviconFinder */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
@@ -671,6 +672,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */,
+				9BE88E9130B78F50003F4E32 /* FaviconFinder in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1898,6 +1900,7 @@
 			name = ComfyPortal;
 			packageProductDependencies = (
 				9B6F8680304B3C4F00F6148E /* Defaults */,
+				9BE88E9230B78F50003F4E32 /* FaviconFinder */,
 			);
 			productName = ComfyPortal;
 			productReference = 9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */;
@@ -2946,6 +2949,11 @@
 			productName = Deinit;
 		};
 		9BE88E8F30B78F50003F4E32 /* FaviconFinder */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9BE88E8E30B78F50003F4E32 /* XCRemoteSwiftPackageReference "FaviconFinder" */;
+			productName = FaviconFinder;
+		};
+		9BE88E9230B78F50003F4E32 /* FaviconFinder */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 9BE88E8E30B78F50003F4E32 /* XCRemoteSwiftPackageReference "FaviconFinder" */;
 			productName = FaviconFinder;

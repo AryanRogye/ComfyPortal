@@ -28,7 +28,6 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebE
     var onOpenNewTab: ((URL, Bool) -> (WebViewModel.ID)?)?
 
     private override init() {
-        print("INIT WebExtensionHost")
         super.init()
         controller.delegate = self
         loadExtensionSync()
@@ -134,6 +133,24 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebE
                 print("Failed To Load Extension \(install.appName): \(error.localizedDescription)")
             }
         }
+    }
+
+    /// Unloads the extension and deletes its persistent WebKit storage
+    /// (local/session/sync storage), so a reinstall starts clean.
+    func unloadExtensionAndRemoveItsData(_ bundleIdentifier: String) async throws {
+        if let context = contexts[bundleIdentifier] {
+            try controller.unload(context)
+            contexts.removeValue(forKey: bundleIdentifier)
+        }
+
+        /// Match records by uniqueIdentifier instead of by context, so this still works
+        /// after the context is unloaded or if it never loaded this launch.
+        let dataTypes = WKWebExtensionController.allExtensionDataTypes
+        let records = await controller.dataRecords(ofTypes: dataTypes)
+        let recordsForExtension = records.filter { $0.uniqueIdentifier == bundleIdentifier }
+        guard !recordsForExtension.isEmpty else { return }
+
+        await controller.removeData(ofTypes: dataTypes, from: recordsForExtension)
     }
 }
 

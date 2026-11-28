@@ -265,7 +265,7 @@ extension ExtensionSettingsView {
             isInstalled: isInstalled,
             didInstall: {
                 Task {
-                    await reloadAfterInstallOrUninstall(thenSelect: safariExtension.appName)
+                    await reloadAfterInstallOrUninstall(thenSelect: safariExtension.bundleIdentifier)
                 }
             },
             didUninstall: {
@@ -430,15 +430,16 @@ extension ExtensionSettingsView {
     /// The folder rescan can walk all of `/Applications`, so it goes last, and the old
     /// rows stay on screen until it finishes.
     ///
-    /// Pass the `appName` that was just installed to select its new installed row,
+    /// Pass the `bundleIdentifier` that was just installed to select its new installed row,
     /// or nil to go back to the Add Extensions page.
-    private func reloadAfterInstallOrUninstall(thenSelect appName: String?) async {
+    private func reloadAfterInstallOrUninstall(thenSelect bundleIdentifier: String?) async {
         /// Keeps the toolbar's extension buttons in sync with what is installed.
         WebExtensionStore.shared.requestReload()
 
         await getInstalledExtensions()
 
-        if let appName, let installedExtension = installedExtensions.first(where: { $0.appName == appName }) {
+        if let bundleIdentifier,
+           let installedExtension = installedExtensions.first(where: { $0.bundleIdentifier == bundleIdentifier }) {
             selection = .installed(installedExtension.url)
         } else {
             selection = .addExtensions
@@ -448,7 +449,7 @@ extension ExtensionSettingsView {
         /// showing it twice until the rescan finishes.
         withAnimation {
             extensions.removeAll { discoveredExtension in
-                installedExtensions.contains { $0.appName == discoveredExtension.appName }
+                installedExtensions.contains { $0.bundleIdentifier == discoveredExtension.bundleIdentifier }
             }
         }
 
@@ -674,13 +675,15 @@ private struct DetailedExtensionView: View {
             return
         }
 
-        do {
-            try WebExtensionHost.shared.unloadExtension(safariExtension.bundleIdentifier)
-        } catch {
-            self.error = error.localizedDescription
-            self.showError = true
+        Task {
+            do {
+                try await WebExtensionHost.shared.unloadExtensionAndRemoveItsData(safariExtension.bundleIdentifier)
+                didUninstall()
+            } catch {
+                self.error = error.localizedDescription
+                self.showError = true
+            }
         }
-        didUninstall()
     }
 }
 
