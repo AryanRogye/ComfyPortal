@@ -53,6 +53,7 @@ struct TopTabContainer: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: height)
         .clipped()
+        .background(TabBarWindowDragArea())
     }
 
     // MARK: - Tab Button
@@ -97,6 +98,15 @@ struct TopTabContainer: View {
     }
 }
 
+
+/// Allows the user to drag the window by clicking and dragging
+/// the empty space in the tab bar.
+private struct TabBarWindowDragArea: NSViewRepresentable {
+    func makeNSView(context: Context) -> TabBarWindowDragView { TabBarWindowDragView() }
+    func updateNSView(_ nsView: TabBarWindowDragView, context: Context) {}
+}
+
+final class TabBarWindowDragView: NSView {}
 
 #Preview {
     VStack {

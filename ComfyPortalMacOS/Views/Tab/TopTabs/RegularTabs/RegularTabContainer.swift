@@ -182,10 +182,6 @@ final class RegularTabContainer: NSView {
 
     /// Clicking on the tab
     override func mouseDown(with event: NSEvent) {
-        if window?.isMovable == true {
-            window?.isMovable = false
-            AppLogging[.windowBehavior].log("[RegularTabContainer] Window Movable Set To \(window?.isMovable ?? false)")
-        }
         onClick(tab)
         onBeginDrag(event)
     }

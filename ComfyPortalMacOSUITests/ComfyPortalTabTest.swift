@@ -10,6 +10,48 @@ import XCTest
 @MainActor
 final class ComfyPortalTabTest: ComfyPortalUITestCase {
 
+    func testDraggingAboveRegularTabReordersWithoutMovingWindow() throws {
+        let app = makeApplication()
+        app.launchEnvironment["UI_TESTING"] = "1"
+        app.launch()
+        app.activate()
+        app.typeKey("t", modifierFlags: .command)
+
+        let tabs = app.descendants(matching: .any).matching(identifier: "browser.tab")
+        XCTAssertTrue(tabs.element(boundBy: 1).waitForExistence(timeout: 10))
+        let ordered = tabs.allElementsBoundByIndex.sorted { $0.frame.minX < $1.frame.minX }
+        let source = try XCTUnwrap(ordered.first)
+        let destination = try XCTUnwrap(ordered.dropFirst().first)
+        let id = try XCTUnwrap(source.value as? String)
+        let window = app.windows.firstMatch
+        let minimizeButton = window.buttons[XCUIIdentifierMinimizeWindow]
+        XCTAssertTrue(source.frame.minY < minimizeButton.frame.midY && minimizeButton.frame.midY < source.frame.maxY,
+                      "Traffic lights and tabs must share a row")
+        let originalFrame = window.frame
+        let start = source.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+            .withOffset(CGVector(dx: 0, dy: -2))
+        start.click(forDuration: 0.2, thenDragTo: destination.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)))
+
+        XCTAssertEqual(window.frame, originalFrame)
+        let reordered = tabs.allElementsBoundByIndex.sorted { $0.frame.minX < $1.frame.minX }
+        XCTAssertEqual(reordered.dropFirst().first?.value as? String, id)
+    }
+
+    func testDraggingEmptyTabBarMovesWindow() {
+        let app = makeApplication()
+        app.launchEnvironment["UI_TESTING"] = "1"
+        app.launch()
+        app.activate()
+        let window = app.windows.firstMatch
+        let addButton = app.buttons["newTabButton"]
+        XCTAssertTrue(addButton.waitForExistence(timeout: 10))
+        let start = addButton.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.8))
+            .withOffset(CGVector(dx: 24, dy: 0))
+        let original = window.frame
+        start.click(forDuration: 0.2, thenDragTo: start.withOffset(CGVector(dx: 40, dy: 35)))
+        XCTAssertGreaterThan(abs(window.frame.midX - original.midX), 20)
+    }
+
     func testPausedYouTubeFullscreenRepeatedly() async throws {
         let app = makeApplication()
         app.launchEnvironment["UI_TESTING"] = "1"

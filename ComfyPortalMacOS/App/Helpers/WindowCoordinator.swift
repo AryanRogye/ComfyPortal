@@ -94,6 +94,38 @@ private class FocusableWindow: NSWindow {
 /// Keeps system materials in their active visual state without making the
 /// nonactivating dock overlay participate in normal key-window event routing.
 private final class ActiveAppearanceView: FocusableWindow {
+    /// Only the window's explicit titlebar gesture may enable native movement.
+    override var isMovable: Bool {
+        get { super.isMovable }
+        set { super.isMovable = false }
+    }
+
+    /// Enable native window dragging for empty space in the shared tab and titlebar row.
+    override func sendEvent(_ event: NSEvent) {
+        guard event.type == .leftMouseDown, !isMovable,
+              !event.modifierFlags.contains(.control), attachedSheet == nil,
+              let content = contentView, let frameView = content.superview else {
+            super.sendEvent(event)
+            return
+        }
+        let point = event.locationInWindow
+        let contentHit = content.hitTest(frameView.convert(point, from: nil))
+        let hit = frameView.hitTest(frameView.superview?.convert(point, from: nil) ?? point)
+        let isNativeTitlebar = point.y >= contentLayoutRect.maxY &&
+            hit.map { !$0.isDescendant(of: content) && !($0 is NSControl) } == true
+        if (contentHit is TabBarWindowDragView && !(hit is NSControl)) || isNativeTitlebar {
+            super.isMovable = true
+            defer { super.isMovable = false }
+            if event.clickCount == 2 {
+                super.sendEvent(event)
+            } else {
+                performDrag(with: event)
+            }
+            return
+        }
+        super.sendEvent(event)
+    }
+
     @objc(hasKeyAppearance)
     private func activePublicKeyAppearance() -> Bool {
         true
@@ -192,6 +224,8 @@ extension WindowCoordinator {
             )
         }
         
+        if alwaysActiveFocusedLook { window.isMovable = false }
+
         // Match SwiftUI window modifiers
         window.title = title
         window.titleVisibility = .hidden
