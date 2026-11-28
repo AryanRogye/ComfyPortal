@@ -45,7 +45,7 @@ public final class LoggingCore {
         qos: .utility
     )
 
-    /// Logs live next to notes and uBOL in Application Support/ComfyPortal instead of
+    /// Logs live next to notes in Application Support/ComfyPortal instead of
     /// ~/Library/Logs, because Mac cleaners (Mole, CleanMyMac, ...) wipe ~/Library/Logs
     /// but leave app data alone.
     ///

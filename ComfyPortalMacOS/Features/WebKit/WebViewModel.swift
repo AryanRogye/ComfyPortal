@@ -196,8 +196,6 @@ final class WebViewModel: Identifiable {
     public static let enableNetworkBlockingDidChange = Notification.Name("WebViewModel.enableNetworkBlockingDidChange")
     /// [enablePopupBlockingDidChange](x-source-tag://settingsView_desktopModeDidChange)
     public static let enablePopupBlockingDidChange = Notification.Name("WebViewModel.enablePopupBlockingDidChange")
-    /// [blockingAdsDidChange](x-source-tag://settingsView_blockingAdsDidChange)
-    public static let blockingAdsDidChange = Notification.Name("WebViewModel.blockingAdsDidChange")
     /// This is called internally
     public static let enableProxyDidChange = Notification.Name("WebViewModel.enableProxyDidChange")
     /// [proxyConfigDidChange](x-source-tag://settingsView_postProxyConfigDidChange)
@@ -213,7 +211,6 @@ final class WebViewModel: Identifiable {
     private var searchEngineObserver            : NSObjectProtocol?
     private var enableNetworkBlockingObserver   : NSObjectProtocol?
     private var enablePopupBlockingObserver     : NSObjectProtocol?
-    private var blockingAdsObserver             : NSObjectProtocol?
     private var enableProxyObserver             : NSObjectProtocol?
     private var proxyConfigObserver             : NSObjectProtocol?
     private var appAppearanceObserver           : NSObjectProtocol?
@@ -226,7 +223,6 @@ final class WebViewModel: Identifiable {
     var searchEngine: SearchEngine  = Defaults[.searchEngine]
     var enableNetworkBlocking: Bool = Defaults[.enableNetworkBlocking]
     var enablePopupBlocking: Bool   = Defaults[.enablePopupBlocking]
-    var blockingAds: Bool           = Defaults[.blockingAds]
     var enableProxy: Bool           = Defaults[.enableProxy]
     var proxyConfig: ProxyConfig?   = Defaults[.proxyConfig]
 
@@ -290,9 +286,7 @@ final class WebViewModel: Identifiable {
         self.services = services
 
         let config = WKWebViewConfiguration()
-        if Defaults[.blockingAds] {
-            WebExtensionHost.shared.configure(config)
-        }
+        WebExtensionHost.shared.configure(config)
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
         config.preferences.setAllowsPictureInPictureMediaPlayback(true)
@@ -384,7 +378,6 @@ final class WebViewModel: Identifiable {
         if let enableProxyObserver { remove(enableProxyObserver) }
         if let proxyConfigObserver { remove(proxyConfigObserver) }
         if let enablePopupBlockingObserver { remove(enablePopupBlockingObserver) }
-        if let blockingAdsObserver { remove(blockingAdsObserver) }
         if let enableNetworkBlockingObserver { remove(enableNetworkBlockingObserver) }
         if let desktopModeObserver { remove(desktopModeObserver ) }
         if let customUserAgentObserver { remove(customUserAgentObserver) }
@@ -397,7 +390,6 @@ final class WebViewModel: Identifiable {
         enableProxyObserver = nil
         proxyConfigObserver = nil
         enablePopupBlockingObserver = nil
-        blockingAdsObserver = nil
         enableNetworkBlockingObserver = nil
         desktopModeObserver = nil
         customUserAgentObserver = nil
@@ -825,7 +817,6 @@ extension WebViewModel {
         if appAppearanceObserver == nil { observeAppAppearance() }
         if proxyConfigObserver == nil { observeProxyConfig() }
         if enableProxyObserver == nil { observeEnableProxy() }
-        if blockingAdsObserver == nil { observeBlockingAds() }
         if enableNetworkBlockingObserver == nil { observeEnableNetworkBlocking() }
         if enablePopupBlockingObserver == nil { observeEnablePopupBlocking() }
         if desktopModeObserver == nil { observeDesktopMode() }
@@ -893,19 +884,6 @@ extension WebViewModel {
             Task { @MainActor in
                 self.enableProxy = Defaults[.enableProxy]
                 self.applyProxySettings()
-            }
-        }
-    }
-
-    public func observeBlockingAds() {
-        blockingAdsObserver = NotificationCenter.default.addObserver(
-            forName: Self.blockingAdsDidChange,
-            object: nil,
-            queue: .main)
-        { [weak self] _ in
-            guard let self else { return }
-            Task { @MainActor in
-                self.blockingAds = Defaults[.blockingAds]
             }
         }
     }
@@ -1109,12 +1087,10 @@ extension WebViewModel {
 // MARK: - Extensions
 extension WebViewModel {
     public func activateExtension() {
-        guard blockingAds else { return }
         guard let webView else { return }
         WebExtensionHost.shared.activate(webView)
     }
     public func closeExtension() {
-        guard blockingAds else { return }
         guard let webView else { return }
         WebExtensionHost.shared.close(webView)
     }

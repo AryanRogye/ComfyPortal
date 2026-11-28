@@ -41,10 +41,6 @@ extension Defaults.Keys {
         "enableNetworkBlocking",
         default: true
     )
-    static let blockingAds = Key<Bool>(
-        "blockingAds",
-        default: true
-    )
 
     static let enableProxy = Key<Bool>(
         "enableProxy",

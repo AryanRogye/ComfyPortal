@@ -17,9 +17,6 @@ struct PrivacySecuritySettingsView: View {
     @Default(.enableNetworkBlocking)
     private var enableNetworkBlocking
 
-    @Default(.blockingAds)
-    private var blockingAds
-
     var body: some View {
         ScrollView {
             Form {
@@ -27,7 +24,6 @@ struct PrivacySecuritySettingsView: View {
                     Section {
                         Toggle("Block Popups", isOn: $enablePopupBlocking)
                         Toggle("Enable Network Blocking", isOn: $enableNetworkBlocking)
-                        Toggle("Block Ads", isOn: $blockingAds)
                     }
                 }
                 .padding(.horizontal)
@@ -40,17 +36,6 @@ struct PrivacySecuritySettingsView: View {
         .onChange(of: enableNetworkBlocking) {
             postEnableNetworkBlockingDidChange()
         }
-        .onChange(of: blockingAds) {
-            postBlockingAds()
-        }
-    }
-
-    /// - Tag: settingsView_blockingAdsDidChange
-    private func postBlockingAds() {
-        NotificationCenter.default.post(
-            name: WebViewModel.blockingAdsDidChange,
-            object: self
-        )
     }
 
     /// - Tag: settingsView_desktopModeDidChange

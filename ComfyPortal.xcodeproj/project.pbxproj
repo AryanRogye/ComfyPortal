@@ -303,7 +303,6 @@
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		ACF100000000000000000002 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B6516803076269A00B0DEBE /* WebKit.framework */; };
 		B0A100010000000000000001 /* WebExtensionHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000002 /* WebExtensionHost.swift */; };
-		B0A100010000000000000004 /* uBOLite in Resources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000005 /* uBOLite */; };
 		B8B462482FBDA99BDE811FCB /* PasswordSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D870DF1E22B5543AA092183 /* PasswordSettings.swift */; };
 		BD4525FC2A5EE532B87FAB58 /* GeneralSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B83D4CB04BEDA8A85D5020 /* GeneralSettingsRow.swift */; };
 		C3F185D5A0EA3C6067C1B63D /* DesktopModeGeneralSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29784DFF82A34120C8523729 /* DesktopModeGeneralSettings.swift */; };
@@ -608,7 +607,6 @@
 		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/CustomWebKit.xcconfig; sourceTree = SOURCE_ROOT; };
 		B0A100010000000000000002 /* WebExtensionHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebExtensionHost.swift; sourceTree = "<group>"; };
-		B0A100010000000000000005 /* uBOLite */ = {isa = PBXFileReference; lastKnownFileType = folder; path = uBOLite; sourceTree = "<group>"; };
 		BEB548F5FC5C7B4C64E73ACD /* GeneralSettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeneralSettingsView.swift; sourceTree = "<group>"; };
 		C5735FFD14154192880E582D /* AppInfo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
 		CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionSnapshot.swift; sourceTree = "<group>"; };
@@ -1810,7 +1808,6 @@
 			isa = PBXGroup;
 			children = (
 				CF1000000000000000000002 /* NotesEditorDist */,
-				B0A100010000000000000005 /* uBOLite */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -2020,7 +2017,6 @@
 				9BC79FE73097DA7A00BE9EC7 /* elementsOnPage.js in Resources */,
 				2BCC1DDCC17E4186860E0E2C /* colorExtractor.js in Resources */,
 				9B8E2922306C8A7A00190F1C /* ComfyPortal.icon in Resources */,
-				B0A100010000000000000004 /* uBOLite in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
