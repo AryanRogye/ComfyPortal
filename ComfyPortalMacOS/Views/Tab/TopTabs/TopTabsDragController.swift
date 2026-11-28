@@ -29,12 +29,14 @@ final class TopTabsDragController {
     private var session: Session?
     private var eventMonitor: Any?
 
+    /// Called from a tab's `mouseDown`
     public func beginDrag(tabID: UUID, in section: Section, with event: NSEvent) {
+        /// stop drag because this means we started a new drag
         if session != nil {
-            /// stop drag because this means we started a new drag
             endDrag()
         }
 
+        /// set the session
         session = Session(
             tabID: tabID,
             section: section,
@@ -42,20 +44,44 @@ final class TopTabsDragController {
             window: event.window
         )
 
+        /// set the monitor
         eventMonitor = NSEvent.addLocalMonitorForEvents(
             matching: [.leftMouseDragged, .leftMouseUp]
         ) { [weak self] event in
             guard let self else { return event }
 
             /// if we unclicked then we can stop the dragging
+            /// and let the event go through
             if event.type == .leftMouseUp {
                 self.endDrag()
                 return event
             }
 
+            /// this means that we're still dragging the tab
+            /// so we can cancel all events that may be happening
             self.continueDrag(with: event)
-
             return nil
+        }
+    }
+
+    private func endDrag() {
+
+        /// clear the event monitor
+        if let eventMonitor {
+            NSEvent.removeMonitor(eventMonitor)
+        }
+        eventMonitor = nil
+
+        /// if a session exists then clear it
+        guard let session else { return }
+        self.session = nil
+
+        /// stop the tab dragging
+        let sectionView = bar(for: session.section)
+        sectionView?.endTabDrag(withID: session.tabID)
+
+        if let window = session.window {
+            window.isMovable = true
         }
     }
 }
@@ -91,23 +117,6 @@ extension TopTabsDragController {
             cursorWindowX: cursorWindowX,
             sectionStartWindowX: session.sectionStartWindowX
         )
-    }
-
-    private func endDrag() {
-        if let eventMonitor {
-            NSEvent.removeMonitor(eventMonitor)
-        }
-        eventMonitor = nil
-
-        guard let session else { return }
-        self.session = nil
-
-        let sectionView = bar(for: session.section)
-        sectionView?.endTabDrag(withID: session.tabID)
-
-        if let window = session.window {
-            window.isMovable = true
-        }
     }
 }
 

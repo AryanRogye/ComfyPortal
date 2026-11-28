@@ -28,6 +28,8 @@ enum AppLogging {
             write(message, level: .notice)
         }
 
+        let showMessagesInConsole = true
+
         func debug(_ message: String) { write(message, level: .debug) }
         func info(_ message: String) { write(message, level: .info) }
         func error(_ message: String) { write(message, level: .error) }
@@ -44,6 +46,9 @@ enum AppLogging {
             logger.log(level: osLevel, "\(message, privacy: .private)")
             guard Defaults[.enableAppLogging] else { return }
             LoggingCore.shared.log(message, category: category, level: level)
+            if showMessagesInConsole {
+                print("Message: \(message)")
+            }
         }
 
     }
