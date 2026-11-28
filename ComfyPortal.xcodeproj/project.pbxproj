@@ -124,6 +124,7 @@
 		9B54B41A3080815900C78191 /* FindNavigatorButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4193080815900C78191 /* FindNavigatorButtons.swift */; };
 		9B54B41E30808C4F00C78191 /* QuitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B41D30808C4D00C78191 /* QuitView.swift */; };
 		9B54B4253080A6CE00C78191 /* TopTabContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4243080A6C700C78191 /* TopTabContainer.swift */; };
+		9B7D1A0230C2F00000AB0001 /* TopTabsDragController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7D1A0130C2F00000AB0001 /* TopTabsDragController.swift */; };
 		9B54B4273081339000C78191 /* RegularTabsTopBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4263081339000C78191 /* RegularTabsTopBarView.swift */; };
 		9B54B4293081356F00C78191 /* RegularTabsBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B4283081356F00C78191 /* RegularTabsBackgroundView.swift */; };
 		9B54B42B3081390E00C78191 /* RegularTabContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B42A3081390E00C78191 /* RegularTabContainer.swift */; };
@@ -457,6 +458,7 @@
 		9B54B4193080815900C78191 /* FindNavigatorButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindNavigatorButtons.swift; sourceTree = "<group>"; };
 		9B54B41D30808C4D00C78191 /* QuitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitView.swift; sourceTree = "<group>"; };
 		9B54B4243080A6C700C78191 /* TopTabContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopTabContainer.swift; sourceTree = "<group>"; };
+		9B7D1A0130C2F00000AB0001 /* TopTabsDragController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopTabsDragController.swift; sourceTree = "<group>"; };
 		9B54B4263081339000C78191 /* RegularTabsTopBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabsTopBarView.swift; sourceTree = "<group>"; };
 		9B54B4283081356F00C78191 /* RegularTabsBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabsBackgroundView.swift; sourceTree = "<group>"; };
 		9B54B42A3081390E00C78191 /* RegularTabContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabContainer.swift; sourceTree = "<group>"; };
@@ -1091,6 +1093,7 @@
 				9B3E851E3086B7A600CF5125 /* RegularTabs */,
 				9B3E85343086D3C700CF5125 /* TopTabBarBackgroundProviding.swift */,
 				9B54B4243080A6C700C78191 /* TopTabContainer.swift */,
+				9B7D1A0130C2F00000AB0001 /* TopTabsDragController.swift */,
 				9BA3D3C3307438E0006CCCC0 /* TabShape.swift */,
 				9B8E28B2306C75BD00190F1C /* NSTabRow.swift */,
 				9B3E857C308846F000CF5125 /* DragDirection.swift */,
@@ -2111,6 +2114,7 @@
 				9B40840530A814A100AB2826 /* TaskQueue.swift in Sources */,
 				9BB9F16C30A521F3005C7C35 /* RegularTabsInactiveBackgroundView.swift in Sources */,
 				9B54B4253080A6CE00C78191 /* TopTabContainer.swift in Sources */,
+				9B7D1A0230C2F00000AB0001 /* TopTabsDragController.swift in Sources */,
 				9B363946307C165D0066AB62 /* FloatingOverlayPanel.swift in Sources */,
 				9B54B42B3081390E00C78191 /* RegularTabContainer.swift in Sources */,
 				9B8E294E306DB05500190F1C /* AsyncButton.swift in Sources */,

@@ -77,9 +77,9 @@ final class RegularTabContainer: NSView {
     private let vm: TabRowRootVM
     private let hostingView: NSHostingView<NSTabRowRoot>
 
-    private var lastDragX: CGFloat?
-    private let onDrag: (DragDirection) -> Void
-    private let onDragStop: () -> Void
+    /// Mouse down starts a drag session in `TopTabsDragController`, which
+    /// follows the mouse from there, even if this view is replaced mid drag
+    private let onBeginDrag: (NSEvent) -> Void
 
     private var tab: any Tab
     private let onClick: (any Tab) -> Void
@@ -109,8 +109,7 @@ final class RegularTabContainer: NSView {
         onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void,
         onPinTab: @escaping (any Tab) -> Void,
         onSplitTab: @escaping (any Tab) -> Void,
-        onDrag: @escaping (DragDirection) -> Void,
-        onDragStop: @escaping () -> Void,
+        onBeginDrag: @escaping (NSEvent) -> Void,
         frame: NSRect
     ) {
         self.tab = tab
@@ -118,8 +117,7 @@ final class RegularTabContainer: NSView {
         self.onHover = onHover
         self.onPinTab = onPinTab
         self.onSplitTab = onSplitTab
-        self.onDrag = onDrag
-        self.onDragStop = onDragStop
+        self.onBeginDrag = onBeginDrag
         self.onHoverAreaForTab = onHoverAreaForTab
 
         let vm = TabRowRootVM(
@@ -190,18 +188,8 @@ final class RegularTabContainer: NSView {
             window?.isMovable = false
             AppLogging[.windowBehavior].log("[RegularTabContainer] Window Movable Set To \(window?.isMovable ?? false)")
         }
-        lastDragX = event.locationInWindow.x
         onClick(tab)
-    }
-
-    override func mouseUp(with event: NSEvent) {
-        onDragStop()
-        lastDragX = nil
-
-        window?.isMovable = true
-        AppLogging[.windowBehavior].log("[RegularTabContainer] Window Movable Set To \(window?.isMovable ?? false)")
-
-        super.mouseUp(with: event)
+        onBeginDrag(event)
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
@@ -210,32 +198,6 @@ final class RegularTabContainer: NSView {
 
     required init?(coder: NSCoder) {
         fatalError("Not Yet Implemented")
-    }
-}
-
-// MARK: - Dragging Related
-extension RegularTabContainer {
-    override func mouseDragged(with event: NSEvent) {
-        if window?.isMovable == true {
-            window?.isMovable = false
-            AppLogging[.windowBehavior].log("[RegularTabContainer] Window Movable Set To \(window?.isMovable ?? false)")
-        }
-        let currentX = event.locationInWindow.x
-
-        guard let lastDragX else { return }
-
-        let deltaX = currentX - lastDragX
-
-        if deltaX > 0 {
-            onDrag(.right(abs(deltaX)))
-        } else if deltaX < 0 {
-            onDrag(.left(abs(deltaX)))
-        }
-
-        /// clear hover state while dragging
-        cancelHover()
-
-        self.lastDragX = currentX
     }
 }
 

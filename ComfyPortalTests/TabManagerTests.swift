@@ -307,4 +307,60 @@ struct TabManagerTests {
         #expect(manager.activeTab === remaining.webViewModel)
     }
 
+    @Test func `Unpinning at index zero puts the tab first in the regular tabs`() async throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let first = try #require(manager.tabs.first)
+
+        try await Task.sleep(for: .milliseconds(150))
+        let second = try #require(manager.addTab())
+
+        #expect(manager.pinTab(first))
+        #expect(manager.tabs.map(\.id) == [second.id])
+
+        let pinned = try #require(manager.pinnedTabs.first { $0.id == first.id })
+        #expect(manager.unPinTab(pinned, at: 0))
+        #expect(manager.tabs.map(\.id) == [first.id, second.id])
+        #expect(manager.pinnedTabs.isEmpty)
+    }
+
+    @Test func `Pinning without an index appends to the pinned tabs`() async throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let first = try #require(manager.tabs.first)
+
+        try await Task.sleep(for: .milliseconds(150))
+        let second = try #require(manager.addTab())
+
+        #expect(manager.pinTab(first, ignoreLastAddedTab: true))
+        let secondTab = try #require(manager.tabs.first { $0.id == second.id })
+        #expect(manager.pinTab(secondTab, ignoreLastAddedTab: true))
+
+        #expect(manager.pinnedTabs.map(\.id) == [first.id, second.id])
+        #expect(manager.tabs.count == 1)
+    }
+
+    @Test func `Pinning a split tab is refused so its split pane is not dropped`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.tabs.first)
+        manager.splitTab(tab)
+        let splitTab = try #require(manager.tabs.first { $0.id == tab.id })
+
+        #expect(manager.pinTab(splitTab) == false)
+        #expect(manager.pinnedTabs.isEmpty)
+        #expect(manager.tabs.first { $0.id == tab.id }?.split != nil)
+    }
+
+    @Test func `Unpinning an index past the end appends`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.tabs.first)
+        manager.pinTab(tab, ignoreLastAddedTab: true)
+        let pinned = try #require(manager.pinnedTabs.first)
+
+        #expect(manager.unPinTab(pinned, at: 99))
+        #expect(manager.tabs.last?.id == tab.id)
+    }
+
 }

@@ -75,9 +75,9 @@ final class PinnedTabContainer: NSView {
     private let vm: TabRowRootVM
     private let hostingView: NSHostingView<NSTabRowRoot>
 
-    private var lastDragX: CGFloat?
-    private let onDrag: (DragDirection) -> Void
-    private let onDragStop: () -> Void
+    /// Mouse down starts a drag session in `TopTabsDragController`, which
+    /// follows the mouse from there, even if this view is replaced mid drag
+    private let onBeginDrag: (NSEvent) -> Void
 
     private let tab: any Tab
     private let onClick: (any Tab) -> Void
@@ -105,8 +105,7 @@ final class PinnedTabContainer: NSView {
         onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void,
         onHibernate: @escaping (any Tab) -> Void,
         onUnPinTab: @escaping (any Tab) -> Void,
-        onDrag: @escaping (DragDirection) -> Void,
-        onDragStop: @escaping () -> Void,
+        onBeginDrag: @escaping (NSEvent) -> Void,
         frame: NSRect
     ) {
         self.tab = tab
@@ -115,8 +114,7 @@ final class PinnedTabContainer: NSView {
         self.onHibernate = onHibernate
         self.onUnPinTab = onUnPinTab
         self.onHoverAreaForTab = onHoverAreaForTab
-        self.onDrag = onDrag
-        self.onDragStop = onDragStop
+        self.onBeginDrag = onBeginDrag
 
         let vm = TabRowRootVM(
             tab: tab, isActive: isActive, tabCount: tabCount,
@@ -182,18 +180,8 @@ final class PinnedTabContainer: NSView {
             window?.isMovable = false
             AppLogging[.windowBehavior].log("[PinnedTabContainer] Window Movable Set To \(window?.isMovable ?? false)")
         }
-        lastDragX = event.locationInWindow.x
         onClick(tab)
-    }
-
-    override func mouseUp(with event: NSEvent) {
-        onDragStop()
-        lastDragX = nil
-
-        window?.isMovable = true
-        AppLogging[.windowBehavior].log("[PinnedTabContainer] Window Movable Set To \(window?.isMovable ?? false)")
-
-        super.mouseUp(with: event)
+        onBeginDrag(event)
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
@@ -210,32 +198,6 @@ final class PinnedTabContainer: NSView {
             vm.isDragging = value
             vm.selectedBackgroundColor = selectedTabBackgroundColor
         }
-    }
-}
-
-// MARK: - Dragging Related
-extension PinnedTabContainer {
-    override func mouseDragged(with event: NSEvent) {
-        if window?.isMovable == true {
-            window?.isMovable = false
-            AppLogging[.windowBehavior].log("[PinnedTabContainer] Window Movable Set To \(window?.isMovable ?? false)")
-        }
-        let currentX = event.locationInWindow.x
-
-        guard let lastDragX else { return }
-
-        let deltaX = currentX - lastDragX
-
-        if deltaX > 0 {
-            onDrag(.right(abs(deltaX)))
-        } else if deltaX < 0 {
-            onDrag(.left(abs(deltaX)))
-        }
-
-        /// clear hover state while dragging
-        cancelHover()
-
-        self.lastDragX = currentX
     }
 }
 
@@ -267,12 +229,15 @@ extension PinnedTabContainer {
         guard !isPreviewVisible else { return }
         guard hoverTask == nil else { return }
         guard let superview else { return }
+        /// a tab dragged in from the regular bar is created under the cursor
+        guard !vm.isDragging else { return }
 
         onHover(true, frame)
 
         hoverTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
+            guard !vm.isDragging else { return }
             isPreviewVisible = true
             let point = superview.convert(
                 event.locationInWindow,

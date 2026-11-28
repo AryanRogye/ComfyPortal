@@ -10,6 +10,8 @@ import SwiftUI
 struct PinnedTabsTopBarNSContainer: NSViewRepresentable {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
+    /// shared with the regular bar so a drag can move a tab between them
+    let dragController: TopTabsDragController
 
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
@@ -57,9 +59,14 @@ extension PinnedTabsTopBarNSContainer {
                         performanceTime: .now
                     )
                 },
+                onBeginDrag: { [dragController] tab, event in
+                    dragController.beginDrag(tabID: tab.id, in: .pinned, with: event)
+                },
                 onHoverAreaForTab: onHoverAreaForTab
             )
         )
+        dragController.pinnedBar = v
+        dragController.tabManager = tabManager
 
         return v
     }

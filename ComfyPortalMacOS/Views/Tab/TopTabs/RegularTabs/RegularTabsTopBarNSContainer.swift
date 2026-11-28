@@ -11,6 +11,8 @@ struct RegularTabsTopBarNSContainer: NSViewRepresentable {
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     let isInactiveTabBackgroundVisible: Bool
+    /// shared with the pinned bar so a drag can move a tab between them
+    let dragController: TopTabsDragController
 
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
@@ -60,9 +62,14 @@ extension RegularTabsTopBarNSContainer {
                         performanceTime: .now
                     )
                 },
+                onBeginDrag: { [dragController] tab, event in
+                    dragController.beginDrag(tabID: tab.id, in: .regular, with: event)
+                },
                 onHoverAreaForTab: onHoverAreaForTab
             )
         )
+        dragController.regularBar = v
+        dragController.tabManager = tabManager
         return v
     }
 }

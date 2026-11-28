@@ -25,11 +25,15 @@ struct TopTabContainer: View {
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 
+    /// one drag can travel across both bars, see `TopTabsDragController`
+    @State private var dragController = TopTabsDragController()
+
     var body: some View {
         HStack(spacing: 0) {
             PinnedTabsTopBarNSContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,
+                dragController: dragController,
                 onHoverAreaForTab: onHoverAreaForTab
             )
             .padding(.trailing, 4)
@@ -38,6 +42,7 @@ struct TopTabContainer: View {
                 tabManager: tabManager,
                 faviconService: faviconService,
                 isInactiveTabBackgroundVisible: defaultsManager.isInactiveTabBackgroundVisible,
+                dragController: dragController,
                 onHoverAreaForTab: onHoverAreaForTab
             )
             addButton
