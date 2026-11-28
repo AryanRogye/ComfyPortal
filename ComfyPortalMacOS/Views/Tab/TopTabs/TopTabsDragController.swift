@@ -89,8 +89,10 @@ final class TopTabsDragController {
 extension TopTabsDragController {
 
     private func continueDrag(with event: NSEvent) {
+        /// make sure a valid session exists
         guard var session else { return }
 
+        /// set window is movable to false
         if let window = session.window, window.isMovable {
             window.isMovable = false
             AppLogging[.windowBehavior].log("[TopTabsDragController] Window Movable Set To \(window.isMovable)")

@@ -194,13 +194,6 @@ final class RegularTabContainer: NSView {
         true
     }
 
-    /// The top of the tab bar sits in the transparent titlebar, where macOS
-    /// starts a window drag before `mouseDown` runs, so setting `isMovable`
-    /// there is too late. Saying no here keeps the drag on the tab.
-    override var mouseDownCanMoveWindow: Bool {
-        false
-    }
-
     required init?(coder: NSCoder) {
         fatalError("Not Yet Implemented")
     }
