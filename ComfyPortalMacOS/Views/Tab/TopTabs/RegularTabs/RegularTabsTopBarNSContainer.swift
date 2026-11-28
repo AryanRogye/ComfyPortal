@@ -49,17 +49,11 @@ extension RegularTabsTopBarNSContainer {
                 },
                 onDragLeft: { index in
                     tabManager.moveRegularLeft(index)
-                    NSHapticFeedbackManager.defaultPerformer.perform(
-                        .generic,
-                        performanceTime: .now
-                    )
+                    HapticManager.shared.weakHaptic()
                 },
                 onDragRight: { index in
                     tabManager.moveRegularRight(index)
-                    NSHapticFeedbackManager.defaultPerformer.perform(
-                        .generic,
-                        performanceTime: .now
-                    )
+                    HapticManager.shared.weakHaptic()
                 },
                 onBeginDrag: { [dragController] tab, event in
                     dragController.beginDrag(tabID: tab.id, in: .regular, with: event)

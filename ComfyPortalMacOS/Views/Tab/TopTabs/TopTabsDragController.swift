@@ -129,7 +129,7 @@ extension TopTabsDragController {
             session.sectionStartWindowX = cursorWindowX
             self.session = session
 
-            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+            HapticManager.shared.strongHaptic()
         }
 
         /// The new bar may not have a view for the tab yet, `TabManager`'s change

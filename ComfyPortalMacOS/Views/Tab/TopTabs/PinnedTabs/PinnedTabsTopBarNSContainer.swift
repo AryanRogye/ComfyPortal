@@ -46,17 +46,11 @@ extension PinnedTabsTopBarNSContainer {
                 },
                 onDragLeft: { index in
                     tabManager.movePinnedLeft(index)
-                    NSHapticFeedbackManager.defaultPerformer.perform(
-                        .generic,
-                        performanceTime: .now
-                    )
+                    HapticManager.shared.weakHaptic()
                 },
                 onDragRight: { index in
                     tabManager.movePinnedRight(index)
-                    NSHapticFeedbackManager.defaultPerformer.perform(
-                        .generic,
-                        performanceTime: .now
-                    )
+                    HapticManager.shared.weakHaptic()
                 },
                 onBeginDrag: { [dragController] tab, event in
                     dragController.beginDrag(tabID: tab.id, in: .pinned, with: event)
