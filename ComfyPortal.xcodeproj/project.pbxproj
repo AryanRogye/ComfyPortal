@@ -293,6 +293,7 @@
 		9BC79FED30981FD400BE9EC7 /* JavascriptRunnerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */; };
 		9BC7A019309A33D600BE9EC7 /* MCPTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC7A018309A33D600BE9EC7 /* MCPTokenStore.swift */; };
 		9BD1C5BC30A9252B001DDF77 /* SearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */; };
+		9BE7659C30BB61F100C33464 /* TopTabsDragController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE7659B30BB61EA00C33464 /* TopTabsDragController.swift */; };
 		9BE88DAE30B642A6003F4E32 /* Deinit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88DAD30B642A6003F4E32 /* Deinit */; };
 		9BE88DB130B650CB003F4E32 /* Deinit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88DB030B650CB003F4E32 /* Deinit */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
@@ -595,6 +596,7 @@
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BCC342D308423170043FCE2 /* ComfyPortalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ComfyPortalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchTextField.swift; sourceTree = "<group>"; };
+		9BE7659B30BB61EA00C33464 /* TopTabsDragController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopTabsDragController.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000001 /* FindSearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindSearchTextField.swift; sourceTree = "<group>"; };
 		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/CustomWebKit.xcconfig; sourceTree = SOURCE_ROOT; };
@@ -1091,6 +1093,7 @@
 				9B3E851E3086B7A600CF5125 /* RegularTabs */,
 				9B3E85343086D3C700CF5125 /* TopTabBarBackgroundProviding.swift */,
 				9B54B4243080A6C700C78191 /* TopTabContainer.swift */,
+				9BE7659B30BB61EA00C33464 /* TopTabsDragController.swift */,
 				9BA3D3C3307438E0006CCCC0 /* TabShape.swift */,
 				9B8E28B2306C75BD00190F1C /* NSTabRow.swift */,
 				9B3E857C308846F000CF5125 /* DragDirection.swift */,
@@ -2050,6 +2053,7 @@
 				9B8E2936306DAF9200190F1C /* OutlookController.swift in Sources */,
 				9B8E2810306C674B00190F1C /* ComfyPortalRoot.swift in Sources */,
 				9B54B41A3080815900C78191 /* FindNavigatorButtons.swift in Sources */,
+				9BE7659C30BB61F100C33464 /* TopTabsDragController.swift in Sources */,
 				9B8E2813306C678700190F1C /* WebViewModel.swift in Sources */,
 				9B0031B4308472E400D360DE /* NotesHeader.swift in Sources */,
 				B0A100010000000000000001 /* UBOLWebExtensionSpikeHost.swift in Sources */,
