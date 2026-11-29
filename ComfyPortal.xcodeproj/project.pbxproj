@@ -25,6 +25,7 @@
 		679F85ABC0FA49FF79591AC1 /* GeneralSettingsOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7425FF723CA275720CADCC /* GeneralSettingsOption.swift */; };
 		6E6718F388C6A91706593D03 /* PanelOptionSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D59041AC5E85F15EB46EEA93 /* PanelOptionSettings.swift */; };
 		70104665B6E94B139AA5DC2F /* colorExtractor.js in Resources */ = {isa = PBXBuildFile; fileRef = 90AE271710104DB2AE4F1A7D /* colorExtractor.js */; };
+		7A11CE5E0000000000000002 /* ThirdPartyNotices.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7A11CE5E0000000000000001 /* ThirdPartyNotices.txt */; };
 		86A6073E5F1025B7074FCA07 /* DefaultBrowserSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E4D6C7F6064856A8053AD75 /* DefaultBrowserSettings.swift */; };
 		982CE691E1124551829F19E8 /* AppUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = F15EE929E7A8F9D34DFD17A5 /* AppUpdates.swift */; };
 		9B0031AF308427AC00D360DE /* WebViewScriptMessageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0031AE308427AC00D360DE /* WebViewScriptMessageHandler.swift */; };
@@ -300,8 +301,8 @@
 		9BE88E8730B69E5F003F4E32 /* WebExtensionInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */; };
 		9BE88E8A30B6A04C003F4E32 /* SafariExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8930B6A04C003F4E32 /* SafariExtension.swift */; };
 		9BE88E8D30B76AAB003F4E32 /* WebExtensionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8C30B76AA7003F4E32 /* WebExtensionStore.swift */; };
-		9BE88E9130B78F50003F4E32 /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88E9230B78F50003F4E32 /* FaviconFinder */; };
 		9BE88E9030B78F50003F4E32 /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88E8F30B78F50003F4E32 /* FaviconFinder */; };
+		9BE88E9130B78F50003F4E32 /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88E9230B78F50003F4E32 /* FaviconFinder */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
 		ABCF00000000000000000001 /* PasswordFillPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCF00000000000000000002 /* PasswordFillPicker.swift */; };
 		ACF100000000000000000002 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B6516803076269A00B0DEBE /* WebKit.framework */; };
@@ -319,7 +320,6 @@
 		F0A7B10130A0000000000001 /* View+windowSharingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A7B10130A0000000000002 /* View+windowSharingIndicator.swift */; };
 		FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADE10103000000000000002 /* WebPopupPresenter.swift */; };
 		FE7A0E694CFD3C593D99002A /* UserAgentGeneralSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A45C9FFF3F5808424E991B /* UserAgentGeneralSettings.swift */; };
-		7A11CE5E0000000000000002 /* ThirdPartyNotices.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7A11CE5E0000000000000001 /* ThirdPartyNotices.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -352,6 +352,7 @@
 		524E257C04DF58EF1E9EC3E3 /* HeaderImageInfo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeaderImageInfo.swift; sourceTree = "<group>"; };
 		6A7425FF723CA275720CADCC /* GeneralSettingsOption.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeneralSettingsOption.swift; sourceTree = "<group>"; };
 		6BC7D2DF2EEF51516415709A /* NetworkSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NetworkSettings.swift; sourceTree = "<group>"; };
+		7A11CE5E0000000000000001 /* ThirdPartyNotices.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ThirdPartyNotices.txt; sourceTree = "<group>"; };
 		8CC6978D868F2BBA206C8418 /* EnableProxyNetworkSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EnableProxyNetworkSettings.swift; sourceTree = "<group>"; };
 		8E4D6C7F6064856A8053AD75 /* DefaultBrowserSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DefaultBrowserSettings.swift; sourceTree = "<group>"; };
 		90AE271710104DB2AE4F1A7D /* colorExtractor.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = colorExtractor.js; sourceTree = "<group>"; };
@@ -631,7 +632,6 @@
 		F15EE929E7A8F9D34DFD17A5 /* AppUpdates.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppUpdates.swift; sourceTree = "<group>"; };
 		F9A99457E826723392F3AF33 /* AppLoggingGeneralSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppLoggingGeneralSettings.swift; sourceTree = "<group>"; };
 		FADE10103000000000000002 /* WebPopupPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPopupPresenter.swift; sourceTree = "<group>"; };
-		7A11CE5E0000000000000001 /* ThirdPartyNotices.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ThirdPartyNotices.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -2434,7 +2434,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -2451,7 +2451,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.11;
+				MARKETING_VERSION = 1.12;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
@@ -2479,7 +2479,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -2502,7 +2502,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.11;
+				MARKETING_VERSION = 1.12;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
