@@ -9,6 +9,7 @@ import Foundation
 import SwiftUI
 import Security
 import WebKit
+import Defaults
 
 @Observable
 @MainActor
@@ -17,10 +18,23 @@ final class PasswordManager {
     var passwordPrompt: UserWebsitePassword?
     var fillSuggestion: PasswordFillSuggestion?
 
+    var enablePasswordManager: Bool = Defaults[.enablePasswordManager] {
+        didSet {
+            Defaults[.enablePasswordManager] = enablePasswordManager
+
+            if !enablePasswordManager {
+                passwordPrompt = nil
+                fillSuggestion = nil
+                filledCredentials.removeAll()
+            }
+        }
+    }
+
     @ObservationIgnored private var filledCredentials: [UUID: UserWebsitePassword] = [:]
     @ObservationIgnored private let passwordKeychain = PasswordKeychainManager()
 
     func handleFocus(_ payload: [String: Any], host: String, webViewID: UUID) {
+        guard enablePasswordManager else { return }
         guard payload["action"] as? String == "login",
               let fieldID = payload["fieldID"] as? String,
               let passwordFieldIDs = payload["passwordFieldIDs"] as? [String],
@@ -46,6 +60,7 @@ final class PasswordManager {
     }
 
     func handleBlur(_ payload: [String: Any], webViewID: UUID) {
+        guard enablePasswordManager else { return }
         guard let suggestion = fillSuggestion,
               suggestion.webViewID == webViewID,
               payload["fieldID"] as? String == suggestion.fieldID else { return }
@@ -60,6 +75,7 @@ final class PasswordManager {
     }
 
     func updateFieldRect(_ payload: [String: Any], webViewID: UUID) {
+        guard enablePasswordManager else { return }
         guard fillSuggestion?.webViewID == webViewID,
               payload["fieldID"] as? String == fillSuggestion?.fieldID,
               let rect = Self.fieldRect(from: payload["rect"]) else { return }
@@ -67,6 +83,7 @@ final class PasswordManager {
     }
 
     func fill(_ credential: UserWebsitePassword, from suggestion: PasswordFillSuggestion, in webView: WKWebView) async {
+        guard enablePasswordManager else { return }
         defer {
             if fillSuggestion?.id == suggestion.id {
                 fillSuggestion = nil
@@ -117,7 +134,7 @@ final class PasswordManager {
         _ password: String,
         webViewID: UUID
     ) {
-
+        guard enablePasswordManager else { return }
         func resolveUsername() -> String? {
             var resolvedUsername = username
             if resolvedUsername?.isEmpty == true {

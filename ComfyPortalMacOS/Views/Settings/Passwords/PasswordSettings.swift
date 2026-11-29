@@ -38,8 +38,15 @@ struct PasswordSettings: View {
         }
     }
 
+    @ViewBuilder
     private var lockedView: some View {
+        @Bindable var passwordManager = passwordManager
         VStack(spacing: 16) {
+            Toggle("Password Manager", isOn: $passwordManager.enablePasswordManager)
+                .toggleStyle(.switch)
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .center)
+
             Image(systemName: "lock.shield")
                 .font(.system(size: 64))
 
@@ -54,7 +61,7 @@ struct PasswordSettings: View {
             }
             .frame(width: 250)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
     }
 
     private func authenticate() {

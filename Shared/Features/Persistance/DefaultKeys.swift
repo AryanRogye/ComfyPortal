@@ -33,6 +33,11 @@ extension Defaults.Keys {
         default: 5
     )
 
+    static let enablePasswordManager = Key<Bool>(
+        "enablePasswordManager",
+        default: true
+    )
+
     static let enablePopupBlocking = Key<Bool>(
         "enablePopupBlocking",
         default: true
