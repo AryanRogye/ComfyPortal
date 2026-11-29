@@ -48,6 +48,7 @@ Write release notes for people using ComfyPortal, not as a list of code changes.
 Use a level-one heading (`# ComfyPortal version — What's New`), replacing the version number for
 each release. List the changes as concise bullets:
 
+- Look at the last time the version was changed and see changes since then to describe them
 - Start each bullet with a short, descriptive label, followed by a colon.
 - Explain what changed and how it helps the user in plain language.
 - For fixes, describe the problem users may have noticed and its resolution.
