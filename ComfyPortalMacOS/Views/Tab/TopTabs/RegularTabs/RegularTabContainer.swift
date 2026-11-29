@@ -83,6 +83,7 @@ final class RegularTabContainer: NSView {
     private let onClick: (any Tab) -> Void
     private let onPinTab: (any Tab) -> Void
     private let onSplitTab: (any Tab) -> Void
+    private let onUnsplitTab: (any Tab) -> Void
 
     /// Hover Information
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
@@ -107,6 +108,7 @@ final class RegularTabContainer: NSView {
         onHoverAreaForTab: @escaping (HoverTabInfo?) -> Void,
         onPinTab: @escaping (any Tab) -> Void,
         onSplitTab: @escaping (any Tab) -> Void,
+        onUnsplitTab: @escaping (any Tab) -> Void,
         onBeginDrag: @escaping (NSEvent) -> Void,
         frame: NSRect
     ) {
@@ -116,6 +118,7 @@ final class RegularTabContainer: NSView {
         self.onPinTab = onPinTab
         self.onSplitTab = onSplitTab
         self.onBeginDrag = onBeginDrag
+        self.onUnsplitTab = onUnsplitTab
         self.onHoverAreaForTab = onHoverAreaForTab
 
         let vm = TabRowRootVM(
@@ -259,30 +262,36 @@ extension RegularTabContainer {
 extension RegularTabContainer {
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = NSMenu()
+        menu.autoenablesItems = false
 
-        let pinTab = NSMenuItem (
+        let isSplit = (tab as? RegularTab)?.split != nil
+
+        let pin = NSMenuItem(
             title: "Pin Tab",
             action: #selector(pinTab),
             keyEquivalent: ""
         )
 
-        let splitTab = NSMenuItem(
-            title: "Split Tab",
-            action: #selector(splitTab),
+        let split = NSMenuItem(
+            title: isSplit ? "Unsplit" : "Split Tab",
+            action: isSplit
+            ? #selector(unsplitTab)
+            : #selector(splitTab),
             keyEquivalent: ""
         )
-        let isSplit = (tab as? RegularTab)?.split != nil
-        splitTab.isEnabled = !isSplit
-        pinTab.isEnabled = !isSplit
 
-        [splitTab, pinTab].forEach {
+        pin.isEnabled = !isSplit
+
+        [split, pin].forEach {
             $0.target = self
             menu.addItem($0)
         }
+
         return menu
     }
 
     @objc private func splitTab() { onSplitTab(tab) }
+    @objc private func unsplitTab() { onUnsplitTab(tab) }
     @objc private func pinTab() { onPinTab(tab) }
 }
 

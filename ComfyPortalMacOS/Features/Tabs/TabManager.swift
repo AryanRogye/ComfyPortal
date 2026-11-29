@@ -417,6 +417,19 @@ extension TabManager {
         print("Created New Split Tab")
     }
 
+    func unsplitTab(_ tab: any Tab) {
+        /// make sure tab is a regular tab + a split tab doesnt already exist
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }), tabs[index].split != nil else { return }
+        /// remove the split
+        guard let split = tabs[index].split else { return }
+        cleanUpWebView(split.webViewModel)
+        if let webView = split.webViewModel.webView {
+            DeinitRegistry.shouldDeinit(split.webViewModel)
+            DeinitRegistry.shouldDeinit(webView)
+        }
+        tabs[index].split = nil
+    }
+
     /// Closes one pane, cleaning up only the web view that will be discarded.
     /// not used, TODO: Plan how to close pane smoothly, right now as intended command w or close
     /// closes both regular and split
