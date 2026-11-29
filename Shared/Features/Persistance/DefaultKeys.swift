@@ -67,6 +67,14 @@ extension Defaults.Keys {
     )
 
     #if os(macOS)
+    static let darkModeTabBorderOpacity = Key<CGFloat>(
+        "darkModeTabBorderOpacity",
+        default: 0.2
+    )
+    static let lightModeTabBorderOpacity = Key<CGFloat>(
+        "darkModeTabBorderOpacity",
+        default: 0.6
+    )
     static let enableAppLogging = Key<Bool>(
         "enableAppLogging",
         default: false

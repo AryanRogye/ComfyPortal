@@ -7,6 +7,7 @@
 
 import AppKit
 import SwiftUI
+import Defaults
 
 final class RegularTabsInactiveBackgroundView: NSView {
 
@@ -79,10 +80,16 @@ final class RegularTabsInactiveBackgroundView: NSView {
 
         @Environment(\.colorScheme) var colorScheme
 
+        @Default(.darkModeTabBorderOpacity)
+        private var darkModeTabBorderOpacity
+
+        @Default(.lightModeTabBorderOpacity)
+        private var lightModeTabBorderOpacity
+
         var body: some View {
             RoundedRectangle(cornerRadius: 14)
                 .stroke(
-                    .gray.opacity(colorScheme == .dark ? 0.2 : 0.6),
+                    .gray.opacity(colorScheme == .dark ? darkModeTabBorderOpacity : lightModeTabBorderOpacity),
                     style: .init(lineWidth: 1)
                 )
                 .ignoresSafeArea()

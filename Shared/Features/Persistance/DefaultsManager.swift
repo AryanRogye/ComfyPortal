@@ -20,6 +20,17 @@ final class DefaultsManager {
     #endif
 
     #if os(macOS)
+
+    var darkModeTabBorderOpacity: CGFloat = Defaults[.darkModeTabBorderOpacity] {
+        didSet {
+            Defaults[.darkModeTabBorderOpacity] = darkModeTabBorderOpacity
+        }
+    }
+    var lightModeTabBorderOpacity: CGFloat = Defaults[.lightModeTabBorderOpacity] {
+        didSet {
+            Defaults[.lightModeTabBorderOpacity] = lightModeTabBorderOpacity
+        }
+    }
     var warnBeforeQuitting: Bool = Defaults[.warnBeforeQuitting] {
         didSet {
             Defaults[.warnBeforeQuitting] = warnBeforeQuitting
