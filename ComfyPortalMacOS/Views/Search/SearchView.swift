@@ -18,6 +18,7 @@ struct SearchView: View {
 
     @State private var highlightedSuggestionID: SearchSuggestion.ID?
     @State private var searchSuggestions: [SearchSuggestion] = []
+    @Bindable private var extensionStore = WebExtensionStore.shared
 
     var body: some View {
             HStack {
@@ -50,6 +51,16 @@ struct SearchView: View {
                         clearSearchSuggestions: { searchSuggestions = [] },
                     )
                     .id(target.id)
+                }
+
+                ForEach(extensionStore.extensions, id: \.id) { safariExtension in
+                    SearchImageViewButton(
+                        nsImage: safariExtension.image,
+                        size: height,
+                        action: {
+                            WebExtensionHost.shared.performAction(for: safariExtension.bundleIdentifier)
+                        }
+                    )
                 }
             }
             .padding(.leading, 8)
@@ -113,6 +124,24 @@ struct SearchView: View {
         SearchViewButton("arrow.clockwise", color: target?.iconColor, size: height) {
             target?.reload()
         }
+    }
+}
+
+private struct SearchImageViewButton: View {
+    let nsImage: NSImage
+    let size: CGFloat
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HoverBackground(innerColor: .black.opacity(0.1)) {
+                Image(nsImage: nsImage)
+                    .resizable()
+                    .frame(width: size - 10, height: size - 10)
+                    .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(.plain)
     }
 }
 

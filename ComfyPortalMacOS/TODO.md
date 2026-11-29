@@ -8,8 +8,7 @@
   - This can be delayed a bit, the top tab bar is kind of nice for now
 - [x] View Logs in App
   - From `Logger` OS Framework
-- [ ] Load UBlock through a Extensions System
-  - Right now is bundled with the app, which means on release we would have to open source the browser because UBLock is GPL
+- [x] Support user-installed Safari web extensions
 - [x] Create TaskManager like Helium Browser
 - [x] Control Tab (like the key) Behavior
   - Next thing to work on
