@@ -111,6 +111,67 @@ final class ComfyPortalWindowViewerTest: ComfyPortalUITestCase {
         XCTAssert(tabs.element(boundBy: 1).isSelected, "Tab One Isnt Selected")
     }
 
+    func testReverseTabSwitcherMovesBackOneTabWhenBacktickRepeats() async throws {
+        let app = makeApplication()
+        app.launchEnvironment["UI_TESTING"] = "1"
+        app.launch()
+
+        _ = getNewTabButton(in: app, clickCount: 19)
+        let tabs = app.descendants(matching: .any).matching(identifier: "browser.tab")
+        XCTAssertEqual(tabs.count, 20)
+        let firstID = try XCTUnwrap(tabs.element(boundBy: 17).value as? String)
+        let secondID = try XCTUnwrap(tabs.element(boundBy: 19).value as? String)
+        let lastID = try XCTUnwrap(tabs.element(boundBy: 10).value as? String)
+
+        // Commit a switch first so the next session uses the updated tab order.
+        try await triggerTabSwitcher(count: 2, andWaitFor: 0) {}
+        let firstSelection = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "selected == true"), object: tabs.element(boundBy: 17)
+        )
+        await fulfillment(of: [firstSelection], timeout: 8)
+
+        try await triggerTabSwitcher(count: 1, andWaitFor: 0) {
+            let switcher = app.descendants(matching: .any)["tabSwitcher"]
+            XCTAssertTrue(switcher.waitForExistence(timeout: 8))
+            let cards = switcher.descendants(matching: .any)
+            let secondCard = cards["tabSwitcher.tab.\(secondID)"]
+            let forwardSelected = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "selected == true"), object: secondCard
+            )
+            await self.fulfillment(of: [forwardSelected], timeout: 8)
+
+            let source = CGEventSource(stateID: .combinedSessionState)
+            let down = CGEvent.event(keyboardEventSource: source, key: .backtick, keyDown: true)
+            down?.flags = .maskControl
+            down.tap()
+
+            let repeatedDown = CGEvent.event(keyboardEventSource: source, key: .backtick, keyDown: true)
+            repeatedDown?.flags = .maskControl
+            repeatedDown?.setIntegerValueField(.keyboardEventAutorepeat, value: 1)
+            repeatedDown.tap()
+
+            let up = CGEvent.event(keyboardEventSource: source, key: .backtick, keyDown: false)
+            up?.flags = .maskControl
+            up.tap()
+
+            let firstCard = cards["tabSwitcher.tab.\(firstID)"]
+            let firstHighlighted = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "selected == true"), object: firstCard
+            )
+            await self.fulfillment(of: [firstHighlighted], timeout: 8)
+
+            // A separate press wraps from the first card to the last.
+            down.tap()
+            up.tap()
+        }
+
+        let expectedTab = tabs.matching(NSPredicate(format: "value == %@", lastID)).firstMatch
+        let expectedActive = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "selected == true"), object: expectedTab
+        )
+        await fulfillment(of: [expectedActive], timeout: 8)
+    }
+
     func triggerTabSwitcher(
         count: Int,
         andWaitFor seconds: Double,

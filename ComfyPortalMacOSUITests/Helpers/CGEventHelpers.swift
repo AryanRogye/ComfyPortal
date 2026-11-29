@@ -29,5 +29,6 @@ extension CGEvent? {
 enum EventKey: UInt16 {
     case controlKey = 0x3B
     case tab = 0x30
+    case backtick = 0x32
 }
 

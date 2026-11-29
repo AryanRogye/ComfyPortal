@@ -65,10 +65,10 @@ final class Shortcuts {
         LocalShortcuts.Name.onKeyDown(for: .cycleRight) {
             onCycleRight()
         }
-        LocalShortcuts.Name.onKeyDown(for: .escapeTabSwitcher) {
+        LocalShortcuts.Name.onKeyDown(for: .escapeTabSwitcher, consumesEvent: true, allowsRepeat: false) {
             onEscapeTabSwitcher()
         }
-        LocalShortcuts.Name.onKeyDown(for: .reverseTabSwitcher) {
+        LocalShortcuts.Name.onKeyDown(for: .reverseTabSwitcher, consumesEvent: true, allowsRepeat: false) {
             onReverseTabSwitcher()
         }
         LocalShortcuts.Name.onKeyDown(for: .reportFeedback) {
