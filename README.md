@@ -65,3 +65,4 @@ For example:
 - **Improved Tab Switcher:** Find your tabs more easily with larger previews and more reliable snapshots.
 - **Keep Your Place:** Fixed an issue that could cause webpages to lose their scroll position when switching tabs.
 ```
+
