@@ -1,5 +1,16 @@
 # Standalone ComfyPortal releases
 
+Before building, refresh the bundled third-party notices so they match the
+resolved Swift packages:
+
+```sh
+python3 Scripts/release/generate_third_party_notices.py
+```
+
+If `NetworkBlockingRules.json` changed, also copy it and `Scripts/uBlock/` into
+`ComfyPortalPublic/NetworkBlockingRules/` so the published GPL source matches the
+shipped rules.
+
 From the project root:
 
 ```sh

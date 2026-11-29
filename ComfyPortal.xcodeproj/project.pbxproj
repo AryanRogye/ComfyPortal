@@ -319,6 +319,7 @@
 		F0A7B10130A0000000000001 /* View+windowSharingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A7B10130A0000000000002 /* View+windowSharingIndicator.swift */; };
 		FADE10103000000000000001 /* WebPopupPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADE10103000000000000002 /* WebPopupPresenter.swift */; };
 		FE7A0E694CFD3C593D99002A /* UserAgentGeneralSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A45C9FFF3F5808424E991B /* UserAgentGeneralSettings.swift */; };
+		7A11CE5E0000000000000002 /* ThirdPartyNotices.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7A11CE5E0000000000000001 /* ThirdPartyNotices.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -630,6 +631,7 @@
 		F15EE929E7A8F9D34DFD17A5 /* AppUpdates.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppUpdates.swift; sourceTree = "<group>"; };
 		F9A99457E826723392F3AF33 /* AppLoggingGeneralSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppLoggingGeneralSettings.swift; sourceTree = "<group>"; };
 		FADE10103000000000000002 /* WebPopupPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPopupPresenter.swift; sourceTree = "<group>"; };
+		7A11CE5E0000000000000001 /* ThirdPartyNotices.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ThirdPartyNotices.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -698,6 +700,7 @@
 				C5735FFD14154192880E582D /* AppInfo.swift */,
 				F15EE929E7A8F9D34DFD17A5 /* AppUpdates.swift */,
 				9BB9F02730A3B916005C7C35 /* PastReleasesView.swift */,
+				7A11CE5E0000000000000001 /* ThirdPartyNotices.txt */,
 			);
 			path = Updates;
 			sourceTree = "<group>";
@@ -2034,6 +2037,7 @@
 				9BC79FE73097DA7A00BE9EC7 /* elementsOnPage.js in Resources */,
 				2BCC1DDCC17E4186860E0E2C /* colorExtractor.js in Resources */,
 				9B8E2922306C8A7A00190F1C /* ComfyPortal.icon in Resources */,
+				7A11CE5E0000000000000002 /* ThirdPartyNotices.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
