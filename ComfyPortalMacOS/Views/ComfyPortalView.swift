@@ -387,6 +387,6 @@ struct ComfyPortalView: View {
     private func selectSuggestion(_ suggestion: SearchSuggestion, from target: WebViewModel) {
         guard let url = suggestion.url else { return }
         target.isSearchFocused = false
-        tabManager.addTab(switchTo: true, loadingUrl: url)
+        target.loadURL(url)
     }
 }
