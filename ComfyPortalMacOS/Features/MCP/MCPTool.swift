@@ -8,17 +8,24 @@
 import MCP
 
 enum MCPTool: String, CaseIterable {
+    /// Actions
     case FocusTab
-    case TypeIntoElement
-    case RunJavascript
-    case GetElementsOnFocusedPage
-    case ClickElementIdOnFocusedPage
-    case ListTabs
-    case CreateNewTab
-    case ImageForTab
-    case ScrollFocusedTab
     case CloseTab
+    case CreateNewTab
+    case BeginBackgroundTabWork
+    case EndBackgroundTabWork
+
+    /// Information
+    case ListTabs
+
+    /// Runs On Background
     case DropFileIntoElement
+    case ScrollTab
+    case ImageForTab
+    case ClickElementIdOnTab
+    case GetElementsOnTab
+    case RunJavascript
+    case TypeIntoElement
 
     public nonisolated static var allTools: [MCP.Tool] {
         return Self.allCases.map(\.tool)
@@ -35,10 +42,10 @@ enum MCPTool: String, CaseIterable {
         case .RunJavascript:
             "chevron.left.forwardslash.chevron.right"
 
-        case .GetElementsOnFocusedPage:
+        case .GetElementsOnTab:
             "list.bullet.rectangle"
 
-        case .ClickElementIdOnFocusedPage:
+        case .ClickElementIdOnTab:
             "cursorarrow.click"
 
         case .ListTabs:
@@ -50,47 +57,59 @@ enum MCPTool: String, CaseIterable {
         case .ImageForTab:
             "camera"
 
-        case .ScrollFocusedTab:
+        case .ScrollTab:
             "arrow.up.and.down"
 
         case .CloseTab:
             "xmark.circle"
         case .DropFileIntoElement:
             "document.badge.arrow.up"
+        case .BeginBackgroundTabWork:
+            "play.circle"
+        case .EndBackgroundTabWork:
+            "stop.circle"
         }
     }
 
     nonisolated var description: String {
         switch self {
         case .FocusTab:
-            "Focus a Tab"
+            "Selects the specified tab, waking it if it is hibernated."
         case .TypeIntoElement:
-            "Types text into an input element identified by its mcp-id"
+            "Types into an input, textarea, or editable element using an element ID from GetElementsOnTab. Works on background tabs."
         case .RunJavascript:
-            "Runs Javascript on the page"
-        case .GetElementsOnFocusedPage:
-            "Scans the focused webpage and returns a list of interactive HTML elements"
-        case .ClickElementIdOnFocusedPage:
+            "Evaluates JavaScript in the specified tab's current page and returns the result. Works on background tabs."
+        case .GetElementsOnTab:
+            "Lists visible interactive elements in the specified tab, including their MCP element IDs. Works on background tabs."
+        case .ClickElementIdOnTab:
             """
-            Clicks an interactive element on the currently focused webpage.
-            Use GetElementsOnFocusedPage first to discover valid element IDs.
-            The click may trigger navigation, so inspect the page again afterward.
+            Clicks an element in the specified tab, including background tabs. Use GetElementsOnTab on the same tab to find its element ID.
+            After navigation or a page update, use GetElementsOnTab again before choosing another element.
             """
         case .ListTabs:
-            "Get a list of tabs open in ComfyPortal"
+            "Lists regular and pinned tabs with their IDs, titles, URLs, and status."
         case .CreateNewTab:
-            "Create New Tab With Search. Returns the ID of the new tab"
+            "Opens and selects a new regular tab for a URL or search query and returns the new tab ID."
         case .ImageForTab:
-            "Returns a Image for a tab id"
-        case .ScrollFocusedTab:
-            "Scroll the currently focused tab in the direction and amount given"
+            "Captures a PNG screenshot of the specified tab's webpage. Works on background tabs with a loaded page."
+        case .ScrollTab:
+            "Scrolls the main document in the specified tab and returns the resulting position and distance moved. Works on background tabs."
         case .CloseTab:
-            "Closes the tab with the given ID. The tab will not close if it's the last tab."
+            "Closes a regular tab if at least one other regular tab will remain open."
         case .DropFileIntoElement:
             """
-            Attaches a local file to a webpage element by simulating a drag-and-drop event. Requires 
-            an MCP element ID and an absolute local file path. Useful for uploading documents, images, 
-            and other files without opening a native file picker. Returns whether the drop event was successfully dispatched
+            Dispatches a simulated file drop on an element in the specified tab, including background tabs.
+            Use GetElementsOnTab on the same tab to find the drop target. The result reports whether the drop event was dispatched.
+            """
+        case .BeginBackgroundTabWork:
+            """
+            Marks the specified tab as being worked on by an agent, so the user can see in the tab UI that it is in use.
+            Call this before a series of actions on a tab, and call EndBackgroundTabWork on the same tab when finished.
+            """
+        case .EndBackgroundTabWork:
+            """
+            Clears the agent-working indicator set by BeginBackgroundTabWork on the specified tab.
+            Call this when you are done working in the tab.
             """
         }
     }
@@ -101,37 +120,42 @@ enum MCPTool: String, CaseIterable {
             MCPToolCreator.createTool(
                 named: self.rawValue,
                 description: self.description,
-                parameters: .init(name: "ID", type: "string", description: "Tab ID to focus"),
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab to select"),
                 required: "ID"
             )
         case .TypeIntoElement:
             MCPToolCreator.createTool(
                 named: self.rawValue,
                 description: self.description,
-                parameters: .init(name: "mcp-id", type: "string", description: "The mcp-id of the input element"),
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab containing the editable element"),
+                .init(name: "mcp-id", type: "string", description: "Element ID returned by GetElementsOnTab for this tab"),
                 .init(name: "text", type: "string", description: "The text to type into the element"),
-                .init(name: "clearFirst", type: "boolean", description: "Whether to clear existing text before typing"),
-                .init(name: "pressEnter", type: "boolean", description: "Whether to press enter after typing text"),
-                required:  "mcp-id", "text", "clearFirst", "pressEnter"
+                .init(name: "clearFirst", type: "boolean", description: "True to replace existing text, false to append"),
+                .init(name: "pressEnter", type: "boolean", description: "Whether to send Enter key events after typing"),
+                required: "ID", "mcp-id", "text", "clearFirst", "pressEnter"
             )
         case .RunJavascript:
             MCPToolCreator.createTool(
                 named: self.rawValue,
                 description: self.description,
-                parameters: .init(name: "javascript", type: "string", description: "javascript that will run on the page"),
-                required: "javascript"
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab where the script will run"),
+                .init(name: "javascript", type: "string", description: "JavaScript source to evaluate in the page"),
+                required: "ID", "javascript"
             )
-        case .GetElementsOnFocusedPage:
+        case .GetElementsOnTab:
             MCPToolCreator.createTool(
                 named: self.rawValue,
                 description: self.description,
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab to inspect"),
+                required: "ID"
             )
-        case .ClickElementIdOnFocusedPage:
+        case .ClickElementIdOnTab:
             MCPToolCreator.createTool(
                 named: self.rawValue,
                 description: self.description,
-                parameters: .init(name: "mcp-id", type: "string", description: "mcp-id to focus"),
-                required: "mcp-id"
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab containing the element to click"),
+                .init(name: "mcp-id", type: "string", description: "Element ID returned by GetElementsOnTab for this tab"),
+                required: "ID", "mcp-id"
             )
         case .ListTabs:
             MCPToolCreator.createTool(
@@ -142,38 +166,55 @@ enum MCPTool: String, CaseIterable {
             MCPToolCreator.createTool(
                 named: self.rawValue,
                 description: self.description,
-                parameters: .init(name: "search-text", type: "string", description: "text to search for on the new webpage"),
+                parameters: .init(name: "search-text", type: "string", description: "URL to open or query to search for"),
                 required: "search-text"
             )
         case .ImageForTab:
             MCPToolCreator.createTool(
                 named: self.rawValue,
                 description: self.description,
-                parameters: .init(name: "ID", type: "string", description: "The ID of the tab to get the image for"),
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab to capture"),
                 required: "ID"
             )
-        case .ScrollFocusedTab:
+        case .ScrollTab:
             MCPToolCreator.createTool(
                 named: self.rawValue,
                 description: self.description,
-                parameters: .init(name: "direction", type: "string", description: "only can be 4 things: 'down', 'up', 'left', 'right'"),
-                .init(name: "amount", type: "number", description: "amount to scroll"),
-                required: "direction", "amount"
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab to scroll"),
+                .init(name: "direction", type: "string", description: "Scroll direction: up, down, left, or right"),
+                .init(name: "amount", type: "number", description: "Distance to scroll in CSS pixels, zero or greater"),
+                required: "ID", "direction", "amount"
             )
         case .CloseTab:
             MCPToolCreator.createTool(
                 named: self.rawValue,
                 description: self.description,
-                parameters: .init(name: "tabID", type: "string", description: "the id of the regular tab to close"),
+                parameters: .init(name: "tabID", type: "string", description: "ID of the regular tab to close"),
                 required: "tabID"
             )
         case .DropFileIntoElement:
             MCPToolCreator.createTool(
                 named: self.rawValue,
                 description: self.description,
-                parameters: .init(name: "mcp-id", type: "string", description: "the mcp id on which to drop the file in"),
-                .init(name: "filePath", type: "string", description: "the file to drop onto the mcp-id, required to be a valid and full path"),
-                required: "mcp-id", "filePath")
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab containing the drop target"),
+                .init(name: "mcp-id", type: "string", description: "Element ID returned by GetElementsOnTab for this tab"),
+                .init(name: "filePath", type: "string", description: "Absolute path to the local file to drop"),
+                required: "ID", "mcp-id", "filePath"
+            )
+        case .BeginBackgroundTabWork:
+            MCPToolCreator.createTool(
+                named: self.rawValue,
+                description: self.description,
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab to show as being worked on by the agent"),
+                required: "ID"
+            )
+        case .EndBackgroundTabWork:
+            MCPToolCreator.createTool(
+                named: self.rawValue,
+                description: self.description,
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab whose agent-working indicator should be cleared"),
+                required: "ID"
+            )
         }
     }
 }

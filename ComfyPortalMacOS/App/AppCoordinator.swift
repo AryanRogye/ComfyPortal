@@ -247,21 +247,21 @@ extension AppCoordinator {
             guard let self else { return false }
             return tabManager.focusTab(id)
         }
-        mcpManager.getElementsOnPage = { [weak self] in
+        mcpManager.getElementsOnTab = { [weak self] tabID in
             guard let self else { return nil }
-            return try await tabManager.getElementsOnFocusedPage()
+            return try await tabManager.getElementsOnTab(tabID: tabID)
         }
-        mcpManager.focusElementOnPage = { [weak self] id in
+        mcpManager.clickElementOnTab = { [weak self] tabID, id in
             guard let self else { return false }
-            return await tabManager.clickElement(id: id)
+            return await tabManager.clickElement(tabID: tabID, id: id)
         }
-        mcpManager.runJavascript = { [weak self] javascript in
+        mcpManager.runJavascript = { [weak self] tabID, javascript in
             guard let self else { return nil }
-            return try await tabManager.runJavascript(javascript: javascript)
+            return try await tabManager.runJavascript(tabID: tabID, javascript: javascript)
         }
-        mcpManager.typeIntoElement = { [weak self] mcpId, text, clearFirst, pressEnter in
+        mcpManager.typeIntoElement = { [weak self] tabID, mcpId, text, clearFirst, pressEnter in
             guard let self else { return nil }
-            return try await tabManager.typeTextIntoInput(mcpId: mcpId, text: text, clearFirst: clearFirst, pressEnter: pressEnter)
+            return try await tabManager.typeTextIntoInput(tabID: tabID, mcpId: mcpId, text: text, clearFirst: clearFirst, pressEnter: pressEnter)
         }
         mcpManager.onSearchNewTab = { [weak self] search in
             guard let self else { return nil }
@@ -271,17 +271,25 @@ extension AppCoordinator {
             guard let self else { return nil }
             return await tabManager.getScreenshotFor(tabID: id)
         }
-        mcpManager.scrollFocusedTab = { [weak self] direction, amount in
+        mcpManager.scrollTab = { [weak self] tabID, direction, amount in
             guard let self else { return nil }
-            return try await tabManager.scrollCurrentTab(direction: direction, amount: amount)
+            return try await tabManager.scrollTab(tabID: tabID, direction: direction, amount: amount)
         }
         mcpManager.closeTab = { [weak self] id in
             guard let self else { return }
             return try tabManager.closeRegularTabMCP(id)
         }
-        mcpManager.onDropFileIntoMCPId = { [weak self] mcpId, filePath in
+        mcpManager.onDropFileIntoMCPId = { [weak self] tabID, mcpId, filePath in
             guard let self else { return false }
-            return try await tabManager.dropFilePathIntoInput(mcpId: mcpId, filePath: filePath)
+            return try await tabManager.dropFilePathIntoInput(tabID: tabID, mcpId: mcpId, filePath: filePath)
+        }
+        mcpManager.onBeginBackgroundTabWork = { [weak self] tabID in
+            guard let self else { return }
+            try tabManager.beginBackgroundTabWork(tabID: tabID)
+        }
+        mcpManager.onEndBackgroundTabWork = { [weak self] tabID in
+            guard let self else { return }
+            try tabManager.endBackgroundTabWork(tabID: tabID)
         }
     }
 
