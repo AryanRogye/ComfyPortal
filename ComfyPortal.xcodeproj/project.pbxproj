@@ -111,6 +111,7 @@
 		9B4EFDF6308D4FCA0059D101 /* Bundle+buildNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFDF5308D4FCA0059D101 /* Bundle+buildNumber.swift */; };
 		9B4EFDF9308D60F80059D101 /* LoggingCore in Frameworks */ = {isa = PBXBuildFile; productRef = 9B4EFDF8308D60F80059D101 /* LoggingCore */; };
 		9B4EFDFE308D63390059D101 /* AppLogsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFDFD308D63350059D101 /* AppLogsView.swift */; };
+		9B54925B30BD151900E0FEED /* NewTabHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54925A30BD151900E0FEED /* NewTabHeaderView.swift */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -267,6 +268,8 @@
 		9BA3D4ED307489A2006CCCC0 /* WebKitProcessLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */; };
 		9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */; };
 		9BB1711630BD0369001CF4ED /* NewTabPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB1711530BD0369001CF4ED /* NewTabPageView.swift */; };
+		9BB1711830BD12B6001CF4ED /* NewTabConnectorUpdatesSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB1711730BD12B6001CF4ED /* NewTabConnectorUpdatesSection.swift */; };
+		9BB1711A30BD12CE001CF4ED /* NewTabQueryField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB1711930BD12CE001CF4ED /* NewTabQueryField.swift */; };
 		9BB9F02330A3B5D1005C7C35 /* strip-gradient.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */; };
 		9BB9F02430A3B5D1005C7C35 /* strip-gradient.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */; };
 		9BB9F02830A3B91D005C7C35 /* PastReleasesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F02730A3B916005C7C35 /* PastReleasesView.swift */; };
@@ -452,6 +455,7 @@
 		9B4EFCA6308D49BB0059D101 /* UpdateDetailPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateDetailPopover.swift; sourceTree = "<group>"; };
 		9B4EFDF5308D4FCA0059D101 /* Bundle+buildNumber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+buildNumber.swift"; sourceTree = "<group>"; };
 		9B4EFDFD308D63350059D101 /* AppLogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogsView.swift; sourceTree = "<group>"; };
+		9B54925A30BD151900E0FEED /* NewTabHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTabHeaderView.swift; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -587,6 +591,8 @@
 		9BA3D4E7307489A2006CCCC0 /* WebKitProcessLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitProcessLocator.swift; sourceTree = "<group>"; };
 		9BA3D4EF30748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebKitHiddenPageThrottling.swift; sourceTree = "<group>"; };
 		9BB1711530BD0369001CF4ED /* NewTabPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTabPageView.swift; sourceTree = "<group>"; };
+		9BB1711730BD12B6001CF4ED /* NewTabConnectorUpdatesSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTabConnectorUpdatesSection.swift; sourceTree = "<group>"; };
+		9BB1711930BD12CE001CF4ED /* NewTabQueryField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTabQueryField.swift; sourceTree = "<group>"; };
 		9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "strip-gradient.js"; sourceTree = "<group>"; };
 		9BB9F02730A3B916005C7C35 /* PastReleasesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastReleasesView.swift; sourceTree = "<group>"; };
 		9BB9F12A30A4FDCD005C7C35 /* RegularTabsHoverBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabsHoverBackgroundView.swift; sourceTree = "<group>"; };
@@ -1698,6 +1704,9 @@
 			isa = PBXGroup;
 			children = (
 				9BB1711530BD0369001CF4ED /* NewTabPageView.swift */,
+				9B54925A30BD151900E0FEED /* NewTabHeaderView.swift */,
+				9BB1711930BD12CE001CF4ED /* NewTabQueryField.swift */,
+				9BB1711730BD12B6001CF4ED /* NewTabConnectorUpdatesSection.swift */,
 			);
 			path = NewTab;
 			sourceTree = "<group>";
@@ -2109,11 +2118,13 @@
 				9B3E850F30867B2F00CF5125 /* LLMView.swift in Sources */,
 				9B8E284A306C690F00190F1C /* WebView.swift in Sources */,
 				9B8E280F306C674B00190F1C /* ComfyPortalMacOSApp.swift in Sources */,
+				9B54925B30BD151900E0FEED /* NewTabHeaderView.swift in Sources */,
 				9B8E2914306C862300190F1C /* WindowCoordinator.swift in Sources */,
 				9B3E84F9308578A700CF5125 /* DownloadsView.swift in Sources */,
 				9B8E2936306DAF9200190F1C /* OutlookController.swift in Sources */,
 				9B8E2810306C674B00190F1C /* ComfyPortalRoot.swift in Sources */,
 				9B54B41A3080815900C78191 /* FindNavigatorButtons.swift in Sources */,
+				9BB1711A30BD12CE001CF4ED /* NewTabQueryField.swift in Sources */,
 				9BE7659C30BB61F100C33464 /* TopTabsDragController.swift in Sources */,
 				9B8E2813306C678700190F1C /* WebViewModel.swift in Sources */,
 				9B0031B4308472E400D360DE /* NotesHeader.swift in Sources */,
@@ -2185,6 +2196,7 @@
 				9B8E294E306DB05500190F1C /* AsyncButton.swift in Sources */,
 				9BC79FE53097CFA300BE9EC7 /* Router+registerMCP.swift in Sources */,
 				9B4EFCA7308D49BB0059D101 /* UpdateDetailPopover.swift in Sources */,
+				9BB1711830BD12B6001CF4ED /* NewTabConnectorUpdatesSection.swift in Sources */,
 				9B4EFDFE308D63390059D101 /* AppLogsView.swift in Sources */,
 				9B3E85313086C66300CF5125 /* PinnedTabContainer.swift in Sources */,
 				9B8E28B1306C72A000190F1C /* FaviconService.swift in Sources */,

@@ -31,6 +31,10 @@ enum Constants {
             color(light: "#E0E0E0", dark: "#3A3A3C")
         }
 
+        var newTabBackground: Color {
+            color(light: "#FFFFFF", dark: "#000000")
+        }
+
         // MARK: - Panel Button
         var panelButtonBackgroundColor: Color {
             color(light: "#F2F2F2", dark: "#2C2C2E")
