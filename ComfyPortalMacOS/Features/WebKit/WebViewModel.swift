@@ -299,6 +299,7 @@ final class WebViewModel: Identifiable {
         config.preferences.setAllowsPictureInPictureMediaPlayback(true)
         config.mediaTypesRequiringUserActionForPlayback = []
         config.allowsAirPlayForMediaPlayback = true
+        config.preferences.inactiveSchedulingPolicy = .none
 
         config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
 
