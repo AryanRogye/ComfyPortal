@@ -31,9 +31,8 @@ struct NewTabPageView: View {
 
     var body: some View {
         VStack(spacing: 28) {
-            Spacer()
-
             NewTabHeaderView(tab: tab)
+                .padding(.top, 150)
 
             NewTabQueryField(
                 tabManager: tabManager,

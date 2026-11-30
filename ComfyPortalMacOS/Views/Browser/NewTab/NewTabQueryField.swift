@@ -8,6 +8,29 @@
 import SwiftUI
 import Defaults
 
+private extension View {
+    @ViewBuilder
+    func backgroundView(
+        color: Color,
+        isFocused: Bool
+    ) -> some View {
+        if #available(macOS 26.0, *) {
+            self
+                .glassEffect(.regular.tint(color.opacity(0.2)).interactive(), in: .rect(cornerRadius: 16))
+        } else {
+            self
+                .background {
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(color)
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(.primary.opacity(isFocused ? 0.18 : 0.08), lineWidth: 1)
+                }
+        }
+    }
+}
+
 struct NewTabQueryField: View {
 
     @Bindable var tabManager: TabManager
@@ -24,37 +47,63 @@ struct NewTabQueryField: View {
     @State private var highlightedSuggestionID: SearchSuggestion.ID?
 
     var body: some View {
-        HStack(spacing: 12) {
-            searchIcon
+        VStack {
+            HStack(spacing: 12) {
+                searchIcon
 
-            textfield
+                textfield
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .frame(minHeight: 52)
+
+            HStack {
+                Spacer()
+
+                Button {
+                    submit()
+                } label: {
+                    Image(systemName: "arrow.up.circle.fill")
+                        .font(.system(size: 30))
+                        .foregroundStyle(query.isEmpty ? .secondary : .primary)
+                        .fontWeight(.semibold)
+                        .opacity(query.isEmpty ? 0.4 : 1)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(query.isEmpty)
+                .animation(.smooth(duration: 0.2), value: query.isEmpty)
+                .accessibilityLabel("Search")
+            }
+            .padding(.horizontal, 18)
+            .padding(.bottom, 14)
+            .contentShape(.rect)
+            .onTapGesture {
+                isQueryFieldFocused.wrappedValue = true
+            }
         }
-        .padding(.horizontal, 18)
-        .frame(height: 52)
-        .background {
-            RoundedRectangle(cornerRadius: 16)
-                .fill(background)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(.primary.opacity(isQueryFieldFocused.wrappedValue ? 0.18 : 0.08), lineWidth: 1)
-        }
+        .backgroundView(color: background, isFocused: isQueryFieldFocused.wrappedValue)
         .animation(.smooth(duration: 0.2), value: isQueryFieldFocused.wrappedValue)
         /// Suggestions float over the content below so the layout does not jump
         .overlay(alignment: .top) {
             if !searchSuggestions.isEmpty {
-                FloatingOverlayPanel(
-                    overlayHeight: min(20 + CGFloat(searchSuggestions.count) * 48, 308)
-                ) {
-                    SearchSuggestionsList(
-                        faviconService: faviconService,
-                        suggestions: searchSuggestions,
-                        highlightedID: highlightedSuggestionID
-                    ) { suggestion in
-                        selectSuggestion(suggestion)
+                GeometryReader { proxy in
+                    FloatingOverlayPanel(
+                        overlayHeight: min(
+                            20 + CGFloat(searchSuggestions.count) * 48,
+                            308
+                        )
+                    ) {
+                        SearchSuggestionsList(
+                            faviconService: faviconService,
+                            suggestions: searchSuggestions,
+                            highlightedID: highlightedSuggestionID
+                        ) { suggestion in
+                            selectSuggestion(suggestion)
+                        }
                     }
+                    .offset(y: proxy.size.height + 8)
                 }
-                .padding(.top, 60)
             }
         }
         .zIndex(1)
@@ -76,8 +125,10 @@ struct NewTabQueryField: View {
         TextField(
             "",
             text: $query,
-            prompt: Text("Search \(searchEngine.rawValue) or type a URL")
+            prompt: Text("Search \(searchEngine.rawValue) or type a URL"),
+            axis: .vertical
         )
+        .lineLimit(1...5)
         .textFieldStyle(.plain)
         .font(.system(size: 17))
         .focused(isQueryFieldFocused)
@@ -95,14 +146,7 @@ struct NewTabQueryField: View {
             highlightedSuggestionID = nil
         }
         .onSubmit {
-            if let highlightedSuggestionID,
-               let suggestion = searchSuggestions.first(where: { $0.id == highlightedSuggestionID }) {
-                selectSuggestion(suggestion)
-                return
-            }
-            if query.isEmpty { return }
-            clearSearchSuggestions()
-            tab.loadURL(query)
+            submit()
         }
         .onKeyPress(.downArrow) {
             moveSuggestionHighlight(by: 1)
@@ -120,6 +164,17 @@ struct NewTabQueryField: View {
             }
             return .handled
         }
+    }
+
+    private func submit() {
+        if let highlightedSuggestionID,
+           let suggestion = searchSuggestions.first(where: { $0.id == highlightedSuggestionID }) {
+            selectSuggestion(suggestion)
+            return
+        }
+        if query.isEmpty { return }
+        clearSearchSuggestions()
+        tab.loadURL(query)
     }
 
     private func selectSuggestion(_ suggestion: SearchSuggestion) {
