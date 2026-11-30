@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import WebKit
 
 /// Stack of live-ish previews for the tabs an agent is working in.
 /// Uses periodic snapshots instead of the real `WKWebView`, because putting the
