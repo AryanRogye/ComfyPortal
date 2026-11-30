@@ -23,6 +23,7 @@ struct ComfyPortalView: View {
     @Bindable var blockStatsStore: BlockStatsStore
     @Bindable var notesManager: NotesManager
     @Bindable var webDownloadManager: WebDownloadManager
+    @Bindable var whatsNewManager: WhatsNewManager
 
     @State private var showMoreInfoContextMenu: Bool = false
     @State private var openNotes: Bool = false

@@ -22,6 +22,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public let updateController = UpdateController()
     public let defaultsManager = DefaultsManager()
     public let mcpManager = MCPManager()
+    public let whatsNewManager = WhatsNewManager()
 
     override init() {
         setenv("FAVICON_FINDER_IGNORE_INFO_PRINTS", "1", 1)
@@ -51,6 +52,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             blockedStatsStore: blockedStatsStore,
             webDownloadManager: webDownloadManager,
             mcpManager: mcpManager,
+            whatsNewManager: whatsNewManager,
             updateController: updateController,
             defaultsManager: defaultsManager
         )
@@ -75,6 +77,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 blockedStatsStore: blockedStatsStore,
                 webDownloadManager: webDownloadManager,
                 mcpManager: mcpManager,
+                whatsNewManager: whatsNewManager,
                 updateController: updateController,
                 defaultsManager: defaultsManager
             )
@@ -95,6 +98,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 blockedStatsStore: blockedStatsStore,
                 webDownloadManager: webDownloadManager,
                 mcpManager: mcpManager,
+                whatsNewManager: whatsNewManager,
                 updateController: updateController,
                 defaultsManager: defaultsManager,
                 thenLoad: url
@@ -124,6 +128,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     blockedStatsStore: blockedStatsStore,
                     webDownloadManager: webDownloadManager,
                     mcpManager: mcpManager,
+                    whatsNewManager: whatsNewManager,
                     updateController: updateController,
                     defaultsManager: defaultsManager,
                     thenLoad: url
