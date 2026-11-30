@@ -30,11 +30,11 @@ final class WhatsNewManager {
             return try? String(contentsOf: $0, encoding: .utf8)
         }
         shouldShowWhatsNew = release != nil && lastVersionSeen != version
+        updateLastVersionSeen()
     }
 
     public func updateLastVersionSeen() {
         lastVersionSeen = getCurrentVersion()
-        shouldShowWhatsNew = false
     }
 
     public func getCurrentVersion() -> String {
