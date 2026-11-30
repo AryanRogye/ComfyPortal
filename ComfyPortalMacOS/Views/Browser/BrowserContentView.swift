@@ -13,6 +13,7 @@ struct BrowserContentView: View {
     @Bindable var webDownloadManager: WebDownloadManager
     @Bindable var blockStatsStore: BlockStatsStore
     @Bindable var tab: WebViewModel
+    let faviconService: FaviconService
     let onFinishDownload: (CGPoint, URL) -> Void
 
     var body: some View {
@@ -31,6 +32,15 @@ struct BrowserContentView: View {
                 }
             )
             .id(tab.id)
+
+            if tab.isShowingNewTabPage {
+                NewTabPageView(
+                    tabManager: tabManager,
+                    tab: tab,
+                    faviconService: faviconService
+                )
+                .id(tab.id)
+            }
 
             VStack(spacing: 0) {
                 loadingProgress

@@ -63,6 +63,8 @@ struct TabManagerTests {
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let tab = try #require(manager.tabs.first)
         let url = try #require(URL(string: "https://example.com"))
+        /// pinned tabs need a url, a new tab page has none
+        tab.webViewModel.loadURL(url)
         manager.loadUrlOnLaunch(url)
 
         manager.pinTab(tab)
@@ -79,6 +81,8 @@ struct TabManagerTests {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let onlyTab = try #require(manager.tabs.first)
+        /// pinned tabs need a url, a new tab page has none
+        onlyTab.webViewModel.loadURL(try #require(URL(string: "https://example.com")))
 
         manager.pinTab(onlyTab, ignoreLastAddedTab: true)
 
@@ -163,10 +167,12 @@ struct TabManagerTests {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let original = try #require(manager.tabs.first)
+        let url = try #require(URL(string: "https://example.com"))
+        /// pinned tabs need a url, a new tab page has none
+        original.webViewModel.loadURL(url)
         manager.pinTab(original)
         let pinned = try #require(manager.pinnedTabs.first)
 
-        let url = try #require(URL(string: "https://example.com"))
         manager.loadUrlOnLaunch(url)
         let regularID = try #require(manager.activeTabID)
         manager.switchTo(tab: pinned)
@@ -305,6 +311,55 @@ struct TabManagerTests {
         let remaining = try #require(manager.tabs.first { $0.webViewModel === primary || $0.webViewModel === split })
         #expect(remaining.split == nil)
         #expect(manager.activeTab === remaining.webViewModel)
+    }
+
+    @Test func `New tab shows the new tab page instead of loading the search engine home`() async throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+
+        try await Task.sleep(for: .milliseconds(150))
+        let newTab = try #require(manager.addTab())
+
+        #expect(newTab.isShowingNewTabPage)
+        #expect(newTab.requestedURL == nil)
+        #expect(newTab.pageTitle == "New Tab")
+        #expect(newTab.isSearchFocused == false)
+    }
+
+    @Test func `Opening a tab with a URL skips the new tab page`() async throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+
+        try await Task.sleep(for: .milliseconds(150))
+        let url = try #require(URL(string: "https://example.com"))
+        let tab = try #require(manager.addTab(loadingUrl: url))
+
+        #expect(tab.isShowingNewTabPage == false)
+        #expect(tab.requestedURL == url)
+    }
+
+    @Test func `Searching from the new tab page leaves it`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.activeTab)
+        #expect(tab.isShowingNewTabPage)
+
+        tab.loadURL("https://example.com")
+
+        #expect(tab.isShowingNewTabPage == false)
+        #expect(tab.requestedURL?.host == "example.com")
+    }
+
+    @Test func `Waking a hibernated new tab page keeps the new tab page`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.activeTab)
+
+        tab.hibernate()
+        tab.wake()
+
+        #expect(tab.isShowingNewTabPage)
+        #expect(tab.requestedURL == nil)
     }
 
 }

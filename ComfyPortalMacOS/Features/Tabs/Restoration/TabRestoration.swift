@@ -109,7 +109,8 @@ extension TabRestoration {
             if let url = saved.url {
                 vm.loadURL(url.absoluteString)
             } else {
-                vm.loadHome()
+                /// a tab saved while on the new tab page has no url
+                vm.showNewTabPage()
             }
             return RegularTab(vm: vm)
         }

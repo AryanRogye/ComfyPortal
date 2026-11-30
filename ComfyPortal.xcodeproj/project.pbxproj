@@ -199,6 +199,7 @@
 		9B8E2848306C689C00190F1C /* TabManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2847306C689A00190F1C /* TabManager.swift */; };
 		9B8E284A306C690F00190F1C /* WebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2849306C690F00190F1C /* WebView.swift */; };
 		9B8E284C306C693700190F1C /* BrowserContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E284B306C693700190F1C /* BrowserContentView.swift */; };
+		9BC0FFEE2F00000000000002 /* NewTabPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC0FFEE2F00000000000001 /* NewTabPageView.swift */; };
 		9B8E2854306C6C2300190F1C /* PopupFilters.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B6F8B38304E54BA00F6148E /* PopupFilters.json */; };
 		9B8E2855306C6C2300190F1C /* NetworkBlockingRules.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B6F8AD9304E4E3000F6148E /* NetworkBlockingRules.json */; };
 		9B8E2856306C6C2300190F1C /* push-notification.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B6F8AD7304E4E3000F6148E /* push-notification.js */; };
@@ -541,6 +542,7 @@
 		9B8E2847306C689A00190F1C /* TabManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabManager.swift; sourceTree = "<group>"; };
 		9B8E2849306C690F00190F1C /* WebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebView.swift; sourceTree = "<group>"; };
 		9B8E284B306C693700190F1C /* BrowserContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserContentView.swift; sourceTree = "<group>"; };
+		9BC0FFEE2F00000000000001 /* NewTabPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTabPageView.swift; sourceTree = "<group>"; };
 		9B8E28A3306C6E6300190F1C /* View+windowTitlebarArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+windowTitlebarArea.swift"; sourceTree = "<group>"; };
 		9B8E28AE306C719000190F1C /* VisualEffectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualEffectView.swift; sourceTree = "<group>"; };
 		9B8E28B2306C75BD00190F1C /* NSTabRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSTabRow.swift; sourceTree = "<group>"; };
@@ -1503,6 +1505,14 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
+		9BC0FFEE2F00000000000003 /* NewTab */ = {
+			isa = PBXGroup;
+			children = (
+				9BC0FFEE2F00000000000001 /* NewTabPageView.swift */,
+			);
+			path = NewTab;
+			sourceTree = "<group>";
+		};
 		9B8E286E306C6D2200190F1C /* Browser */ = {
 			isa = PBXGroup;
 			children = (
@@ -1512,6 +1522,7 @@
 				9B54B34B307DB73000C78191 /* Blocked */,
 				9B8E2953306DC86200190F1C /* AI */,
 				9B8E2950306DBDE600190F1C /* Mail */,
+				9BC0FFEE2F00000000000003 /* NewTab */,
 				9B8E284B306C693700190F1C /* BrowserContentView.swift */,
 				9B8E2849306C690F00190F1C /* WebView.swift */,
 			);
@@ -2124,6 +2135,7 @@
 				9B8E2901306C7CF100190F1C /* SearchView.swift in Sources */,
 				9B8E2952306DBDF600190F1C /* EmailView.swift in Sources */,
 				9B8E284C306C693700190F1C /* BrowserContentView.swift in Sources */,
+				9BC0FFEE2F00000000000002 /* NewTabPageView.swift in Sources */,
 				9BE88E8730B69E5F003F4E32 /* WebExtensionInstaller.swift in Sources */,
 				9B8E28B3306C75BD00190F1C /* NSTabRow.swift in Sources */,
 				9BA3D41D3074512C006CCCC0 /* Shortcuts.swift in Sources */,

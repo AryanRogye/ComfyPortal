@@ -153,6 +153,10 @@ final class WebViewModel: Identifiable {
     /// what is typed in the search field of the `WKWebView`
     var search: String = ""
 
+    /// True while the tab shows ComfyPortal's native new tab page instead of a website.
+    /// Set by `showNewTabPage()`, cleared by the next navigation in `load(_:)`.
+    private(set) var isShowingNewTabPage = false
+
     /// Flag to know if the search field is currently focused or not
     /// see: [searchViewIsFocused](x-source-tag://SearchView_isSearchFocused)
     var isSearchFocused: Bool = true {
@@ -411,6 +415,23 @@ final class WebViewModel: Identifiable {
         load(searchEngine.homeURL)
     }
 
+    /// Shows the native new tab page instead of loading the search engine's home page.
+    /// The page owns its own search field, so the top search bar is not focused.
+    ///
+    /// Example: pressing `+` creates a tab, calls this, and nothing loads until
+    /// the user submits a search or URL from the new tab page.
+    func showNewTabPage() {
+        retryTask?.cancel(); retryTask = nil
+        pendingLoadTask?.cancel(); pendingLoadTask = nil
+        retryCount = 0
+        showError = false
+        requestedURL = nil
+        search = ""
+        pageTitle = "New Tab"
+        isSearchFocused = false
+        isShowingNewTabPage = true
+    }
+
     /// Records History called by:
     /// [WebView](x-source-tag://WKNavigationDelegate_didFinishNavigation_ns)
     func recordHistory(url: URL, title: String) {
@@ -469,6 +490,7 @@ final class WebViewModel: Identifiable {
         pendingLoadTask?.cancel()
         pendingLoadTask = nil
         requestedURL = url
+        isShowingNewTabPage = false
         if isPrivate || MicrosoftSessionStore.shared.isReady {
             webView?.load(URLRequest(url: url))
             return
@@ -607,7 +629,7 @@ extension WebViewModel {
             loadURL(initialUrl)
         } else if let requestedURL {
             loadURL(requestedURL)
-        } else {
+        } else if !isShowingNewTabPage {
             loadHome()
         }
     }
