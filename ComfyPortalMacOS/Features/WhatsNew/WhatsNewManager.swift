@@ -19,9 +19,17 @@ final class WhatsNewManager {
     }
 
     var shouldShowWhatsNew: Bool = false
+    let release: String?
 
     init() {
-        shouldShowWhatsNew = lastVersionSeen != getCurrentVersion()
+        let version = Bundle.main.versionNumber
+        release = Bundle.main.url(
+            forResource: version,
+            withExtension: "json",
+        ).flatMap {
+            return try? String(contentsOf: $0, encoding: .utf8)
+        }
+        shouldShowWhatsNew = release != nil && lastVersionSeen != version
     }
 
     public func updateLastVersionSeen() {

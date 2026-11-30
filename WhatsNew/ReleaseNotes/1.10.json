@@ -1,0 +1,74 @@
+{
+  "title": "ComfyPortal 1.10 — What's New",
+  "sections": [
+    {
+      "heading": "Browsing",
+      "entries": [
+        {
+          "title": "Split Tabs",
+          "description": [
+            {
+              "text": "View two webpages side by side in one tab, each with its own address bar and search suggestions. Right-click a regular tab and choose Split Tab to get started.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Open Links in Apps",
+          "description": [
+            {
+              "text": "When a website asks to open another app, ComfyPortal now lets you choose whether to open it.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "More Reliable Focus",
+          "description": [
+            {
+              "text": "Webpages regain keyboard focus more reliably after reloading, and the address bar keeps its focus when you switch back to a tab.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Tab Fixes",
+          "description": [
+            {
+              "text": "Fixed issues with pinning the last regular tab and closing or hibernating pinned tabs.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Appearance",
+      "entries": [
+        {
+          "title": "Refined Tab Appearance",
+          "description": [
+            {
+              "text": "Appearance settings and tab backgrounds have been updated to better reflect your selected appearance.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Connected Tools",
+      "entries": [
+        {
+          "title": "More Capable MCP Tools",
+          "description": [
+            {
+              "text": "Connected assistants can now drop local files onto webpage elements, and newly created tabs return their IDs for follow-up actions.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

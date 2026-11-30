@@ -106,9 +106,7 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebE
     }
 
     public func loadExtension() async {
-        print("Called Load Extension")
         let installed = await WebExtensionDiscovery.installedExtensions()
-        print("Installed Count: \(installed.count)")
 
         for install in installed {
             guard contexts[install.bundleIdentifier] == nil else {

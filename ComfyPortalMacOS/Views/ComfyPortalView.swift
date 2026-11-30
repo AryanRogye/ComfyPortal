@@ -214,6 +214,7 @@ struct ComfyPortalView: View {
             blockStatsStore: blockStatsStore,
             tab: activeTab,
             faviconService: faviconService,
+            whatsNewManager: whatsNewManager,
             onFinishDownload: { point, url in
                 downloadStartPosition = point
                 downloadURL = url

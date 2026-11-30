@@ -268,6 +268,9 @@ final class WebViewModel: Identifiable {
     /// Set by `showNewTabPage()`, cleared by the next navigation in `load(_:)`.
     private(set) var isShowingNewTabPage = false
 
+    /// True when a new version is found, set by `showWhatsNewPage()` cleared by the navigation in `load(_:)`
+    private(set) var isShowingWhatsNewPage = false
+
     /// Performance Variables
     private(set) var memory: Double?
     private(set) var threadCount: Int?
@@ -416,6 +419,21 @@ final class WebViewModel: Identifiable {
     }
 
     func showNewTabPage() {
+        createPage(called: "New Tab") { [weak self] in
+            guard let self else { return }
+            isShowingNewTabPage = true
+        }
+    }
+
+    func showWhatsNewPage() {
+        print("Showing Whats New Page")
+        createPage(called: "Whats New") { [weak self] in
+            guard let self else { return }
+            isShowingWhatsNewPage = true
+        }
+    }
+
+    private func createPage(called title: String, completionHandler: @escaping () -> Void) {
         retryTask?.cancel()
         retryTask = nil
         pendingLoadTask?.cancel()
@@ -424,9 +442,9 @@ final class WebViewModel: Identifiable {
         showError = false
         requestedURL = nil
         search = ""
-        pageTitle = "New Tab"
+        pageTitle = title
         isSearchFocused = false
-        isShowingNewTabPage = true
+        completionHandler()
     }
 
     /// Records History called by:
@@ -488,6 +506,7 @@ final class WebViewModel: Identifiable {
         pendingLoadTask = nil
         requestedURL = url
         isShowingNewTabPage = false
+        isShowingWhatsNewPage = false
         if isPrivate || MicrosoftSessionStore.shared.isReady {
             webView?.load(URLRequest(url: url))
             return
@@ -626,7 +645,7 @@ extension WebViewModel {
             loadURL(initialUrl)
         } else if let requestedURL {
             loadURL(requestedURL)
-        } else if !isShowingNewTabPage {
+        } else if !isShowingNewTabPage && !isShowingWhatsNewPage {
             loadHome()
         }
     }

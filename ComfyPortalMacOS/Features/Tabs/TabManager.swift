@@ -305,6 +305,7 @@ final class TabManager {
         switchTo: Bool = true,
         ignoreLastAddedTab: Bool = false,
         loadingUrl: URL? = nil,
+        loadingWhatsNew: Bool = false,
         loadingSearch: String? = nil,
         onTabCreated: ((any Tab?) -> Void) = { _ in }
     ) -> WebViewModel? {
@@ -330,13 +331,17 @@ final class TabManager {
             vm.lastActiveAt = .now
         }
 
-        if let loadingSearch {
-            vm.loadURL(loadingSearch)
+        if loadingWhatsNew {
+            vm.showWhatsNewPage()
         } else {
-            if let loadingUrl {
-                vm.loadURL(loadingUrl)
+            if let loadingSearch {
+                vm.loadURL(loadingSearch)
             } else {
-                vm.showNewTabPage()
+                if let loadingUrl {
+                    vm.loadURL(loadingUrl)
+                } else {
+                    vm.showNewTabPage()
+                }
             }
         }
         lastAddedTab = .now

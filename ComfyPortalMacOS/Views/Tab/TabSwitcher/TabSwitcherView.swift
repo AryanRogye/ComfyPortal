@@ -77,6 +77,7 @@ struct TabSwitcherView: View {
     @Previewable @State var passwordManager = PasswordManager()
     @Previewable @State var webDownloadManager = WebDownloadManager()
     @Previewable @State var blockStatsStore = BlockStatsStore()
+    @Previewable @State var whatsNewManager = WhatsNewManager()
 
     ZStack {
 
@@ -88,6 +89,7 @@ struct TabSwitcherView: View {
                 blockStatsStore: blockStatsStore,
                 tab: tab.webViewModel,
                 faviconService: faviconService,
+                whatsNewManager: whatsNewManager,
                 onFinishDownload: { point, url in
                 }
             )
