@@ -1,0 +1,147 @@
+{
+  "title": "ComfyPortal 1.12 — What's New",
+  "sections": [
+    {
+      "heading": "Extensions Are Here 🧩",
+      "entries": [
+        {
+          "title": "Safari Web Extensions",
+          "description": [
+            {
+              "text": "ComfyPortal can now run the Safari Web Extensions that come with apps on your Mac. Open Settings → Extensions to get started.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Find and Install",
+          "description": [
+            {
+              "text": "Scan your Applications folder, or choose any folder, to find extensions on your Mac, then install the ones you want.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Suggested Extensions",
+          "description": [
+            {
+              "text": "Get uBlock Origin Lite or Bitwarden straight from the App Store. Once the app finishes downloading, scan your Applications folder to add its extension.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Know What You're Installing",
+          "description": [
+            {
+              "text": "Each extension shows its version, description, permissions, and which websites it can access before you install it.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "One Click Away",
+          "description": [
+            {
+              "text": "Installed extensions show up next to the address bar. Click an extension's icon to use it.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Bitwarden Autofill",
+          "description": [
+            {
+              "text": "Bitwarden's inline autofill menu now appears on login forms, so you can fill a password without opening the extension.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Clean Uninstalls",
+          "description": [
+            {
+              "text": "Removing an extension also clears its data, so a reinstall starts fresh. The app it came from stays on your Mac.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Tabs You Can Throw Around 🎯",
+      "entries": [
+        {
+          "title": "Drag to Pin and Unpin",
+          "description": [
+            {
+              "text": "Drag a tab from your regular tabs into your pinned tabs to pin it, or drag a pinned tab back out to unpin it.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Smoother Tab Dragging",
+          "description": [
+            {
+              "text": "Reordering tabs feels more natural, and the tab stays right under your cursor where you grabbed it.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Feel the Click",
+          "description": [
+            {
+              "text": "On a Mac with a Force Touch trackpad, you'll feel a light tap each time a dragged tab moves into a new spot.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Hover Fix for Pinned Tabs",
+          "description": [
+            {
+              "text": "Fixed an issue where the last pinned tabs didn't highlight when you hovered over them.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "No More Accidental Window Moves",
+          "description": [
+            {
+              "text": "Dragging a tab no longer moves the whole window. Drag the empty space in the tab bar when you want to move the window.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Little Things",
+      "entries": [
+        {
+          "title": "Reset Zoom",
+          "description": [
+            {
+              "text": "Press ⌘0 to set the current page, including both sides of a split tab, back to its normal size.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Acknowledgements",
+          "description": [
+            {
+              "text": "See the open-source projects ComfyPortal is built on in Settings → Updates → Third-Party Notices.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "intro": "This is a big one: extensions have arrived, and tabs got a lot more fun to move around."
+}

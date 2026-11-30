@@ -108,7 +108,7 @@ private struct TabIcon: View {
     var useColorOnTabIcon: Bool = false
 
     var body: some View {
-        if tab.isShowingNewTabPage {
+        if tab.isShowingNewTabPage || tab.isShowingWhatsNewPage {
             Image("ComfyPortalIcon")
                 .resizable()
                 .frame(width: 15, height: 15)

@@ -21,6 +21,7 @@ class AppCoordinator {
     private let blockedStatsStore: BlockStatsStore
     private let webDownloadManager: WebDownloadManager
     private let mcpManager: MCPManager
+    public let whatsNewManager: WhatsNewManager
     private let defaultsManager: DefaultsManager
     private let updateController: UpdateController
     private let windowCoordinator = WindowCoordinator()
@@ -37,6 +38,7 @@ class AppCoordinator {
         blockedStatsStore: BlockStatsStore,
         webDownloadManager: WebDownloadManager,
         mcpManager: MCPManager,
+        whatsNewManager: WhatsNewManager,
         updateController: UpdateController,
         defaultsManager: DefaultsManager,
         thenLoad url: URL
@@ -49,10 +51,12 @@ class AppCoordinator {
         self.blockedStatsStore = blockedStatsStore
         self.webDownloadManager = webDownloadManager
         self.mcpManager = mcpManager
+        self.whatsNewManager = whatsNewManager
         self.defaultsManager = defaultsManager
         self.updateController = updateController
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         openMainApp()
+        openWhatsNewIfNeeded()
         assignWebExtensionClosures()
         assignMCPClosures()
         registerShortcuts()
@@ -68,6 +72,7 @@ class AppCoordinator {
         blockedStatsStore: BlockStatsStore,
         webDownloadManager: WebDownloadManager,
         mcpManager: MCPManager,
+        whatsNewManager: WhatsNewManager,
         updateController: UpdateController,
         defaultsManager: DefaultsManager
     ) {
@@ -81,8 +86,10 @@ class AppCoordinator {
         self.updateController = updateController
         self.defaultsManager = defaultsManager
         self.mcpManager = mcpManager
+        self.whatsNewManager = whatsNewManager
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
         openMainApp()
+        openWhatsNewIfNeeded()
         assignWebExtensionClosures()
         assignMCPClosures()
         registerShortcuts()
@@ -196,6 +203,7 @@ class AppCoordinator {
                 webDownloadManager: webDownloadManager,
                 defaultsManager: defaultsManager,
                 updateController: updateController,
+                whatsNewManager: whatsNewManager
             ),
             size: size,
             isMiniaturizable: true,
@@ -212,6 +220,12 @@ class AppCoordinator {
 }
 
 extension AppCoordinator {
+
+    private func openWhatsNewIfNeeded() {
+        if whatsNewManager.shouldShowWhatsNew {
+            tabManager.addTab(switchTo: true, loadingWhatsNew: true)
+        }
+    }
 
     private func assignWebExtensionClosures() {
         WebExtensionHost.shared.onOpenNewTab = { [weak self] url, isActive in

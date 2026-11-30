@@ -1,0 +1,71 @@
+{
+  "title": "ComfyPortal 1.13 — What's New",
+  "sections": [
+    {
+      "entries": [
+        {
+          "title": "Search suggestions stay put.",
+          "description": [
+            {
+              "text": "Pick an address bar suggestion and it opens in the current tab. Your tab collection can grow at its own pace.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Split tabs can call it quits.",
+          "description": [
+            {
+              "text": "Right-click a split tab and choose ",
+              "bold": false
+            },
+            {
+              "text": "Unsplit",
+              "bold": true
+            },
+            {
+              "text": " to close the extra pane and keep the original page open.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "The tab switcher takes it one tab at a time.",
+          "description": [
+            {
+              "text": "Fixed an issue where pressing Control–backtick to cycle backward could skip tabs.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Inactive tabs get a dimmer switch.",
+          "description": [
+            {
+              "text": "In Settings → Appearance, turn on inactive tab backgrounds to reveal separate border opacity sliders for Light and Dark Mode.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Your password extension can take the wheel.",
+          "description": [
+            {
+              "text": "Open Settings → Passwords and switch off ",
+              "bold": false
+            },
+            {
+              "text": "Password Manager",
+              "bold": true
+            },
+            {
+              "text": " if you prefer to use an extension like Bitwarden for autofill.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "intro": "A little less tab chaos. The 47 tabs you already have are between you and your Mac."
+}

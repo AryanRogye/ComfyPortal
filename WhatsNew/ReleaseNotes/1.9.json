@@ -1,0 +1,83 @@
+{
+  "title": "ComfyPortal 1.9 — What's New",
+  "sections": [
+    {
+      "heading": "Make It Yours",
+      "entries": [
+        {
+          "title": "Choose Your Appearance",
+          "description": [
+            {
+              "text": "Set ComfyPortal to Light, Dark, or match your Mac in Appearance settings.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Refresh Your Tabs",
+          "description": [
+            {
+              "text": "Pick a new inactive-tab background to personalize the tab bar.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Browsing",
+      "entries": [
+        {
+          "title": "Open More Files",
+          "description": [
+            {
+              "text": "Open PDFs, web pages, and other supported document types in ComfyPortal.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "More Search Choices",
+          "description": [
+            {
+              "text": "Yandex is now available as a search engine in settings.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Smoother Window and Tab Navigation",
+          "description": [
+            {
+              "text": "Opening and reopening browser windows is more reliable, and tabs are easier to navigate.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Connected Tools",
+      "entries": [
+        {
+          "title": "More AI Providers",
+          "description": [
+            {
+              "text": "Open Gemini and Claude from ComfyPortal's AI tools.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Close Tabs with MCP",
+          "description": [
+            {
+              "text": "Connected assistants can close a regular tab by its ID.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

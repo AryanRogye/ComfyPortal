@@ -24,6 +24,7 @@ struct ComfyPortalRoot: View {
     @Bindable var webDownloadManager: WebDownloadManager
     @Bindable var defaultsManager: DefaultsManager
     @Bindable var updateController: UpdateController
+    @Bindable var whatsNewManager: WhatsNewManager
     @State private var notesManager = NotesManager()
 
     private var selectedMaterial: NSVisualEffectView.Material {
@@ -58,7 +59,8 @@ struct ComfyPortalRoot: View {
                 faviconService: faviconService,
                 blockStatsStore: blockStatsStore,
                 notesManager: notesManager,
-                webDownloadManager: webDownloadManager
+                webDownloadManager: webDownloadManager,
+                whatsNewManager: whatsNewManager
             )
             .clipShape(.rect(cornerRadius: 12))
             .padding(4)
@@ -117,6 +119,7 @@ struct ComfyPortalRoot: View {
     @Previewable @State var updateController = UpdateController()
     @Previewable @State var defaultsManager = DefaultsManager()
     @Previewable @State var blockStatsStore = BlockStatsStore()
+    @Previewable @State var whatsNewManager = WhatsNewManager()
 
     ComfyPortalRoot(
         tabManager: tabManager,
@@ -126,6 +129,7 @@ struct ComfyPortalRoot: View {
         blockStatsStore: blockStatsStore,
         webDownloadManager: webDownloadManager,
         defaultsManager: defaultsManager,
-        updateController: updateController
+        updateController: updateController,
+        whatsNewManager: whatsNewManager
     )
 }

@@ -67,6 +67,10 @@ extension Defaults.Keys {
     )
 
     #if os(macOS)
+    static let lastVersionSeen = Key<String>(
+        "lastVersionSeen",
+        default: ""
+    )
     static let darkModeTabBorderOpacity = Key<CGFloat>(
         "darkModeTabBorderOpacity",
         default: 0.2

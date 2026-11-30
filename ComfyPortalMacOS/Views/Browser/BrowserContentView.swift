@@ -14,6 +14,7 @@ struct BrowserContentView: View {
     @Bindable var blockStatsStore: BlockStatsStore
     @Bindable var tab: WebViewModel
     let faviconService: FaviconService
+    @Bindable var whatsNewManager: WhatsNewManager
     let onFinishDownload: (CGPoint, URL) -> Void
 
     var body: some View {
@@ -40,6 +41,10 @@ struct BrowserContentView: View {
                     faviconService: faviconService
                 )
                 .id(tab.id)
+            } else if tab.isShowingWhatsNewPage {
+                WhatsNewView(
+                    whatsNewManager: whatsNewManager
+                )
             }
 
             VStack(spacing: 0) {
