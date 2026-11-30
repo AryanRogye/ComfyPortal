@@ -30,6 +30,7 @@ struct NewTabPageView: View {
     }
 
     var body: some View {
+        newTabBackground
         VStack(spacing: 28) {
             NewTabHeaderView(tab: tab)
                 .padding(.top, 150)

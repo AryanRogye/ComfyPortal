@@ -14,7 +14,12 @@ struct WhatsNewView: View {
     @Environment(\.colorScheme) private var colorScheme
     let whatsNewManager: WhatsNewManager
 
+    private var newTabBackground: Color {
+        Constants.Theme(colorScheme).newTabBackground
+    }
+
     var body: some View {
+        newTabBackground
         Group {
             if let release = whatsNewManager.release, let view = WhatsNewWebView(json: release) {
                 view
@@ -23,7 +28,7 @@ struct WhatsNewView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Constants.Theme(colorScheme).newTabBackground)
+        .background(newTabBackground)
     }
 }
 
