@@ -336,7 +336,7 @@ final class TabManager {
             if let loadingUrl {
                 vm.loadURL(loadingUrl)
             } else {
-                vm.loadHome()
+                vm.showNewTabPage()
             }
         }
         lastAddedTab = .now

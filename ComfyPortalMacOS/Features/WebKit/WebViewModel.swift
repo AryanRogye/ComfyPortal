@@ -264,6 +264,10 @@ final class WebViewModel: Identifiable {
     /// during hibernation this is set to nil
     var lastActiveAt: Date? = nil
 
+    /// True while the tab shows ComfyPortal's native new tab page instead of a website
+    /// Set by `showNewTabPage()`, cleared by the next navigation in `load(_:)`.
+    private(set) var isShowingNewTabPage = false
+
     /// Performance Variables
     private(set) var memory: Double?
     private(set) var threadCount: Int?
@@ -411,6 +415,20 @@ final class WebViewModel: Identifiable {
         load(searchEngine.homeURL)
     }
 
+    func showNewTabPage() {
+        retryTask?.cancel()
+        retryTask = nil
+        pendingLoadTask?.cancel()
+        pendingLoadTask = nil
+        retryCount = 0
+        showError = false
+        requestedURL = nil
+        search = ""
+        pageTitle = "New Tab"
+        isSearchFocused = false
+        isShowingNewTabPage = true
+    }
+
     /// Records History called by:
     /// [WebView](x-source-tag://WKNavigationDelegate_didFinishNavigation_ns)
     func recordHistory(url: URL, title: String) {
@@ -469,6 +487,7 @@ final class WebViewModel: Identifiable {
         pendingLoadTask?.cancel()
         pendingLoadTask = nil
         requestedURL = url
+        isShowingNewTabPage = false
         if isPrivate || MicrosoftSessionStore.shared.isReady {
             webView?.load(URLRequest(url: url))
             return
@@ -607,7 +626,7 @@ extension WebViewModel {
             loadURL(initialUrl)
         } else if let requestedURL {
             loadURL(requestedURL)
-        } else {
+        } else if !isShowingNewTabPage {
             loadHome()
         }
     }

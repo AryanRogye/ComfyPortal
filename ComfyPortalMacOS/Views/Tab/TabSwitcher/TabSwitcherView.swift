@@ -87,6 +87,7 @@ struct TabSwitcherView: View {
                 webDownloadManager: webDownloadManager,
                 blockStatsStore: blockStatsStore,
                 tab: tab.webViewModel,
+                faviconService: faviconService,
                 onFinishDownload: { point, url in
                 }
             )
