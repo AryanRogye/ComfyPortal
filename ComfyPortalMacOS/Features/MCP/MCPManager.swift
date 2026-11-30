@@ -71,13 +71,13 @@ final class MCPManager {
     var onListTabs: (() -> [String])?
     var onSearchNewTab: ((String) -> WebViewModel?)?
     var onFocusTab: ((String) -> Bool)?
-    var getElementsOnPage: (() async throws -> String?)?
-    var focusElementOnPage: ((String) async -> Bool)?
-    var runJavascript: ((String) async throws -> String?)?
-    var typeIntoElement: ((String, String, Bool, Bool) async throws -> String?)?
+    var getElementsOnTab: ((String) async throws -> String?)?
+    var clickElementOnTab: ((String, String) async -> Bool)?
+    var runJavascript: ((String, String) async throws -> String?)?
+    var typeIntoElement: ((String, String, String, Bool, Bool) async throws -> String?)?
     var screenshotForTabID: ((String) async -> NSImage?)?
-    var scrollFocusedTab: ((String, Double) async throws -> String?)?
-    var onDropFileIntoMCPId: ((String, String) async throws -> Bool)?
+    var scrollTab: ((String, String, Double) async throws -> String?)?
+    var onDropFileIntoMCPId: ((String, String, String) async throws -> Bool)?
     var closeTab: ((String) throws -> Void)?
 
     init() {
@@ -226,18 +226,18 @@ extension MCPManager {
                     return try await self.handleTypeIntoElement(params: params)
                 case .RunJavascript:
                     return try await self.handleRunJavascript(params: params)
-                case .GetElementsOnFocusedPage:
-                    return try await self.handleGetElementsOnFocusedPage(params: params)
-                case .ClickElementIdOnFocusedPage:
-                    return await self.handleClickElementIdOnFocusedPage(params: params)
+                case .GetElementsOnTab:
+                    return try await self.handleGetElementsOnTab(params: params)
+                case .ClickElementIdOnTab:
+                    return await self.handleClickElementIdOnTab(params: params)
                 case .ListTabs:
                     return await self.handleListTabs(params: params)
                 case .CreateNewTab:
                     return await self.handleCreateNewTab(params: params)
                 case .ImageForTab:
                     return await self.handleScreenshotForTabID(params: params)
-                case .ScrollFocusedTab:
-                    return try await self.handleScrollFocusedTab(params: params)
+                case .ScrollTab:
+                    return try await self.handleScrollTab(params: params)
                 case .CloseTab:
                     return try await self.handleCloseTab(params: params)
                 case .DropFileIntoElement:
@@ -279,11 +279,12 @@ extension MCPManager {
 
     // MARK: - TypeIntoElements
     private func handleTypeIntoElement(params: CallTool.Parameters) async throws -> CallTool.Result {
-        if let mcp_id = params.arguments?["mcp-id"]?.stringValue,
+        if let tabID = params.arguments?["ID"]?.stringValue,
+           let mcp_id = params.arguments?["mcp-id"]?.stringValue,
            let text = params.arguments?["text"]?.stringValue,
            let clearFirst = params.arguments?["clearFirst"]?.boolValue,
            let pressEnter = params.arguments?["pressEnter"]?.boolValue {
-            let result = try await self.typeIntoElement?(mcp_id, text, clearFirst, pressEnter)
+            let result = try await self.typeIntoElement?(tabID, mcp_id, text, clearFirst, pressEnter)
             if let result {
                 return .init(
                     content: [.text(text: result, annotations: .none, _meta: .none)],
@@ -296,14 +297,15 @@ extension MCPManager {
                 )
             }
         } else {
-            return paramError(params: "mcp-id, text, clearFirst, or pressEnter")
+            return paramError(params: "ID, mcp-id, text, clearFirst, or pressEnter")
         }
     }
 
     // MARK: - Handle Run Javascript
     private func handleRunJavascript(params: CallTool.Parameters) async throws -> CallTool.Result {
-        if let javascript = params.arguments?["javascript"]?.stringValue {
-            let result = try await self.runJavascript?(javascript)
+        if  let tabID = params.arguments?["ID"]?.stringValue,
+            let javascript = params.arguments?["javascript"]?.stringValue {
+            let result = try await self.runJavascript?(tabID, javascript)
             if let result {
                 return .init(
                     content: [.text(text: result, annotations: .none, _meta: .none)],
@@ -315,30 +317,36 @@ extension MCPManager {
                 )
             }
         } else {
-            return paramError(params: "javascript")
+            return paramError(params: "ID, javascript")
         }
     }
 
     // MARK: - Get Elements On Focused Page
-    private func handleGetElementsOnFocusedPage(params: CallTool.Parameters) async throws -> CallTool.Result {
-        let element = try await self.getElementsOnPage?()
+    private func handleGetElementsOnTab(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let tabID = params.arguments?["ID"]?.stringValue {
+            let element = try await self.getElementsOnTab?(tabID)
 
-        if let element {
-            return .init(
-                content: [.text(text: element, annotations: .none, _meta: .none)]
-            )
+            if let element {
+                return .init(
+                    content: [.text(text: element, annotations: .none, _meta: .none)]
+                )
+            } else {
+                return .init(
+                    content: [.text(text: "Error Getting Elements On Focused Page", annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
         } else {
-            return .init(
-                content: [.text(text: "Error Getting Elements On Focused Page", annotations: .none, _meta: .none)],
-                isError: true
-            )
+            return paramError(params: "ID")
         }
     }
 
     // MARK: - Click Element ID On Focused Page
-    private func handleClickElementIdOnFocusedPage(params: CallTool.Parameters) async -> CallTool.Result {
-        if let mcp_id = params.arguments?["mcp-id"]?.stringValue {
-            let clicked = await self.focusElementOnPage?(mcp_id)
+    /// TODO: Change
+    private func handleClickElementIdOnTab(params: CallTool.Parameters) async -> CallTool.Result {
+        if let tabID = params.arguments?["ID"]?.stringValue,
+            let mcp_id = params.arguments?["mcp-id"]?.stringValue {
+            let clicked = await self.clickElementOnTab?(tabID, mcp_id)
 
             if let clicked {
                 return .init(
@@ -352,7 +360,7 @@ extension MCPManager {
                 )
             }
         } else {
-            return paramError(params: "mcp-id")
+            return paramError(params: "ID, mcp-id")
         }
     }
 
@@ -428,11 +436,12 @@ extension MCPManager {
         }
     }
 
-    private func handleScrollFocusedTab(params: CallTool.Parameters) async throws -> CallTool.Result {
+    private func handleScrollTab(params: CallTool.Parameters) async throws -> CallTool.Result {
         if let direction = params.arguments?["direction"]?.stringValue,
+           let tabID = params.arguments?["ID"]?.stringValue,
            let amount = params.arguments?["amount"]?.doubleValue
             ?? params.arguments?["amount"]?.intValue.map({ Double($0) }) {
-            let result = try await scrollFocusedTab?(direction, amount)
+            let result = try await scrollTab?(tabID, direction, amount)
 
             if let result {
                 return .init(
@@ -446,7 +455,7 @@ extension MCPManager {
                 )
             }
         } else {
-            return paramError(params: "direction amount")
+            return paramError(params: "ID direction amount")
         }
     }
 
@@ -463,9 +472,10 @@ extension MCPManager {
     }
 
     private func handleDropFileIntoElement(params: CallTool.Parameters) async throws -> CallTool.Result {
-        if let mcpId = params.arguments?["mcp-id"]?.stringValue,
+        if let tabID = params.arguments?["ID"]?.stringValue,
+            let mcpId = params.arguments?["mcp-id"]?.stringValue,
            let filePath = params.arguments?["filePath"]?.stringValue {
-            let dropped = try await onDropFileIntoMCPId?(mcpId, filePath)
+            let dropped = try await onDropFileIntoMCPId?(tabID, mcpId, filePath)
 
             if let dropped {
                 return .init(
@@ -479,7 +489,7 @@ extension MCPManager {
                 )
             }
         } else {
-            return paramError(params: "mcp-id, filePath")
+            return paramError(params: "ID, mcp-id, filePath")
         }
     }
 

@@ -14,6 +14,9 @@ window.comfyGetPageElements = function () {
         select,
         [role="button"],
         [role="textbox"],
+        [contenteditable=""],
+        [contenteditable="true" i],
+        [contenteditable="plaintext-only" i],
         [onclick]
     `;
 
@@ -76,11 +79,8 @@ window.comfyDropFile = function (mcpId, base64, fileName, mimeType) {
 };
 
 window.comfyTypeIntoElement = function(mcpId, text, clearFirst, pressEnter) {
-    // 1. Locate element by MCP attribute or HTML ID
-    const element =
-    document.querySelector(
-                           `[data-mcp-id="${CSS.escape(mcpId)}"]`
-                           ) ?? document.getElementById(mcpId);
+    const element = document.querySelector(`[data-mcp-id="${CSS.escape(mcpId)}"]`)
+        ?? document.getElementById(mcpId);
 
     if (!element) {
         return {
@@ -89,16 +89,14 @@ window.comfyTypeIntoElement = function(mcpId, text, clearFirst, pressEnter) {
         };
     }
 
-    // 2. Validate element type
-    if (
-        !(element instanceof HTMLInputElement) &&
-        !(element instanceof HTMLTextAreaElement)
-        ) {
-            return {
-                success: false,
-                error: `Element "${mcpId}" is not a text input or textarea`
-            };
-        }
+    const isTextArea = element instanceof HTMLTextAreaElement;
+    const isNativeInput = isTextArea || element instanceof HTMLInputElement;
+    if (!isNativeInput && !element.isContentEditable) {
+        return {
+            success: false,
+            error: `Element "${mcpId}" is not a text input, textarea, or editable element`
+        };
+    }
 
     if (element.disabled || element.readOnly) {
         return {
@@ -107,45 +105,56 @@ window.comfyTypeIntoElement = function(mcpId, text, clearFirst, pressEnter) {
         };
     }
 
-    // 3. Focus the element
-    element.focus();
+    const newText = String(text);
+    if (isNativeInput) {
+        element.focus();
+        const finalValue = clearFirst ? newText : element.value + newText;
+        const prototype = isTextArea ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+        const nativeSetter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
+        if (nativeSetter) {
+            nativeSetter.call(element, finalValue);
+        } else {
+            element.value = finalValue;
+        }
 
-    // 4. Calculate the final value
-    const finalValue = clearFirst
-    ? String(text)
-    : element.value + String(text);
-
-    // 5. Get the native value setter
-    const prototype = element instanceof HTMLTextAreaElement
-    ? HTMLTextAreaElement.prototype
-    : HTMLInputElement.prototype;
-
-    const nativeSetter = Object.getOwnPropertyDescriptor(
-                                                         prototype,
-                                                         "value"
-                                                         )?.set;
-
-    // 6. Set the value using the native setter
-    if (nativeSetter) {
-        nativeSetter.call(element, finalValue);
+        // Use the native setter and events so framework-controlled inputs see the update.
+        element.dispatchEvent(new Event("input", { bubbles: true, cancelable: true }));
+        element.dispatchEvent(new Event("change", { bubbles: true, cancelable: true }));
     } else {
-        element.value = finalValue;
+        const document = element.ownerDocument;
+        const selection = document.getSelection();
+        element.focus({ preventScroll: true });
+        if (!selection || document.activeElement !== element) {
+            return { success: false, error: `Could not select text in editable element "${mcpId}"` };
+        }
+
+        if (newText || clearFirst) {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            if (!clearFirst) range.collapse(false);
+            selection.removeAllRanges();
+            selection.addRange(range);
+
+            if (newText) {
+                // Rich-text editors may cache the selection until they receive this event.
+                document.dispatchEvent(new Event("selectionchange"));
+                const clipboardData = new DataTransfer();
+                clipboardData.setData("text/plain", newText);
+                const useDefault = element.dispatchEvent(new ClipboardEvent("paste", {
+                    bubbles: true,
+                    cancelable: true,
+                    clipboardData
+                }));
+
+                // Synthetic paste has no default insertion. Plain editors can use WebKit's editing command.
+                if (useDefault && !document.execCommand("insertText", false, newText)) {
+                    return { success: false, error: `Could not insert text into editable element "${mcpId}"` };
+                }
+            } else if (!range.collapsed && !document.execCommand("delete")) {
+                return { success: false, error: `Could not clear editable element "${mcpId}"` };
+            }
+        }
     }
-
-    // 7. Dispatch events for React and other frameworks
-    element.dispatchEvent(
-                          new Event("input", {
-                              bubbles: true,
-                              cancelable: true
-                          })
-                          );
-
-    element.dispatchEvent(
-                          new Event("change", {
-                              bubbles: true,
-                              cancelable: true
-                          })
-                          );
 
     if (pressEnter) {
         element.dispatchEvent(
@@ -171,11 +180,14 @@ window.comfyTypeIntoElement = function(mcpId, text, clearFirst, pressEnter) {
                               );
     }
 
-    // 8. Return the result
+    let value = element.value;
+    if (!isNativeInput) {
+        value = clearFirst && !newText && !element.textContent ? "" : element.innerText;
+    }
     return {
         success: true,
         id: mcpId,
-        value: element.value
+        value
     };
 };
 

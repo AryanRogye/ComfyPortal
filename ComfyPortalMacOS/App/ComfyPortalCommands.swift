@@ -40,7 +40,6 @@ struct ComfyPortalCommands: Commands {
         }
 #if DEBUG
         CommandMenu("Debug") {
-            PrintElementsOnPageButton(appDelegate: appDelegate)
             CreateTestTabsButton(appDelegate: appDelegate)
         }
 #endif
@@ -333,27 +332,6 @@ struct ComfyPortalCommands: Commands {
     }
 
 #if DEBUG
-    /// Debug/ Menu Bar Items
-
-    // MARK: - Print Elements On Page
-    /// Debug/
-    ///   Print Elements On Page
-    private struct PrintElementsOnPageButton: View {
-        let appDelegate: AppDelegate
-
-        var body: some View {
-            Button("Print Elements On Page") {
-                Task {
-                    do {
-                        let elements = try await self.appDelegate.tabManager.getElementsOnFocusedPage()
-                        print(elements ?? "No elements returned")
-                    } catch {
-                        print("Could not read page elements: \(error.localizedDescription)")
-                    }
-                }
-            }
-        }
-    }
 
     // MARK: - Create Test Tabs
     /// Debug/

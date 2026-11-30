@@ -632,6 +632,31 @@ extension TabManager {
         var errorDescription: String? { message }
     }
 
+    private func tab(forID id: UUID) -> (any Tab)? {
+        let tab = tabs.first(where: { $0.id == id })
+        return tab ?? pinnedTabs.first(where: { $0.id == id })
+    }
+
+    private func webView(forID tabID: String) throws -> WKWebView {
+        guard let id = UUID(uuidString: tabID) else {
+            throw MCPPageError(
+                message: "Cant Create UUID For The Tab"
+            )
+        }
+        guard let tab = tab(forID: id) else {
+            throw MCPPageError(
+                message: "Cant Find Tab"
+            )
+        }
+        guard let webView = tab.webViewModel.webView else {
+            throw MCPPageError(
+                message: "Something went wrong getting the tab WKWebView"
+            )
+        }
+
+        return webView
+    }
+
     public func closeRegularTabMCP(_ id: String) throws {
         if tabs.count == 1 {
             throw MCPActionError(message: "Cant close tab when theres only 1 remaining")
@@ -642,13 +667,8 @@ extension TabManager {
         closeTab(tab: tab)
     }
 
-    public func runJavascript(javascript: String) async throws -> String? {
-        guard let activeTab else {
-            throw MCPPageError(message: "No focused tab")
-        }
-        guard let webView = activeTab.webView else {
-            throw MCPPageError(message: "Something went wrong getting the active WKWebView")
-        }
+    public func runJavascript(tabID: String, javascript: String) async throws -> String? {
+        let webView = try webView(forID: tabID)
 
         func formatJavascript(for result: Any?) -> String {
                 guard let result else {
@@ -680,13 +700,8 @@ extension TabManager {
         }
     }
 
-    public func dropFilePathIntoInput(mcpId: String, filePath: String) async throws -> Bool {
-        guard let activeTab else {
-            throw MCPPageError(message: "No focused tab")
-        }
-        guard let webView = activeTab.webView else {
-            throw MCPPageError(message: "Something went wrong getting the active WKWebView")
-        }
+    public func dropFilePathIntoInput(tabID: String, mcpId: String, filePath: String) async throws -> Bool {
+        let webView = try webView(forID: tabID)
 
         let url: URL = URL(fileURLWithPath: filePath)
         let data = try Data(contentsOf: url)
@@ -713,13 +728,8 @@ extension TabManager {
         }
     }
 
-    public func typeTextIntoInput(mcpId: String, text: String, clearFirst: Bool, pressEnter: Bool) async throws -> String? {
-        guard let activeTab else {
-            throw MCPPageError(message: "No focused tab")
-        }
-        guard let webView = activeTab.webView else {
-            throw MCPPageError(message: "Something went wrong getting the active WKWebView")
-        }
+    public func typeTextIntoInput(tabID: String, mcpId: String, text: String, clearFirst: Bool, pressEnter: Bool) async throws -> String? {
+        let webView = try webView(forID: tabID)
 
         do {
             let result = try await webView.callAsyncJavaScript(
@@ -748,13 +758,8 @@ extension TabManager {
         }
     }
 
-    public func scrollCurrentTab(direction: String, amount: Double) async throws -> String {
-        guard let activeTab else {
-            throw MCPPageError(message: "No focused tab found")
-        }
-        guard let webView = activeTab.webView else {
-            throw MCPPageError(message: "Something went wrong getting the active WKWebView")
-        }
+    public func scrollTab(tabID: String, direction: String, amount: Double) async throws -> String {
+        let webView = try webView(forID: tabID)
 
         do {
             let result = try await webView.callAsyncJavaScript(
@@ -781,13 +786,8 @@ extension TabManager {
         }
     }
 
-    public func getElementsOnFocusedPage() async throws -> String? {
-        guard let activeTab else {
-            throw MCPPageError(message: "No focused tab")
-        }
-        guard let webView = activeTab.webView else {
-            throw MCPPageError(message: "Something went wrong getting the active WKWebView")
-        }
+    public func getElementsOnTab(tabID: String) async throws -> String? {
+        let webView = try webView(forID: tabID)
 
         do {
             if let elements = try await webView.evaluateJavaScript(
@@ -806,11 +806,14 @@ extension TabManager {
         }
     }
 
-    public func clickElement(id: String) async -> Bool {
-        guard let activeTab else {
+    public func clickElement(tabID: String, id: String) async -> Bool {
+        guard let tabID = UUID(uuidString: tabID) else {
             return false
         }
-        guard let webView = activeTab.webView else {
+        guard let tab = tab(forID: tabID) else {
+            return false
+        }
+        guard let webView = tab.webViewModel.webView else {
             return false
         }
 
