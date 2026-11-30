@@ -108,7 +108,11 @@ private struct TabIcon: View {
     var useColorOnTabIcon: Bool = false
 
     var body: some View {
-        if !tab.isPrivate, let favicon = faviconService.favicon(
+        if tab.isShowingNewTabPage {
+            Image("ComfyPortalIcon")
+                .resizable()
+                .frame(width: 15, height: 15)
+        } else if !tab.isPrivate, let favicon = faviconService.favicon(
             for: tab.currentURL,
             declaredAt: tab.faviconURL,
             backgroundColor: backgroundColor,
