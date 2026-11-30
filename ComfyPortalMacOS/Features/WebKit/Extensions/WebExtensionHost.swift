@@ -24,6 +24,7 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebE
     private weak var activeWebView: WKWebView?
 
     private var loadExtensionTask: Task<Void, Never>?
+    private var nativeMessageBackoff = NativeMessageBackoff()
 
     var onOpenNewTab: ((URL, Bool) -> (WebViewModel.ID)?)?
 
@@ -225,6 +226,27 @@ extension WebExtensionHost {
         return openTabs.first(where: { $0.id == id})
     }
 
+    /// Handles `browser.runtime.sendNativeMessage`. Extensions load from copied
+    /// resource folders, not their app extension bundles, so there is no native
+    /// app to forward to and every message fails. Failures are paced per
+    /// extension (see `NativeMessageBackoff`) so retry loops cannot spin.
+    func webExtensionController(
+        _ controller: WKWebExtensionController,
+        sendMessage message: Any,
+        toApplicationWithIdentifier applicationIdentifier: String?,
+        for extensionContext: WKWebExtensionContext
+    ) async throws -> Any? {
+        let delay = nativeMessageBackoff.delayBeforeFailing(for: extensionContext.uniqueIdentifier, at: .now)
+        if delay > .zero {
+            try await Task.sleep(for: delay)
+        }
+        throw NSError(
+            domain: "ComfyPortal.WebExtensionHost",
+            code: 1,
+            userInfo: [NSLocalizedDescriptionKey: "Native messaging is not supported."]
+        )
+    }
+
     /// Presents the popover for the Extension
     func webExtensionController(
         _ controller: WKWebExtensionController,
@@ -260,5 +282,34 @@ private final class WebExtensionTab: NSObject, WKWebExtensionTab {
     /// `activeTab` is this tab. Without this, `tabs.query({ active: true })` is empty.
     func window(for context: WKWebExtensionContext) -> (any WKWebExtensionWindow)? {
         WebExtensionHost.shared
+    }
+}
+
+// MARK: - Native Message Backoff
+
+/// Decides how long to hold back a failing native message, per extension.
+///
+/// Some extensions retry `sendNativeMessage` as soon as it fails. Bitwarden's
+/// vault-timeout check is `for (;;) { await sendMessageToApp("sleep"); ... }`,
+/// which spins a full CPU core when every reply fails instantly.
+/// The first few failures reply right away so one-off calls can fall back quickly.
+/// After that each failure waits longer, doubling from 0.5s up to 10s.
+/// An extension that sends nothing for 30s starts fresh.
+///
+/// Example: an extension retrying in a loop waits 0, 0, 0, 0.5s, 1s, 2s, 4s, 8s, 10s, 10s...
+struct NativeMessageBackoff {
+    private var recentFailures: [String: (count: Int, lastMessage: ContinuousClock.Instant)] = [:]
+
+    mutating func delayBeforeFailing(for extensionIdentifier: String, at now: ContinuousClock.Instant) -> Duration {
+        var count = 1
+        if let previous = recentFailures[extensionIdentifier], now - previous.lastMessage < .seconds(30) {
+            count = previous.count + 1
+        }
+        recentFailures[extensionIdentifier] = (count, now)
+
+        guard count > 3 else { return .zero }
+        // Capped so the shift cannot overflow on a long-running loop.
+        let doublings = min(count - 4, 5)
+        return min(.milliseconds(500) * (1 << doublings), .seconds(10))
     }
 }

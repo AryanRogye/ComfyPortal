@@ -104,4 +104,32 @@ struct WebExtensionHostTests {
         let remaining = await WebExtensionDiscovery.installedExtensions(in: installs)
         #expect(remaining.map(\.bundleIdentifier) == [identifiers[1]])
     }
+
+    @Test func `Native message retry loop backs off up to ten seconds`() {
+        var backoff = NativeMessageBackoff()
+        var now = ContinuousClock.now
+        var delays: [Duration] = []
+        for _ in 0..<10 {
+            let delay = backoff.delayBeforeFailing(for: "com.example.looping", at: now)
+            delays.append(delay)
+            // A retry loop sends the next message as soon as the last one fails.
+            now += delay + .milliseconds(1)
+        }
+        #expect(delays == [
+            .zero, .zero, .zero,
+            .milliseconds(500), .seconds(1), .seconds(2), .seconds(4), .seconds(8),
+            .seconds(10), .seconds(10)
+        ])
+    }
+
+    @Test func `Native message backoff is per extension and resets after a quiet period`() {
+        var backoff = NativeMessageBackoff()
+        let start = ContinuousClock.now
+        for offset in 0..<5 {
+            _ = backoff.delayBeforeFailing(for: "com.example.noisy", at: start + .milliseconds(offset))
+        }
+        #expect(backoff.delayBeforeFailing(for: "com.example.noisy", at: start + .milliseconds(10)) == .seconds(2))
+        #expect(backoff.delayBeforeFailing(for: "com.example.quiet", at: start + .milliseconds(10)) == .zero)
+        #expect(backoff.delayBeforeFailing(for: "com.example.noisy", at: start + .seconds(45)) == .zero)
+    }
 }

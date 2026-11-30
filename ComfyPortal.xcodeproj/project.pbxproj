@@ -116,11 +116,14 @@
 		9B54928D30BD1D4D00E0FEED /* WhatsNewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54928C30BD1D4900E0FEED /* WhatsNewView.swift */; };
 		9B5492A230BD238F00E0FEED /* 1.9.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929C30BD220300E0FEED /* 1.9.json */; };
 		9B5492A330BD238F00E0FEED /* 1.13.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492A030BD220300E0FEED /* 1.13.json */; };
-		9B5492A830BD238F00E0FEED /* 1.14.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492A930BD220300E0FEED /* 1.14.json */; };
 		9B5492A430BD238F00E0FEED /* 1.10.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929D30BD220300E0FEED /* 1.10.json */; };
 		9B5492A530BD238F00E0FEED /* 1.8.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929B30BD220300E0FEED /* 1.8.json */; };
 		9B5492A630BD238F00E0FEED /* 1.11.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929E30BD220300E0FEED /* 1.11.json */; };
 		9B5492A730BD238F00E0FEED /* 1.12.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929F30BD220300E0FEED /* 1.12.json */; };
+		9B5492A830BD238F00E0FEED /* 1.14.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492A930BD220300E0FEED /* 1.14.json */; };
+		9B54936C30BD5E5E00E0FEED /* OrbRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54936830BD5E5E00E0FEED /* OrbRenderer.swift */; };
+		9B54936D30BD5E5E00E0FEED /* OrbShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 9B54936930BD5E5E00E0FEED /* OrbShaders.metal */; };
+		9B54936E30BD5E5E00E0FEED /* OrbView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54936A30BD5E5E00E0FEED /* OrbView.swift */; };
 		9B54B345307DB0A500C78191 /* BlockStatsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B343307DB00F00C78191 /* BlockStatsStore.swift */; };
 		9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B346307DB71300C78191 /* HoverTabInfoView.swift */; };
 		9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B34C307DB73400C78191 /* BlockedListView.swift */; };
@@ -482,6 +485,9 @@
 		9B5492A030BD220300E0FEED /* 1.13.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.13.json; sourceTree = "<group>"; };
 		9B5492A930BD220300E0FEED /* 1.14.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.14.json; sourceTree = "<group>"; };
 		9B5492CE30BD24A600E0FEED /* WhatsNewDist */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WhatsNewDist; sourceTree = "<group>"; };
+		9B54936830BD5E5E00E0FEED /* OrbRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbRenderer.swift; sourceTree = "<group>"; };
+		9B54936930BD5E5E00E0FEED /* OrbShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = OrbShaders.metal; sourceTree = "<group>"; };
+		9B54936A30BD5E5E00E0FEED /* OrbView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbView.swift; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -960,6 +966,7 @@
 		9B3B0CD1309D53B900596F77 /* Components */ = {
 			isa = PBXGroup;
 			children = (
+				9B54936B30BD5E5E00E0FEED /* Orb */,
 				9B8E28AE306C719000190F1C /* VisualEffectView.swift */,
 				9B8E28FA306C771E00190F1C /* HoverBackground.swift */,
 			);
@@ -1173,6 +1180,16 @@
 				9B5492A930BD220300E0FEED /* 1.14.json */,
 			);
 			path = ReleaseNotes;
+			sourceTree = "<group>";
+		};
+		9B54936B30BD5E5E00E0FEED /* Orb */ = {
+			isa = PBXGroup;
+			children = (
+				9B54936830BD5E5E00E0FEED /* OrbRenderer.swift */,
+				9B54936930BD5E5E00E0FEED /* OrbShaders.metal */,
+				9B54936A30BD5E5E00E0FEED /* OrbView.swift */,
+			);
+			path = Orb;
 			sourceTree = "<group>";
 		};
 		9B54B34B307DB73000C78191 /* Blocked */ = {
@@ -2416,6 +2433,9 @@
 				1AA44FCF73705793BBF9272F /* SearchEngineGeneralSettings.swift in Sources */,
 				C3F185D5A0EA3C6067C1B63D /* DesktopModeGeneralSettings.swift in Sources */,
 				FE7A0E694CFD3C593D99002A /* UserAgentGeneralSettings.swift in Sources */,
+				9B54936C30BD5E5E00E0FEED /* OrbRenderer.swift in Sources */,
+				9B54936D30BD5E5E00E0FEED /* OrbShaders.metal in Sources */,
+				9B54936E30BD5E5E00E0FEED /* OrbView.swift in Sources */,
 				3AFDE11A03B0E2A7008848BB /* AutoRetryGeneralSettings.swift in Sources */,
 				44B4FD080A65CE5951D50108 /* MCPSettings.swift in Sources */,
 				9B840833309BD18B0082ED9D /* MCPToolCreator.swift in Sources */,
