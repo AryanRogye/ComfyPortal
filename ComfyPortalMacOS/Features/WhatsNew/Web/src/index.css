@@ -102,53 +102,82 @@ html, body {
 /* MARK: - Masthead */
 
 /* Dot-matrix print: struck dots are solid ink, unstruck positions are faint pin marks.
-   Rows strike top to bottom via --row, like a print head passing over the sheet. */
+   Rows strike top to bottom via --row, like a print head passing over the sheet.
+
+   Hover is driven by --heat / --dx / --dy, set per dot from banner.ts:
+   pin marks near the cursor light up into full dots, struck dots get nudged away
+   and spring back. */
 .dot-matrix {
   --dot: clamp(5px, 0.95vw, 11px);
   --pitch: calc(var(--dot) * 1.45);
+  position: relative;
   display: grid;
   grid-template-columns: repeat(var(--columns), var(--pitch));
   grid-auto-rows: var(--pitch);
   justify-content: center;
   place-items: center;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .dot {
+  --heat: 0;
+  --dx: 0;
+  --dy: 0;
   width: calc(var(--dot) * 0.28);
   height: calc(var(--dot) * 0.28);
   border-radius: 50%;
-  background: var(--rule);
+  background: color-mix(in srgb, var(--ink) calc(var(--heat) * 90%), var(--rule));
+  transform:
+    translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px))
+    scale(calc(1 + var(--heat) * 2.6));
+  transition:
+    transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1),
+    background-color 0.3s ease,
+    opacity 0.08s linear;
 }
 
 .dot.struck {
   width: var(--dot);
   height: var(--dot);
   background: var(--ink);
-  /* A touch of ribbon bleed so the dots read as ink, not pixels. */
-  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--ink) 35%, transparent);
-  transition: opacity 0.08s linear, transform 0.08s linear;
-}
-
-.dot.struck.misfire {
-  opacity: 0.18;
-  transform: scale(0.7);
+  transform:
+    translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px))
+    scale(calc(1 + var(--heat) * 0.45));
+  /* A touch of ribbon bleed so the dots read as ink, not pixels, glowing more when hot. */
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--ink) 35%, transparent),
+    0 0 calc(var(--heat) * 14px) color-mix(in srgb, var(--ink) calc(var(--heat) * 55%), transparent);
 }
 
 .masthead.print .dot.struck {
   opacity: 0;
 }
 
+/* `backwards` so the animation lets go of transform once it ends and hover can take over. */
 .masthead.print.printed .dot.struck {
-  animation: strike 0.16s steps(2, end) both;
+  opacity: 1;
+  animation: strike-a 0.16s steps(2, end) backwards;
   animation-delay: calc(var(--row) * 70ms + 120ms);
 }
 
+.masthead.print.printed .dot-matrix.restrike .dot.struck {
+  animation-name: strike-b;
+  animation-delay: calc(var(--row) * 70ms);
+}
+
+.dot.struck.misfire,
 .masthead.print.printed .dot.struck.misfire {
-  animation: none;
   opacity: 0.18;
 }
 
-@keyframes strike {
+@keyframes strike-a {
+  from { opacity: 0; transform: scale(1.35); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes strike-b {
   from { opacity: 0; transform: scale(1.35); }
   to   { opacity: 1; transform: none; }
 }

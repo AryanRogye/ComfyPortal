@@ -9,6 +9,9 @@ import AppKit
 import SwiftUI
 
 struct AppInfo: View {
+
+    @Environment(TabManager.self) private var tabManager
+
     var body: some View {
         VStack {
             HStack {
@@ -45,6 +48,26 @@ struct AppInfo: View {
                     }
                 }
             }
+            .padding(.horizontal)
+
+            Divider().padding(.vertical, 8)
+
+            Button {
+                tabManager.addTab(switchTo: true, loadingWhatsNew: true)
+            } label: {
+                HStack(spacing: 8) {
+                    Label("What's New", systemImage: "sparkles")
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
             .padding(.horizontal)
         }
     }

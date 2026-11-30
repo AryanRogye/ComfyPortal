@@ -73,3 +73,85 @@ export function startDotMatrixMisfires(matrix: HTMLElement) {
     }
   }, 1700 + Math.random() * 900)
 }
+
+/// Hover: the cursor works like a flashlight and a magnet over the print.
+/// Faint pin marks near the cursor light up into full dots, and struck dots get nudged
+/// away from it, springing back once the cursor moves on. CSS does the drawing from
+/// three variables set per dot: `--heat` (0 to 1, how close the cursor is) and `--dx` / `--dy`
+/// (how far to push the dot, in px).
+///
+/// Click: reprints the title, striking the rows in again from the top.
+///
+/// `area` is the element that listens for the pointer, so the effect starts a little
+/// before the cursor reaches the dots themselves.
+export function attachDotMatrixInteractions(matrix: HTMLElement, area: HTMLElement) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+  const dots = [...matrix.querySelectorAll<HTMLElement>('.dot')]
+  let centers: { x: number; y: number }[] = []
+  let pitch = 0
+  let pointer: { x: number; y: number } | null = null
+  let frame = 0
+
+  /// Dot centers from layout (`offsetLeft` / `offsetTop`), which ignore the hover transforms.
+  const measureDots = () => {
+    centers = dots.map((dot) => ({
+      x: dot.offsetLeft + dot.offsetWidth / 2,
+      y: dot.offsetTop + dot.offsetHeight / 2,
+    }))
+    pitch = centers.length > 1 ? Math.abs(centers[1].x - centers[0].x) : 10
+  }
+
+  const updateDots = () => {
+    frame = 0
+    const radius = pitch * 6
+    dots.forEach((dot, index) => {
+      let heat = 0
+      let dx = 0
+      let dy = 0
+      if (pointer) {
+        const offsetX = centers[index].x - pointer.x
+        const offsetY = centers[index].y - pointer.y
+        const distance = Math.hypot(offsetX, offsetY)
+        if (distance < radius) {
+          /// Smoothstep falloff: full strength near the cursor, fading out softly at the edge.
+          const closeness = 1 - distance / radius
+          heat = closeness * closeness * (3 - 2 * closeness)
+          const push = (heat * pitch * 0.75) / (distance || 1)
+          dx = offsetX * push
+          dy = offsetY * push
+        }
+      }
+      /// Only touch dots that are, or just were, near the cursor.
+      if (heat === 0 && dot.dataset.hot !== '1') return
+      dot.dataset.hot = heat > 0 ? '1' : ''
+      dot.style.setProperty('--heat', heat.toFixed(3))
+      dot.style.setProperty('--dx', dx.toFixed(2))
+      dot.style.setProperty('--dy', dy.toFixed(2))
+    })
+  }
+
+  const scheduleUpdate = () => {
+    if (!frame) frame = requestAnimationFrame(updateDots)
+  }
+
+  area.addEventListener('pointerenter', measureDots)
+  area.addEventListener('pointermove', (event) => {
+    if (centers.length === 0) measureDots()
+    const rect = matrix.getBoundingClientRect()
+    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top }
+    scheduleUpdate()
+  })
+  area.addEventListener('pointerleave', () => {
+    pointer = null
+    scheduleUpdate()
+  })
+  window.addEventListener('resize', () => {
+    centers = []
+  })
+
+  /// Switching between two identical keyframe names restarts the strike animation.
+  matrix.addEventListener('click', () => {
+    matrix.classList.toggle('restrike')
+  })
+}

@@ -1,5 +1,5 @@
 import './index.css'
-import { renderDotMatrix, startDotMatrixMisfires } from './banner.ts'
+import { attachDotMatrixInteractions, renderDotMatrix, startDotMatrixMisfires } from './banner.ts'
 import { parseRelease, splitHeadingEmoji, splitReleaseTitle, type Entry, type Release, type Section } from './release.ts'
 import { prepareTypewriter, typeOut } from './typewriter.ts'
 
@@ -96,6 +96,7 @@ function renderRelease(release: Release) {
 
   app.querySelectorAll<HTMLElement>('.type').forEach(prepareTypewriter)
   startDotMatrixMisfires(matrix)
+  attachDotMatrixInteractions(matrix, masthead)
   printOnScroll()
 }
 
