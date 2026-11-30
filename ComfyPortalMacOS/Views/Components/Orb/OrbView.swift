@@ -66,6 +66,10 @@ final class OrbMetalView: MTKView {
     }
 
     private func updateOnScreenState() {
+        /// When one renderer is handed between two views (collapsed orb -> stack footer),
+        /// the old view leaves the window after the new one took over.
+        /// Only the view the renderer currently draws into may pause it.
+        guard orbRenderer?.view === self else { return }
         let windowIsVisible = window?.occlusionState.contains(.visible) == true
         orbRenderer?.isOnScreen = windowIsVisible && !isHiddenOrHasHiddenAncestor
     }

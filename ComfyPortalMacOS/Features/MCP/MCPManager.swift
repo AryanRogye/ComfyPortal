@@ -78,6 +78,9 @@ final class MCPManager {
     var screenshotForTabID: ((String) async -> NSImage?)?
     var scrollTab: ((String, String, Double) async throws -> String?)?
     var onDropFileIntoMCPId: ((String, String, String) async throws -> Bool)?
+    var onBeginBackgroundTabWork: ((String) throws -> Void)?
+    var onEndBackgroundTabWork: ((String) throws -> Void)?
+
     var closeTab: ((String) throws -> Void)?
 
     init() {
@@ -242,6 +245,10 @@ extension MCPManager {
                     return try await self.handleCloseTab(params: params)
                 case .DropFileIntoElement:
                     return try await self.handleDropFileIntoElement(params: params)
+                case .BeginBackgroundTabWork:
+                    return try await self.handleBeginBackgroundTabWork(params: params)
+                case .EndBackgroundTabWork:
+                    return try await self.handleEndBackgroundTabWork(params: params)
                 }
             } catch {
                 return .init(
@@ -490,6 +497,31 @@ extension MCPManager {
             }
         } else {
             return paramError(params: "ID, mcp-id, filePath")
+        }
+    }
+
+//    var onBeginBackgroundTabWork: ((String) async throws -> Void)?
+//    var onEndBackgroundTabWork: ((String) async throws -> Void)?
+
+    private func handleBeginBackgroundTabWork(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let tabID = params.arguments?["ID"]?.stringValue {
+            try onBeginBackgroundTabWork?(tabID)
+            return .init(
+                content: [.text(text: "Marked Background", annotations: .none, _meta: .none)]
+            )
+        } else {
+            return paramError(params: "ID")
+        }
+    }
+
+    private func handleEndBackgroundTabWork(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let tabID = params.arguments?["ID"]?.stringValue {
+            try onEndBackgroundTabWork?(tabID)
+            return .init(
+                content: [.text(text: "Marked Background", annotations: .none, _meta: .none)]
+            )
+        } else {
+            return paramError(params: "ID")
         }
     }
 

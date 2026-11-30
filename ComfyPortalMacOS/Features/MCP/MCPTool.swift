@@ -12,6 +12,8 @@ enum MCPTool: String, CaseIterable {
     case FocusTab
     case CloseTab
     case CreateNewTab
+    case BeginBackgroundTabWork
+    case EndBackgroundTabWork
 
     /// Information
     case ListTabs
@@ -62,6 +64,10 @@ enum MCPTool: String, CaseIterable {
             "xmark.circle"
         case .DropFileIntoElement:
             "document.badge.arrow.up"
+        case .BeginBackgroundTabWork:
+            "play.circle"
+        case .EndBackgroundTabWork:
+            "stop.circle"
         }
     }
 
@@ -94,6 +100,16 @@ enum MCPTool: String, CaseIterable {
             """
             Dispatches a simulated file drop on an element in the specified tab, including background tabs.
             Use GetElementsOnTab on the same tab to find the drop target. The result reports whether the drop event was dispatched.
+            """
+        case .BeginBackgroundTabWork:
+            """
+            Marks the specified tab as being worked on by an agent, so the user can see in the tab UI that it is in use.
+            Call this before a series of actions on a tab, and call EndBackgroundTabWork on the same tab when finished.
+            """
+        case .EndBackgroundTabWork:
+            """
+            Clears the agent-working indicator set by BeginBackgroundTabWork on the specified tab.
+            Call this when you are done working in the tab.
             """
         }
     }
@@ -184,6 +200,20 @@ enum MCPTool: String, CaseIterable {
                 .init(name: "mcp-id", type: "string", description: "Element ID returned by GetElementsOnTab for this tab"),
                 .init(name: "filePath", type: "string", description: "Absolute path to the local file to drop"),
                 required: "ID", "mcp-id", "filePath"
+            )
+        case .BeginBackgroundTabWork:
+            MCPToolCreator.createTool(
+                named: self.rawValue,
+                description: self.description,
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab to show as being worked on by the agent"),
+                required: "ID"
+            )
+        case .EndBackgroundTabWork:
+            MCPToolCreator.createTool(
+                named: self.rawValue,
+                description: self.description,
+                parameters: .init(name: "ID", type: "string", description: "ID of the tab whose agent-working indicator should be cleared"),
+                required: "ID"
             )
         }
     }

@@ -283,6 +283,14 @@ extension AppCoordinator {
             guard let self else { return false }
             return try await tabManager.dropFilePathIntoInput(tabID: tabID, mcpId: mcpId, filePath: filePath)
         }
+        mcpManager.onBeginBackgroundTabWork = { [weak self] tabID in
+            guard let self else { return }
+            try tabManager.beginBackgroundTabWork(tabID: tabID)
+        }
+        mcpManager.onEndBackgroundTabWork = { [weak self] tabID in
+            guard let self else { return }
+            try tabManager.endBackgroundTabWork(tabID: tabID)
+        }
     }
 
     private func registerShortcuts() {

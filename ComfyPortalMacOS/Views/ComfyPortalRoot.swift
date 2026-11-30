@@ -66,6 +66,11 @@ struct ComfyPortalRoot: View {
             .padding(4)
             .allowsHitTesting(!tabManager.tabSwitcher.isTabSwitcherShown)
 
+            BackgroundAgentTabIndicator(
+                tabManager: tabManager,
+                tabsBeingWorkedOnInBackground: tabManager.tabsBeingWorkedOnInBackground
+            )
+
             ComfyPortalUpdateView(updateController: updateController)
 
             if comfyPortalVM.onTriggeredFeedbackInApp {

@@ -271,6 +271,9 @@ final class WebViewModel: Identifiable {
     /// True when a new version is found, set by `showWhatsNewPage()` cleared by the navigation in `load(_:)`
     private(set) var isShowingWhatsNewPage = false
 
+    /// True when a agent is working in the tab
+    var isWorkingInBackground = false
+
     /// Performance Variables
     private(set) var memory: Double?
     private(set) var threadCount: Int?
@@ -622,6 +625,7 @@ extension WebViewModel {
         estimatedProgress = 0
         lastActiveAt = nil
         isHibernated = true
+        isWorkingInBackground = false
     }
 
     func wake(initialUrl: URL? = nil) {
