@@ -1,0 +1,54 @@
+{
+  "title": "ComfyPortal 1.14 — What's New",
+  "sections": [
+    {
+      "entries": [
+        {
+          "title": "A start page of its own",
+          "description": [
+            {
+              "text": "New tabs open on a ComfyPortal start page with the cursor already in the search field, so you can start typing as soon as you open one.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Suggestions right on the start page",
+          "description": [
+            {
+              "text": "As you type, suggestions appear below the field. Use the arrow keys and Return to choose one and open it in the same tab.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Built-in pages are easier to spot",
+          "description": [
+            {
+              "text": "New Tab and What's New show the ComfyPortal icon in the tab bar, and the start page labels private tabs.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "What's New opens after an update",
+          "description": [
+            {
+              "text": "See what changed in its own tab the first time you launch the new version. To open it again, go to Settings → Updates → ",
+              "bold": false
+            },
+            {
+              "text": "What's New",
+              "bold": true
+            },
+            {
+              "text": ".",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "intro": "Every new tab is a fresh start, even if it takes you right back to the site you just closed."
+}

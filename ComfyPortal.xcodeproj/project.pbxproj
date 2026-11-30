@@ -116,6 +116,7 @@
 		9B54928D30BD1D4D00E0FEED /* WhatsNewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54928C30BD1D4900E0FEED /* WhatsNewView.swift */; };
 		9B5492A230BD238F00E0FEED /* 1.9.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929C30BD220300E0FEED /* 1.9.json */; };
 		9B5492A330BD238F00E0FEED /* 1.13.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492A030BD220300E0FEED /* 1.13.json */; };
+		9B5492A830BD238F00E0FEED /* 1.14.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492A930BD220300E0FEED /* 1.14.json */; };
 		9B5492A430BD238F00E0FEED /* 1.10.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929D30BD220300E0FEED /* 1.10.json */; };
 		9B5492A530BD238F00E0FEED /* 1.8.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929B30BD220300E0FEED /* 1.8.json */; };
 		9B5492A630BD238F00E0FEED /* 1.11.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929E30BD220300E0FEED /* 1.11.json */; };
@@ -321,12 +322,12 @@
 		B0A100010000000000000001 /* WebExtensionHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000002 /* WebExtensionHost.swift */; };
 		B8B462482FBDA99BDE811FCB /* PasswordSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D870DF1E22B5543AA092183 /* PasswordSettings.swift */; };
 		BD4525FC2A5EE532B87FAB58 /* GeneralSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B83D4CB04BEDA8A85D5020 /* GeneralSettingsRow.swift */; };
+		C0FFEE57A1E1000000000001 /* WhatsNewDist in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492CE30BD24A600E0FEED /* WhatsNewDist */; };
 		C3F185D5A0EA3C6067C1B63D /* DesktopModeGeneralSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29784DFF82A34120C8523729 /* DesktopModeGeneralSettings.swift */; };
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
 		CA2000000000000000000001 /* MicrosoftSessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */; };
 		CA2000000000000000000002 /* MicrosoftSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000002 /* MicrosoftSessionStore.swift */; };
 		CF1000000000000000000001 /* NotesEditorDist in Resources */ = {isa = PBXBuildFile; fileRef = CF1000000000000000000002 /* NotesEditorDist */; };
-		C0FFEE57A1E1000000000001 /* WhatsNewDist in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492CE30BD24A600E0FEED /* WhatsNewDist */; };
 		CF959062344426A6696A12BD /* PasswordRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D58CEBF1584733EAEB422684 /* PasswordRow.swift */; };
 		EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000000 /* EmailRevealLayout.swift */; };
 		EAA200000000000000000001 /* EmailRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAA100000000000000000001 /* EmailRow.swift */; };
@@ -479,6 +480,8 @@
 		9B54929E30BD220300E0FEED /* 1.11.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.11.json; sourceTree = "<group>"; };
 		9B54929F30BD220300E0FEED /* 1.12.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.12.json; sourceTree = "<group>"; };
 		9B5492A030BD220300E0FEED /* 1.13.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.13.json; sourceTree = "<group>"; };
+		9B5492A930BD220300E0FEED /* 1.14.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.14.json; sourceTree = "<group>"; };
+		9B5492CE30BD24A600E0FEED /* WhatsNewDist */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WhatsNewDist; sourceTree = "<group>"; };
 		9B54B343307DB00F00C78191 /* BlockStatsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockStatsStore.swift; sourceTree = "<group>"; };
 		9B54B346307DB71300C78191 /* HoverTabInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverTabInfoView.swift; sourceTree = "<group>"; };
 		9B54B34C307DB73400C78191 /* BlockedListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedListView.swift; sourceTree = "<group>"; };
@@ -665,7 +668,6 @@
 		CA1000000000000000000001 /* MicrosoftSessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionKeychain.swift; sourceTree = "<group>"; };
 		CA1000000000000000000002 /* MicrosoftSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrosoftSessionStore.swift; sourceTree = "<group>"; };
 		CF1000000000000000000002 /* NotesEditorDist */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NotesEditorDist; sourceTree = "<group>"; };
-		9B5492CE30BD24A600E0FEED /* WhatsNewDist */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WhatsNewDist; sourceTree = "<group>"; };
 		CF1000000000000000000003 /* inline-module.mjs */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "inline-module.mjs"; sourceTree = "<group>"; };
 		CF1000000000000000000005 /* move_dist_to_resources.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = move_dist_to_resources.sh; sourceTree = "<group>"; };
 		D58CEBF1584733EAEB422684 /* PasswordRow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PasswordRow.swift; sourceTree = "<group>"; };
@@ -1168,6 +1170,7 @@
 				9B54929E30BD220300E0FEED /* 1.11.json */,
 				9B54929F30BD220300E0FEED /* 1.12.json */,
 				9B5492A030BD220300E0FEED /* 1.13.json */,
+				9B5492A930BD220300E0FEED /* 1.14.json */,
 			);
 			path = ReleaseNotes;
 			sourceTree = "<group>";
@@ -2165,6 +2168,7 @@
 				9B840824309BB4370082ED9D /* notificationInterceptor.js in Resources */,
 				9B5492A230BD238F00E0FEED /* 1.9.json in Resources */,
 				9B5492A330BD238F00E0FEED /* 1.13.json in Resources */,
+				9B5492A830BD238F00E0FEED /* 1.14.json in Resources */,
 				9B5492A430BD238F00E0FEED /* 1.10.json in Resources */,
 				9B5492A530BD238F00E0FEED /* 1.8.json in Resources */,
 				9B5492A630BD238F00E0FEED /* 1.11.json in Resources */,
@@ -2590,7 +2594,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -2607,7 +2611,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.13;
+				MARKETING_VERSION = 1.14;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
@@ -2635,7 +2639,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -2658,7 +2662,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.13;
+				MARKETING_VERSION = 1.14;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
