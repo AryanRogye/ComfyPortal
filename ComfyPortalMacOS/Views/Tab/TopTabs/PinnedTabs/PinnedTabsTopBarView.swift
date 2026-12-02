@@ -21,6 +21,7 @@ struct TopPinnedState {
     let onDragLeft: (Int) -> Void
     let onDragRight: (Int) -> Void
     let onBeginDrag: (any Tab, NSEvent) -> Void
+    let onMakeGroupMenuItems: (any Tab) -> [NSMenuItem]
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
 }
 
@@ -156,6 +157,9 @@ final class PinnedTabsTopBarView: NSView {
                     onBeginDrag: { [weak self] event in
                         guard let self else { return }
                         state.onBeginDrag(tab, event)
+                    },
+                    onMakeGroupMenuItems: { [weak self] tab in
+                        self?.state.onMakeGroupMenuItems(tab) ?? []
                     },
                     frame: frame
                 )

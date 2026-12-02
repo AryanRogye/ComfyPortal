@@ -55,6 +55,9 @@ extension PinnedTabsTopBarNSContainer {
                 onBeginDrag: { [dragController] tab, event in
                     dragController.beginDrag(tabID: tab.id, in: .pinned, with: event)
                 },
+                onMakeGroupMenuItems: { tab in
+                    PinnedTabGroupMenus.makeItemsForPinnedTab(tab, tabManager: tabManager)
+                },
                 onHoverAreaForTab: onHoverAreaForTab
             )
         )

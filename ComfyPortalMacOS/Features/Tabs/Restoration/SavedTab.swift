@@ -21,12 +21,14 @@ struct SavedTabGroups: Codable, Identifiable, Hashable {
     let id: UUID
     let name: String
     let isOpen: Bool
+    let color: PinnedTabGroupColor
     let tabs: [SavedPinnedTab]
 
-    init(id: UUID, name: String, isOpen: Bool, tabs: [SavedPinnedTab]) {
+    init(id: UUID, name: String, isOpen: Bool, color: PinnedTabGroupColor, tabs: [SavedPinnedTab]) {
         self.id = id
         self.name = name
         self.isOpen = isOpen
+        self.color = color
         self.tabs = tabs
     }
 
@@ -38,5 +40,6 @@ struct SavedTabGroups: Codable, Identifiable, Hashable {
 
         /// Newly added things
         self.isOpen = try container.decodeIfPresent(Bool.self, forKey: .isOpen) ?? true
+        self.color = try container.decodeIfPresent(PinnedTabGroupColor.self, forKey: .color) ?? .gray
     }
 }

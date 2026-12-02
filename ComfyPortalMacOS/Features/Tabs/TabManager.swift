@@ -20,6 +20,9 @@ final class TabManager {
 
     private(set) var tabs: [RegularTab] = []
     private(set) var pinnedTabs: [PinnedTab] = []
+    /// Named groups of pinned tabs, shown between the pinned and regular tabs.
+    /// Their tabs are not in `pinnedTabs`, use `allPinnedTabs` to see every pinned tab.
+    private(set) var pinnedTabGroups: [PinnedTabGroup] = []
     var tabsBeingWorkedOnInBackground: [WebViewModel] {
         allTabs.filter(\.isWorkingInBackground)
     }
@@ -31,7 +34,7 @@ final class TabManager {
     private(set) var isMCPCallActive: Bool = false
 
     var activeRawTab: any Tab? {
-        tabs.first(where: { $0.id == activeTab?.id }) ?? pinnedTabs.first(where: { $0.id == activeTab?.id })
+        tabs.first(where: { $0.id == activeTab?.id }) ?? allPinnedTabs.first(where: { $0.id == activeTab?.id })
     }
 
     /// The currently visible tab's view model.
@@ -44,7 +47,12 @@ final class TabManager {
     public let tabExpiration = TabExpirationManager()
 
     var allTabs: [WebViewModel] {
-        tabs.map(\.webViewModel) + pinnedTabs.map(\.webViewModel)
+        tabs.map(\.webViewModel) + allPinnedTabs.map(\.webViewModel)
+    }
+
+    /// The plain pinned tabs followed by the tabs inside every pinned group
+    var allPinnedTabs: [PinnedTab] {
+        pinnedTabs + pinnedTabGroups.flatMap(\.tabs)
     }
 
     let tabSwitcher = TabSwitcher()
@@ -65,10 +73,18 @@ final class TabManager {
             if ProcessInfo.processInfo.environment["UI_TESTING"] != "1" {
                 tabs = tabRestoration.restoreRegularTabs(services: services) ?? []
                 pinnedTabs = tabRestoration.restorePinnedTabs(services: services) ?? []
+                pinnedTabGroups = tabRestoration.restorePinnedTabGroups(services: services) ?? []
+
+                /// only one group can be expanded at a time
+                if let expandedID = pinnedTabGroups.first(where: \.isExpanded)?.id {
+                    for i in pinnedTabGroups.indices {
+                        pinnedTabGroups[i].isExpanded = pinnedTabGroups[i].id == expandedID
+                    }
+                }
 
                 /// restoring tabs shouldnt count its search focused
                 tabs.forEach { $0.webViewModel.isSearchFocused = false }
-                pinnedTabs.forEach { $0.webViewModel.isSearchFocused = false }
+                allPinnedTabs.forEach { $0.webViewModel.isSearchFocused = false }
             }
 
 
@@ -76,7 +92,7 @@ final class TabManager {
                 addTab(switchTo: true)
             } else {
                 activeTabID = tabRestoration.restoreActiveTabID(
-                    pinnedTabs: pinnedTabs,
+                    pinnedTabs: allPinnedTabs,
                     tabs: tabs,
                 ) ?? allTabs.first?.id
                 hibernateAllPinned()
@@ -86,7 +102,7 @@ final class TabManager {
                     tab.webViewModel.hibernate()
                     tab.webViewModel.loadFaviconWithoutOpening()
                 }
-                for tab in pinnedTabs {
+                for tab in allPinnedTabs {
                     if tab.id == activeTabID { continue }
                     tab.webViewModel.hibernate()
                     tab.webViewModel.loadFaviconWithoutOpening(tab.initialUrl)
@@ -117,6 +133,7 @@ final class TabManager {
         tabRestoration.saveTabs(
             tabs: tabs.filter { !$0.isPrivate },
             pinnedTabs: pinnedTabs,
+            pinnedTabGroups: pinnedTabGroups,
             activeTabID: activeTab?.isPrivate == false ? activeTabID : nil
         )
     }
@@ -192,7 +209,7 @@ final class TabManager {
         guard let activeTabID else { return }
         guard let activeTab else { return }
         activeTab.exitPictureInPicture()
-        if let pinned = pinnedTabs.first(where: { $0.id == activeTabID }) {
+        if let pinned = allPinnedTabs.first(where: { $0.id == activeTabID }) {
             /// this means that the tab is in the pinned tab
             /// we can hibernate the tab
             hibernate(pinned)
@@ -207,7 +224,7 @@ final class TabManager {
     /// will never show up on a pinned tab so we dont have to check this case
     func closeTab(tab: any Tab) {
 
-        if pinnedTabs.contains(where: { $0.id == tab.id }) {
+        if allPinnedTabs.contains(where: { $0.id == tab.id }) {
             /// this means that the tab is in the pinned tab
             /// we can hibernate the tab
             hibernate(tab)
@@ -395,7 +412,7 @@ final class TabManager {
         if tabSwitcherTabs.indices.contains(index) {
             let tab = tabSwitcherTabs[index]
 
-            if let pinned = pinnedTabs.first(where: { $0.id == tab.id }) {
+            if let pinned = allPinnedTabs.first(where: { $0.id == tab.id }) {
                 switchTo(tab: pinned)
             }
             if let regular = tabs.first(where: { $0.id == tab.id }) {
@@ -421,12 +438,12 @@ final class TabManager {
         }
 
         let tab = tabs.first(where: { $0.id == id })
-        return tab ?? pinnedTabs.first(where: { $0.id == id })
+        return tab ?? allPinnedTabs.first(where: { $0.id == id })
     }
 
     private func tab(forID id: UUID) -> (any Tab)? {
         let tab = tabs.first(where: { $0.id == id })
-        return tab ?? pinnedTabs.first(where: { $0.id == id })
+        return tab ?? allPinnedTabs.first(where: { $0.id == id })
     }
 
     private func webView(forID tabID: String) throws -> WKWebView {
@@ -538,9 +555,10 @@ extension TabManager {
             return
         }
 
-        if let index = pinnedTabs.firstIndex(where: { $0.id == activeTabID }) {
-            let newIndex = (index - 1 + pinnedTabs.count) % pinnedTabs.count
-            switchTo(tab: pinnedTabs[newIndex])
+        if let pinnedList = pinnedTabList(containingTabWithID: activeTabID),
+           let index = pinnedList.firstIndex(where: { $0.id == activeTabID }) {
+            let newIndex = (index - 1 + pinnedList.count) % pinnedList.count
+            switchTo(tab: pinnedList[newIndex])
         }
     }
     public func cycleTabRight() {
@@ -551,9 +569,10 @@ extension TabManager {
             return
         }
 
-        if let index = pinnedTabs.firstIndex(where: { $0.id == activeTabID }) {
-            let newIndex = (index + 1) % pinnedTabs.count
-            switchTo(tab: pinnedTabs[newIndex])
+        if let pinnedList = pinnedTabList(containingTabWithID: activeTabID),
+           let index = pinnedList.firstIndex(where: { $0.id == activeTabID }) {
+            let newIndex = (index + 1) % pinnedList.count
+            switchTo(tab: pinnedList[newIndex])
         }
     }
 
@@ -586,6 +605,15 @@ extension TabManager {
         guard index < tabs.count else { return }
         tabs.swapAt(index, index + 1)
     }
+    public func movePinnedGroupTabLeft(inGroupWithID groupID: UUID, _ index: Int) {
+        guard index > 0, let groupIndex = pinnedTabGroups.firstIndex(where: { $0.id == groupID }) else { return }
+        pinnedTabGroups[groupIndex].tabs.swapAt(index, index - 1)
+    }
+    public func movePinnedGroupTabRight(inGroupWithID groupID: UUID, _ index: Int) {
+        guard let groupIndex = pinnedTabGroups.firstIndex(where: { $0.id == groupID }),
+              index + 1 < pinnedTabGroups[groupIndex].tabs.count else { return }
+        pinnedTabGroups[groupIndex].tabs.swapAt(index, index + 1)
+    }
 }
 
 // MARK: - Pinning
@@ -602,17 +630,19 @@ extension TabManager {
     /// Hibernation means that we unload all the `WKWebView`s resources
     /// when the `WKWebView` is woken up again, we load the url that we pinned with
     func hibernate(_ tab: any Tab) {
-        guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else {
+        /// the tab's neighbors are in the same list, `pinnedTabs` or its group
+        guard let pinnedList = pinnedTabList(containingTabWithID: tab.id),
+              let index = pinnedList.firstIndex(where: { $0.id == tab.id }) else {
             return
         }
 
-        let vm = pinnedTabs[index].webViewModel
+        let vm = pinnedList[index].webViewModel
 
         if activeTabID == vm.id {
-            if pinnedTabs.indices.contains(index - 1) && !pinnedTabs[index - 1].isHibernated {
-                switchTo(tab: pinnedTabs[index - 1])
-            } else if pinnedTabs.indices.contains(index + 1) && !pinnedTabs[index + 1].isHibernated {
-                switchTo(tab: pinnedTabs[index + 1])
+            if pinnedList.indices.contains(index - 1) && !pinnedList[index - 1].isHibernated {
+                switchTo(tab: pinnedList[index - 1])
+            } else if pinnedList.indices.contains(index + 1) && !pinnedList[index + 1].isHibernated {
+                switchTo(tab: pinnedList[index + 1])
             } else if let firstRegularTab = tabs.first {
                 switchTo(tab: firstRegularTab)
             } else {
@@ -624,29 +654,23 @@ extension TabManager {
         tabSwitcher.removeTabSwitch(tab)
     }
 
-    /// Function hanldes UnPinning a tab if the tab is marked as
-    /// hibernated then we make sure to wake it before adding it back to the tabs
+    /// Function hanldes UnPinning a tab, from `pinnedTabs` or from a pinned group.
+    /// If the tab is marked as hibernated then `moveTab` wakes it before adding it back to the tabs
     ///
     /// - index: where the tab lands in `tabs`, `nil` appends it.
     ///   Dragging a pinned tab out passes `0` so it lands right next to the pinned area
+    /// - removingEmptyGroups: a drag passes `false` so the group the tab left stays
+    ///   until mouse up, see `removeEmptyPinnedTabGroups`
     /// - returns: `true` if the tab moved
     @discardableResult
-    func unPinTab(_ tab: any Tab, at insertionIndex: Int? = nil) -> Bool {
-        guard let index = pinnedTabs.firstIndex(where: { $0.id == tab.id }) else { return false }
-
-        let vm = tab.webViewModel
-
-        if vm.isHibernated {
-            if let pinnedTab = tab as? PinnedTab {
-                vm.wake(initialUrl: pinnedTab.initialUrl)
-            }
-        }
-        vm.lastActiveAt = .now
-
-        let regular = pinnedTabs.removeAndGetRegular(at: index)
-        tabs.insert(regular, at: min(insertionIndex ?? tabs.count, tabs.count))
-        saveTabs()
-        return true
+    func unPinTab(_ tab: any Tab, at insertionIndex: Int? = nil, removingEmptyGroups: Bool = true) -> Bool {
+        guard location(ofTabWithID: tab.id) != .regular else { return false }
+        return moveTab(
+            withID: tab.id,
+            to: .regular,
+            at: insertionIndex,
+            removingEmptyGroups: removingEmptyGroups
+        )
     }
 
     /// Function handles pinning a regular tab
@@ -659,16 +683,225 @@ extension TabManager {
     /// - returns: `true` if the tab moved
     @discardableResult
     func pinTab(_ tab: any Tab, at insertionIndex: Int? = nil, ignoreLastAddedTab: Bool = false) -> Bool {
-        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return false }
-        guard tabs[index].split == nil else { return false }
-        guard let pinned = tabs.removeAndGetPinned(at: index) else { return false }
+        guard location(ofTabWithID: tab.id) == .regular else { return false }
+        return moveTab(
+            withID: tab.id,
+            to: .pinned,
+            at: insertionIndex,
+            ignoreLastAddedTab: ignoreLastAddedTab
+        )
+    }
 
-        pinnedTabs.insert(pinned, at: min(insertionIndex ?? pinnedTabs.count, pinnedTabs.count))
-        if tabs.count == 0 {
-            self.addTab(switchTo: false, ignoreLastAddedTab: ignoreLastAddedTab)
+    /// Which list holds the tab, `nil` if `TabManager` doesn't know it
+    func location(ofTabWithID id: UUID) -> TabLocation? {
+        if tabs.contains(where: { $0.id == id }) {
+            return .regular
+        }
+        if pinnedTabs.contains(where: { $0.id == id }) {
+            return .pinned
+        }
+        if let group = pinnedTabGroups.first(where: { $0.tabs.contains(where: { $0.id == id }) }) {
+            return .pinnedGroup(group.id)
+        }
+        return nil
+    }
+
+    /// Moves a tab between the regular tabs, the pinned tabs and the pinned groups.
+    /// Every pin, unpin and group transfer goes through here so the rules live in one place:
+    ///
+    /// - Split tabs and tabs without a url can't become pinned, `PinnedTab` keeps
+    ///   only the main pane and needs a url.
+    /// - A pinned tab that becomes regular is woken if it was hibernated.
+    /// - The regular tabs are never left empty, a new tab is added in the background.
+    ///
+    /// ```
+    /// moveTab(withID: id, to: .pinnedGroup(devID), at: 0)  // first tab of Dev
+    /// moveTab(withID: id, to: .regular, at: 0)             // first regular tab
+    /// ```
+    ///
+    /// - insertionIndex: index in the destination list, `nil` appends
+    /// - removingEmptyGroups: when `false` a group the tab left stays even if empty
+    /// - returns: `true` if the tab moved
+    @discardableResult
+    func moveTab(
+        withID id: UUID,
+        to destination: TabLocation,
+        at insertionIndex: Int? = nil,
+        removingEmptyGroups: Bool = true,
+        ignoreLastAddedTab: Bool = true
+    ) -> Bool {
+        guard let source = location(ofTabWithID: id), source != destination else { return false }
+        if case .pinnedGroup(let groupID) = destination,
+           !pinnedTabGroups.contains(where: { $0.id == groupID }) {
+            return false
+        }
+
+        if destination == .regular {
+            guard let pinned = removePinnedTab(withID: id) else { return false }
+            let vm = pinned.webViewModel
+            if vm.isHibernated {
+                vm.wake(initialUrl: pinned.initialUrl)
+            }
+            vm.lastActiveAt = .now
+            tabs.insert(RegularTab(vm: vm), at: min(insertionIndex ?? tabs.count, tabs.count))
+        } else {
+            let pinned: PinnedTab
+            if source == .regular {
+                guard let index = tabs.firstIndex(where: { $0.id == id }),
+                      tabs[index].split == nil,
+                      let newPinned = tabs.removeAndGetPinned(at: index) else {
+                    return false
+                }
+                pinned = newPinned
+            } else {
+                guard let removed = removePinnedTab(withID: id) else { return false }
+                pinned = removed
+            }
+
+            switch destination {
+            case .pinned:
+                pinnedTabs.insert(pinned, at: min(insertionIndex ?? pinnedTabs.count, pinnedTabs.count))
+            case .pinnedGroup(let groupID):
+                guard let groupIndex = pinnedTabGroups.firstIndex(where: { $0.id == groupID }) else { return false }
+                let groupTabCount = pinnedTabGroups[groupIndex].tabs.count
+                pinnedTabGroups[groupIndex].tabs.insert(pinned, at: min(insertionIndex ?? groupTabCount, groupTabCount))
+            case .regular:
+                break
+            }
+
+            if tabs.isEmpty {
+                addTab(switchTo: false, ignoreLastAddedTab: ignoreLastAddedTab)
+            }
+        }
+
+        if removingEmptyGroups {
+            removeEmptyPinnedTabGroups()
         }
         saveTabs()
         return true
+    }
+
+    /// Takes a tab out of `pinnedTabs` or out of its group. An emptied group is kept.
+    private func removePinnedTab(withID id: UUID) -> PinnedTab? {
+        if let index = pinnedTabs.firstIndex(where: { $0.id == id }) {
+            return pinnedTabs.remove(at: index)
+        }
+        for groupIndex in pinnedTabGroups.indices {
+            if let index = pinnedTabGroups[groupIndex].tabs.firstIndex(where: { $0.id == id }) {
+                return pinnedTabGroups[groupIndex].tabs.remove(at: index)
+            }
+        }
+        return nil
+    }
+
+    /// The list a pinned tab sits in: `pinnedTabs`, or the tabs of its group.
+    /// Used where a tab's neighbors matter, like cycling and hibernating.
+    private func pinnedTabList(containingTabWithID id: UUID) -> [PinnedTab]? {
+        if pinnedTabs.contains(where: { $0.id == id }) {
+            return pinnedTabs
+        }
+        return pinnedTabGroups.first(where: { $0.tabs.contains(where: { $0.id == id }) })?.tabs
+    }
+}
+
+// MARK: - Pinned Tab Groups
+extension TabManager {
+
+    /// Creates a group holding `tab` and expands it. The tab can come from the
+    /// regular tabs, the pinned tabs or another group.
+    ///
+    /// - returns: the new group's id, `nil` if the tab can't be pinned
+    @discardableResult
+    func createPinnedTabGroup(named name: String = "New Group", containing tab: any Tab) -> UUID? {
+        let group = PinnedTabGroup(
+            name: name,
+            color: .colorForNewGroup(existingGroupCount: pinnedTabGroups.count),
+            tabs: []
+        )
+        pinnedTabGroups.append(group)
+
+        guard moveTab(withID: tab.id, to: .pinnedGroup(group.id), removingEmptyGroups: false) else {
+            pinnedTabGroups.removeAll { $0.id == group.id }
+            return nil
+        }
+
+        removeEmptyPinnedTabGroups()
+        expandPinnedTabGroup(withID: group.id)
+        return group.id
+    }
+
+    /// Empty or whitespace names are ignored
+    func renamePinnedTabGroup(withID id: UUID, to name: String) {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, let index = pinnedTabGroups.firstIndex(where: { $0.id == id }) else { return }
+        pinnedTabGroups[index].name = name
+        saveTabs()
+    }
+
+    func setColor(_ color: PinnedTabGroupColor, forPinnedTabGroupWithID id: UUID) {
+        guard let index = pinnedTabGroups.firstIndex(where: { $0.id == id }) else { return }
+        pinnedTabGroups[index].color = color
+        saveTabs()
+    }
+
+    /// Expands the group and collapses every other one, only one group is open at a time
+    func expandPinnedTabGroup(withID id: UUID) {
+        guard pinnedTabGroups.contains(where: { $0.id == id }) else { return }
+        for i in pinnedTabGroups.indices {
+            pinnedTabGroups[i].isExpanded = pinnedTabGroups[i].id == id
+        }
+        saveTabs()
+    }
+
+    func collapsePinnedTabGroup(withID id: UUID) {
+        guard let index = pinnedTabGroups.firstIndex(where: { $0.id == id }) else { return }
+        pinnedTabGroups[index].isExpanded = false
+        saveTabs()
+    }
+
+    func togglePinnedTabGroupExpansion(withID id: UUID) {
+        guard let group = pinnedTabGroups.first(where: { $0.id == id }) else { return }
+        if group.isExpanded {
+            collapsePinnedTabGroup(withID: id)
+        } else {
+            expandPinnedTabGroup(withID: id)
+        }
+    }
+
+    /// Removes the group and appends its tabs to `pinnedTabs`
+    func ungroupPinnedTabGroup(withID id: UUID) {
+        guard let index = pinnedTabGroups.firstIndex(where: { $0.id == id }) else { return }
+        let group = pinnedTabGroups.remove(at: index)
+        pinnedTabs.append(contentsOf: group.tabs)
+        saveTabs()
+    }
+
+    /// Removes the group and closes its tabs. If the active tab was in it,
+    /// the first regular tab becomes active.
+    func deletePinnedTabGroup(withID id: UUID) {
+        guard let index = pinnedTabGroups.firstIndex(where: { $0.id == id }) else { return }
+        let group = pinnedTabGroups[index]
+
+        if let activeTabID, group.tabs.contains(where: { $0.id == activeTabID }), let firstRegularTab = tabs.first {
+            switchTo(tab: firstRegularTab)
+        }
+
+        for tab in group.tabs {
+            tab.webViewModel.exitPictureInPicture()
+            cleanUpWebView(tab.webViewModel)
+            tabSwitcher.removeTabSwitch(tab)
+        }
+
+        pinnedTabGroups.remove(at: index)
+        saveTabs()
+    }
+
+    /// Drops groups with no tabs. Runs after a move, except during a drag,
+    /// where it waits for mouse up so the group the tab left doesn't vanish under the cursor.
+    func removeEmptyPinnedTabGroups() {
+        guard pinnedTabGroups.contains(where: \.tabs.isEmpty) else { return }
+        pinnedTabGroups.removeAll { $0.tabs.isEmpty }
+        saveTabs()
     }
 }
 
@@ -881,7 +1114,7 @@ extension TabManager {
             self.switchTo(tab: tab)
             return true
         }
-        if let tab = self.pinnedTabs.first(where: { $0.id == id }) {
+        if let tab = self.allPinnedTabs.first(where: { $0.id == id }) {
             self.switchTo(tab: tab)
             return true
         }
@@ -914,7 +1147,7 @@ extension TabManager {
                 """
             )
         }
-        for tab in self.pinnedTabs {
+        for tab in self.allPinnedTabs {
             info.append(
                 """
                 Title: \(tab.webViewModel.pageTitle)

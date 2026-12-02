@@ -6,62 +6,97 @@
 //
 
 import AppKit
+import SwiftUI
 
 /// Owns a single tab drag in the top bar, from mouse down to mouse up.
 ///
 /// The drag can't live inside the tab views, because moving a tab between the
-/// pinned and regular bars destroys its container view and creates a new one in
-/// the other bar. AppKit keeps sending `mouseDragged` to the view that got the
-/// mouse down, so that gesture would die with the old view.
+/// pinned tabs, the pinned groups and the regular tabs destroys its container
+/// view and creates a new one in the other bar. AppKit keeps sending
+/// `mouseDragged` to the view that got the mouse down, so that gesture would
+/// die with the old view.
 ///
 /// Instead, a tab's `mouseDown` starts a session here. A local event monitor
 /// follows the mouse until it is released and forwards each position to
 /// whichever bar holds the tab at that moment.
 ///
+/// The session tracks two things separately:
+/// - the owner, the container that holds the tab right now
+/// - the collapsed group the cursor is over, if any. Holding there expands the
+///   group and moves the tab in, releasing there appends the tab to the group.
+///
 /// ```
-///  [ pinned ][ regular .......... ]
-///            ^ cursor 40pt left of here -> pin it (append to pinned)
-///          ^ cursor 40pt right of here  -> unpin it (insert at regular 0)
+///  [ pinned ][ (AI) (Dev) o o o (Work) ][ regular .......... ]
+///   ^ zone      ^ hold   ^ zone Dev     ^ zone
+///               2s to expand
 /// ```
 @MainActor
 final class TopTabsDragController {
 
-    enum Section {
-        case pinned
-        case regular
+    /// What the cursor is over, as far as a drop is concerned
+    private enum DropTarget: Equatable {
+        /// a container the tab can live in: the pinned tabs, an expanded group or the regular tabs
+        case location(TabLocation)
+        /// a collapsed group's chip, the tab can't be placed inside it yet
+        case collapsedGroup(UUID)
+    }
+
+    /// A horizontal span of the top bar, in window coordinates
+    private struct DropZone {
+        let target: DropTarget
+        let minX: CGFloat
+        let maxX: CGFloat
+
+        func distance(to x: CGFloat) -> CGFloat {
+            if x < minX { return minX - x }
+            if x > maxX { return x - maxX }
+            return 0
+        }
     }
 
     private struct Session {
         let tabID: UUID
-        var section: Section
+        /// The container that holds the tab right now
+        var owner: TabLocation
+        /// A collapsed group the cursor is over, separate from `owner`
+        var hoveredCollapsedGroupID: UUID?
         var sectionStartWindowX: CGFloat
+        var lastCursorWindowX: CGFloat
         weak var window: NSWindow?
     }
 
-    /// How far past the edge of its own bar the cursor has to go before a tab
-    /// moves to the other bar. Large enough that reordering the first regular
-    /// tab or the last pinned tab never moves it by accident.
+    /// How far past the edge of its own container the cursor has to go before a
+    /// tab moves out. Large enough that reordering the first regular tab or the
+    /// last pinned tab never moves it by accident.
     static let distancePastEdgeToSwitchSection: CGFloat = 10
 
+    /// How long a dragged tab has to stay over a collapsed group to expand it
+    static let holdOverCollapsedGroupToExpand: Duration = .seconds(2)
+
     weak var pinnedBar: PinnedTabsTopBarView?
+    weak var groupsBar: PinnedTabGroupsTopBarView?
     weak var regularBar: RegularTabsTopBarView?
     weak var tabManager: TabManager?
 
     private var session: Session?
     private var eventMonitor: Any?
+    private var expandGroupTask: Task<Void, Never>?
 
     /// Called from a tab's `mouseDown`
-    public func beginDrag(tabID: UUID, in section: Section, with event: NSEvent) {
+    public func beginDrag(tabID: UUID, in owner: TabLocation, with event: NSEvent) {
         /// stop drag because this means we started a new drag
         if session != nil {
             endDrag()
         }
 
+        groupsBar?.closeHoverPanel()
+
         /// set the session
         session = Session(
             tabID: tabID,
-            section: section,
+            owner: owner,
             sectionStartWindowX: event.locationInWindow.x,
+            lastCursorWindowX: event.locationInWindow.x,
             window: event.window
         )
 
@@ -80,7 +115,7 @@ final class TopTabsDragController {
 
             /// this means that we're still dragging the tab
             /// so we can cancel all events that may be happening
-            self.continueDrag(with: event)
+            self.continueDrag(cursorWindowX: event.locationInWindow.x)
             return nil
         }
     }
@@ -92,14 +127,27 @@ final class TopTabsDragController {
             NSEvent.removeMonitor(eventMonitor)
         }
         eventMonitor = nil
+        expandGroupTask?.cancel()
+        expandGroupTask = nil
 
         /// if a session exists then clear it
         guard let session else { return }
         self.session = nil
+        groupsBar?.setDropTargetGroup(nil)
 
-        /// stop the tab dragging
-        let sectionView = bar(for: session.section)
-        sectionView?.endTabDrag(withID: session.tabID)
+        /// released over a collapsed group: the tab goes to the end of it
+        if let groupID = session.hoveredCollapsedGroupID,
+           let tabManager,
+           tabManager.moveTab(withID: session.tabID, to: .pinnedGroup(groupID), removingEmptyGroups: false) {
+            bar(for: session.owner)?.forgetTabDrag()
+            HapticManager.shared.strongHaptic()
+        } else {
+            /// stop the tab dragging
+            bar(for: session.owner)?.endTabDrag(withID: session.tabID)
+        }
+
+        /// a group the tab left stayed through the drag, it goes now if it is empty
+        tabManager?.removeEmptyPinnedTabGroups()
 
         if let window = session.window {
             window.isMovable = true
@@ -107,9 +155,10 @@ final class TopTabsDragController {
     }
 }
 
+// MARK: - Following The Cursor
 extension TopTabsDragController {
 
-    private func continueDrag(with event: NSEvent) {
+    private func continueDrag(cursorWindowX: CGFloat) {
         /// make sure a valid session exists
         guard var session else { return }
 
@@ -119,80 +168,186 @@ extension TopTabsDragController {
             AppLogging[.windowBehavior].log("[TopTabsDragController] Window Movable Set To \(window.isMovable)")
         }
 
-        let cursorWindowX = event.locationInWindow.x
+        session.lastCursorWindowX = cursorWindowX
+        self.session = session
 
-        if let newSection = sectionToMoveIntoIfDraggedFarEnough(session, cursorWindowX: cursorWindowX),
-           moveTab(session.tabID, from: session.section, to: newSection) {
-            /// The old bar would otherwise keep a stale `draggingTabID` around
-            bar(for: session.section)?.forgetTabDrag()
-            session.section = newSection
-            session.sectionStartWindowX = cursorWindowX
-            self.session = session
-
-            HapticManager.shared.strongHaptic()
+        switch dropTarget(for: session, cursorWindowX: cursorWindowX) {
+        case .location(let destination) where destination != session.owner:
+            clearHoveredCollapsedGroup()
+            moveDraggedTab(
+                to: destination,
+                at: insertionIndex(movingFrom: session.owner, into: .location(destination)),
+                cursorWindowX: cursorWindowX
+            )
+        case .collapsedGroup(let groupID):
+            hoverCollapsedGroup(groupID)
+        default:
+            clearHoveredCollapsedGroup()
         }
 
-        /// The new bar may not have a view for the tab yet, `TabManager`'s change
-        /// reaches it on SwiftUI's next update. The bar ignores the call until
-        /// then, and because positions are absolute nothing is lost meanwhile.
-        bar(for: session.section)?.dragTab(
+        followCursorInOwnerBar()
+    }
+
+    /// The new bar may not have a view for the tab yet, `TabManager`'s change
+    /// reaches it on SwiftUI's next update. The bar ignores the call until
+    /// then, and because positions are absolute nothing is lost meanwhile.
+    private func followCursorInOwnerBar() {
+        guard let session else { return }
+        bar(for: session.owner)?.dragTab(
             withID: session.tabID,
-            cursorWindowX: cursorWindowX,
+            cursorWindowX: session.lastCursorWindowX,
             sectionStartWindowX: session.sectionStartWindowX
         )
     }
+
+    /// Moves the tab in `TabManager` and hands the drag to the new owner's bar.
+    /// Returns `false` when `TabManager` refuses, such as a split tab or a
+    /// tab without a url, so the drag stays where it is.
+    @discardableResult
+    private func moveDraggedTab(to destination: TabLocation, at index: Int?, cursorWindowX: CGFloat) -> Bool {
+        guard var session, let tabManager else { return false }
+
+        /// groups the tab leaves stay until mouse up, so they don't vanish under the cursor
+        guard tabManager.moveTab(
+            withID: session.tabID,
+            to: destination,
+            at: index,
+            removingEmptyGroups: false
+        ) else {
+            return false
+        }
+
+        /// The old bar would otherwise keep a stale `draggingTabID` around
+        bar(for: session.owner)?.forgetTabDrag()
+        session.owner = destination
+        session.sectionStartWindowX = cursorWindowX
+        self.session = session
+
+        HapticManager.shared.strongHaptic()
+        return true
+    }
 }
 
+// MARK: - Collapsed Group Hover
 extension TopTabsDragController {
-    private func sectionToMoveIntoIfDraggedFarEnough(_ session: Session, cursorWindowX: CGFloat) -> Section? {
+
+    /// Starts the hold timer for a collapsed group. Hovering the same group
+    /// again keeps the running timer.
+    private func hoverCollapsedGroup(_ groupID: UUID) {
+        guard var session, session.hoveredCollapsedGroupID != groupID else { return }
+
+        expandGroupTask?.cancel()
+        session.hoveredCollapsedGroupID = groupID
+        self.session = session
+        groupsBar?.setDropTargetGroup(groupID)
+
+        expandGroupTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: Self.holdOverCollapsedGroupToExpand)
+            guard let self, !Task.isCancelled else { return }
+            self.expandHoveredGroupAndMoveTabIn(groupID)
+        }
+    }
+
+    /// The cursor left the collapsed group, cancel its timer
+    private func clearHoveredCollapsedGroup() {
+        expandGroupTask?.cancel()
+        expandGroupTask = nil
+
+        guard var session, session.hoveredCollapsedGroupID != nil else { return }
+        session.hoveredCollapsedGroupID = nil
+        self.session = session
+        groupsBar?.setDropTargetGroup(nil)
+    }
+
+    /// The hold timer fired: expand the group and move the tab into it on the
+    /// side the cursor came from.
+    private func expandHoveredGroupAndMoveTabIn(_ groupID: UUID) {
+        guard let session, session.hoveredCollapsedGroupID == groupID, let tabManager else { return }
+
+        let index = insertionIndex(movingFrom: session.owner, into: .collapsedGroup(groupID))
+        clearHoveredCollapsedGroup()
+
+        withAnimation(.snappy(duration: 0.25)) {
+            tabManager.expandPinnedTabGroup(withID: groupID)
+        }
+        HapticManager.shared.strongHaptic()
+        moveDraggedTab(to: .pinnedGroup(groupID), at: index, cursorWindowX: session.lastCursorWindowX)
+
+        /// the group's tab views appear on SwiftUI's next update,
+        /// put the tab under the cursor then even if the mouse is still
+        DispatchQueue.main.async { [weak self] in
+            self?.followCursorInOwnerBar()
+        }
+    }
+}
+
+// MARK: - Drop Zones
+extension TopTabsDragController {
+
+    /// The zones of the whole top bar from left to right
+    private func dropZones() -> [DropZone] {
+        var zones: [DropZone] = []
+
+        if let pinnedBar, pinnedBar.window != nil {
+            let frame = pinnedBar.convert(pinnedBar.bounds, to: nil)
+            zones.append(DropZone(target: .location(.pinned), minX: frame.minX, maxX: frame.maxX))
+        }
+
+        for span in groupsBar?.groupSpansInWindow() ?? [] {
+            zones.append(DropZone(
+                target: span.isExpanded ? .location(.pinnedGroup(span.groupID)) : .collapsedGroup(span.groupID),
+                minX: span.minX,
+                maxX: span.maxX
+            ))
+        }
+
+        if let regularBar, regularBar.window != nil {
+            let frame = regularBar.convert(regularBar.bounds, to: nil)
+            zones.append(DropZone(target: .location(.regular), minX: frame.minX, maxX: frame.maxX))
+        }
+
+        return zones
+    }
+
+    /// `nil` while the cursor is within `distancePastEdgeToSwitchSection` of
+    /// the owner's zone. Otherwise the zone under the cursor, or the nearest one
+    /// when the cursor is in a gap or past the ends.
+    ///
+    /// ```
+    /// [ pinned ][ regular .......... ]
+    ///        ^ threshold for a regular tab, 10pt left of regular's edge
+    /// ```
+    private func dropTarget(for session: Session, cursorWindowX: CGFloat) -> DropTarget? {
+        let zones = dropZones()
         let distance = Self.distancePastEdgeToSwitchSection
 
-
-        switch session.section {
-        case .regular:
-            guard let regularBar else { return nil }
-            /// regular is on the right, so the minX is the leftmost
-            let regularMinX = regularBar.convert(regularBar.bounds, to: nil).minX
-            /// threshold looks like this:
-            /// [ pinned ][ regular .......... ]
-            ///        ^
-            let threshold = regularMinX - distance
-            return cursorWindowX < threshold ? .pinned : nil
-        case .pinned:
-            guard let pinnedBar else { return nil }
-            /// pinned max is on the left, so max is the rightmost
-            let pinnedMaxX = pinnedBar.convert(pinnedBar.bounds, to: nil).maxX
-            /// threshold looks like this:
-            /// [ pinned ][ regular .......... ]
-            ///               ^
-            let threshold = pinnedMaxX + distance
-            return cursorWindowX > threshold ? .regular : nil
+        if let ownerZone = zones.first(where: { $0.target == .location(session.owner) }),
+           cursorWindowX >= ownerZone.minX - distance,
+           cursorWindowX <= ownerZone.maxX + distance {
+            return nil
         }
+
+        return zones.min(by: { $0.distance(to: cursorWindowX) < $1.distance(to: cursorWindowX) })?.target
     }
 
-    /// Moves the tab in `TabManager`. The tab lands at the end of the pinned
-    /// tabs or the start of the regular tabs, the spots right next to the edge
-    /// it was dragged across.
+    /// The tab lands on the side it came from: entering a container from the
+    /// left puts it first, entering from the right puts it last (`nil` appends).
     ///
-    /// Returns `false` when `TabManager` refuses, such as a split tab or a
-    /// tab without a url, so the drag stays in its current bar.
-    private func moveTab(_ tabID: UUID, from section: Section, to newSection: Section) -> Bool {
-        guard let tabManager, section != newSection else { return false }
-
-        switch newSection {
-        case .pinned:
-            guard let tab = tabManager.tabs.first(where: { $0.id == tabID }) else { return false }
-            /// skip the throttle, the regular bar must not be left empty
-            return tabManager.pinTab(tab, ignoreLastAddedTab: true)
-        case .regular:
-            guard let tab = tabManager.pinnedTabs.first(where: { $0.id == tabID }) else { return false }
-            return tabManager.unPinTab(tab, at: 0)
+    /// Example: dragging a pinned tab right into the regular tabs gives `0`,
+    /// dragging a regular tab left into the pinned tabs gives `nil`.
+    private func insertionIndex(movingFrom owner: TabLocation, into target: DropTarget) -> Int? {
+        let zones = dropZones()
+        guard let ownerZone = zones.first(where: { $0.target == .location(owner) }),
+              let targetZone = zones.first(where: { $0.target == target }) else {
+            return nil
         }
+        return targetZone.minX > ownerZone.minX ? 0 : nil
     }
 
-    private func bar(for section: Section) -> TopTabsDraggableBar? {
-        switch section {
+    private func bar(for location: TabLocation) -> TopTabsDraggableBar? {
+        switch location {
         case .pinned: return pinnedBar
+        case .pinnedGroup: return groupsBar
         case .regular: return regularBar
         }
     }

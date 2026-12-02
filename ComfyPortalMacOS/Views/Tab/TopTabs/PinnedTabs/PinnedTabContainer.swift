@@ -81,6 +81,8 @@ final class PinnedTabContainer: NSView {
     private let onClick: (any Tab) -> Void
     private let onHibernate: (any Tab) -> Void
     private let onUnPinTab: (any Tab) -> Void
+    /// Group items appended to the context menu, built when the menu opens
+    private let onMakeGroupMenuItems: (any Tab) -> [NSMenuItem]
 
     /// Hover Information
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
@@ -104,6 +106,7 @@ final class PinnedTabContainer: NSView {
         onHibernate: @escaping (any Tab) -> Void,
         onUnPinTab: @escaping (any Tab) -> Void,
         onBeginDrag: @escaping (NSEvent) -> Void,
+        onMakeGroupMenuItems: @escaping (any Tab) -> [NSMenuItem] = { _ in [] },
         frame: NSRect
     ) {
         self.tab = tab
@@ -113,6 +116,7 @@ final class PinnedTabContainer: NSView {
         self.onUnPinTab = onUnPinTab
         self.onHoverAreaForTab = onHoverAreaForTab
         self.onBeginDrag = onBeginDrag
+        self.onMakeGroupMenuItems = onMakeGroupMenuItems
 
         let vm = TabRowRootVM(
             tab: tab, isActive: isActive, tabCount: tabCount,
@@ -270,6 +274,12 @@ extension PinnedTabContainer {
         [hibernate, pinTab].forEach {
             $0.target = self
             menu.addItem($0)
+        }
+
+        let groupItems = onMakeGroupMenuItems(tab)
+        if !groupItems.isEmpty {
+            menu.addItem(.separator())
+            groupItems.forEach { menu.addItem($0) }
         }
         return menu
     }

@@ -37,6 +37,16 @@ struct TopTabContainer: View {
             )
             .padding(.trailing, 4)
 
+            if !tabManager.pinnedTabGroups.isEmpty {
+                PinnedTabGroupsTopBarNSContainer(
+                    tabManager: tabManager,
+                    faviconService: faviconService,
+                    dragController: dragController,
+                    onHoverAreaForTab: onHoverAreaForTab
+                )
+                .padding(.trailing, 4)
+            }
+
             RegularTabsTopBarNSContainer(
                 tabManager: tabManager,
                 faviconService: faviconService,

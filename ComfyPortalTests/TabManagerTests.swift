@@ -362,4 +362,158 @@ struct TabManagerTests {
         #expect(tab.requestedURL == nil)
     }
 
+    // MARK: - Pinned Tab Groups
+
+    /// Adds a regular tab with a url, so it can be pinned
+    private func addPinnableTab(to manager: TabManager, _ address: String = "https://example.com") throws -> RegularTab {
+        let vm = try #require(manager.addTab(switchTo: false, ignoreLastAddedTab: true, loadingUrl: URL(string: address)))
+        return try #require(manager.tabs.first { $0.id == vm.id })
+    }
+
+    @Test func `Creating a group moves the tab into an expanded group`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try addPinnableTab(to: manager)
+        manager.pinTab(tab)
+        let pinned = try #require(manager.pinnedTabs.first)
+
+        let groupID = try #require(manager.createPinnedTabGroup(named: "Dev", containing: pinned))
+
+        let group = try #require(manager.pinnedTabGroups.first)
+        #expect(group.id == groupID)
+        #expect(group.name == "Dev")
+        #expect(group.isExpanded)
+        #expect(group.tabs.map(\.id) == [tab.id])
+        #expect(manager.pinnedTabs.isEmpty)
+        #expect(manager.location(ofTabWithID: tab.id) == .pinnedGroup(groupID))
+        #expect(manager.allTabs.contains { $0.id == tab.id })
+    }
+
+    @Test func `Only one group is expanded at a time`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let first = try #require(manager.createPinnedTabGroup(containing: try addPinnableTab(to: manager)))
+        let second = try #require(manager.createPinnedTabGroup(containing: try addPinnableTab(to: manager)))
+
+        #expect(manager.pinnedTabGroups.map(\.isExpanded) == [false, true])
+
+        manager.togglePinnedTabGroupExpansion(withID: first)
+        #expect(manager.pinnedTabGroups.first { $0.id == first }?.isExpanded == true)
+        #expect(manager.pinnedTabGroups.first { $0.id == second }?.isExpanded == false)
+
+        manager.togglePinnedTabGroupExpansion(withID: first)
+        #expect(manager.pinnedTabGroups.allSatisfy { !$0.isExpanded })
+    }
+
+    @Test func `A regular tab moves into a group at the given index and the regular tabs stay non empty`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let firstTab = try addPinnableTab(to: manager)
+        let groupID = try #require(manager.createPinnedTabGroup(containing: firstTab))
+        let secondTab = try addPinnableTab(to: manager)
+
+        #expect(manager.moveTab(withID: secondTab.id, to: .pinnedGroup(groupID), at: 0))
+
+        #expect(manager.pinnedTabGroups.first?.tabs.map(\.id) == [secondTab.id, firstTab.id])
+        #expect(!manager.tabs.isEmpty)
+        #expect(!manager.tabs.contains { $0.id == secondTab.id })
+    }
+
+    @Test func `A split tab can not join a group`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let groupID = try #require(manager.createPinnedTabGroup(containing: try addPinnableTab(to: manager)))
+        let splitTab = try addPinnableTab(to: manager)
+        manager.splitTab(splitTab)
+
+        #expect(!manager.moveTab(withID: splitTab.id, to: .pinnedGroup(groupID)))
+        #expect(manager.location(ofTabWithID: splitTab.id) == .regular)
+    }
+
+    @Test func `An emptied group stays during a drag and is removed afterwards`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try addPinnableTab(to: manager)
+        let groupID = try #require(manager.createPinnedTabGroup(containing: tab))
+
+        #expect(manager.moveTab(withID: tab.id, to: .pinned, removingEmptyGroups: false))
+        #expect(manager.pinnedTabGroups.map(\.id) == [groupID])
+        #expect(manager.pinnedTabGroups.first?.tabs.isEmpty == true)
+
+        /// dragging back into the kept group still works
+        #expect(manager.moveTab(withID: tab.id, to: .pinnedGroup(groupID), removingEmptyGroups: false))
+        #expect(manager.moveTab(withID: tab.id, to: .regular, at: 0, removingEmptyGroups: false))
+
+        manager.removeEmptyPinnedTabGroups()
+        #expect(manager.pinnedTabGroups.isEmpty)
+        #expect(manager.tabs.first?.id == tab.id)
+    }
+
+    @Test func `Unpinning the last tab of a group removes the group`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try addPinnableTab(to: manager)
+        manager.createPinnedTabGroup(containing: tab)
+        let grouped = try #require(manager.pinnedTabGroups.first?.tabs.first)
+
+        #expect(manager.unPinTab(grouped))
+
+        #expect(manager.pinnedTabGroups.isEmpty)
+        #expect(manager.location(ofTabWithID: tab.id) == .regular)
+    }
+
+    @Test func `Ungrouping appends the group's tabs to the pinned tabs`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let pinnedTab = try addPinnableTab(to: manager)
+        manager.pinTab(pinnedTab)
+        let groupedTab = try addPinnableTab(to: manager)
+        let groupID = try #require(manager.createPinnedTabGroup(containing: groupedTab))
+
+        manager.ungroupPinnedTabGroup(withID: groupID)
+
+        #expect(manager.pinnedTabGroups.isEmpty)
+        #expect(manager.pinnedTabs.map(\.id) == [pinnedTab.id, groupedTab.id])
+    }
+
+    @Test func `Deleting a group with the active tab closes its tabs and selects a regular tab`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try addPinnableTab(to: manager)
+        let groupID = try #require(manager.createPinnedTabGroup(containing: tab))
+        let grouped = try #require(manager.pinnedTabGroups.first?.tabs.first)
+        manager.switchTo(tab: grouped)
+        #expect(manager.activeTabID == tab.id)
+
+        manager.deletePinnedTabGroup(withID: groupID)
+
+        #expect(manager.pinnedTabGroups.isEmpty)
+        #expect(!manager.allTabs.contains { $0.id == tab.id })
+        #expect(manager.activeTabID == manager.tabs.first?.id)
+    }
+
+    @Test func `Closing a grouped tab hibernates it and keeps it in the group`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try addPinnableTab(to: manager)
+        let groupID = try #require(manager.createPinnedTabGroup(containing: tab))
+        let grouped = try #require(manager.pinnedTabGroups.first?.tabs.first)
+
+        manager.closeTab(tab: grouped)
+
+        #expect(manager.location(ofTabWithID: tab.id) == .pinnedGroup(groupID))
+        #expect(manager.pinnedTabGroups.first?.tabs.first?.isHibernated == true)
+    }
+
+    @Test func `Renaming a group ignores blank names`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let groupID = try #require(manager.createPinnedTabGroup(named: "AI", containing: try addPinnableTab(to: manager)))
+
+        manager.renamePinnedTabGroup(withID: groupID, to: "   ")
+        #expect(manager.pinnedTabGroups.first?.name == "AI")
+
+        manager.renamePinnedTabGroup(withID: groupID, to: " Work ")
+        #expect(manager.pinnedTabGroups.first?.name == "Work")
+    }
 }

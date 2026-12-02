@@ -40,7 +40,7 @@ struct TaskManagerView: View {
     }
 
     private var pinnedTabs: [TaskManagerInfo] {
-        tabManager.pinnedTabs.map { tab in
+        tabManager.allPinnedTabs.map { tab in
             TaskManagerInfo.init(
                 id: tab.id,
                 title: tab.webViewModel.pageTitle,

@@ -326,7 +326,7 @@ extension AppCoordinator {
 
                 tabManager.tabSwitcher.loadTabSwitchImageIfNeeded(
                     regularTabs: tabManager.tabs,
-                    pinnedTabs: tabManager.pinnedTabs,
+                    pinnedTabs: tabManager.allPinnedTabs,
                     activeRawTab: tabManager.activeRawTab,
                 ) {}
             },
