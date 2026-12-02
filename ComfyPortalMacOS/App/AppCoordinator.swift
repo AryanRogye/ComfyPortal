@@ -263,9 +263,9 @@ extension AppCoordinator {
             guard let self else { return nil }
             return try await tabManager.typeTextIntoInput(tabID: tabID, mcpId: mcpId, text: text, clearFirst: clearFirst, pressEnter: pressEnter)
         }
-        mcpManager.onSearchNewTab = { [weak self] search in
+        mcpManager.onSearchNewTab = { [weak self] search, switchTo in
             guard let self else { return nil }
-            return tabManager.addTab(switchTo: true, loadingSearch: search)
+            return tabManager.addTab(switchTo: switchTo, ignoreLastAddedTab: true, loadingSearch: search)
         }
         mcpManager.screenshotForTabID = { [weak self] id in
             guard let self else { return nil }

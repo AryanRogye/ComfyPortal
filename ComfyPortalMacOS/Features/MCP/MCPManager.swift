@@ -69,7 +69,7 @@ final class MCPManager {
     var bearerError: String?
 
     var onListTabs: (() -> [String])?
-    var onSearchNewTab: ((String) -> WebViewModel?)?
+    var onSearchNewTab: ((String, Bool) -> WebViewModel?)?
     var onFocusTab: ((String) -> Bool)?
     var getElementsOnTab: ((String) async throws -> String?)?
     var clickElementOnTab: ((String, String) async -> Bool)?
@@ -398,9 +398,10 @@ extension MCPManager {
 
     // MARK: - Create New Tab
     private func handleCreateNewTab(params: CallTool.Parameters) async -> CallTool.Result {
-        if let search = params.arguments?["search-text"]?.stringValue {
+        if let search = params.arguments?["search-text"]?.stringValue,
+           let switchTo = params.arguments?["switchTo"]?.boolValue {
             let webViewModel = await MainActor.run {
-                self.onSearchNewTab?(search)
+                self.onSearchNewTab?(search, switchTo)
             }
 
             if let webViewModel {
@@ -414,7 +415,7 @@ extension MCPManager {
                 )
             }
         } else {
-            return paramError(params: "search-text")
+            return paramError(params: "search-text, switchTo")
         }
     }
 

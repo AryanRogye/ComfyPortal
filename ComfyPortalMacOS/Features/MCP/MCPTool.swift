@@ -167,7 +167,8 @@ enum MCPTool: String, CaseIterable {
                 named: self.rawValue,
                 description: self.description,
                 parameters: .init(name: "search-text", type: "string", description: "URL to open or query to search for"),
-                required: "search-text"
+                .init(name: "switchTo", type: "boolean", description: "if we should switch to the new tab after opening"),
+                required: "search-text", "switchTo"
             )
         case .ImageForTab:
             MCPToolCreator.createTool(
