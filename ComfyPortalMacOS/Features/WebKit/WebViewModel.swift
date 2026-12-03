@@ -1090,6 +1090,21 @@ extension WebViewModel {
             inspector.show()
         }
     }
+
+    /// Moves a docked inspector into the web view's current superview.
+    ///
+    /// WebKit adds the docked inspector as a sibling of the web view, so when
+    /// `WebView.makeNSView` moves the web view into a new `WebViewHost`
+    /// (for example after switching tabs), the inspector stays behind in the
+    /// old host and the page is left shrunk next to an empty gap.
+    ///
+    /// Changing `_inspectorAttachmentView` makes WebKit re-run its attach on the
+    /// side the user picked. Calling `_inspector.attach()` would reset it to bottom.
+    func reattachWebInspectorToCurrentHost() {
+        guard let webView, webView._inspector.isVisible else { return }
+        webView._inspectorAttachmentView = nil
+        webView._inspectorAttachmentView = webView
+    }
 }
 
 // MARK: - Proxy Related
