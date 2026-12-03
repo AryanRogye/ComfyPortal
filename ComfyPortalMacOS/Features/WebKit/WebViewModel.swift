@@ -300,6 +300,8 @@ final class WebViewModel: Identifiable {
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
         config.preferences.setAllowsPictureInPictureMediaPlayback(true)
+        // Required for `_inspector.show()`; `isInspectable` only covers remote Safari inspection.
+        config.preferences._developerExtrasEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.allowsAirPlayForMediaPlayback = true
         config.preferences.inactiveSchedulingPolicy = .none
@@ -664,6 +666,8 @@ extension WebViewModel {
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
         config.preferences.setAllowsPictureInPictureMediaPlayback(true)
+        // Required for `_inspector.show()`; `isInspectable` only covers remote Safari inspection.
+        config.preferences._developerExtrasEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
 
         config.websiteDataStore = isPrivate
@@ -1069,6 +1073,21 @@ extension WebViewModel {
 //            case .failure(let error):
 //                print("[PiP] \(action) error:", error)
 //            }
+        }
+    }
+}
+
+// MARK: - Web Inspector
+extension WebViewModel {
+    /// Shows or hides WebKit's native Web Inspector for this tab.
+    /// Uses the `_WKInspector` SPI the custom WebKit build already exposes,
+    /// so WebKit decides where the inspector goes (attached or its own window).
+    public func toggleWebInspector() {
+        guard let inspector = webView?._inspector else { return }
+        if inspector.isVisible {
+            inspector.hide()
+        } else {
+            inspector.show()
         }
     }
 }

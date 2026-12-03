@@ -1581,7 +1581,6 @@
 				9B54B40E30807A4F00C78191 /* Find */,
 				9B54B359307EDC2500C78191 /* Proxy */,
 				9B3638C3307C0DA70066AB62 /* Password */,
-				9BA3D11C3074250C006CCCC0 /* RAM */,
 				9B8E2933306DAF8A00190F1C /* Outlook */,
 				9BDB327B3053376800E43083 /* Microsoft */,
 				9B9229B030524ACC006D97F5 /* Search */,
@@ -1804,13 +1803,6 @@
 				9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */,
 			);
 			path = Search;
-			sourceTree = "<group>";
-		};
-		9BA3D11C3074250C006CCCC0 /* RAM */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = RAM;
 			sourceTree = "<group>";
 		};
 		9BA3D418307450D6006CCCC0 /* Tab */ = {
