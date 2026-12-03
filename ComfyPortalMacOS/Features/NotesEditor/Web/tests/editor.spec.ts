@@ -348,6 +348,7 @@ test('preview renders Markdown without changing the document, saves while previe
     await page.getByRole('button', { name: 'Preview', exact: true }).click()
     await expect(preview).toContainText('new text')
     await page.getByRole('button', { name: 'Edit', exact: true }).click()
+    await expect(editor).toBeFocused()
     await page.keyboard.press('Meta+z')
     expect(await read(page)).not.toBe(updated)
     await load(page, '')
