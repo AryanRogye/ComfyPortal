@@ -109,12 +109,24 @@ private struct ConnectionSheet: View {
 private struct ToolRunner: View {
     let tool: Tool
     let connection: MCPConnection
-    @State private var arguments = "{\n  \n}"
+    let fields: [ToolParameter]?
+    @State private var draft: ToolParameterDraft
+    @State private var useRawJSON = false
+    @State private var arguments = "{}"
+    @State private var lastGeneratedJSON = "{}"
     @State private var response: [Tool.Content]?
     @State private var duration: Duration?
     @State private var failed = false
     @State private var errorMessage: String?
     @State private var isRunning = false
+
+    init(tool: Tool, connection: MCPConnection) {
+        self.tool = tool
+        self.connection = connection
+        let fields = ToolParameter.fields(for: tool.inputSchema)
+        self.fields = fields
+        _draft = State(initialValue: ToolParameterDraft(fields: fields ?? []))
+    }
 
     var body: some View {
         ScrollView {
@@ -133,15 +145,30 @@ private struct ToolRunner: View {
                         .padding(.top, 8)
                 }
                 Divider()
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("JSON Arguments").font(.headline)
-                    TextEditor(text: $arguments)
-                        .font(.system(.body, design: .monospaced))
-                        .accessibilityLabel("JSON Arguments")
-                        .frame(minHeight: 110, idealHeight: 140)
-                        .padding(5)
-                        .background(.background, in: .rect(cornerRadius: 6))
-                        .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.quaternary) }
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text(useRawJSON || fields == nil ? "JSON Arguments" : "Parameters").font(.headline)
+                        Spacer()
+                        if let fields {
+                            Button(useRawJSON ? "Use Parameters" : "Edit JSON") {
+                                if !useRawJSON, arguments == lastGeneratedJSON,
+                                   let values = try? draft.arguments(for: fields) {
+                                    lastGeneratedJSON = MCPConnection.formattedJSON(values)
+                                    arguments = lastGeneratedJSON
+                                }
+                                useRawJSON.toggle()
+                            }
+                        }
+                    }
+                    if useRawJSON || fields == nil {
+                        JSONArgumentsEditor(text: $arguments)
+                            .frame(minHeight: 110, idealHeight: 140)
+                            .padding(5)
+                            .background(.background, in: .rect(cornerRadius: 6))
+                            .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(.quaternary) }
+                    } else if let fields {
+                        ToolParametersView(fields: fields, draft: $draft)
+                    }
                 }
                 HStack {
                     Button("Run Tool", systemImage: "play.fill") {
@@ -172,7 +199,13 @@ private struct ToolRunner: View {
             isRunning = false
         }
         do {
-            let result = try await connection.call(tool: tool.name, arguments: arguments)
+            let payload: String
+            if let fields, !useRawJSON {
+                payload = MCPConnection.formattedJSON(try draft.arguments(for: fields))
+            } else {
+                payload = arguments
+            }
+            let result = try await connection.call(tool: tool.name, arguments: payload)
             response = result.content
             failed = result.isError == true
         } catch {
