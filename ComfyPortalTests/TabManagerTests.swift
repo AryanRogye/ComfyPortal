@@ -1,5 +1,7 @@
+import AppKit
 import Foundation
 import Testing
+import WebKit
 @testable import ComfyPortal
 
 @Suite(.serialized)
@@ -42,6 +44,38 @@ struct TabManagerTests {
         #expect(manager.activeTabID == background.id)
         #expect(background.lastActiveAt == nil)
         #expect(original.lastActiveAt != nil)
+    }
+
+    @Test func `Background tab snapshots render before the tab is selected`() async throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let original = try #require(manager.activeTab)
+        let viewport = CGSize(width: 640, height: 480)
+        original.webView?.setFrameSize(viewport)
+
+        let background = try #require(manager.addTab(switchTo: false, ignoreLastAddedTab: true))
+        let webView = try #require(background.webView)
+        webView.loadHTMLString(
+            """
+            <title>Snapshot Test</title>
+            <div style="position: fixed; inset: 0; background: red"></div>
+            """,
+            baseURL: nil
+        )
+        let deadline = ContinuousClock.now + .seconds(10)
+        while (webView.title != "Snapshot Test" || webView.isLoading), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        try #require(webView.title == "Snapshot Test" && !webView.isLoading)
+
+        let image = try #require(await manager.getScreenshotFor(tabID: background.id.uuidString))
+        #expect(image.size == viewport)
+        let cgImage = try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        let bitmap = NSBitmapImageRep(cgImage: cgImage)
+        let color = try #require(bitmap.colorAt(x: bitmap.pixelsWide / 2, y: bitmap.pixelsHigh / 2)?.usingColorSpace(.sRGB))
+        #expect(color.redComponent > 0.9 && color.greenComponent < 0.25 && color.blueComponent < 0.25, "\(color)")
+        #expect(manager.activeTabID == original.id)
+        #expect(webView.window == nil)
     }
 
     @Test func `Closing active tab selects adjacent tab`() async throws {

@@ -332,7 +332,10 @@ final class TabManager {
         if switchTo {
             activateTab(tab)
         } else {
-            /// background tabs lastActive becomes now
+            /// Background views have no SwiftUI host to size them before WebKit lays out the page.
+            let activeBounds = activeTab?.webView?.bounds ?? .zero
+            let viewportSize = activeBounds.isEmpty ? CGSize(width: 1280, height: 800) : activeBounds.size
+            vm.webView?.setFrameSize(viewportSize)
             vm.lastActiveAt = .now
         }
 
@@ -556,16 +559,6 @@ extension TabManager {
             switchTo(tab: pinnedTabs[newIndex])
         }
     }
-
-    public func beginBackgroundTabWork(tabID: String) throws {
-        guard let tab = try tab(forID: tabID) else { return }
-        tab.webViewModel.isWorkingInBackground = true
-    }
-
-    public func endBackgroundTabWork(tabID: String) throws {
-        guard let tab = try tab(forID: tabID) else { return }
-        tab.webViewModel.isWorkingInBackground = false
-    }
 }
 
 // MARK: - Dragging
@@ -681,6 +674,19 @@ extension TabManager {
     private struct MCPActionError: LocalizedError {
         let message: String
         var errorDescription: String? { message }
+    }
+
+
+    public func beginBackgroundTabWork(tabID: String) throws {
+        guard let tab = try tab(forID: tabID) else { return }
+        tab.webViewModel.isWorkingInBackground = true
+        tab.webViewModel.webView?.setPageActive(true)
+    }
+
+    public func endBackgroundTabWork(tabID: String) throws {
+        guard let tab = try tab(forID: tabID) else { return }
+        tab.webViewModel.isWorkingInBackground = false
+        tab.webViewModel.webView?.setPageActive(false)
     }
 
     public func closeRegularTabMCP(_ id: String) throws {
