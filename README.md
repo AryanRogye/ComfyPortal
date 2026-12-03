@@ -1,5 +1,11 @@
 # ComfyPortal
-[ComfyPortal Public](https://github.com/AryanRogye/ComfyPortalPublic)
+
+ComfyPortal is a native macOS web browser built with SwiftUI, AppKit, and a
+modified version of WebKit.
+
+- Download the app from the [releases page](https://github.com/AryanRogye/ComfyPortalPublic/releases/latest)
+  on [ComfyPortalPublic](https://github.com/AryanRogye/ComfyPortalPublic).
+- The modified WebKit lives in [ComfyWebKit](https://github.com/AryanRogye/ComfyWebKit).
 
 ## Build Instructions
 
@@ -11,7 +17,14 @@ run:
 
 ### Custom WebKit on macOS
 
-Build your CMake WebKit checkout first. The macOS app uses
+Clone [ComfyWebKit](https://github.com/AryanRogye/ComfyWebKit) into
+`references/WebKit` and build it with CMake first:
+
+```sh
+git clone https://github.com/AryanRogye/ComfyWebKit references/WebKit
+```
+
+The macOS app uses
 `references/WebKit/WebKitBuild/cmake-mac/Release` for both Debug and Release
 app builds. Open `ComfyPortal.xcodeproj` and run the
 `ComfyPortalMacOS-CustomWebKit` scheme; its runtime environment uses the same
