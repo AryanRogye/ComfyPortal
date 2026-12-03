@@ -8,7 +8,7 @@ import { tags } from '@lezer/highlight'
 import { vim } from '@replit/codemirror-vim'
 import { lintKeymap } from '@codemirror/lint'
 import { spelling } from './spelling'
-import { clipboardPaste } from './vimClipboard'
+import { vimClipboard } from './vimClipboard'
 import { slashCommands, formattingShortcuts } from './slashCommands'
 import { MarkdownPreview } from './MarkdownPreview'
 import { listEditing } from './listEditing'
@@ -64,7 +64,7 @@ function App() {
         }
         const configuration = () => [
             appearance.of(EditorView.theme({}, { dark: darkMode.matches })),
-            vimConfig.current.of(vimEnabledRef.current ? [vim({ status: true }), clipboardPaste(setClipboardHint)] : []),
+            vimConfig.current.of(vimEnabledRef.current ? [EditorState.allowMultipleSelections.of(true), vim({ status: true }), vimClipboard(setClipboardHint)] : []),
             Prec.highest([formattingShortcuts, listEditing]),
             EditorView.updateListener.of(update => {
                 if (update.docChanged) setContent(update.state.doc.toString())
@@ -135,7 +135,7 @@ function App() {
         vimEnabledRef.current = enabled
         setVimEnabled(enabled)
         setClipboardHint('')
-        viewRef.current?.dispatch({ effects: vimConfig.current.reconfigure(enabled ? [vim({ status: true }), clipboardPaste(setClipboardHint)] : []) })
+        viewRef.current?.dispatch({ effects: vimConfig.current.reconfigure(enabled ? [EditorState.allowMultipleSelections.of(true), vim({ status: true }), vimClipboard(setClipboardHint)] : []) })
         viewRef.current?.focus()
     }
 

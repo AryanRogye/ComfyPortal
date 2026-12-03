@@ -32,19 +32,41 @@ async function readClipboard(): Promise<string> {
     })
 }
 
+async function writeClipboard(text: string) {
+    const bridge = window.webkit?.messageHandlers.notes
+    if (bridge) bridge.postMessage({ action: 'writeClipboard', content: text })
+    else await navigator.clipboard.writeText(text)
+}
+
 // Prefer a new local yank/delete until the user returns from another app.
 // Explicit named registers keep their normal Vim behavior.
-export function clipboardPaste(showHint: (hint: string) => void) {
+export function vimClipboard(showHint: (hint: string) => void) {
     return Prec.highest(ViewPlugin.fromClass(class {
-        lastRegister = Vim.getRegisterController().getRegister().toString()
+        readonly registers = Vim.getRegisterController()
+        readonly originalPushText = this.registers.pushText
+        lastRegister = this.registers.getRegister().toString()
         pending = false
         localPreferred = false
         destroyed = false
         readonly view: EditorView
         constructor(view: EditorView) {
             this.view = view
+            this.registers.pushText = this.pushText
             view.dom.addEventListener('keydown', this.keydown, true)
             view.dom.addEventListener('focusin', this.focus)
+        }
+        // The register write is the point at which Vim has resolved the motion.
+        // Observe it rather than guessing from key presses or register diffs.
+        pushText: typeof this.registers.pushText = (name, operator, text, linewise, blockwise) => {
+            this.originalPushText.call(this.registers, name, operator, text, linewise, blockwise)
+            if (operator !== 'yank' || name === '_' || !this.view.hasFocus) return
+            this.localPreferred = true
+            const copied = linewise && !text.endsWith('\n') ? text + '\n' : text
+            if (!copied) return
+            showHint('')
+            void writeClipboard(copied).catch(() => {
+                if (!this.destroyed) showHint('Could not copy yank to the system clipboard.')
+            })
         }
         focus = () => {
             this.localPreferred = false
@@ -94,6 +116,7 @@ export function clipboardPaste(showHint: (hint: string) => void) {
         }
         destroy() {
             this.destroyed = true
+            if (this.registers.pushText === this.pushText) this.registers.pushText = this.originalPushText
             this.view.dom.removeEventListener('keydown', this.keydown, true)
             this.view.dom.removeEventListener('focusin', this.focus)
         }

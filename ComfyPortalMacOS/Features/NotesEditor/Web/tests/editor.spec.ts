@@ -16,6 +16,7 @@ async function open(page: Page, content: string | null = '') {
         Object.defineProperty(window, 'webkit', { configurable: true, value: { messageHandlers: { notes: { postMessage(message: Message) {
             window.testMessages.push(message)
             if (message.action === 'ready' && content !== null) window.dispatchEvent(new CustomEvent('loadNote', { detail: { content } }))
+            if (message.action === 'writeClipboard') window.testClipboard = message.content
             if (message.action === 'readClipboard') window.dispatchEvent(new CustomEvent('clipboardRead', { detail: { requestId: message.content, content: window.rejectClipboard ? null : window.testClipboard } }))
         } } } } })
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { async readText() {
@@ -127,6 +128,42 @@ test('Vim motions, insert, internal yank/paste, named registers, undo, toggling,
     expect(await read(page)).toBe('Hello Third note')
     await page.keyboard.press('Meta+s')
     expect((await saves(page)).at(-1)?.content).toBe('Hello Third note')
+})
+
+test('Vim yanks copy characterwise and linewise text to the system clipboard', async ({ page }) => {
+    await open(page, 'alpha beta')
+    await page.getByLabel('Vim Mode').check()
+    const clipboard = () => page.evaluate(() => window.testClipboard)
+    await page.keyboard.type('yw')
+    expect(await clipboard()).toBe('alpha ')
+    await page.evaluate(() => { window.testClipboard = 'outside' })
+    await page.keyboard.type('yw')
+    expect(await clipboard()).toBe('alpha ')
+    await page.keyboard.type('yyp')
+    expect(await clipboard()).toBe('alpha beta\n')
+    expect(await read(page)).toBe('alpha beta\nalpha beta')
+    await page.evaluate(() => { window.testClipboard = 'outside' })
+    await page.keyboard.type('"_yy')
+    expect(await clipboard()).toBe('outside')
+    await page.keyboard.type('dw')
+    expect(await clipboard()).toBe('outside')
+})
+
+test('Control-Q visual block insertion and append edit each selected line', async ({ page }) => {
+    const original = 'alpha\nbravo\ncharlie'
+    await open(page, original)
+    await page.getByLabel('Vim Mode').check()
+    await page.keyboard.press('Control+q')
+    await page.keyboard.type('jjI> ')
+    await expect.poll(() => read(page)).toBe('> alpha\n> bravo\n> charlie')
+    await page.keyboard.press('Escape')
+    await page.keyboard.type('u')
+    expect(await read(page)).toBe(original)
+    await page.keyboard.type('gg0')
+    await page.keyboard.press('Control+q')
+    await page.keyboard.type('jA!')
+    await page.keyboard.press('Escape')
+    expect(await read(page)).toBe('a!lpha\nb!ravo\ncharlie')
 })
 
 test('external clipboard p/P, multiline paste, and denied clipboard fallback', async ({ page }) => {
