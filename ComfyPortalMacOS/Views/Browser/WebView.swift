@@ -36,6 +36,7 @@ struct WebView: NSViewRepresentable {
         webView.translatesAutoresizingMaskIntoConstraints = true
         webView.autoresizingMask = [.width, .height]
         container.addSubview(webView)
+        viewModel.reattachWebInspectorToCurrentHost()
         container.needsLayout = true
 
         return container

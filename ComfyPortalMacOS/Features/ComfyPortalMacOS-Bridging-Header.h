@@ -4,3 +4,5 @@
 
 #include "ProccesInfo.h"
 #include "NotesStore.h"
+#include <WebKit/_WKInspector.h>
+#include <WebKit/WKPreferencesPrivate.h>

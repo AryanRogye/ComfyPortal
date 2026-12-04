@@ -27,6 +27,7 @@ struct ComfyPortalCommands: Commands {
         }
         CommandGroup(after: .toolbar) {
             ToggleSidebarButton(appDelegate: appDelegate)
+            ToggleWebInspectorButton(appDelegate: appDelegate)
             ListAllocations()
         }
         CommandMenu("History") {
@@ -131,6 +132,20 @@ struct ComfyPortalCommands: Commands {
                 }
             }
             .keyboardShortcut("s", modifiers: .command)
+        }
+    }
+
+    // MARK: - Toggle Web Inspector
+    /// View/
+    ///   Toggle Web Inspector
+    private struct ToggleWebInspectorButton: View {
+        let appDelegate: AppDelegate
+
+        var body: some View {
+            Button("Toggle Web Inspector") {
+                appDelegate.tabManager.toggleWebInspector()
+            }
+            .keyboardShortcut("i", modifiers: [.command, .option])
         }
     }
 
