@@ -238,6 +238,7 @@ final class WebViewModel: Identifiable {
     @ObservationIgnored private var retryTask: Task<Void, Never>?
     /// Current retry count, should be set to 0 when a new url is loaded
     @ObservationIgnored private var retryCount = 0
+    @ObservationIgnored private var webContentProcessTerminated = false
     /// max retries to use
     private let maxRetries = 3
 
@@ -462,6 +463,7 @@ final class WebViewModel: Identifiable {
     }
 
     public func clearError() {
+        webContentProcessTerminated = false
         self.showError = false
     }
 
@@ -508,6 +510,7 @@ final class WebViewModel: Identifiable {
         retryTask?.cancel(); retryTask = nil
         pendingLoadTask?.cancel()
         pendingLoadTask = nil
+        webContentProcessTerminated = false
         requestedURL = url
         isShowingNewTabPage = false
         isShowingWhatsNewPage = false
@@ -536,7 +539,9 @@ final class WebViewModel: Identifiable {
         retryTask?.cancel(); retryTask = nil
         retryCount = 0
         showError = false
-        if pendingLoadTask != nil, let requestedURL {
+        let shouldRetryInitialLoad = webContentProcessTerminated && webView?.backForwardList.currentItem == nil
+        webContentProcessTerminated = false
+        if pendingLoadTask != nil || shouldRetryInitialLoad, let requestedURL {
             load(requestedURL)
             return
         }
@@ -556,6 +561,7 @@ final class WebViewModel: Identifiable {
 
     // MARK: – Retry Logic
     func handleLoadFailure(_ error: Error) {
+        guard !webContentProcessTerminated else { return }
         let error = error as NSError
         if error.domain == NSURLErrorDomain,
            error.code == NSURLErrorCancelled {
@@ -574,6 +580,27 @@ final class WebViewModel: Identifiable {
             guard !Task.isCancelled, let self else { return }
             self.webView?.reload()
         }
+    }
+
+    /// Leaves recovery to the Retry button when WebKit loses the page's content process.
+    func handleWebContentProcessTermination() {
+        retryTask?.cancel()
+        retryTask = nil
+        pendingLoadTask?.cancel()
+        pendingLoadTask = nil
+        webContentProcessTerminated = true
+
+        perfMonitor?.cancel()
+        perfMonitor = nil
+        pid = nil
+        memory = nil
+        cpu = nil
+        threadCount = nil
+        isFrozen = false
+
+        guard !isShowingNewTabPage, !isShowingWhatsNewPage else { return }
+        errorMessage = "This page crashed."
+        showError = true
     }
 }
 
@@ -1548,7 +1575,7 @@ extension WebViewModel {
                 let (threadCount, cpu) = getCPUUsage(for: pid)
 
                 await MainActor.run { [weak self] in
-                    guard let self else { return }
+                    guard let self, self.pid == pid else { return }
                     self.memory = mem
                     self.threadCount = Int(threadCount)
                     self.cpu = cpu

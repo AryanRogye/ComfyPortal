@@ -46,6 +46,57 @@ struct TabManagerTests {
         #expect(original.lastActiveAt != nil)
     }
 
+    @Test func `Web content process termination requires a manual retry even with auto retry enabled`() async throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.activeTab)
+        let webView = try #require(tab.webView)
+        let coordinator = WebView.Coordinator(
+            onOpenLinkInNewTab: { _ in },
+            onFinishDownload: { _, _ in },
+            passwordManager: PasswordManager(),
+            webDownloadManager: WebDownloadManager(),
+            blockStatsStore: BlockStatsStore(),
+            viewModel: tab
+        )
+        coordinator.attach(to: webView)
+        defer {
+            webView.navigationDelegate = nil
+            webView.uiDelegate = nil
+            webView.configuration.userContentController.removeAllScriptMessageHandlers()
+        }
+        let navigationDelegate = try #require(webView.navigationDelegate)
+        let processDidTerminate = try #require(navigationDelegate.webViewWebContentProcessDidTerminate)
+
+        let url = try #require(URL(string: "data:text/html,%3Ctitle%3ECrash%20Recovery%3C/title%3E"))
+        tab.loadURL(url)
+        let initialLoad = ContinuousClock.now + .seconds(10)
+        while tab.pid == nil && ContinuousClock.now < initialLoad {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        let originalPID = try #require(tab.pid)
+        #expect(webView.title == "Crash Recovery")
+
+        tab.autoRetryEnabled = true
+        tab.retryDelay = 0
+        tab.handleLoadFailure(URLError(.networkConnectionLost))
+        processDidTerminate(webView)
+        coordinator.webView(webView, didFail: nil, withError: URLError(.networkConnectionLost))
+
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(tab.showError)
+        #expect(tab.errorMessage.contains("page crashed"))
+        #expect(tab.pid == nil)
+
+        tab.reload()
+        let retry = ContinuousClock.now + .seconds(10)
+        while tab.pid == nil && ContinuousClock.now < retry {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        #expect(tab.pid == originalPID)
+        #expect(!tab.showError)
+    }
+
     @Test func `Background tab snapshots render before the tab is selected`() async throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }

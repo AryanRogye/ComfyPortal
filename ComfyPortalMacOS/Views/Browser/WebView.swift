@@ -370,9 +370,8 @@ extension WebView.Coordinator {
 
     /// Errors
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        Task { @MainActor in
-            viewModel.handleLoadFailure(error)
-        }
+        guard viewModel.webView === webView else { return }
+        viewModel.handleLoadFailure(error)
     }
 
     /// Private API For adding Context Menu to WebKit
@@ -408,9 +407,15 @@ extension WebView.Coordinator {
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        Task { @MainActor in
-            viewModel.handleLoadFailure(error)
-        }
+        guard viewModel.webView === webView else { return }
+        viewModel.handleLoadFailure(error)
+    }
+
+    /// Handling termination here prevents WebKit from silently reloading the page.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        guard viewModel.webView === webView else { return }
+        passwordManager.dismissFillSuggestion(for: viewModel.id)
+        viewModel.handleWebContentProcessTermination()
     }
 
     func webView(
@@ -435,19 +440,18 @@ extension WebView.Coordinator {
     /// Navigation Did Finish
     /// - Tag: WKNavigationDelegate_didFinishNavigation_ns
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard viewModel.webView === webView else { return }
         passwordManager.dismissFillSuggestion(for: viewModel.id)
-        Task { @MainActor in
-            viewModel.clearError()
-            viewModel.refreshFaviconURL()
-            viewModel.updateWebAppearance()
-            viewModel.loadPID()
-            viewModel.navigationDidFinish()
+        viewModel.clearError()
+        viewModel.refreshFaviconURL()
+        viewModel.updateWebAppearance()
+        viewModel.loadPID()
+        viewModel.navigationDidFinish()
 
-            guard let url = webView.url else { return }
-            let title = webView.title ?? url.host() ?? url.absoluteString
+        guard let url = webView.url else { return }
+        let title = webView.title ?? url.host() ?? url.absoluteString
 
-            viewModel.recordHistory(url: url, title: title)
-        }
+        viewModel.recordHistory(url: url, title: title)
     }
 }
 
