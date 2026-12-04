@@ -106,6 +106,8 @@ Recent commits use short, informal descriptions of the change (for example, `fix
 
 ### Writing What's New
 
+When asked to write a "What's New" entry, identify the most recent app version change and review each subsequent commit's diff individually, rather than relying on a single aggregated diff or commit messages alone.
+
 Write release notes for people using ComfyPortal, not as a list of code changes.
 Use a level-one heading (`# ComfyPortal version — What's New`), replacing the version number for
 each release. List the changes as concise bullets:
