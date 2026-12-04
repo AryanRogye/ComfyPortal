@@ -358,6 +358,16 @@ final class TabManager {
         return vm
     }
 
+    /// Function handles inspecting the webview
+    public func toggleWebInspector() {
+        guard let activeRawTab else { return }
+        if let regular = activeRawTab as? RegularTab {
+            regular.toggleWebInspector()
+        } else {
+            activeRawTab.webViewModel.toggleWebInspector()
+        }
+    }
+
     /// Function handles resetting zoom
     public func resetZoom() {
         guard let activeRawTab else { return }

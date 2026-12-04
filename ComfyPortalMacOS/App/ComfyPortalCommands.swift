@@ -143,7 +143,7 @@ struct ComfyPortalCommands: Commands {
 
         var body: some View {
             Button("Toggle Web Inspector") {
-                appDelegate.tabManager.activeTab?.toggleWebInspector()
+                appDelegate.tabManager.toggleWebInspector()
             }
             .keyboardShortcut("i", modifiers: [.command, .option])
         }
