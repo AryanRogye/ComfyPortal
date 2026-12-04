@@ -20,6 +20,7 @@ struct WebView: NSViewRepresentable {
     let viewModel: WebViewModel
     let onFocus: (Bool) -> Void
     let onFinishDownload: (CGPoint, URL) -> Void
+    let onOpenUrl: (URL) -> Void
 
     func makeNSView(context: Context) -> NSView {
         let container = WebViewHost()
@@ -50,6 +51,7 @@ struct WebView: NSViewRepresentable {
                 tabManager.addTab(switchTo: true, loadingUrl: url)
             },
             onFinishDownload: onFinishDownload,
+            onOpenUrl: onOpenUrl,
             passwordManager: passwordManager,
             webDownloadManager: webDownloadManager,
             blockStatsStore: blockStatsStore,
@@ -67,6 +69,7 @@ struct WebView: NSViewRepresentable {
         var isPlayingVideo: Bool = false
         let onOpenLinkInNewTab: (URL) -> Void
         let onFinishDownload: (CGPoint, URL) -> Void
+        let onOpenUrl: (URL) -> Void
         let passwordManager: PasswordManager
         let webDownloadManager: WebDownloadManager
         let blockStatsStore: BlockStatsStore
@@ -79,6 +82,7 @@ struct WebView: NSViewRepresentable {
         init(
             onOpenLinkInNewTab: @escaping (URL) -> Void,
             onFinishDownload: @escaping (CGPoint, URL) -> Void,
+            onOpenUrl: @escaping (URL) -> Void,
             passwordManager: PasswordManager,
             webDownloadManager: WebDownloadManager,
             blockStatsStore: BlockStatsStore,
@@ -86,6 +90,7 @@ struct WebView: NSViewRepresentable {
         ) {
             self.onOpenLinkInNewTab = onOpenLinkInNewTab
             self.onFinishDownload = onFinishDownload
+            self.onOpenUrl = onOpenUrl
             self.passwordManager = passwordManager
             self.webDownloadManager = webDownloadManager
             self.blockStatsStore = blockStatsStore
@@ -343,12 +348,21 @@ extension WebView.Coordinator {
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        viewModel.popupPresenter.handleNewWindow(
+        let result = viewModel.popupPresenter.handleNewWindow(
             from: webView,
             configuration: configuration,
             navigationAction: navigationAction,
             windowFeatures: windowFeatures
         )
+        switch result {
+        case .rejected, .handled:
+            return nil
+        case .openInTab(let url):
+            onOpenUrl(url)
+            return nil
+        case .popup(let webView):
+            return webView
+        }
     }
 
     func webView(

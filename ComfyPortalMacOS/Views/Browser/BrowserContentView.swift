@@ -30,6 +30,9 @@ struct BrowserContentView: View {
                 },
                 onFinishDownload: { point, url in
                     onFinishDownload(point, url)
+                },
+                onOpenUrl: { url in
+                    tabManager.addTab(isPrivate: tab.isPrivate, switchTo: true, loadingUrl: url)
                 }
             )
             .id(tab.id)
