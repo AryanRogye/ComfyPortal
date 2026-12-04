@@ -49,7 +49,7 @@ struct WebView: NSViewRepresentable {
     func makeCoordinator() -> Coordinator {
         Coordinator(
             onOpenLinkInNewTab: { url in
-                tabManager.addTab(switchTo: true, loadingUrl: url)
+                tabManager.addTab(isPrivate: tabManager.activeTab?.isPrivate ?? false, switchTo: true, loadingUrl: url)
             },
             onFinishDownload: onFinishDownload,
             onOpenUrl: onOpenUrl,
