@@ -5,171 +5,221 @@
 //  Created by Aryan Rogye on 10/24/26.
 //
 
-import SwiftUI
-import LoggingCore
 import AppKit
+import LoggingCore
+import SwiftUI
 
 struct AppLogsView: View {
-
     @Environment(LoggingCore.self) private var loggingCore
+    @State private var selectedDate: Date?
     @State private var searchText = ""
     @State private var errorsOnly = false
-
-    @State private var selectedDate: Date?
+    @State private var copiedLogs = false
 
     var body: some View {
+        let logsByDay = loggingCore.userLogs
+        let days = logsByDay.keys.sorted(by: >)
+        let day = selectedDate ?? days.first
+        let entries = day.flatMap { logsByDay[$0] } ?? []
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let visibleEntries = query.isEmpty && !errorsOnly
+            ? entries
+            : entries.filter { $0.matchesLogFilter(query: query, errorsOnly: errorsOnly) }
+
         NavigationSplitView {
             List(selection: $selectedDate) {
-                ForEach(loggingCore.userLogs.keys.sorted(by: >), id: \.self) { date in
-                    Text(date.formatted(date: .abbreviated, time: .omitted))
-                }
-            }
-        } detail: {
-            if let selectedDate {
-                if let logs = loggingCore.userLogs[selectedDate] {
-                    List(logs) { entry in
-                        AppLogRow(entry: entry)
+                Section("Dates") {
+                    ForEach(days, id: \.self) { day in
+                        HStack(spacing: 8) {
+                            Text(day, format: .dateTime.month(.abbreviated).day().year())
+                            Spacer(minLength: 4)
+                            Text(logsByDay[day, default: []].count, format: .number)
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                        }
+                        .tag(day)
                     }
-                    .listStyle(.inset)
                 }
             }
-        }
-        .frame(minWidth: 600, minHeight: 400)
-        .navigationTitle("App Logs")
-        .searchable(text: $searchText, prompt: "Search messages or categories")
-        .toolbar {
-            ToolbarItem {
-                Toggle("Errors Only", isOn: $errorsOnly)
+            .listStyle(.sidebar)
+            .navigationSplitViewColumnWidth(min: 178, ideal: 198)
+        } detail: {
+            AppLogEntriesView(
+                day: day,
+                entries: visibleEntries,
+                totalCount: entries.count
+            )
+            .searchable(text: $searchText, placement: .toolbar, prompt: "Search this day")
+            .toolbar {
+                ToolbarItem {
+                    Toggle(isOn: $errorsOnly) {
+                        Label("Errors Only", systemImage: "line.3.horizontal.decrease")
+                    }
+                    .accessibilityIdentifier("appLogs.errorsOnly")
                     .help("Show only errors and faults")
-            }
-            ToolbarItem {
-                Button("Copy Logs", systemImage: "doc.on.doc") {
-                    /// TODO
                 }
-                .help("Copy the currently filtered logs")
+                ToolbarItemGroup {
+                    Button("Refresh Logs", systemImage: "arrow.clockwise") {
+                        loggingCore.loadLogs()
+                    }
+                    .help("Read the latest entries from disk")
+
+                    Button(copiedLogs ? "Copied" : "Copy Logs", systemImage: copiedLogs ? "checkmark" : "doc.on.doc") {
+                        let message = visibleEntries.reversed().map(\.logClipboardLine).joined(separator: "\n")
+                        NSPasteboard.general.clearContents()
+                        copiedLogs = NSPasteboard.general.setString(message, forType: .string)
+                    }
+                    .disabled(visibleEntries.isEmpty)
+                    .accessibilityIdentifier("appLogs.copy")
+                    .help("Copy the entries shown for this day")
+                }
             }
         }
-        .onAppear {
-            loggingCore.loadLogs()
+        .navigationTitle("App Logs")
+        .frame(minWidth: 680, minHeight: 440)
+        .onAppear { loggingCore.loadLogs() }
+        .onChange(of: days, initial: true) {
+            if let selectedDate, days.contains(selectedDate) { return }
+            selectedDate = days.first
         }
+        .onChange(of: selectedDate) { copiedLogs = false }
+        .onChange(of: searchText) { copiedLogs = false }
+        .onChange(of: errorsOnly) { copiedLogs = false }
+        .onChange(of: entries.count) { copiedLogs = false }
     }
 }
 
-//struct AppLogsView: View {
-//
-//    @Environment(LoggingCore.self) private var loggingCore
-//    @State private var searchText = ""
-//    @State private var errorsOnly = false
-//
-//    private var filteredLogs: [LogEntry] {
-//        loggingCore.logs.filter { entry in
-//            (!errorsOnly || entry.level == .error || entry.level == .fault)
-//                && (searchText.isEmpty
-//                    || entry.message.localizedStandardContains(searchText)
-//                    || entry.category.localizedStandardContains(searchText))
-//        }
-//    }
-//
-//    var body: some View {
-//        let entries = filteredLogs
-//
-//        VStack(spacing: 0) {
-//            if entries.isEmpty {
-//                ContentUnavailableView(
-//                    searchText.isEmpty && !errorsOnly ? "No Logs Yet" : "No Matching Logs",
-//                    systemImage: "doc.text.magnifyingglass",
-//                    description: Text(
-//                        searchText.isEmpty && !errorsOnly
-//                            ? "Enable App Logging in Settings. New app messages will appear here instantly."
-//                            : "Try a different search or turn off the errors filter."
-//                    )
-//                )
-//                .frame(maxWidth: .infinity, maxHeight: .infinity)
-//            } else {
-//                List(entries) { entry in
-//                    AppLogRow(entry: entry)
-//                }
-//                .listStyle(.inset)
-//            }
-//
-//            Divider()
-//
-//            HStack {
-//                Text("\(entries.count) of \(loggingCore.logs.count) logs")
-//                Spacer()
-//                Text("Live · Latest 2,000 entries")
-//            }
-//            .font(.caption)
-//            .foregroundStyle(.secondary)
-//            .padding(12)
-//        }
-//        .frame(minWidth: 600, minHeight: 400)
-//        .navigationTitle("App Logs")
-//        .searchable(text: $searchText, prompt: "Search messages or categories")
-//        .toolbar {
-//            ToolbarItem {
-//                Toggle("Errors Only", isOn: $errorsOnly)
-//                    .help("Show only errors and faults")
-//            }
-//            ToolbarItem {
-//                Button("Copy Logs", systemImage: "doc.on.doc") {
-//                    let text = entries.map { entry in
-//                        "\(entry.date.formatted(.iso8601)) [\(entry.levelName)] [\(entry.category)] \(entry.message)"
-//                    }.joined(separator: "\n")
-//                    NSPasteboard.general.clearContents()
-//                    NSPasteboard.general.setString(text, forType: .string)
-//                }
-//                .disabled(entries.isEmpty)
-//                .help("Copy the currently filtered logs")
-//            }
-//        }
-//    }
-//}
+private struct AppLogEntriesView: View {
+    let day: Date?
+    let entries: [LogEntry]
+    let totalCount: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let day {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(day, format: .dateTime.weekday(.wide).month(.wide).day())
+                        .font(.title2.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Group {
+                        if entries.count == totalCount {
+                            Text("\(totalCount) entries")
+                        } else {
+                            Text("\(entries.count) of \(totalCount) entries")
+                        }
+                    }
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 22)
+                .padding(.vertical, 16)
+                Divider()
+            }
+
+            if day == nil {
+                ContentUnavailableView(
+                    "No App Logs",
+                    systemImage: "list.bullet.rectangle",
+                    description: Text("Turn on Enable App Logging in General settings to record new activity.")
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if entries.isEmpty {
+                ContentUnavailableView(
+                    "No Matching Logs",
+                    systemImage: "magnifyingglass",
+                    description: Text("Try a different search or turn off Errors Only.")
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                AppLogTimeline(entries: entries)
+                    .id(day)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(nsColor: .textBackgroundColor))
+    }
+}
+
+private struct AppLogTimeline: View {
+    let entries: [LogEntry]
+    @State private var position = ScrollPosition(edge: .top)
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(entries.reversed()) { entry in
+                    VStack(alignment: .leading, spacing: 0) {
+                        AppLogRow(entry: entry)
+                            .padding(.vertical, 10)
+                        Divider()
+                    }
+                }
+            }
+            .padding(.horizontal, 22)
+        }
+        .scrollPosition($position)
+        .accessibilityIdentifier("appLogs.entries")
+    }
+}
 
 private struct AppLogRow: View {
     let entry: LogEntry
+    @ScaledMetric(relativeTo: .caption) private var timestampWidth = 84.0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                Text(entry.date, format: .dateTime.hour().minute().second())
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-                Text(entry.levelName)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(entry.levelColor)
-                Text(entry.category)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            .font(.caption)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(entry.date, format: .dateTime.hour().minute().second())
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .frame(width: timestampWidth, alignment: .leading)
 
-            Text(entry.message)
-                .font(.system(.body, design: .monospaced))
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 8) {
+                    Text(entry.category)
+                        .font(.caption.weight(.semibold))
+
+                    Text(entry.level.rawValue.capitalized)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(entry.logLevelColor)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(entry.logLevelColor.opacity(0.10), in: Capsule())
+                }
+
+                Text(entry.message)
+                    .font(.system(.callout, design: .monospaced))
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            Text("\(entry.date, format: .dateTime.hour().minute().second()), \(entry.category), \(entry.level.rawValue.capitalized), \(entry.message)")
+        )
     }
 }
 
-private extension LogEntry {
-    var levelName: String {
-        switch level {
-        case .debug: "Debug"
-        case .info: "Info"
-        case .notice: "Notice"
-        case .error: "Error"
-        case .fault: "Fault"
-        }
+extension LogEntry {
+    /// The visible list and clipboard use the same filter.
+    func matchesLogFilter(query: String, errorsOnly: Bool) -> Bool {
+        if errorsOnly, level != .error, level != .fault { return false }
+        return query.isEmpty
+            || category.localizedStandardContains(query)
+            || message.localizedStandardContains(query)
     }
 
-    var levelColor: Color {
+    var logClipboardLine: String {
+        "\(date.formatted(.iso8601)) [\(level.rawValue)] [\(category)] \(message)"
+    }
+
+    fileprivate var logLevelColor: Color {
         switch level {
         case .error, .fault: .red
-        case .debug: .secondary
         case .info: .blue
-        default: .primary
+        case .debug, .notice: .secondary
         }
     }
 }

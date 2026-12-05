@@ -298,6 +298,21 @@ extension WebView.Coordinator {
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
+        if viewModel.webView === webView, navigationAction.targetFrame?.isMainFrame == true {
+            let type = switch navigationAction.navigationType {
+            case .linkActivated: "linkActivated"
+            case .formSubmitted: "formSubmitted"
+            case .backForward: "backForward"
+            case .reload: "reload"
+            case .formResubmitted: "formResubmitted"
+            case .other: "other"
+            @unknown default: "unknown(\(navigationAction.navigationType.rawValue))"
+            }
+            viewModel.logNavigation(
+                "Main-frame navigation requested type=\(type) sameURL=\(navigationAction.request.url == webView.backForwardList.currentItem?.url)"
+            )
+        }
+
         /// download requested
         if navigationAction.shouldPerformDownload {
             decisionHandler(.download)
@@ -400,9 +415,8 @@ extension WebView.Coordinator {
 
     /// Errors
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        Task { @MainActor in
-            viewModel.handleLoadFailure(error)
-        }
+        guard viewModel.webView === webView else { return }
+        viewModel.handleLoadFailure(error, phase: "committed")
     }
 
     /// Private API For adding Context Menu to WebKit
@@ -457,9 +471,32 @@ extension WebView.Coordinator {
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        Task { @MainActor in
-            viewModel.handleLoadFailure(error)
+        guard viewModel.webView === webView else { return }
+        viewModel.handleLoadFailure(error, phase: "provisional")
+    }
+
+    /// Handling termination here prevents WebKit from silently reloading the page.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        handleWebContentProcessTermination(in: webView, reason: "unavailable")
+    }
+
+    /// ComfyWebKit reports a more specific category than the public delegate callback.
+    func _webView(_ webView: WKWebView, webContentProcessDidTerminateWith reason: _WKProcessTerminationReason) {
+        let category = switch reason {
+        case .exceededMemoryLimit: "memoryLimit"
+        case .exceededCPULimit: "cpuLimit"
+        case .requestedByClient: "clientRequested"
+        case .crash: "crash"
+        case .exceededSharedProcessCrashLimit: "sharedProcessCrashLimit"
+        @unknown default: "unknown(\(reason.rawValue))"
         }
+        handleWebContentProcessTermination(in: webView, reason: category)
+    }
+
+    private func handleWebContentProcessTermination(in webView: WKWebView, reason: String) {
+        guard viewModel.webView === webView else { return }
+        passwordManager.dismissFillSuggestion(for: viewModel.id)
+        viewModel.handleWebContentProcessTermination(reason: reason)
     }
 
     func webView(
@@ -484,23 +521,26 @@ extension WebView.Coordinator {
     /// Navigation Did Finish
     /// - Tag: WKNavigationDelegate_didFinishNavigation_ns
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard viewModel.webView === webView else { return }
+        viewModel.logNavigation("Main-frame navigation finished")
         passwordManager.dismissFillSuggestion(for: viewModel.id)
-        Task { @MainActor in
-            viewModel.clearError()
-            viewModel.refreshFaviconURL()
-            viewModel.updateWebAppearance()
-            viewModel.loadPID()
-            viewModel.navigationDidFinish()
+        viewModel.clearError()
+        viewModel.refreshFaviconURL()
+        viewModel.updateWebAppearance()
+        viewModel.loadPID()
+        viewModel.navigationDidFinish()
 
-            guard let url = webView.url else { return }
-            let title = webView.title ?? url.host() ?? url.absoluteString
+        guard let url = webView.url else { return }
+        let title = webView.title ?? url.host() ?? url.absoluteString
 
-            viewModel.recordHistory(url: url, title: title)
-        }
+        viewModel.recordHistory(url: url, title: title)
     }
 
     func _webView(_ webView: WKWebView!, navigation: WKNavigation!, didSameDocumentNavigation navigationType: _WKSameDocumentNavigationType) {
         guard let webView else { return }
+        if viewModel.webView === webView {
+            viewModel.logNavigation("Same-document navigation type=\(navigationType.rawValue)")
+        }
         guard let url = webView.url else { return }
         didJustNavigateTo(url, webView.title)
     }

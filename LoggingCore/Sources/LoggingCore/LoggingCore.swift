@@ -40,21 +40,13 @@ public final class LoggingCore {
         label: "com.comfyportal.logging",
         qos: .utility
     )
-    private let decodeQueue = DispatchQueue(
-        label: "com.comfyportal.decode.logging",
-        qos: .utility
-    )
 
     /// Logs live next to notes in Application Support/ComfyPortal instead of
     /// ~/Library/Logs, because Mac cleaners (Mole, CleanMyMac, ...) wipe ~/Library/Logs
     /// but leave app data alone.
     ///
     /// Example: ~/Library/Application Support/ComfyPortal/Logs
-    public var logsURL: URL {
-        URL.applicationSupportDirectory
-            .appending(path: "ComfyPortal", directoryHint: .isDirectory)
-            .appending(path: "Logs", directoryHint: .isDirectory)
-    }
+    public let logsURL: URL
 
     nonisolated var style: Date.ISO8601FormatStyle {
         /// Use the local time zone so a log file rolls over at local midnight, not UTC midnight.
@@ -65,7 +57,14 @@ public final class LoggingCore {
         "ComfyPortal-\(Date.now.formatted(style)).log"
     }
 
-    public init() {
+    public convenience init() {
+        self.init(logsURL: URL.applicationSupportDirectory
+            .appending(path: "ComfyPortal", directoryHint: .isDirectory)
+            .appending(path: "Logs", directoryHint: .isDirectory))
+    }
+
+    init(logsURL: URL) {
+        self.logsURL = logsURL
         /// create logsURL
         do {
             try FileManager.default.createDirectory(at: logsURL, withIntermediateDirectories: true)
@@ -76,11 +75,12 @@ public final class LoggingCore {
     }
 
     public func loadLogs() {
-        let files = try? FileManager.default.contentsOfDirectory(at: logsURL, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
-        guard let files else { return }
-
-        decodeQueue.async { [weak self] in
-            guard let self else { return }
+        // Use the writer queue so a reload cannot read a partial entry or overwrite a newer one.
+        logQueue.async { [weak self, logsURL] in
+            guard let self,
+                  let files = try? FileManager.default.contentsOfDirectory(
+                    at: logsURL, includingPropertiesForKeys: nil, options: .skipsHiddenFiles
+                  ) else { return }
             var logs: [Date: [LogEntry]] = [:]
             for file in files {
                 guard let data = try? Data(contentsOf: file) else {
@@ -95,8 +95,9 @@ public final class LoggingCore {
                 logs[date] = items
             }
 
-            Task { @MainActor in
-                userLogs = logs
+            let snapshot = logs
+            DispatchQueue.main.async {
+                self.userLogs = snapshot
             }
         }
     }
@@ -104,6 +105,7 @@ public final class LoggingCore {
     public func log(_ message: String, category: String, level: LogEntry.Level = .notice, date: Date = .now) {
         /// Create File
         let file = logsURL.appendingPathComponent(logFileName, isDirectory: false)
+        let day = logDate(from: file.lastPathComponent)
 
         /// Create Entry To Append to logs
         let entry = LogEntry(date: date, category: category, level: level, message: message)
@@ -119,7 +121,7 @@ public final class LoggingCore {
 
         let json = data
 
-        logQueue.async {
+        logQueue.async { [weak self] in
             if !FileManager.default.fileExists(atPath: file.path) {
                 FileManager.default.createFile(
                     atPath: file.path,
@@ -133,6 +135,11 @@ public final class LoggingCore {
 
                 try handle.seekToEnd()
                 try handle.write(contentsOf: json)
+                if let day {
+                    DispatchQueue.main.async {
+                        self?.userLogs[day, default: []].append(entry)
+                    }
+                }
             } catch {
                 print("Error Getting Handle: \(error.localizedDescription)")
             }
