@@ -635,7 +635,7 @@ final class WebViewModel: Identifiable {
         guard Defaults[.enableAppLogging], !isPrivate else { return }
         let livePID = webView.flatMap { WebKitProcessLocator.webProcessIdentifier(for: $0) }
         let message =
-            "tab=\(id) pid=\(livePID ?? 0) lastKnownPID=\(pid ?? 0) focused=\(isWebViewFocused) attached=\(webView?.window != nil) \(event())"
+            "\(event()) tab=\(id) pid=\(livePID ?? 0) lastKnownPID=\(pid ?? 0) focused=\(isWebViewFocused) attached=\(webView?.window != nil)"
         if isError {
             AppLogging[.navigation].error(message)
         } else {
