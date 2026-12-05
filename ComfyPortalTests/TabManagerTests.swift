@@ -51,7 +51,7 @@ struct TabManagerTests {
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let tab = try #require(manager.activeTab)
         let webView = try #require(tab.webView)
-        let coordinator = WebView.Coordinator(
+        let coordinator = ComfyPortal.WebView.Coordinator(
             onOpenLinkInNewTab: { _ in },
             onFinishDownload: { _, _ in },
             passwordManager: PasswordManager(),
@@ -66,7 +66,7 @@ struct TabManagerTests {
             webView.configuration.userContentController.removeAllScriptMessageHandlers()
         }
         let navigationDelegate = try #require(webView.navigationDelegate)
-        let processDidTerminate = try #require(navigationDelegate.webViewWebContentProcessDidTerminate)
+        #expect(navigationDelegate.responds(to: NSSelectorFromString("_webView:webContentProcessDidTerminateWithReason:")))
 
         let url = try #require(URL(string: "data:text/html,%3Ctitle%3ECrash%20Recovery%3C/title%3E"))
         tab.loadURL(url)
@@ -79,8 +79,8 @@ struct TabManagerTests {
 
         tab.autoRetryEnabled = true
         tab.retryDelay = 0
-        tab.handleLoadFailure(URLError(.networkConnectionLost))
-        processDidTerminate(webView)
+        coordinator.webView(webView, didFailProvisionalNavigation: nil, withError: URLError(.networkConnectionLost))
+        coordinator._webView(webView, webContentProcessDidTerminateWith: .crash)
         coordinator.webView(webView, didFail: nil, withError: URLError(.networkConnectionLost))
 
         try await Task.sleep(for: .milliseconds(100))
@@ -88,7 +88,7 @@ struct TabManagerTests {
         #expect(tab.errorMessage.contains("page crashed"))
         #expect(tab.pid == nil)
 
-        tab.reload()
+        tab.reload(source: .retryButton)
         let retry = ContinuousClock.now + .seconds(10)
         while tab.pid == nil && ContinuousClock.now < retry {
             try await Task.sleep(for: .milliseconds(50))

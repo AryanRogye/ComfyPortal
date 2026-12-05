@@ -509,6 +509,7 @@ final class WebViewModel: Identifiable {
 
     /// this is required because apple requires openUrl to work
     private func load(_ url: URL) {
+        logNavigation("App requested navigation autoRetryPending=\(retryTask != nil)")
         retryTask?.cancel(); retryTask = nil
         pendingLoadTask?.cancel()
         pendingLoadTask = nil
@@ -529,15 +530,25 @@ final class WebViewModel: Identifiable {
     }
 
     func goBack() {
+        logNavigation("App requested back navigation autoRetryPending=\(retryTask != nil)")
         retryTask?.cancel(); retryTask = nil
         webView?.goBack()
     }
     func goForward() {
+        logNavigation("App requested forward navigation autoRetryPending=\(retryTask != nil)")
         retryTask?.cancel(); retryTask = nil
         webView?.goForward()
     }
 
-    func reload() {
+    enum ReloadSource: String {
+        case user
+        case retryButton
+        case desktopModeChanged
+        case userAgentChanged
+    }
+
+    func reload(source: ReloadSource = .user) {
+        logNavigation("Reload requested source=\(source.rawValue) afterTermination=\(webContentProcessTerminated) autoRetryPending=\(retryTask != nil)")
         retryTask?.cancel(); retryTask = nil
         retryCount = 0
         showError = false
@@ -551,6 +562,9 @@ final class WebViewModel: Identifiable {
     }
 
     func stopLoading() {
+        if retryTask != nil {
+            logNavigation("Stopped loading and cancelled pending auto-retry")
+        }
         retryTask?.cancel(); retryTask = nil
         pendingLoadTask?.cancel()
         pendingLoadTask = nil
@@ -562,30 +576,41 @@ final class WebViewModel: Identifiable {
     }
 
     // MARK: – Retry Logic
-    func handleLoadFailure(_ error: Error) {
-        guard !webContentProcessTerminated else { return }
+    func handleLoadFailure(_ error: Error, phase: String) {
         let error = error as NSError
+        let failure = "Navigation failed phase=\(phase) domain=\(error.domain) code=\(error.code)"
+        guard !webContentProcessTerminated else {
+            logNavigation("\(failure) retry=ignoredAfterTermination")
+            return
+        }
         if error.domain == NSURLErrorDomain,
            error.code == NSURLErrorCancelled {
+            logNavigation("\(failure) retry=cancelledNavigation")
             return
         }
 
         guard autoRetryEnabled, retryCount < maxRetries else {
+            logNavigation("\(failure) retry=none autoRetryEnabled=\(autoRetryEnabled) attempts=\(retryCount)", isError: true)
             showError = true
             errorMessage = error.localizedDescription
             return
         }
         retryCount += 1
+        let attempt = retryCount
+        logNavigation("\(failure) retry=scheduled attempt=\(attempt) delaySeconds=\(retryDelay)")
         retryTask?.cancel()
         retryTask = Task { [weak self, retryDelay] in
             try? await Task.sleep(for: .seconds(retryDelay))
             guard !Task.isCancelled, let self else { return }
+            self.retryTask = nil
+            self.logNavigation("Automatic reload requested attempt=\(attempt)")
             self.webView?.reload()
         }
     }
 
     /// Leaves recovery to the Retry button when WebKit loses the page's content process.
-    func handleWebContentProcessTermination() {
+    func handleWebContentProcessTermination(reason: String) {
+        logNavigation("Content process terminated reason=\(reason) autoRetryPending=\(retryTask != nil) pendingLoad=\(pendingLoadTask != nil) recovery=manual", isError: true)
         retryTask?.cancel()
         retryTask = nil
         pendingLoadTask?.cancel()
@@ -603,6 +628,19 @@ final class WebViewModel: Identifiable {
         guard !isShowingNewTabPage, !isShowingWhatsNewPage else { return }
         errorMessage = "This page crashed."
         showError = true
+    }
+
+    /// Records reload diagnostics using tab and process identifiers without page data.
+    func logNavigation(_ event: @autoclosure () -> String, isError: Bool = false) {
+        guard Defaults[.enableAppLogging], !isPrivate else { return }
+        let livePID = webView.flatMap { WebKitProcessLocator.webProcessIdentifier(for: $0) }
+        let message =
+            "tab=\(id) pid=\(livePID ?? 0) lastKnownPID=\(pid ?? 0) focused=\(isWebViewFocused) attached=\(webView?.window != nil) \(event())"
+        if isError {
+            AppLogging[.navigation].error(message)
+        } else {
+            AppLogging[.navigation].log(message)
+        }
     }
 }
 
@@ -624,6 +662,7 @@ extension WebViewModel {
     func hibernate() {
         guard !isHibernated, let webView else { return }
 
+        logNavigation("Tab hibernating")
         stopLoading()
         detachNetworkFilters()
 
@@ -660,6 +699,7 @@ extension WebViewModel {
     func wake(initialUrl: URL? = nil) {
         guard isHibernated else { return }
 
+        logNavigation("Tab waking")
         let wv = createWebView()
 
         self.webView = wv
@@ -1009,7 +1049,7 @@ extension WebViewModel {
             Task { @MainActor in
                 self.desktopMode = Defaults[.desktopMode]
                 self.applyUserAgent()
-                self.reload()
+                self.reload(source: .desktopModeChanged)
             }
         }
     }
@@ -1023,7 +1063,7 @@ extension WebViewModel {
             Task { @MainActor in
                 self.customUserAgent = Defaults[.customUserAgent]
                 self.applyUserAgent()
-                self.reload()
+                self.reload(source: .userAgentChanged)
             }
         }
     }
