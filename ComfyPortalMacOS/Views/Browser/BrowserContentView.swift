@@ -33,6 +33,11 @@ struct BrowserContentView: View {
                 },
                 onOpenUrl: { url in
                     tabManager.addTab(isPrivate: tab.isPrivate, switchTo: true, loadingUrl: url)
+                },
+                didJustNavigateTo: { url in
+                    tabManager.services.searchCoordinator.recordHistoryVisit(
+                        url: url, title: nil, isPrivate: tab.isPrivate
+                    )
                 }
             )
             .id(tab.id)

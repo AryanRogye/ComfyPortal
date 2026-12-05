@@ -21,6 +21,7 @@ struct WebView: NSViewRepresentable {
     let onFocus: (Bool) -> Void
     let onFinishDownload: (CGPoint, URL) -> Void
     let onOpenUrl: (URL) -> Void
+    let didJustNavigateTo: (URL) -> Void
 
     func makeNSView(context: Context) -> NSView {
         let container = WebViewHost()
@@ -56,6 +57,7 @@ struct WebView: NSViewRepresentable {
             },
             onFinishDownload: onFinishDownload,
             onOpenUrl: onOpenUrl,
+            didJustNavigateTo: didJustNavigateTo,
             passwordManager: passwordManager,
             webDownloadManager: webDownloadManager,
             blockStatsStore: blockStatsStore,
@@ -67,7 +69,7 @@ struct WebView: NSViewRepresentable {
 
     // MARK: – Web View Delegates
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKNavigationDelegatePrivate {
 
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
@@ -75,6 +77,7 @@ struct WebView: NSViewRepresentable {
         let onOpenLinkInSplitView: (URL) -> Void
         let onFinishDownload: (CGPoint, URL) -> Void
         let onOpenUrl: (URL) -> Void
+        let didJustNavigateTo: (URL) -> Void
         let passwordManager: PasswordManager
         let webDownloadManager: WebDownloadManager
         let blockStatsStore: BlockStatsStore
@@ -89,6 +92,7 @@ struct WebView: NSViewRepresentable {
             onOpenLinkInSplitView: @escaping (URL) -> Void,
             onFinishDownload: @escaping (CGPoint, URL) -> Void,
             onOpenUrl: @escaping (URL) -> Void,
+            didJustNavigateTo: @escaping (URL) -> Void,
             passwordManager: PasswordManager,
             webDownloadManager: WebDownloadManager,
             blockStatsStore: BlockStatsStore,
@@ -98,6 +102,7 @@ struct WebView: NSViewRepresentable {
             self.onOpenLinkInSplitView = onOpenLinkInSplitView
             self.onFinishDownload = onFinishDownload
             self.onOpenUrl = onOpenUrl
+            self.didJustNavigateTo = didJustNavigateTo
             self.passwordManager = passwordManager
             self.webDownloadManager = webDownloadManager
             self.blockStatsStore = blockStatsStore
@@ -488,6 +493,11 @@ extension WebView.Coordinator {
 
             viewModel.recordHistory(url: url, title: title)
         }
+    }
+
+    func _webView(_ webView: WKWebView!, navigation: WKNavigation!, didSameDocumentNavigation navigationType: _WKSameDocumentNavigationType) {
+        guard let url = webView?.url else { return }
+        didJustNavigateTo(url)
     }
 }
 
