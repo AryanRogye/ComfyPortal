@@ -358,6 +358,16 @@ final class TabManager {
         return vm
     }
 
+    /// Function handles inspecting the webview
+    public func toggleWebInspector() {
+        guard let activeRawTab else { return }
+        if let regular = activeRawTab as? RegularTab {
+            regular.toggleWebInspector()
+        } else {
+            activeRawTab.webViewModel.toggleWebInspector()
+        }
+    }
+
     /// Function handles resetting zoom
     public func resetZoom() {
         guard let activeRawTab else { return }
@@ -455,15 +465,135 @@ final class TabManager {
 
 // MARK: - Split Tabs
 extension TabManager {
+
+    /// Creates a split view using the currently active tab as the primary pane
+    /// and the specified tab as the source of the secondary pane.
+    ///
+    /// The behavior depends on the type of the currently active tab:
+    ///
+    /// ## Regular Tabs
+    /// - Splitting on itself opens the home page in the secondary pane.
+    /// - Splitting with another regular or pinned tab loads that tab's
+    ///   current URL in the secondary pane.
+    /// - If the active tab already contains a split, no action is taken.
+    ///
+    /// ## Pinned Tabs
+    /// Since pinned tabs cannot directly host split views, a new regular tab
+    /// is created using the active pinned tab's current URL and becomes active.
+    ///
+    /// - Splitting on itself opens the home page in the secondary pane.
+    /// - Splitting with another regular or pinned tab loads that tab's
+    ///   current URL in the secondary pane.
+    /// - The original pinned tab remains unchanged.
+    ///
+    /// Each secondary pane uses a new ``WebViewModel`` rather than transferring
+    /// an existing web view. The selected tab remains unchanged.
+    ///
+    /// - Parameter tab: The tab whose current URL should be loaded in the
+    ///   secondary pane. If it is the active tab itself or does not have a
+    ///   current URL, the secondary pane loads the home page.
+    ///
+    /// - Note: Creating a regular tab from a pinned tab bypasses the
+    ///   last-added-tab throttle.
+    ///
+    /// - Important: This operation is ignored if there is no active tab,
+    ///   the active regular tab is already split, the active pinned tab
+    ///   cannot be copied into a new regular tab, or a private source tab
+    ///   would open in a public split.
     func splitTab(_ tab: any Tab) {
-        /// make sure tab is a regular tab + a split tab doesnt already exist
-        guard let index = tabs.firstIndex(where: { $0.id == tab.id }), tabs[index].split == nil else { return }
-        /// create split tab and load home
-        let split = WebViewModel(isPrivate: tabs[index].isPrivate, services: services)
-        split.loadHome()
-        /// assign it
-        tabs[index].split = SplitTabState(webViewModel: split)
-        print("Created New Split Tab")
+
+        guard let activeRawTab else { return }
+        // Only regular tabs can host a private split.
+        guard !tab.isPrivate || (activeRawTab as? RegularTab)?.isPrivate == true else { return }
+
+        if let regularTab = activeRawTab as? RegularTab {
+
+            /// quit early if the tab we're flipping on already does have a split
+            guard regularTab.split == nil else { return }
+
+            /// Grab the index so we can update it
+            guard let index = tabs.firstIndex(where: { $0.id == regularTab.id }) else { return }
+
+            let split = WebViewModel(isPrivate: regularTab.isPrivate, services: services)
+
+            /// Called Split On Itself we create a new split
+            if tab.id == regularTab.id {
+                split.loadHome()
+            }
+            /// Called Split on another tab and it has a currentUrl
+            /// if this is pinned tab we want to do it on that current
+            else if let url = tab.webViewModel.currentURL {
+                split.loadURL(url)
+            }
+            else {
+                split.loadHome()
+            }
+            tabs[index].split = SplitTabState(webViewModel: split)
+
+            return
+        }
+        if let pinnedTab = activeRawTab as? PinnedTab {
+
+            guard let url = pinnedTab.webViewModel.currentURL else { return }
+
+            guard let vm = addTab(switchTo: true, ignoreLastAddedTab: true, loadingUrl: url) else { return }
+            guard let index = tabs.firstIndex(where: { $0.id == vm.id }) else { return }
+
+            let split = WebViewModel(services: services)
+            /// 3 Cases
+            ///
+            /// Split on Itself
+            if tab.id == pinnedTab.id {
+                split.loadHome()
+            }
+            /// Split on other tab
+            else if let url = tab.webViewModel.currentURL {
+                split.loadURL(url)
+            }
+            else {
+                split.loadHome()
+            }
+
+            tabs[index].split = SplitTabState(webViewModel: split)
+
+            return
+        }
+    }
+
+    func splitTab(_ url: URL) {
+        guard let activeRawTab else { return }
+
+        if let regularTab = activeRawTab as? RegularTab {
+
+            /// quit early if the tab we're flipping on already does have a split
+            guard regularTab.split == nil else { return }
+
+            /// Grab the index so we can update it
+            guard let index = tabs.firstIndex(where: { $0.id == regularTab.id }) else { return }
+
+            let split = WebViewModel(isPrivate: regularTab.isPrivate, services: services)
+
+            split.loadURL(url)
+            tabs[index].split = SplitTabState(webViewModel: split)
+            return
+        }
+        if let pinnedTab = activeRawTab as? PinnedTab {
+            guard let pinnedURL = pinnedTab.webViewModel.currentURL else { return }
+
+            guard let vm = addTab(
+                switchTo: true,
+                ignoreLastAddedTab: true,
+                loadingUrl: pinnedURL
+            ) else { return }
+
+            guard let index = tabs.firstIndex(where: { $0.id == vm.id }) else { return }
+
+            let split = WebViewModel(services: services)
+            split.loadURL(url)
+
+            tabs[index].split = SplitTabState(webViewModel: split)
+            return
+        }
     }
 
     func unsplitTab(_ tab: any Tab) {

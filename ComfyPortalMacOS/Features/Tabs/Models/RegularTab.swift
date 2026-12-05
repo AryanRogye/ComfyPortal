@@ -71,6 +71,14 @@ public struct RegularTab: Tab {
         }
     }
 
+    public func toggleWebInspector() {
+        if isSplitFocused {
+            split?.webViewModel.toggleWebInspector()
+        } else {
+            webViewModel.toggleWebInspector()
+        }
+    }
+
     public func duplicate() -> RegularTab {
         let duplicate = RegularTab(
             vm: WebViewModel(

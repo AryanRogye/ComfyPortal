@@ -126,6 +126,7 @@
 		9B5492A630BD238F00E0FEED /* 1.11.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929E30BD220300E0FEED /* 1.11.json */; };
 		9B5492A730BD238F00E0FEED /* 1.12.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929F30BD220300E0FEED /* 1.12.json */; };
 		9B5492A830BD238F00E0FEED /* 1.14.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492A930BD220300E0FEED /* 1.14.json */; };
+		9B5492AB30BD238F00E0FEED /* 1.15.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492AA30BD220300E0FEED /* 1.15.json */; };
 		9B54936C30BD5E5E00E0FEED /* OrbRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54936830BD5E5E00E0FEED /* OrbRenderer.swift */; };
 		9B54936D30BD5E5E00E0FEED /* OrbShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 9B54936930BD5E5E00E0FEED /* OrbShaders.metal */; };
 		9B54936E30BD5E5E00E0FEED /* OrbView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54936A30BD5E5E00E0FEED /* OrbView.swift */; };
@@ -494,6 +495,7 @@
 		9B54929F30BD220300E0FEED /* 1.12.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.12.json; sourceTree = "<group>"; };
 		9B5492A030BD220300E0FEED /* 1.13.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.13.json; sourceTree = "<group>"; };
 		9B5492A930BD220300E0FEED /* 1.14.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.14.json; sourceTree = "<group>"; };
+		9B5492AA30BD220300E0FEED /* 1.15.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.15.json; sourceTree = "<group>"; };
 		9B5492CE30BD24A600E0FEED /* WhatsNewDist */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WhatsNewDist; sourceTree = "<group>"; };
 		9B54936830BD5E5E00E0FEED /* OrbRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrbRenderer.swift; sourceTree = "<group>"; };
 		9B54936930BD5E5E00E0FEED /* OrbShaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = OrbShaders.metal; sourceTree = "<group>"; };
@@ -619,6 +621,8 @@
 		9B9229AF30524ACC006D97F5 /* SearchCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchCoordinator.swift; sourceTree = "<group>"; };
 		9B9229BA30524B12006D97F5 /* SearchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchEngine.swift; sourceTree = "<group>"; };
 		9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionsList.swift; sourceTree = "<group>"; };
+		9B9CF9B030C3898B0009907D /* 1.14.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.14.md; sourceTree = "<group>"; };
+		9B9CF9B130C3898B0009907D /* 1.15.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.15.md; sourceTree = "<group>"; };
 		9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewColorExtractor.swift; sourceTree = "<group>"; };
 		9BA3D27630742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSColor+isShadeOfBlack.swift"; sourceTree = "<group>"; };
 		9BA3D3C3307438E0006CCCC0 /* TabShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabShape.swift; sourceTree = "<group>"; };
@@ -1160,6 +1164,8 @@
 				9B54927830BD181F00E0FEED /* 1.11.md */,
 				9B54927930BD181F00E0FEED /* 1.12.md */,
 				9B54927A30BD181F00E0FEED /* 1.13.md */,
+				9B9CF9B030C3898B0009907D /* 1.14.md */,
+				9B9CF9B130C3898B0009907D /* 1.15.md */,
 				9B5492A130BD220300E0FEED /* ReleaseNotes */,
 			);
 			path = WhatsNew;
@@ -1209,6 +1215,7 @@
 				9B54929F30BD220300E0FEED /* 1.12.json */,
 				9B5492A030BD220300E0FEED /* 1.13.json */,
 				9B5492A930BD220300E0FEED /* 1.14.json */,
+				9B5492AA30BD220300E0FEED /* 1.15.json */,
 			);
 			path = ReleaseNotes;
 			sourceTree = "<group>";
@@ -1581,7 +1588,6 @@
 				9B54B40E30807A4F00C78191 /* Find */,
 				9B54B359307EDC2500C78191 /* Proxy */,
 				9B3638C3307C0DA70066AB62 /* Password */,
-				9BA3D11C3074250C006CCCC0 /* RAM */,
 				9B8E2933306DAF8A00190F1C /* Outlook */,
 				9BDB327B3053376800E43083 /* Microsoft */,
 				9B9229B030524ACC006D97F5 /* Search */,
@@ -1804,13 +1810,6 @@
 				9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */,
 			);
 			path = Search;
-			sourceTree = "<group>";
-		};
-		9BA3D11C3074250C006CCCC0 /* RAM */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = RAM;
 			sourceTree = "<group>";
 		};
 		9BA3D418307450D6006CCCC0 /* Tab */ = {
@@ -2217,6 +2216,7 @@
 				9B5492A230BD238F00E0FEED /* 1.9.json in Resources */,
 				9B5492A330BD238F00E0FEED /* 1.13.json in Resources */,
 				9B5492A830BD238F00E0FEED /* 1.14.json in Resources */,
+				9B5492AB30BD238F00E0FEED /* 1.15.json in Resources */,
 				9B5492A430BD238F00E0FEED /* 1.10.json in Resources */,
 				9B5492A530BD238F00E0FEED /* 1.8.json in Resources */,
 				9B5492A630BD238F00E0FEED /* 1.11.json in Resources */,
@@ -2650,7 +2650,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -2667,7 +2667,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.14;
+				MARKETING_VERSION = 1.15;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
@@ -2695,7 +2695,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -2718,7 +2718,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.14;
+				MARKETING_VERSION = 1.15;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;

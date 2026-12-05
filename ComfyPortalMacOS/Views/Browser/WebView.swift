@@ -20,12 +20,18 @@ struct WebView: NSViewRepresentable {
     let viewModel: WebViewModel
     let onFocus: (Bool) -> Void
     let onFinishDownload: (CGPoint, URL) -> Void
+    let onOpenUrl: (URL) -> Void
+    let didJustNavigateTo: (URL, String?) -> Void
 
     func makeNSView(context: Context) -> NSView {
         let container = WebViewHost()
         let webView = viewModel.webView
 
         guard let webView else { return NSView() }
+
+        if let url = viewModel.currentURL {
+            didJustNavigateTo(url, viewModel.pageTitle)
+        }
 
         webView.onFocus = onFocus
         webView.pendingClick = context.coordinator.setPendingClick
@@ -35,6 +41,7 @@ struct WebView: NSViewRepresentable {
         webView.translatesAutoresizingMaskIntoConstraints = true
         webView.autoresizingMask = [.width, .height]
         container.addSubview(webView)
+        viewModel.reattachWebInspectorToCurrentHost()
         container.needsLayout = true
 
         return container
@@ -47,9 +54,14 @@ struct WebView: NSViewRepresentable {
     func makeCoordinator() -> Coordinator {
         Coordinator(
             onOpenLinkInNewTab: { url in
-                tabManager.addTab(switchTo: true, loadingUrl: url)
+                tabManager.addTab(isPrivate: tabManager.activeTab?.isPrivate ?? false, switchTo: true, loadingUrl: url)
+            },
+            onOpenLinkInSplitView: { url in
+                tabManager.splitTab(url)
             },
             onFinishDownload: onFinishDownload,
+            onOpenUrl: onOpenUrl,
+            didJustNavigateTo: didJustNavigateTo,
             passwordManager: passwordManager,
             webDownloadManager: webDownloadManager,
             blockStatsStore: blockStatsStore,
@@ -61,12 +73,15 @@ struct WebView: NSViewRepresentable {
 
     // MARK: – Web View Delegates
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKNavigationDelegatePrivate {
 
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
         let onOpenLinkInNewTab: (URL) -> Void
+        let onOpenLinkInSplitView: (URL) -> Void
         let onFinishDownload: (CGPoint, URL) -> Void
+        let onOpenUrl: (URL) -> Void
+        let didJustNavigateTo: (URL, String?) -> Void
         let passwordManager: PasswordManager
         let webDownloadManager: WebDownloadManager
         let blockStatsStore: BlockStatsStore
@@ -78,14 +93,20 @@ struct WebView: NSViewRepresentable {
 
         init(
             onOpenLinkInNewTab: @escaping (URL) -> Void,
+            onOpenLinkInSplitView: @escaping (URL) -> Void,
             onFinishDownload: @escaping (CGPoint, URL) -> Void,
+            onOpenUrl: @escaping (URL) -> Void,
+            didJustNavigateTo: @escaping (URL, String?) -> Void,
             passwordManager: PasswordManager,
             webDownloadManager: WebDownloadManager,
             blockStatsStore: BlockStatsStore,
             viewModel: WebViewModel
         ) {
             self.onOpenLinkInNewTab = onOpenLinkInNewTab
+            self.onOpenLinkInSplitView = onOpenLinkInSplitView
             self.onFinishDownload = onFinishDownload
+            self.onOpenUrl = onOpenUrl
+            self.didJustNavigateTo = didJustNavigateTo
             self.passwordManager = passwordManager
             self.webDownloadManager = webDownloadManager
             self.blockStatsStore = blockStatsStore
@@ -343,12 +364,21 @@ extension WebView.Coordinator {
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        viewModel.popupPresenter.handleNewWindow(
+        let result = viewModel.popupPresenter.handleNewWindow(
             from: webView,
             configuration: configuration,
             navigationAction: navigationAction,
             windowFeatures: windowFeatures
         )
+        switch result {
+        case .rejected, .handled:
+            return nil
+        case .openInTab(let url):
+            onOpenUrl(url)
+            return nil
+        case .popup(let webView):
+            return webView
+        }
     }
 
     func webView(
@@ -387,18 +417,37 @@ extension WebView.Coordinator {
         if let openLinkItem = menu.items.first(where: { $0.title == "Open Link"}) {
             let index = menu.index(of: openLinkItem)
 
-            let item = NSMenuItem(
-                title: "Open Link In New Tab",
+            let openLinkInNewTab = NSMenuItem(
+                title: "Open Link in New Tab",
                 action: #selector(openLinkInNewTab(_:)),
                 keyEquivalent: ""
             )
-            item.target = self
-            item.representedObject = element?.hitTestResult.absoluteLinkURL
+            openLinkInNewTab.target = self
+            openLinkInNewTab.representedObject = element?.hitTestResult.absoluteLinkURL
 
-            menu.insertItem(item, at: index + 1)
+            menu.insertItem(openLinkInNewTab, at: index + 1)
+        }
+
+        if let openLinkInNewWindow = menu.items.first(where: { $0.title == "Open Link in New Window"}) {
+            let index = menu.index(of: openLinkInNewWindow)
+
+            let openLinkInSplitView = NSMenuItem(
+                title: "Open Link In Split View",
+                action: #selector(openLinkInSplitView(_:)),
+                keyEquivalent: "",
+            )
+            openLinkInSplitView.target = self
+            openLinkInSplitView.representedObject = element?.hitTestResult.absoluteLinkURL
+
+            menu.insertItem(openLinkInSplitView, at: index + 1)
         }
 
         return menu
+    }
+
+    @objc private func openLinkInSplitView(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL else { return }
+        onOpenLinkInSplitView(url)
     }
 
     @objc private func openLinkInNewTab(_ sender: NSMenuItem) {
@@ -452,6 +501,12 @@ extension WebView.Coordinator {
         let title = webView.title ?? url.host() ?? url.absoluteString
 
         viewModel.recordHistory(url: url, title: title)
+    }
+
+    func _webView(_ webView: WKWebView!, navigation: WKNavigation!, didSameDocumentNavigation navigationType: _WKSameDocumentNavigationType) {
+        guard let webView else { return }
+        guard let url = webView.url else { return }
+        didJustNavigateTo(url, webView.title)
     }
 }
 

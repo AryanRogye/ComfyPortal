@@ -1,28 +1,94 @@
 import AppKit
 import WebKit
 
-/// Owned by the tab, so switching SwiftUI wrappers does not destroy an OAuth popup.
+enum WindowRequestResult {
+    case rejected
+    case handled
+    case openInTab(URL)
+    case popup(WKWebView)
+}
+
+/// The tab owns this presenter so its sign-in windows survive SwiftUI view updates.
 @MainActor
 final class WebPopupPresenter: NSObject, WKUIDelegate, WKNavigationDelegate, NSWindowDelegate {
-    private var windows: [ObjectIdentifier: NSWindow] = [:]
-    private var observations: [ObjectIdentifier: [NSKeyValueObservation]] = [:]
+    private struct Popup {
+        let window: NSWindow
+        let titleObservations: [NSKeyValueObservation]
+    }
 
+    private var popups: [ObjectIdentifier: Popup] = [:]
+
+    /// Shared by the tab's navigation policy and the UI delegate's window request handler.
+    /// A nil target frame means WebKit is asking for a new browsing context. Login
+    /// buttons can open `about:blank` from an iframe and set its location later.
+    /// The browser's WebKit configuration controls whether scripts can open windows automatically.
     static func canOpen(_ action: WKNavigationAction) -> Bool {
-        guard action.navigationType == .linkActivated || action.navigationType == .other,
-              let url = action.request.url else { return false }
-        // Login buttons can live in cross-origin iframes and open a blank window
-        // before navigating it. WebKit enforces the user-gesture requirement.
+        guard action.targetFrame == nil,
+                action.navigationType == .linkActivated ||
+                action.navigationType == .other,
+                let url = action.request.url else { return false }
+
+
         return ["https", "http"].contains(url.scheme?.lowercased() ?? "")
             || url.absoluteString == "about:blank"
     }
 
-    func open(
+    /// Routes requests from both the browser tab's UI delegate and existing popups.
+    /// Link clicks load in the originating view. Scripted requests with window features
+    /// or an initial blank page keep a separate window for sign-in flows.
+    func handleNewWindow(
+        from webView: WKWebView,
+        configuration: WKWebViewConfiguration,
+        navigationAction: WKNavigationAction,
+        windowFeatures: WKWindowFeatures
+    ) -> WindowRequestResult {
+        guard Self.canOpen(navigationAction), let url = navigationAction.request.url else {
+            return .rejected
+        }
+
+        if navigationAction.navigationType == .linkActivated {
+            webView.load(navigationAction.request)
+            // Returning handled declines WebKit's request for a separate web view.
+            return .handled
+        }
+
+        // Some sign-in scripts open a blank window and set its location afterward.
+        let isPopup = url.absoluteString == "about:blank"
+            || windowFeatures.width != nil
+            || windowFeatures.height != nil
+            || windowFeatures.x != nil
+            || windowFeatures.y != nil
+            || windowFeatures.allowsResizing?.boolValue == false
+
+        if isPopup {
+            return .popup(openPopupWindow(from: webView, configuration: configuration, windowFeatures: windowFeatures))
+        }
+        return .openInTab(url)
+    }
+
+    /// Closes every popup when its owning tab is torn down.
+    func closeAll() {
+        for popup in Array(popups.values) {
+            tearDownPopup(in: popup.window)
+            popup.window.close()
+        }
+    }
+
+    @MainActor deinit {
+        closeAll()
+    }
+}
+
+// MARK: - Window Lifecycle
+
+extension WebPopupPresenter {
+    /// Builds the window around a web view created with the configuration WebKit supplied.
+    /// Returning this view lets WebKit load the original request with its opener and POST data.
+    private func openPopupWindow(
         from opener: WKWebView,
         configuration: WKWebViewConfiguration,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView {
-        // Use WebKit's exact configuration and let WebKit perform the initial
-        // navigation. Replaying its request loses the opener and can lose POST data.
         let popup = WKWebView(frame: .zero, configuration: configuration)
         popup.customUserAgent = opener.customUserAgent
         popup.allowsBackForwardNavigationGestures = true
@@ -48,9 +114,7 @@ final class WebPopupPresenter: NSObject, WKUIDelegate, WKNavigationDelegate, NSW
         window.contentView = popup
         window.delegate = self
 
-        let id = ObjectIdentifier(popup)
-        windows[id] = window
-        observations[id] = [
+        let titleObservations = [
             popup.observe(\.title, options: [.new]) { [weak self] popup, _ in
                 Task { @MainActor [weak self, weak popup] in
                     guard let popup else { return }
@@ -64,67 +128,73 @@ final class WebPopupPresenter: NSObject, WKUIDelegate, WKNavigationDelegate, NSW
                 }
             }
         ]
+        popups[ObjectIdentifier(popup)] = Popup(window: window, titleObservations: titleObservations)
         window.center()
         window.makeKeyAndOrderFront(nil)
         return popup
     }
 
-    func handleNewWindow(
-        from webView: WKWebView,
-        configuration: WKWebViewConfiguration,
-        navigationAction: WKNavigationAction,
-        windowFeatures: WKWindowFeatures
-    ) -> WKWebView? {
-        guard navigationAction.targetFrame == nil, Self.canOpen(navigationAction) else { return nil }
-
-        // A normal target=_blank link should follow the browser's existing
-        // same-tab behavior. Only scripted window.open calls need a separate
-        // browsing context for window.opener, postMessage, and window.close.
-        if navigationAction.navigationType == .linkActivated {
-            webView.load(navigationAction.request)
-            return nil
-        }
-
-        return open(from: webView, configuration: configuration, windowFeatures: windowFeatures)
-    }
-
     private func updateTitle(for popup: WKWebView) {
-        guard let window = windows[ObjectIdentifier(popup)] else { return }
-        // Keep the actual origin visible, including during authentication redirects.
-        let origin = popup.url?.host ?? ""
+        guard let window = popups[ObjectIdentifier(popup)]?.window else { return }
+        // Show the current host alongside the page-controlled title during sign-in redirects.
+        let host = popup.url?.host ?? ""
         let title = popup.title.flatMap { $0.isEmpty ? nil : $0 } ?? "New Window"
-        window.title = origin.isEmpty ? title : "\(origin) — \(title)"
+        window.title = host.isEmpty ? title : "\(host) — \(title)"
     }
 
+    func windowWillClose(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow else { return }
+        tearDownPopup(in: window)
+    }
+
+    /// Drops title observations and detaches delegates before stopping the load.
+    private func tearDownPopup(in window: NSWindow) {
+        guard let webView = window.contentView as? WKWebView,
+              let popup = popups.removeValue(forKey: ObjectIdentifier(webView)) else { return }
+        for observation in popup.titleObservations {
+            observation.invalidate()
+        }
+        window.delegate = nil
+        webView.uiDelegate = nil
+        webView.navigationDelegate = nil
+        webView.stopLoading()
+    }
+}
+
+// MARK: - WebKit Window Requests
+
+extension WebPopupPresenter {
     func webView(
         _ webView: WKWebView,
         createWebViewWith configuration: WKWebViewConfiguration,
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        handleNewWindow(
+        let result = handleNewWindow(
             from: webView,
             configuration: configuration,
             navigationAction: navigationAction,
             windowFeatures: windowFeatures
         )
+        switch result {
+        case .rejected, .handled:
+            return nil
+        case .openInTab:
+            // A popup has no tab-opening callback. Keep the child window connected to its opener.
+            return openPopupWindow(from: webView, configuration: configuration, windowFeatures: windowFeatures)
+        case .popup(let popup):
+            return popup
+        }
     }
 
     func webViewDidClose(_ webView: WKWebView) {
-        windows[ObjectIdentifier(webView)]?.close()
+        popups[ObjectIdentifier(webView)]?.window.close()
     }
+}
 
-    func windowWillClose(_ notification: Notification) {
-        guard let window = notification.object as? NSWindow,
-              let popup = window.contentView as? WKWebView else { return }
-        popup.stopLoading()
-        popup.uiDelegate = nil
-        popup.navigationDelegate = nil
-        let id = ObjectIdentifier(popup)
-        observations.removeValue(forKey: id)
-        windows.removeValue(forKey: id)
-    }
+// MARK: - Navigation Failures
 
+extension WebPopupPresenter {
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         showFailure(error, in: webView)
     }
@@ -140,7 +210,7 @@ final class WebPopupPresenter: NSObject, WKUIDelegate, WKNavigationDelegate, NSW
     private func showFailure(_ error: Error, in popup: WKWebView) {
         let nsError = error as NSError
         guard !(nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled),
-              let window = windows[ObjectIdentifier(popup)],
+              let window = popups[ObjectIdentifier(popup)]?.window,
               window.attachedSheet == nil else { return }
         let alert = NSAlert()
         alert.messageText = "Unable to load this window"
@@ -149,24 +219,11 @@ final class WebPopupPresenter: NSObject, WKUIDelegate, WKNavigationDelegate, NSW
         alert.addButton(withTitle: "Close")
         alert.beginSheetModal(for: window) { [weak popup, weak window] response in
             if response == .alertFirstButtonReturn {
+                // If a provisional load failed, the current page can still be the previous one.
                 popup?.reload()
             } else {
                 window?.close()
             }
         }
-    }
-
-    func closeAll() {
-        for window in windows.values {
-            window.delegate = nil
-            (window.contentView as? WKWebView)?.stopLoading()
-            window.close()
-        }
-        observations.removeAll()
-        windows.removeAll()
-    }
-
-    @MainActor deinit {
-        closeAll()
     }
 }

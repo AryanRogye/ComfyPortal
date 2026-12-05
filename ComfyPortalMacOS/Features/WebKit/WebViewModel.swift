@@ -301,6 +301,8 @@ final class WebViewModel: Identifiable {
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
         config.preferences.setAllowsPictureInPictureMediaPlayback(true)
+        // Required for `_inspector.show()`; `isInspectable` only covers remote Safari inspection.
+        config.preferences._developerExtrasEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.allowsAirPlayForMediaPlayback = true
         config.preferences.inactiveSchedulingPolicy = .none
@@ -691,6 +693,8 @@ extension WebViewModel {
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
         config.preferences.setAllowsPictureInPictureMediaPlayback(true)
+        // Required for `_inspector.show()`; `isInspectable` only covers remote Safari inspection.
+        config.preferences._developerExtrasEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
 
         config.websiteDataStore = isPrivate
@@ -1097,6 +1101,36 @@ extension WebViewModel {
 //                print("[PiP] \(action) error:", error)
 //            }
         }
+    }
+}
+
+// MARK: - Web Inspector
+extension WebViewModel {
+    /// Shows or hides WebKit's native Web Inspector for this tab.
+    /// Uses the `_WKInspector` SPI the custom WebKit build already exposes,
+    /// so WebKit decides where the inspector goes (attached or its own window).
+    public func toggleWebInspector() {
+        guard let inspector = webView?._inspector else { return }
+        if inspector.isVisible {
+            inspector.hide()
+        } else {
+            inspector.show()
+        }
+    }
+
+    /// Moves a docked inspector into the web view's current superview.
+    ///
+    /// WebKit adds the docked inspector as a sibling of the web view, so when
+    /// `WebView.makeNSView` moves the web view into a new `WebViewHost`
+    /// (for example after switching tabs), the inspector stays behind in the
+    /// old host and the page is left shrunk next to an empty gap.
+    ///
+    /// Changing `_inspectorAttachmentView` makes WebKit re-run its attach on the
+    /// side the user picked. Calling `_inspector.attach()` would reset it to bottom.
+    func reattachWebInspectorToCurrentHost() {
+        guard let webView, webView._inspector.isVisible else { return }
+        webView._inspectorAttachmentView = nil
+        webView._inspectorAttachmentView = webView
     }
 }
 

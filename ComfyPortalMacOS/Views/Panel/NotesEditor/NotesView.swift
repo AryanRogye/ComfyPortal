@@ -179,6 +179,15 @@ private struct WebNotesView: NSViewRepresentable {
                     }
                 ),
                 .init(
+                    name: "writeClipboard",
+                    action: { (webView: WKWebView, content: String) in
+                        guard webView.url?.standardizedFileURL == htmlUrl.standardizedFileURL else { return }
+                        let pasteboard = NSPasteboard.general
+                        pasteboard.clearContents()
+                        pasteboard.setString(content, forType: .string)
+                    }
+                ),
+                .init(
                     name: "save",
                     action: { (webView: WKWebView, body: String) in
                         userNote.content = body

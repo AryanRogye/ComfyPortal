@@ -293,20 +293,6 @@ struct TabManagerTests {
         #expect(manager.tabs.first { $0.id == tab.id }?.split?.webViewModel === split)
     }
 
-    @Test func `Splitting an unknown tab does not change managed tabs`() throws {
-        let (manager, restoreEnvironment) = makeManager()
-        defer { manager.tabExpiration.stop(); restoreEnvironment() }
-        let tab = try #require(manager.tabs.first)
-        let foreign = RegularTab(vm: WebViewModel(isPrivate: false, services: manager.services))
-
-        manager.splitTab(foreign)
-
-        #expect(manager.tabs.first?.split == nil)
-        #expect(foreign.split == nil)
-        #expect(manager.tabs.count == 1)
-        #expect(manager.activeTabID == tab.id)
-    }
-
     @Test func `Closing the split pane preserves the primary pane`() throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
@@ -396,6 +382,269 @@ struct TabManagerTests {
         let remaining = try #require(manager.tabs.first { $0.webViewModel === primary || $0.webViewModel === split })
         #expect(remaining.split == nil)
         #expect(manager.activeTab === remaining.webViewModel)
+    }
+
+    // MARK: - Split Matrix
+    //
+    // The active tab decides where the split lives, the tab the split was called
+    // on decides what the secondary pane loads.
+    //
+    // | Active  | Selected       | Host               | Secondary pane |
+    // |---------|----------------|--------------------|----------------|
+    // | Regular | Itself         | Active regular tab | Home           |
+    // | Regular | Another regular| Active regular tab | Selected URL   |
+    // | Regular | Pinned         | Active regular tab | Selected URL   |
+    // | Pinned  | Itself         | New regular tab    | Home           |
+    // | Pinned  | Regular        | New regular tab    | Selected URL   |
+    // | Pinned  | Another pinned | New regular tab    | Selected URL   |
+    //
+    // These tests stay synchronous on purpose. `currentURL` is set directly with
+    // `loadFaviconWithoutOpening`, and awaiting would let WebKit's URL observer
+    // overwrite it before `splitTab` runs.
+
+    /// Adds a background regular tab with `currentURL` already set to `url`.
+    private func addRegularTabWithCurrentURL(_ url: URL, to manager: TabManager) throws -> RegularTab {
+        let vm = try #require(manager.addTab(switchTo: false, ignoreLastAddedTab: true, loadingUrl: url))
+        vm.loadFaviconWithoutOpening(url)
+        return try #require(manager.tabs.first { $0.id == vm.id })
+    }
+
+    /// Pins a new tab for `url` and returns it with `currentURL` already set.
+    private func addPinnedTabWithCurrentURL(_ url: URL, to manager: TabManager) throws -> PinnedTab {
+        let regular = try addRegularTabWithCurrentURL(url, to: manager)
+        try #require(manager.pinTab(regular, ignoreLastAddedTab: true))
+        return try #require(manager.pinnedTabs.first { $0.id == regular.id })
+    }
+
+    @Test func `Active regular tab split on itself loads home in the secondary pane`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.tabs.first)
+
+        manager.splitTab(tab)
+
+        let host = try #require(manager.tabs.first { $0.id == tab.id })
+        let split = try #require(host.split?.webViewModel)
+        #expect(split.requestedURL == split.searchEngine.homeURL)
+        #expect(manager.activeTabID == tab.id)
+        #expect(manager.tabs.count == 1)
+    }
+
+    @Test func `Active regular tab split on another regular tab loads that tab's URL`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let active = try #require(manager.tabs.first)
+        let url = try #require(URL(string: "https://example.com/other"))
+        let other = try addRegularTabWithCurrentURL(url, to: manager)
+
+        manager.splitTab(other)
+
+        let host = try #require(manager.tabs.first { $0.id == active.id })
+        let split = try #require(host.split?.webViewModel)
+        #expect(split.requestedURL == url)
+        #expect(split !== other.webViewModel)
+        #expect(manager.activeTabID == active.id)
+
+        /// the selected tab is left alone
+        let untouched = try #require(manager.tabs.first { $0.id == other.id })
+        #expect(untouched.split == nil)
+        #expect(untouched.webViewModel === other.webViewModel)
+        #expect(manager.tabs.count == 2)
+    }
+
+    @Test func `Active regular tab split on a pinned tab loads the pinned tab's URL`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let active = try #require(manager.tabs.first)
+        let url = try #require(URL(string: "https://example.com/pinned"))
+        let pinned = try addPinnedTabWithCurrentURL(url, to: manager)
+        #expect(manager.activeTabID == active.id)
+
+        manager.splitTab(pinned)
+
+        let host = try #require(manager.tabs.first { $0.id == active.id })
+        let split = try #require(host.split?.webViewModel)
+        #expect(split.requestedURL == url)
+        #expect(split !== pinned.webViewModel)
+        #expect(manager.activeTabID == active.id)
+        #expect(manager.pinnedTabs.map(\.id) == [pinned.id])
+        #expect(manager.pinnedTabs.first?.webViewModel === pinned.webViewModel)
+    }
+
+    @Test func `Active pinned tab split on itself opens a new regular tab with a home split`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let url = try #require(URL(string: "https://example.com/pinned"))
+        let pinned = try addPinnedTabWithCurrentURL(url, to: manager)
+        manager.switchTo(tab: pinned)
+        let regularIDsBefore = Set(manager.tabs.map(\.id))
+
+        manager.splitTab(pinned)
+
+        let host = try #require(manager.tabs.first { !regularIDsBefore.contains($0.id) })
+        #expect(manager.tabs.count == regularIDsBefore.count + 1)
+        #expect(manager.activeTabID == host.id)
+        #expect(host.webViewModel.requestedURL == url)
+        #expect(host.webViewModel !== pinned.webViewModel)
+
+        let split = try #require(host.split?.webViewModel)
+        #expect(split.requestedURL == split.searchEngine.homeURL)
+
+        /// the pinned tab stays pinned with the same web view
+        #expect(manager.pinnedTabs.map(\.id) == [pinned.id])
+        #expect(manager.pinnedTabs.first?.webViewModel === pinned.webViewModel)
+    }
+
+    @Test func `Active pinned tab split on a regular tab opens a new regular tab with that tab's URL`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let pinnedURL = try #require(URL(string: "https://example.com/pinned"))
+        let regularURL = try #require(URL(string: "https://example.com/regular"))
+        let pinned = try addPinnedTabWithCurrentURL(pinnedURL, to: manager)
+        let regular = try addRegularTabWithCurrentURL(regularURL, to: manager)
+        manager.switchTo(tab: pinned)
+        let regularIDsBefore = Set(manager.tabs.map(\.id))
+
+        manager.splitTab(regular)
+
+        let host = try #require(manager.tabs.first { !regularIDsBefore.contains($0.id) })
+        #expect(manager.activeTabID == host.id)
+        #expect(host.webViewModel.requestedURL == pinnedURL)
+
+        let split = try #require(host.split?.webViewModel)
+        #expect(split.requestedURL == regularURL)
+        #expect(split !== regular.webViewModel)
+
+        let untouched = try #require(manager.tabs.first { $0.id == regular.id })
+        #expect(untouched.split == nil)
+        #expect(untouched.webViewModel === regular.webViewModel)
+        #expect(manager.pinnedTabs.first?.webViewModel === pinned.webViewModel)
+    }
+
+    @Test func `Active pinned tab split on another pinned tab opens a new regular tab with that tab's URL`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let activeURL = try #require(URL(string: "https://example.com/active"))
+        let otherURL = try #require(URL(string: "https://example.com/other"))
+        let activePinned = try addPinnedTabWithCurrentURL(activeURL, to: manager)
+        let otherPinned = try addPinnedTabWithCurrentURL(otherURL, to: manager)
+        manager.switchTo(tab: activePinned)
+        let regularIDsBefore = Set(manager.tabs.map(\.id))
+
+        manager.splitTab(otherPinned)
+
+        let host = try #require(manager.tabs.first { !regularIDsBefore.contains($0.id) })
+        #expect(manager.activeTabID == host.id)
+        #expect(host.webViewModel.requestedURL == activeURL)
+
+        let split = try #require(host.split?.webViewModel)
+        #expect(split.requestedURL == otherURL)
+        #expect(split !== otherPinned.webViewModel)
+
+        #expect(manager.pinnedTabs.map(\.id) == [activePinned.id, otherPinned.id])
+        #expect(manager.pinnedTabs.first { $0.id == activePinned.id }?.webViewModel === activePinned.webViewModel)
+        #expect(manager.pinnedTabs.first { $0.id == otherPinned.id }?.webViewModel === otherPinned.webViewModel)
+    }
+
+    // MARK: - Split Edge Cases
+
+    @Test("Public splits do not load private tab URLs", arguments: [false, true])
+    func publicSplitsDoNotLoadPrivateTabURLs(usePinnedHost: Bool) throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+
+        if usePinnedHost {
+            let pinnedURL = try #require(URL(string: "https://example.com/pinned"))
+            let pinned = try addPinnedTabWithCurrentURL(pinnedURL, to: manager)
+            manager.switchTo(tab: pinned)
+        }
+        let host = try #require(manager.activeRawTab)
+        try #require(!host.isPrivate)
+
+        let privateURL = try #require(URL(string: "https://example.com/private"))
+        let privateVM = try #require(manager.addTab(
+            isPrivate: true,
+            switchTo: false,
+            ignoreLastAddedTab: true
+        ))
+        privateVM.loadFaviconWithoutOpening(privateURL)
+        let privateTab = try #require(manager.tabs.first { $0.id == privateVM.id })
+        try #require(privateTab.isPrivate && privateVM.currentURL == privateURL)
+        manager.splitTab(privateTab)
+
+        let publicSplitURLs = manager.tabs.compactMap { tab -> URL? in
+            guard let split = tab.split?.webViewModel, !split.isPrivate else { return nil }
+            return split.requestedURL
+        }
+        #expect(!publicSplitURLs.contains(privateURL))
+    }
+
+    @Test func `Split on a tab without a current URL falls back to home`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let active = try #require(manager.tabs.first)
+        /// a fresh tab shows the new tab page, so it has no `currentURL`
+        let blankVM = try #require(manager.addTab(switchTo: false, ignoreLastAddedTab: true))
+        let blank = try #require(manager.tabs.first { $0.id == blankVM.id })
+        #expect(blank.webViewModel.currentURL == nil)
+
+        manager.splitTab(blank)
+
+        let split = try #require(manager.tabs.first { $0.id == active.id }?.split?.webViewModel)
+        #expect(split.requestedURL == split.searchEngine.homeURL)
+    }
+
+    @Test func `Split on another tab is ignored when the active regular tab is already split`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let active = try #require(manager.tabs.first)
+        manager.splitTab(active)
+        let existingSplit = try #require(manager.tabs.first { $0.id == active.id }?.split?.webViewModel)
+        let url = try #require(URL(string: "https://example.com/other"))
+        let other = try addRegularTabWithCurrentURL(url, to: manager)
+
+        manager.splitTab(other)
+
+        #expect(manager.tabs.first { $0.id == active.id }?.split?.webViewModel === existingSplit)
+        #expect(manager.tabs.first { $0.id == other.id }?.split == nil)
+        #expect(manager.tabs.count == 2)
+    }
+
+    @Test func `Split is ignored when the active pinned tab has no current URL`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let url = try #require(URL(string: "https://example.com/pinned"))
+        /// pin without setting `currentURL`, the page never finished loading
+        let vm = try #require(manager.addTab(switchTo: false, ignoreLastAddedTab: true, loadingUrl: url))
+        let regular = try #require(manager.tabs.first { $0.id == vm.id })
+        try #require(manager.pinTab(regular, ignoreLastAddedTab: true))
+        let pinned = try #require(manager.pinnedTabs.first { $0.id == regular.id })
+        manager.switchTo(tab: pinned)
+        try #require(pinned.webViewModel.currentURL == nil)
+        let regularIDsBefore = manager.tabs.map(\.id)
+
+        manager.splitTab(pinned)
+
+        #expect(manager.tabs.map(\.id) == regularIDsBefore)
+        #expect(manager.tabs.allSatisfy { $0.split == nil })
+        #expect(manager.activeTabID == pinned.id)
+    }
+
+    @Test func `Splitting from a pinned tab is not blocked by a tab added moments before`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let url = try #require(URL(string: "https://example.com/pinned"))
+        let pinned = try addPinnedTabWithCurrentURL(url, to: manager)
+        manager.switchTo(tab: pinned)
+        /// `makeManager` just added the launch tab, so a throttled `addTab` would return nil here
+        #expect(manager.addTab() == nil)
+        let regularIDsBefore = Set(manager.tabs.map(\.id))
+
+        manager.splitTab(pinned)
+
+        let host = try #require(manager.tabs.first { !regularIDsBefore.contains($0.id) })
+        #expect(host.split != nil)
+        #expect(manager.activeTabID == host.id)
     }
 
     @Test func `New tab shows the new tab page instead of loading the search engine home`() async throws {
