@@ -109,6 +109,12 @@ private final class ActiveAppearanceView: FocusableWindow {
             return
         }
         let point = event.locationInWindow
+        // Let AppKit start a native resize before the titlebar claims the drag.
+        if styleMask.contains(.resizable), !styleMask.contains(.fullScreen),
+           point.y >= frame.height - 4 {
+            super.sendEvent(event)
+            return
+        }
         let contentHit = content.hitTest(frameView.convert(point, from: nil))
         let hit = frameView.hitTest(frameView.superview?.convert(point, from: nil) ?? point)
         let isNativeTitlebar = point.y >= contentLayoutRect.maxY &&
