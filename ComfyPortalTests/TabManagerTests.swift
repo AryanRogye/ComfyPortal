@@ -53,7 +53,10 @@ struct TabManagerTests {
         let webView = try #require(tab.webView)
         let coordinator = ComfyPortal.WebView.Coordinator(
             onOpenLinkInNewTab: { _ in },
+            onOpenLinkInSplitView: { _ in },
             onFinishDownload: { _, _ in },
+            onOpenUrl: { _ in },
+            didJustNavigateTo: { _, _ in },
             passwordManager: PasswordManager(),
             webDownloadManager: WebDownloadManager(),
             blockStatsStore: BlockStatsStore(),
