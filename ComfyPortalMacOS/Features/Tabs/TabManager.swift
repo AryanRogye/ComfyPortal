@@ -497,11 +497,14 @@ extension TabManager {
     ///   last-added-tab throttle.
     ///
     /// - Important: This operation is ignored if there is no active tab,
-    ///   the active regular tab is already split, or the active pinned tab
-    ///   cannot be copied into a new regular tab.
+    ///   the active regular tab is already split, the active pinned tab
+    ///   cannot be copied into a new regular tab, or a private source tab
+    ///   would open in a public split.
     func splitTab(_ tab: any Tab) {
 
         guard let activeRawTab else { return }
+        // Only regular tabs can host a private split.
+        guard !tab.isPrivate || (activeRawTab as? RegularTab)?.isPrivate == true else { return }
 
         if let regularTab = activeRawTab as? RegularTab {
 

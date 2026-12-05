@@ -497,6 +497,37 @@ struct TabManagerTests {
 
     // MARK: - Split Edge Cases
 
+    @Test("Public splits do not load private tab URLs", arguments: [false, true])
+    func publicSplitsDoNotLoadPrivateTabURLs(usePinnedHost: Bool) throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+
+        if usePinnedHost {
+            let pinnedURL = try #require(URL(string: "https://example.com/pinned"))
+            let pinned = try addPinnedTabWithCurrentURL(pinnedURL, to: manager)
+            manager.switchTo(tab: pinned)
+        }
+        let host = try #require(manager.activeRawTab)
+        try #require(!host.isPrivate)
+
+        let privateURL = try #require(URL(string: "https://example.com/private"))
+        let privateVM = try #require(manager.addTab(
+            isPrivate: true,
+            switchTo: false,
+            ignoreLastAddedTab: true
+        ))
+        privateVM.loadFaviconWithoutOpening(privateURL)
+        let privateTab = try #require(manager.tabs.first { $0.id == privateVM.id })
+        try #require(privateTab.isPrivate && privateVM.currentURL == privateURL)
+        manager.splitTab(privateTab)
+
+        let publicSplitURLs = manager.tabs.compactMap { tab -> URL? in
+            guard let split = tab.split?.webViewModel, !split.isPrivate else { return nil }
+            return split.requestedURL
+        }
+        #expect(!publicSplitURLs.contains(privateURL))
+    }
+
     @Test func `Split on a tab without a current URL falls back to home`() throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
