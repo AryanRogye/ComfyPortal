@@ -66,7 +66,7 @@ struct AppLogsView: View {
                     .help("Read the latest entries from disk")
 
                     Button(copiedLogs ? "Copied" : "Copy Logs", systemImage: copiedLogs ? "checkmark" : "doc.on.doc") {
-                        let message = visibleEntries.map(\.logClipboardLine).joined(separator: "\n")
+                        let message = visibleEntries.reversed().map(\.logClipboardLine).joined(separator: "\n")
                         NSPasteboard.general.clearContents()
                         copiedLogs = NSPasteboard.general.setString(message, forType: .string)
                     }
@@ -133,16 +133,34 @@ private struct AppLogEntriesView: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(entries) { entry in
-                    AppLogRow(entry: entry)
-                        .listRowInsets(EdgeInsets(top: 10, leading: 22, bottom: 10, trailing: 22))
-                }
-                .listStyle(.plain)
-                .accessibilityIdentifier("appLogs.entries")
+                AppLogTimeline(entries: entries)
+                    .id(day)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .textBackgroundColor))
+    }
+}
+
+private struct AppLogTimeline: View {
+    let entries: [LogEntry]
+    @State private var position = ScrollPosition(edge: .top)
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(entries.reversed()) { entry in
+                    VStack(alignment: .leading, spacing: 0) {
+                        AppLogRow(entry: entry)
+                            .padding(.vertical, 10)
+                        Divider()
+                    }
+                }
+            }
+            .padding(.horizontal, 22)
+        }
+        .scrollPosition($position)
+        .accessibilityIdentifier("appLogs.entries")
     }
 }
 
