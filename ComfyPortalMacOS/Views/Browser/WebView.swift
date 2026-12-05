@@ -21,13 +21,17 @@ struct WebView: NSViewRepresentable {
     let onFocus: (Bool) -> Void
     let onFinishDownload: (CGPoint, URL) -> Void
     let onOpenUrl: (URL) -> Void
-    let didJustNavigateTo: (URL) -> Void
+    let didJustNavigateTo: (URL, String?) -> Void
 
     func makeNSView(context: Context) -> NSView {
         let container = WebViewHost()
         let webView = viewModel.webView
 
         guard let webView else { return NSView() }
+
+        if let url = viewModel.currentURL {
+            didJustNavigateTo(url, viewModel.pageTitle)
+        }
 
         webView.onFocus = onFocus
         webView.pendingClick = context.coordinator.setPendingClick
@@ -77,7 +81,7 @@ struct WebView: NSViewRepresentable {
         let onOpenLinkInSplitView: (URL) -> Void
         let onFinishDownload: (CGPoint, URL) -> Void
         let onOpenUrl: (URL) -> Void
-        let didJustNavigateTo: (URL) -> Void
+        let didJustNavigateTo: (URL, String?) -> Void
         let passwordManager: PasswordManager
         let webDownloadManager: WebDownloadManager
         let blockStatsStore: BlockStatsStore
@@ -92,7 +96,7 @@ struct WebView: NSViewRepresentable {
             onOpenLinkInSplitView: @escaping (URL) -> Void,
             onFinishDownload: @escaping (CGPoint, URL) -> Void,
             onOpenUrl: @escaping (URL) -> Void,
-            didJustNavigateTo: @escaping (URL) -> Void,
+            didJustNavigateTo: @escaping (URL, String?) -> Void,
             passwordManager: PasswordManager,
             webDownloadManager: WebDownloadManager,
             blockStatsStore: BlockStatsStore,
@@ -496,8 +500,9 @@ extension WebView.Coordinator {
     }
 
     func _webView(_ webView: WKWebView!, navigation: WKNavigation!, didSameDocumentNavigation navigationType: _WKSameDocumentNavigationType) {
-        guard let url = webView?.url else { return }
-        didJustNavigateTo(url)
+        guard let webView else { return }
+        guard let url = webView.url else { return }
+        didJustNavigateTo(url, webView.title)
     }
 }
 
