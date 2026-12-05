@@ -51,6 +51,9 @@ struct WebView: NSViewRepresentable {
             onOpenLinkInNewTab: { url in
                 tabManager.addTab(isPrivate: tabManager.activeTab?.isPrivate ?? false, switchTo: true, loadingUrl: url)
             },
+            onOpenLinkInSplitView: { url in
+                tabManager.splitTab(url)
+            },
             onFinishDownload: onFinishDownload,
             onOpenUrl: onOpenUrl,
             passwordManager: passwordManager,
@@ -69,6 +72,7 @@ struct WebView: NSViewRepresentable {
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
         let onOpenLinkInNewTab: (URL) -> Void
+        let onOpenLinkInSplitView: (URL) -> Void
         let onFinishDownload: (CGPoint, URL) -> Void
         let onOpenUrl: (URL) -> Void
         let passwordManager: PasswordManager
@@ -82,6 +86,7 @@ struct WebView: NSViewRepresentable {
 
         init(
             onOpenLinkInNewTab: @escaping (URL) -> Void,
+            onOpenLinkInSplitView: @escaping (URL) -> Void,
             onFinishDownload: @escaping (CGPoint, URL) -> Void,
             onOpenUrl: @escaping (URL) -> Void,
             passwordManager: PasswordManager,
@@ -90,6 +95,7 @@ struct WebView: NSViewRepresentable {
             viewModel: WebViewModel
         ) {
             self.onOpenLinkInNewTab = onOpenLinkInNewTab
+            self.onOpenLinkInSplitView = onOpenLinkInSplitView
             self.onFinishDownload = onFinishDownload
             self.onOpenUrl = onOpenUrl
             self.passwordManager = passwordManager
@@ -432,7 +438,8 @@ extension WebView.Coordinator {
     }
 
     @objc private func openLinkInSplitView(_ sender: NSMenuItem) {
-
+        guard let url = sender.representedObject as? URL else { return }
+        onOpenLinkInSplitView(url)
     }
 
     @objc private func openLinkInNewTab(_ sender: NSMenuItem) {

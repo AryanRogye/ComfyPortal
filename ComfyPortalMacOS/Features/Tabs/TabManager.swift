@@ -560,6 +560,42 @@ extension TabManager {
         }
     }
 
+    func splitTab(_ url: URL) {
+        guard let activeRawTab else { return }
+
+        if let regularTab = activeRawTab as? RegularTab {
+
+            /// quit early if the tab we're flipping on already does have a split
+            guard regularTab.split == nil else { return }
+
+            /// Grab the index so we can update it
+            guard let index = tabs.firstIndex(where: { $0.id == regularTab.id }) else { return }
+
+            let split = WebViewModel(isPrivate: regularTab.isPrivate, services: services)
+
+            split.loadURL(url)
+            tabs[index].split = SplitTabState(webViewModel: split)
+            return
+        }
+        if let pinnedTab = activeRawTab as? PinnedTab {
+            guard let pinnedURL = pinnedTab.webViewModel.currentURL else { return }
+
+            guard let vm = addTab(
+                switchTo: true,
+                ignoreLastAddedTab: true,
+                loadingUrl: pinnedURL
+            ) else { return }
+
+            guard let index = tabs.firstIndex(where: { $0.id == vm.id }) else { return }
+
+            let split = WebViewModel(services: services)
+            split.loadURL(url)
+
+            tabs[index].split = SplitTabState(webViewModel: split)
+            return
+        }
+    }
+
     func unsplitTab(_ tab: any Tab) {
         /// make sure tab is a regular tab + a split tab doesnt already exist
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }), tabs[index].split != nil else { return }
