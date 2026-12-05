@@ -403,18 +403,36 @@ extension WebView.Coordinator {
         if let openLinkItem = menu.items.first(where: { $0.title == "Open Link"}) {
             let index = menu.index(of: openLinkItem)
 
-            let item = NSMenuItem(
-                title: "Open Link In New Tab",
+            let openLinkInNewTab = NSMenuItem(
+                title: "Open Link in New Tab",
                 action: #selector(openLinkInNewTab(_:)),
                 keyEquivalent: ""
             )
-            item.target = self
-            item.representedObject = element?.hitTestResult.absoluteLinkURL
+            openLinkInNewTab.target = self
+            openLinkInNewTab.representedObject = element?.hitTestResult.absoluteLinkURL
 
-            menu.insertItem(item, at: index + 1)
+            menu.insertItem(openLinkInNewTab, at: index + 1)
+        }
+
+        if let openLinkInNewWindow = menu.items.first(where: { $0.title == "Open Link in New Window"}) {
+            let index = menu.index(of: openLinkInNewWindow)
+
+            let openLinkInSplitView = NSMenuItem(
+                title: "Open Link In Split View",
+                action: #selector(openLinkInSplitView(_:)),
+                keyEquivalent: "",
+            )
+            openLinkInSplitView.target = self
+            openLinkInSplitView.representedObject = element?.hitTestResult.absoluteLinkURL
+
+            menu.insertItem(openLinkInSplitView, at: index + 1)
         }
 
         return menu
+    }
+
+    @objc private func openLinkInSplitView(_ sender: NSMenuItem) {
+
     }
 
     @objc private func openLinkInNewTab(_ sender: NSMenuItem) {
