@@ -37,6 +37,23 @@ final class ComfyPortalTabTest: ComfyPortalUITestCase {
         XCTAssertEqual(reordered.dropFirst().first?.value as? String, id)
     }
 
+    func testDraggingTopWindowEdgeResizesWindow() {
+        let app = makeApplication()
+        app.launchEnvironment["UI_TESTING"] = "1"
+        app.launch()
+        app.activate()
+
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 10))
+        let original = window.frame
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0))
+            .withOffset(CGVector(dx: 0, dy: 1))
+        start.click(forDuration: 0.2, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 48)))
+
+        XCTAssertLessThan(window.frame.height, original.height - 20)
+        XCTAssertEqual(window.frame.maxY, original.maxY, accuracy: 1)
+    }
+
     func testDraggingEmptyTabBarMovesWindow() {
         let app = makeApplication()
         app.launchEnvironment["UI_TESTING"] = "1"
