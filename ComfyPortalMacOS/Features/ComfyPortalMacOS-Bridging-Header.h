@@ -6,3 +6,4 @@
 #include "NotesStore.h"
 #include <WebKit/_WKInspector.h>
 #include <WebKit/WKPreferencesPrivate.h>
+#include <WebKit/WKNavigationDelegatePrivate.h>
