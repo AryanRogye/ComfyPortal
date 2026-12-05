@@ -55,7 +55,10 @@ extension PinnedTabsTopBarNSContainer {
                 onBeginDrag: { [dragController] tab, event in
                     dragController.beginDrag(tabID: tab.id, in: .pinned, with: event)
                 },
-                onHoverAreaForTab: onHoverAreaForTab
+                onHoverAreaForTab: onHoverAreaForTab,
+                onSplitTab: { tab in
+                    tabManager.splitTab(tab)
+                }
             )
         )
         dragController.pinnedBar = v

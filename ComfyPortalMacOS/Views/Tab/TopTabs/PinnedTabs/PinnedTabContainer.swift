@@ -81,6 +81,7 @@ final class PinnedTabContainer: NSView {
     private let onClick: (any Tab) -> Void
     private let onHibernate: (any Tab) -> Void
     private let onUnPinTab: (any Tab) -> Void
+    private let onSplitTab: (any Tab) -> Void
 
     /// Hover Information
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
@@ -104,6 +105,7 @@ final class PinnedTabContainer: NSView {
         onHibernate: @escaping (any Tab) -> Void,
         onUnPinTab: @escaping (any Tab) -> Void,
         onBeginDrag: @escaping (NSEvent) -> Void,
+        onSplitTab: @escaping (any Tab) -> Void,
         frame: NSRect
     ) {
         self.tab = tab
@@ -113,6 +115,7 @@ final class PinnedTabContainer: NSView {
         self.onUnPinTab = onUnPinTab
         self.onHoverAreaForTab = onHoverAreaForTab
         self.onBeginDrag = onBeginDrag
+        self.onSplitTab = onSplitTab
 
         let vm = TabRowRootVM(
             tab: tab, isActive: isActive, tabCount: tabCount,
@@ -256,6 +259,11 @@ extension PinnedTabContainer {
     override func menu(for event: NSEvent) -> NSMenu? {
         let menu = NSMenu()
 
+        let split = NSMenuItem(
+            title: "Split Tab",
+            action: #selector(splitTab),
+            keyEquivalent: ""
+        )
         let hibernate = NSMenuItem(
             title: "Hibernate",
             action: #selector(hibernate),
@@ -267,7 +275,7 @@ extension PinnedTabContainer {
             keyEquivalent: ""
         )
 
-        [hibernate, pinTab].forEach {
+        [split, hibernate, pinTab].forEach {
             $0.target = self
             menu.addItem($0)
         }
@@ -276,6 +284,7 @@ extension PinnedTabContainer {
 
     @objc private func hibernate() { onHibernate(tab) }
     @objc private func unPinTab() { onUnPinTab(tab) }
+    @objc private func splitTab() {  onSplitTab(tab) }
 }
 
 // MARK: - Accessibility

@@ -465,15 +465,67 @@ final class TabManager {
 
 // MARK: - Split Tabs
 extension TabManager {
+
+    /// Split Tab should work like so:
+    /// if is a pinned tab that got asked to split, it will always be copied to a new one
+    /// if we asked to split a tab while we're on a pinned tab we'll create a copy of the split
+    /// and
     func splitTab(_ tab: any Tab) {
-        /// make sure tab is a regular tab + a split tab doesnt already exist
-        guard let index = tabs.firstIndex(where: { $0.id == tab.id }), tabs[index].split == nil else { return }
-        /// create split tab and load home
-        let split = WebViewModel(isPrivate: tabs[index].isPrivate, services: services)
-        split.loadHome()
-        /// assign it
-        tabs[index].split = SplitTabState(webViewModel: split)
-        print("Created New Split Tab")
+
+        guard let activeRawTab else { return }
+
+        if let regularTab = activeRawTab as? RegularTab {
+
+            /// quit early if the tab we're flipping on already does have a split
+            guard regularTab.split == nil else { return }
+
+            /// Grab the index so we can update it
+            guard let index = tabs.firstIndex(where: { $0.id == regularTab.id }) else { return }
+
+            let split = WebViewModel(isPrivate: regularTab.isPrivate, services: services)
+
+            /// Called Split On Itself we create a new split
+            if tab.id == regularTab.id {
+                split.loadHome()
+            }
+            /// Called Split on another tab and it has a currentUrl
+            /// if this is pinned tab we want to do it on that current
+            else if let url = tab.webViewModel.currentURL {
+                split.loadURL(url)
+            }
+            else {
+                split.loadHome()
+            }
+            tabs[index].split = SplitTabState(webViewModel: split)
+
+            return
+        }
+        if let pinnedTab = activeRawTab as? PinnedTab {
+
+            guard let url = pinnedTab.webViewModel.currentURL else { return }
+
+            guard let vm = addTab(switchTo: true, loadingUrl: url) else { return }
+            guard let index = tabs.firstIndex(where: { $0.id == vm.id }) else { return }
+
+            let split = WebViewModel(services: services)
+            /// 3 Cases
+            ///
+            /// Split on Itself
+            if tab.id == pinnedTab.id {
+                split.loadHome()
+            }
+            /// Split on other tab
+            else if let url = tab.webViewModel.currentURL {
+                split.loadURL(url)
+            }
+            else {
+                split.loadHome()
+            }
+
+            tabs[index].split = SplitTabState(webViewModel: split)
+
+            return
+        }
     }
 
     func unsplitTab(_ tab: any Tab) {
