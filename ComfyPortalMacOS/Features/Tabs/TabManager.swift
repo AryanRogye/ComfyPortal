@@ -466,10 +466,39 @@ final class TabManager {
 // MARK: - Split Tabs
 extension TabManager {
 
-    /// Split Tab should work like so:
-    /// if is a pinned tab that got asked to split, it will always be copied to a new one
-    /// if we asked to split a tab while we're on a pinned tab we'll create a copy of the split
-    /// and
+    /// Creates a split view using the currently active tab as the primary pane
+    /// and the specified tab as the source of the secondary pane.
+    ///
+    /// The behavior depends on the type of the currently active tab:
+    ///
+    /// ## Regular Tabs
+    /// - Splitting on itself opens the home page in the secondary pane.
+    /// - Splitting with another regular or pinned tab loads that tab's
+    ///   current URL in the secondary pane.
+    /// - If the active tab already contains a split, no action is taken.
+    ///
+    /// ## Pinned Tabs
+    /// Since pinned tabs cannot directly host split views, a new regular tab
+    /// is created using the active pinned tab's current URL and becomes active.
+    ///
+    /// - Splitting on itself opens the home page in the secondary pane.
+    /// - Splitting with another regular or pinned tab loads that tab's
+    ///   current URL in the secondary pane.
+    /// - The original pinned tab remains unchanged.
+    ///
+    /// Each secondary pane uses a new ``WebViewModel`` rather than transferring
+    /// an existing web view. The selected tab remains unchanged.
+    ///
+    /// - Parameter tab: The tab whose current URL should be loaded in the
+    ///   secondary pane. If it is the active tab itself or does not have a
+    ///   current URL, the secondary pane loads the home page.
+    ///
+    /// - Note: Creating a regular tab from a pinned tab bypasses the
+    ///   last-added-tab throttle.
+    ///
+    /// - Important: This operation is ignored if there is no active tab,
+    ///   the active regular tab is already split, or the active pinned tab
+    ///   cannot be copied into a new regular tab.
     func splitTab(_ tab: any Tab) {
 
         guard let activeRawTab else { return }
@@ -504,7 +533,7 @@ extension TabManager {
 
             guard let url = pinnedTab.webViewModel.currentURL else { return }
 
-            guard let vm = addTab(switchTo: true, loadingUrl: url) else { return }
+            guard let vm = addTab(switchTo: true, ignoreLastAddedTab: true, loadingUrl: url) else { return }
             guard let index = tabs.firstIndex(where: { $0.id == vm.id }) else { return }
 
             let split = WebViewModel(services: services)

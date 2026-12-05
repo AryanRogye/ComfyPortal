@@ -284,7 +284,7 @@ extension PinnedTabContainer {
 
     @objc private func hibernate() { onHibernate(tab) }
     @objc private func unPinTab() { onUnPinTab(tab) }
-    @objc private func splitTab() {  onSplitTab(tab) }
+    @objc private func splitTab() { onSplitTab(tab) }
 }
 
 // MARK: - Accessibility
