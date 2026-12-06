@@ -235,6 +235,9 @@ extension RegularTabContainer {
         onHover(true, frame)
 
         guard let hoverTime = Defaults[.tabHoverTime].value else { return }
+        if tab.webViewModel.isHibernated || tab.webViewModel.isShowingNewTabPage || tab.webViewModel.isShowingWhatsNewPage {
+            return
+        }
 
         hoverTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(hoverTime))
