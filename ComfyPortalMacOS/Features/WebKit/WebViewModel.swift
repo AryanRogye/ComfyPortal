@@ -417,8 +417,6 @@ final class WebViewModel: Identifiable {
         kvoTokens.removeAll()
     }
 
-    // MARK: – Public API
-
     func loadHome() {
         retryCount = 0
         showError = false
@@ -575,7 +573,22 @@ final class WebViewModel: Identifiable {
         webView?.customUserAgent = desktopMode ? customUserAgent : nil
     }
 
-    // MARK: – Retry Logic
+    /// Records reload diagnostics using tab and process identifiers without page data.
+    func logNavigation(_ event: @autoclosure () -> String, isError: Bool = false) {
+        guard Defaults[.enableAppLogging], !isPrivate else { return }
+        let livePID = webView.flatMap { WebKitProcessLocator.webProcessIdentifier(for: $0) }
+        let message =
+            "\(event()) tab=\(id) pid=\(livePID ?? 0) lastKnownPID=\(pid ?? 0) focused=\(isWebViewFocused) attached=\(webView?.window != nil)"
+        if isError {
+            AppLogging[.navigation].error(message)
+        } else {
+            AppLogging[.navigation].log(message)
+        }
+    }
+}
+
+// MARK: - Errors
+extension WebViewModel {
     func handleLoadFailure(_ error: Error, phase: String) {
         let error = error as NSError
         let failure = "Navigation failed phase=\(phase) domain=\(error.domain) code=\(error.code)"
@@ -628,19 +641,6 @@ final class WebViewModel: Identifiable {
         guard !isShowingNewTabPage, !isShowingWhatsNewPage else { return }
         errorMessage = "This page crashed."
         showError = true
-    }
-
-    /// Records reload diagnostics using tab and process identifiers without page data.
-    func logNavigation(_ event: @autoclosure () -> String, isError: Bool = false) {
-        guard Defaults[.enableAppLogging], !isPrivate else { return }
-        let livePID = webView.flatMap { WebKitProcessLocator.webProcessIdentifier(for: $0) }
-        let message =
-            "\(event()) tab=\(id) pid=\(livePID ?? 0) lastKnownPID=\(pid ?? 0) focused=\(isWebViewFocused) attached=\(webView?.window != nil)"
-        if isError {
-            AppLogging[.navigation].error(message)
-        } else {
-            AppLogging[.navigation].log(message)
-        }
     }
 }
 
