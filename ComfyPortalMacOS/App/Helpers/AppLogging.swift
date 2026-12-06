@@ -70,6 +70,7 @@ extension AppLogging.Key {
     static let startup = AppLogging.Key("Startup")
     static let networkFiltering = AppLogging.Key("NetworkFiltering")
     static let webModel = AppLogging.Key("WebModel")
+    static let navigation = AppLogging.Key("Navigation")
     static let lifecycle = AppLogging.Key("Lifecycle")
     static let windowBehavior = AppLogging.Key("WindowBehavior")
 }

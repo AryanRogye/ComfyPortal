@@ -78,6 +78,7 @@ struct ComfyPortalMacOSApp: App {
                 .environment(LoggingCore.shared)
                 .handlesExternalEvents(preferring: [], allowing: [])
         }
+        .defaultSize(width: 920, height: 560)
         .handlesExternalEvents(matching: [])
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)

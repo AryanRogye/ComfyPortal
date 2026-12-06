@@ -8,7 +8,6 @@
 import SwiftUI
 import WebKit
 import CoreServices
-import Deinit
 
 /// Bridges a `WKWebView` from `WebViewModel` into SwiftUI.
 struct WebView: NSViewRepresentable {
@@ -23,6 +22,10 @@ struct WebView: NSViewRepresentable {
     let onOpenUrl: (URL) -> Void
     let didJustNavigateTo: (URL, String?) -> Void
 
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {}
+}
+
+extension WebView {
     func makeNSView(context: Context) -> NSView {
         let container = WebViewHost()
         let webView = viewModel.webView
@@ -46,11 +49,15 @@ struct WebView: NSViewRepresentable {
 
         return container
     }
+}
 
+extension WebView {
     func updateNSView(_ uiView: NSView, context: Context) {
         viewModel.webView?.onFocus = onFocus
     }
+}
 
+extension WebView {
     func makeCoordinator() -> Coordinator {
         Coordinator(
             onOpenLinkInNewTab: { url in
@@ -68,11 +75,9 @@ struct WebView: NSViewRepresentable {
             viewModel: viewModel
         )
     }
+}
 
-    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {}
-
-    // MARK: – Web View Delegates
-
+extension WebView {
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKNavigationDelegatePrivate {
 
         let viewModel: WebViewModel
@@ -114,179 +119,21 @@ struct WebView: NSViewRepresentable {
             super.init()
         }
 
+        func attach(to webView: WKWebView) {
+            webView.navigationDelegate = self
+            webView.uiDelegate = self
+            attachUserScripts(to: webView)
+        }
+
         public func setPendingClick(_ point: CGPoint) {
             self.pendingClick = point
         }
     }
 }
 
-/// Keeps SwiftUI's temporary zero size from shrinking the web view and losing its scroll position.
-private final class WebViewHost: NSView {
-    override func resizeSubviews(withOldSize oldSize: NSSize) {
-        /// Do not let autoresizing collapse the viewport during attachment.
-        guard bounds.width > 0, bounds.height > 0 else { return }
-        if let webView = subviews.first(where: { $0 is WebViewContainer }) {
-            /// Set the bounds to be the parent while resizing
-            webView.frame = bounds
-        } else {
-            /// WebKit's fullscreen placeholder still needs ordinary autoresizing.
-            super.resizeSubviews(withOldSize: oldSize)
-        }
-        needsLayout = true
-    }
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        needsLayout = true
-    }
-
-    override func layout() {
-        super.layout()
-        guard window != nil, bounds.width > 0, bounds.height > 0 else { return }
-        /// Fullscreen uses a placeholder here; never resize the reparented web view.
-        guard let webView = subviews.first(where: { $0 is WebViewContainer }) else { return }
-        webView.frame = bounds
-        webView.layoutSubtreeIfNeeded()
-    }
-}
-
-// MARK: - WebViewContainer
-@DeinitClass
-final class WebViewContainer: WKWebView {
-
-    var onFocus: ((Bool) -> Void)?
-    var pendingClick: ((CGPoint) -> Void)?
-    var isFirstTimeFocusCalled = false
-    var isSearchFocused: Bool = false
-
-    override var acceptsFirstResponder: Bool {
-        true
-    }
-
-    @DeinitAttach
-    override init(frame: CGRect, configuration: WKWebViewConfiguration) {
-        super.init(frame: frame, configuration: configuration)
-        /// Private API exposed through WebKit Fork
-        _setShouldSuppressFirstResponderChanges(true)
-        allowsMagnification = true
-        appearance = AppAppearanceManager.shared.appearance.nsAppearance
-    }
-
-    @MainActor
-    @DeinitAttach
-    deinit {}
-
-    func focus() {
-        guard let window else { return }
-        if isFirstTimeFocusCalled, isSearchFocused == false {
-            let _ = window.makeFirstResponder(self)
-        } else {
-            isFirstTimeFocusCalled = true
-        }
-    }
-
-    override func magnify(with event: NSEvent) {
-        guard let url,
-              let host = url.host?.lowercased(),
-              host == "google.com" || host.hasSuffix(".google.com"),
-              host == "maps.google.com" || url.path == "/maps" || url.path.hasPrefix("/maps/") else {
-            super.magnify(with: event)
-            return
-        }
-
-        // Our public-SDK WebKit build disables MAC_GESTURE_EVENTS, so it
-        // otherwise magnifies the page without offering the pinch to Maps.
-        // Deliver a native ctrl-wheel event through WebKit's input pipeline.
-        // A JavaScript-dispatched WheelEvent is untrusted and is insufficient.
-        guard event.magnification.isFinite,
-              let mouseEvent = NSEvent.mouseEvent(
-                with: .mouseMoved,
-                location: event.locationInWindow,
-                modifierFlags: event.modifierFlags.union(.control),
-                timestamp: event.timestamp,
-                windowNumber: event.windowNumber,
-                context: nil,
-                eventNumber: 0,
-                clickCount: 0,
-                pressure: 0
-              ),
-              let scrollEvent = mouseEvent.cgEvent?.copy() else { return }
-
-        let delta = Double(event.magnification) * 100
-        scrollEvent.type = .scrollWheel
-        scrollEvent.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
-        scrollEvent.setDoubleValueField(.scrollWheelEventDeltaAxis1, value: delta / 40)
-        scrollEvent.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1, value: delta / 40)
-        scrollEvent.setDoubleValueField(.scrollWheelEventPointDeltaAxis1, value: delta)
-        scrollEvent.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(event.phase.rawValue))
-        scrollEvent.setIntegerValueField(.scrollWheelEventMomentumPhase, value: 0)
-
-        if let wheelEvent = NSEvent(cgEvent: scrollEvent) {
-            super.scrollWheel(with: wheelEvent)
-        }
-    }
-
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        appearance = AppAppearanceManager.shared.appearance.nsAppearance
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("Not Yet Implemented")
-    }
-
-    override func mouseDown(with event: NSEvent) {
-        super.mouseDown(with: event)
-        guard let window = window else { return }
-        let point = window.convertPoint(
-            fromScreen: NSEvent.mouseLocation
-        )
-
-        let height = window.contentView?.bounds.height ?? 0
-
-        let p = CGPoint(
-            x: point.x,
-            y: height - point.y
-        )
-
-        pendingClick?(p)
-    }
-
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
-        true
-    }
-
-
-    /// Triggers when a webview is active
-    override func becomeFirstResponder() -> Bool {
-        let success = super.becomeFirstResponder()
-
-        if success {
-            onFocus?(true)
-        }
-
-        return success
-    }
-
-    /// Triggers when a webview is not active anymore
-    override func resignFirstResponder() -> Bool {
-        let success = super.resignFirstResponder()
-
-        if success {
-            onFocus?(false)
-        }
-
-        return success
-    }
-}
-
 extension WebView.Coordinator {
-    func attach(to webView: WKWebView) {
-        webView.navigationDelegate = self
-        webView.uiDelegate = self
-        attachUserScripts(to: webView)
-    }
 
+    /// Delegate function gets called when network filters get triggered
     func webView(_ webView: WKWebView, didJustBlock blockedURL: URL) {
         blockStatsStore.add(blockedURL)
     }
@@ -298,6 +145,21 @@ extension WebView.Coordinator {
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
+        if viewModel.webView === webView, navigationAction.targetFrame?.isMainFrame == true {
+            let type = switch navigationAction.navigationType {
+            case .linkActivated: "linkActivated"
+            case .formSubmitted: "formSubmitted"
+            case .backForward: "backForward"
+            case .reload: "reload"
+            case .formResubmitted: "formResubmitted"
+            case .other: "other"
+            @unknown default: "unknown(\(navigationAction.navigationType.rawValue))"
+            }
+            viewModel.logNavigation(
+                "Main-frame navigation requested type=\(type) sameURL=\(navigationAction.request.url == webView.backForwardList.currentItem?.url)"
+            )
+        }
+
         /// download requested
         if navigationAction.shouldPerformDownload {
             decisionHandler(.download)
@@ -356,6 +218,11 @@ extension WebView.Coordinator {
         return .allow
     }
 
+    private static func isWebRequest(_ request: URLRequest) -> Bool {
+        guard let scheme = request.url?.scheme?.lowercased() else { return false }
+        return scheme == "http" || scheme == "https"
+    }
+
     /// Keep ordinary target=_blank links in this tab while preserving
     /// separate browsing contexts for scripted sign-in windows.
     func webView(
@@ -381,6 +248,7 @@ extension WebView.Coordinator {
         }
     }
 
+    /// Open Finder To Pick File
     func webView(
         _ webView: WKWebView,
         runOpenPanelWith parameters: WKOpenPanelParameters,
@@ -393,17 +261,58 @@ extension WebView.Coordinator {
         return await panel.begin() == .OK ? panel.urls : nil
     }
 
-    private static func isWebRequest(_ request: URLRequest) -> Bool {
-        guard let scheme = request.url?.scheme?.lowercased() else { return false }
-        return scheme == "http" || scheme == "https"
+    /// Audio and Video capture permissions
+    func webView(
+        _ webView: WKWebView,
+        requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+        initiatedByFrame frame: WKFrameInfo,
+        type: WKMediaCaptureType,
+        decisionHandler: @escaping (WKPermissionDecision) -> Void
+    ) {
+        decisionHandler(.prompt)
     }
 
-    /// Errors
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        Task { @MainActor in
-            viewModel.handleLoadFailure(error)
-        }
+    /// Location Permissions
+    func webView(
+        _ webView: WKWebView,
+        requestGeolocationPermissionFor origin: WKSecurityOrigin,
+        initiatedByFrame frame: WKFrameInfo,
+        decisionHandler: @escaping (WKPermissionDecision) -> Void
+    ) {
+        decisionHandler(.prompt)
     }
+
+    /// Navigation Did Finish
+    /// - Tag: WKNavigationDelegate_didFinishNavigation_ns
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard viewModel.webView === webView else { return }
+        viewModel.logNavigation("Main-frame navigation finished")
+        passwordManager.dismissFillSuggestion(for: viewModel.id)
+        viewModel.clearError()
+        viewModel.refreshFaviconURL()
+        viewModel.updateWebAppearance()
+        viewModel.loadPID()
+        viewModel.navigationDidFinish()
+
+        guard let url = webView.url else { return }
+        let title = webView.title ?? url.host() ?? url.absoluteString
+
+        viewModel.recordHistory(url: url, title: title)
+    }
+
+    /// Private Navigation Delegate Function To Store Into History
+    func _webView(_ webView: WKWebView!, navigation: WKNavigation!, didSameDocumentNavigation navigationType: _WKSameDocumentNavigationType) {
+        guard let webView else { return }
+        if viewModel.webView === webView {
+            viewModel.logNavigation("Same-document navigation type=\(navigationType.rawValue)")
+        }
+        guard let url = webView.url else { return }
+        didJustNavigateTo(url, webView.title)
+    }
+}
+
+// MARK: - Context Menu
+extension WebView.Coordinator {
 
     /// Private API For adding Context Menu to WebKit
     @MainActor
@@ -454,55 +363,6 @@ extension WebView.Coordinator {
     @objc private func openLinkInNewTab(_ sender: NSMenuItem) {
         guard let url = sender.representedObject as? URL else { return }
         onOpenLinkInNewTab(url)
-    }
-
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        Task { @MainActor in
-            viewModel.handleLoadFailure(error)
-        }
-    }
-
-    func webView(
-        _ webView: WKWebView,
-        requestMediaCapturePermissionFor origin: WKSecurityOrigin,
-        initiatedByFrame frame: WKFrameInfo,
-        type: WKMediaCaptureType,
-        decisionHandler: @escaping (WKPermissionDecision) -> Void
-    ) {
-        decisionHandler(.prompt)
-    }
-
-    func webView(
-        _ webView: WKWebView,
-        requestGeolocationPermissionFor origin: WKSecurityOrigin,
-        initiatedByFrame frame: WKFrameInfo,
-        decisionHandler: @escaping (WKPermissionDecision) -> Void
-    ) {
-        decisionHandler(.prompt)
-    }
-
-    /// Navigation Did Finish
-    /// - Tag: WKNavigationDelegate_didFinishNavigation_ns
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        passwordManager.dismissFillSuggestion(for: viewModel.id)
-        Task { @MainActor in
-            viewModel.clearError()
-            viewModel.refreshFaviconURL()
-            viewModel.updateWebAppearance()
-            viewModel.loadPID()
-            viewModel.navigationDidFinish()
-
-            guard let url = webView.url else { return }
-            let title = webView.title ?? url.host() ?? url.absoluteString
-
-            viewModel.recordHistory(url: url, title: title)
-        }
-    }
-
-    func _webView(_ webView: WKWebView!, navigation: WKNavigation!, didSameDocumentNavigation navigationType: _WKSameDocumentNavigationType) {
-        guard let webView else { return }
-        guard let url = webView.url else { return }
-        didJustNavigateTo(url, webView.title)
     }
 }
 
@@ -782,4 +642,43 @@ extension WebView.Coordinator: WKDownloadDelegate {
 
         return destination
     }
+}
+
+// MARK: - Errors
+extension WebView.Coordinator {
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        guard viewModel.webView === webView else { return }
+        viewModel.handleLoadFailure(error, phase: "provisional")
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        guard viewModel.webView === webView else { return }
+        viewModel.handleLoadFailure(error, phase: "committed")
+    }
+
+    /// Handling termination here prevents WebKit from silently reloading the page.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        handleWebContentProcessTermination(in: webView, reason: "unavailable")
+    }
+
+    /// ComfyWebKit reports a more specific category than the public delegate callback.
+    func _webView(_ webView: WKWebView, webContentProcessDidTerminateWith reason: _WKProcessTerminationReason) {
+        let category = switch reason {
+        case .exceededMemoryLimit: "memoryLimit"
+        case .exceededCPULimit: "cpuLimit"
+        case .requestedByClient: "clientRequested"
+        case .crash: "crash"
+        case .exceededSharedProcessCrashLimit: "sharedProcessCrashLimit"
+        @unknown default: "unknown(\(reason.rawValue))"
+        }
+        handleWebContentProcessTermination(in: webView, reason: category)
+    }
+
+    private func handleWebContentProcessTermination(in webView: WKWebView, reason: String) {
+        guard viewModel.webView === webView else { return }
+        passwordManager.dismissFillSuggestion(for: viewModel.id)
+        viewModel.handleWebContentProcessTermination(reason: reason)
+    }
+
 }

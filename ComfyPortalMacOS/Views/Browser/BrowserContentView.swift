@@ -104,7 +104,7 @@ struct BrowserContentView: View {
 
     private var errorBanner: some View {
         Button {
-            tab.reload()
+            tab.reload(source: .retryButton)
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill")
