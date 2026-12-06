@@ -51,6 +51,7 @@ extension RegularTabsTopBarNSContainer {
                     tabManager.unsplitTab(tab)
                 },
                 onDuplicateTab: { tab in
+                    tabManager.duplicateTab(tab)
                 },
                 onDragLeft: { index in
                     tabManager.moveRegularLeft(index)

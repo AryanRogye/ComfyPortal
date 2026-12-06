@@ -60,7 +60,7 @@ extension PinnedTabsTopBarNSContainer {
                     tabManager.splitTab(tab)
                 },
                 onDuplicateTab: { tab in
-
+                    tabManager.duplicateTab(tab)
                 }
             )
         )

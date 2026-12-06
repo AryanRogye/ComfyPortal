@@ -271,6 +271,41 @@ struct TabManagerTests {
         #expect(manager.activeTabID == regularID)
     }
 
+    @Test(arguments: [true, false])
+    func `Duplicating a split tab preserves source focus and starts both new panes unfocused`(leftFocused: Bool) throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+
+        let googleURL = try #require(URL(string: "https://google.com"))
+        let youtubeURL = try #require(URL(string: "https://www.youtube.com"))
+        let googleTab = try addRegularTabWithCurrentURL(googleURL, to: manager)
+        let youtubeTab = try addRegularTabWithCurrentURL(youtubeURL, to: manager)
+        manager.switchTo(tab: googleTab)
+        googleTab.webViewModel.isWebViewFocused = true
+        manager.splitTab(youtubeTab)
+
+        let source = try #require(manager.tabs.first { $0.id == googleTab.id })
+        let split = try #require(source.split?.webViewModel)
+        #expect(source.webViewModel.isWebViewFocused)
+        #expect(!split.isWebViewFocused)
+        #expect(split.requestedURL == youtubeURL)
+        split.loadFaviconWithoutOpening(youtubeURL)
+        source.webViewModel.isWebViewFocused = leftFocused
+        split.isWebViewFocused = !leftFocused
+
+        manager.duplicateTab(source)
+
+        let copy = try #require(manager.tabs.first { $0.id == manager.activeTabID })
+        let copiedSplit = try #require(copy.split?.webViewModel)
+        #expect(copy.id != source.id)
+        #expect(copy.webViewModel.requestedURL == googleURL)
+        #expect(copiedSplit.requestedURL == youtubeURL)
+        #expect(source.webViewModel.isWebViewFocused == leftFocused)
+        #expect(split.isWebViewFocused == !leftFocused)
+        #expect(!copy.webViewModel.isWebViewFocused)
+        #expect(!copiedSplit.isWebViewFocused)
+    }
+
     @Test func `Splitting a tab creates a distinct pane and splitting again preserves it`() async throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
