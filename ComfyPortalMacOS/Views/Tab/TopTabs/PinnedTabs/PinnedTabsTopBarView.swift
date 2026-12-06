@@ -23,6 +23,7 @@ struct TopPinnedState {
     let onBeginDrag: (any Tab, NSEvent) -> Void
     let onHoverAreaForTab: (HoverTabInfo?) -> Void
     let onSplitTab: (any Tab) -> Void
+    let onDuplicateTab: (any Tab) -> Void
 }
 
 final class PinnedTabsTopBarView: NSView {
@@ -159,6 +160,7 @@ final class PinnedTabsTopBarView: NSView {
                         state.onBeginDrag(tab, event)
                     },
                     onSplitTab: state.onSplitTab,
+                    onDuplicateTab: state.onDuplicateTab,
                     frame: frame
                 )
 

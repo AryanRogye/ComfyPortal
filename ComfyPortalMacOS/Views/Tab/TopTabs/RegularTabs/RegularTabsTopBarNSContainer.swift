@@ -50,6 +50,8 @@ extension RegularTabsTopBarNSContainer {
                 onUnsplitTab: { tab in
                     tabManager.unsplitTab(tab)
                 },
+                onDuplicateTab: { tab in
+                },
                 onDragLeft: { index in
                     tabManager.moveRegularLeft(index)
                     HapticManager.shared.weakHaptic()

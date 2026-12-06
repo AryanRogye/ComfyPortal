@@ -84,6 +84,7 @@ final class RegularTabContainer: NSView {
     private let onPinTab: (any Tab) -> Void
     private let onSplitTab: (any Tab) -> Void
     private let onUnsplitTab: (any Tab) -> Void
+    private let onDuplicateTab: (any Tab) -> Void
 
     /// Hover Information
     /// when we hover over a a tab for > 0.5 seconds we'll show info about the tab
@@ -110,6 +111,7 @@ final class RegularTabContainer: NSView {
         onSplitTab: @escaping (any Tab) -> Void,
         onUnsplitTab: @escaping (any Tab) -> Void,
         onBeginDrag: @escaping (NSEvent) -> Void,
+        onDuplicateTab: @escaping (any Tab) -> Void,
         frame: NSRect
     ) {
         self.tab = tab
@@ -119,6 +121,7 @@ final class RegularTabContainer: NSView {
         self.onSplitTab = onSplitTab
         self.onBeginDrag = onBeginDrag
         self.onUnsplitTab = onUnsplitTab
+        self.onDuplicateTab = onDuplicateTab
         self.onHoverAreaForTab = onHoverAreaForTab
 
         let vm = TabRowRootVM(
@@ -266,13 +269,25 @@ extension RegularTabContainer {
 
         let isSplit = (tab as? RegularTab)?.split != nil
 
-        let pin = NSMenuItem(
+        let pin: NSMenuItem? = tab.webViewModel.isShowingNewTabPage
+        ? nil
+        : NSMenuItem(
             title: "Pin Tab",
             action: #selector(pinTab),
             keyEquivalent: ""
         )
 
-        let split = NSMenuItem(
+        let duplicate: NSMenuItem? = tab.webViewModel.isShowingNewTabPage
+        ? nil
+        : NSMenuItem(
+            title: "Duplicate",
+            action: #selector(duplicateTab),
+            keyEquivalent: ""
+        )
+
+        let split: NSMenuItem? = tab.webViewModel.isShowingNewTabPage
+        ? nil
+        : NSMenuItem(
             title: isSplit ? "Unsplit" : "Split Tab",
             action: isSplit
             ? #selector(unsplitTab)
@@ -280,9 +295,9 @@ extension RegularTabContainer {
             keyEquivalent: ""
         )
 
-        pin.isEnabled = !isSplit
+        pin?.isEnabled = !isSplit
 
-        [split, pin].forEach {
+        [split, duplicate, pin].compactMap { $0 }.forEach {
             $0.target = self
             menu.addItem($0)
         }
@@ -293,6 +308,7 @@ extension RegularTabContainer {
     @objc private func splitTab() { onSplitTab(tab) }
     @objc private func unsplitTab() { onUnsplitTab(tab) }
     @objc private func pinTab() { onPinTab(tab) }
+    @objc private func duplicateTab() { onDuplicateTab(tab) }
 }
 
 // MARK: - Accessibility
