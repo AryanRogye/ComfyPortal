@@ -104,7 +104,7 @@ struct ComfyPortalView: View {
                             .overlay {
                                 RoundedRectangle(cornerRadius: 12)
                                     .stroke(.white.opacity(
-                                        primary.webViewModel.isWebViewFocused || primary.webViewModel.isSearchFocused
+                                        !primary.isSplitFocused && (primary.webViewModel.isWebViewFocused || primary.webViewModel.isSearchFocused)
                                         ? 0.4
                                         : 0.2
                                     ))
@@ -119,9 +119,7 @@ struct ComfyPortalView: View {
                             .overlay {
                                 RoundedRectangle(cornerRadius: 12)
                                     .stroke(.white.opacity(
-                                        split.webViewModel.isWebViewFocused || split.webViewModel.isSearchFocused
-                                        ? 0.4
-                                        : 0.2
+                                        primary.isSplitFocused ? 0.4 : 0.2
                                     ))
                             }
                         }

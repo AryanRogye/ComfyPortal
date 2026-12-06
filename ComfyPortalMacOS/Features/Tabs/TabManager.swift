@@ -181,7 +181,13 @@ final class TabManager {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard self?.activeTabID == destination.id else { return }
             /// Focus the webview on loading
-            destination.webView?.focus()
+            if let regular = self?.activeRawTab as? RegularTab, regular.split != nil {
+                if !regular.isSplitFocused, !destination.isSearchFocused, let webView = destination.webView {
+                    webView.window?.makeFirstResponder(webView)
+                }
+            } else {
+                destination.webView?.focus()
+            }
             /// Grab Color
             destination.updateWebAppearance()
         }
@@ -687,6 +693,39 @@ extension TabManager {
         if let index = pinnedTabs.firstIndex(where: { $0.id == activeTabID }) {
             let newIndex = (index + 1) % pinnedTabs.count
             switchTo(tab: pinnedTabs[newIndex])
+        }
+    }
+
+    func duplicateTab(_ tab: any Tab) {
+        if let regularTab = tab as? RegularTab, let split = regularTab.split {
+            guard let leftUrl = regularTab.webViewModel.currentURL else { return }
+            guard let splitUrl = split.webViewModel.currentURL else { return }
+
+            guard let vm = addTab(
+                isPrivate: regularTab.isPrivate,
+                switchTo: true,
+                ignoreLastAddedTab: true,
+                loadingUrl: leftUrl
+            ) else { return }
+            guard let index = tabs.firstIndex(where: { $0.id == vm.id }) else { return }
+
+            let split = WebViewModel(
+                isPrivate: regularTab.isPrivate,
+                services: services
+            )
+            split.loadURL(splitUrl)
+
+            tabs[index].split = SplitTabState(webViewModel: split)
+
+        } else {
+            guard let url = tab.webViewModel.currentURL else { return }
+
+            addTab(
+                isPrivate: tab.isPrivate,
+                switchTo: true,
+                ignoreLastAddedTab: true,
+                loadingUrl: url
+            )
         }
     }
 }

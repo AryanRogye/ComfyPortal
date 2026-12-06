@@ -58,6 +58,9 @@ extension PinnedTabsTopBarNSContainer {
                 onHoverAreaForTab: onHoverAreaForTab,
                 onSplitTab: { tab in
                     tabManager.splitTab(tab)
+                },
+                onDuplicateTab: { tab in
+                    tabManager.duplicateTab(tab)
                 }
             )
         )

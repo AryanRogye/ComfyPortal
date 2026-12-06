@@ -20,6 +20,7 @@ struct TopBarState {
     let onPinTab: (any Tab) -> Void
     let onSplitTab: (any Tab) -> Void
     let onUnsplitTab: (any Tab) -> Void
+    let onDuplicateTab: (any Tab) -> Void
     let onDragLeft: (Int) -> Void
     let onDragRight: (Int) -> Void
     let onBeginDrag: (any Tab, NSEvent) -> Void
@@ -206,6 +207,7 @@ final class RegularTabsTopBarView: NSView {
                         guard let self else { return }
                         state.onBeginDrag(tab, event)
                     },
+                    onDuplicateTab: state.onDuplicateTab,
                     frame: frame
                 )
 
