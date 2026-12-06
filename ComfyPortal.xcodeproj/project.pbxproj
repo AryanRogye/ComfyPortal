@@ -273,6 +273,8 @@
 		9B9229B930524ACC006D97F5 /* SuggestionIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229AC30524ACC006D97F5 /* SuggestionIndex.swift */; };
 		9B9229BB30524B12006D97F5 /* SearchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9229BA30524B12006D97F5 /* SearchEngine.swift */; };
 		9B922A5730527C85006D97F5 /* SearchSuggestionsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */; };
+		9B9CF9B730C4916E0009907D /* WebViewContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9CF9B630C4916E0009907D /* WebViewContainer.swift */; };
+		9B9CF9B930C491EA0009907D /* WebViewHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9CF9B830C491EA0009907D /* WebViewHost.swift */; };
 		9BA3D275307426D7006CCCC0 /* WebViewColorExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */; };
 		9BA3D27730742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D27630742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift */; };
 		9BA3D3C4307438E2006CCCC0 /* TabShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA3D3C3307438E0006CCCC0 /* TabShape.swift */; };
@@ -623,6 +625,8 @@
 		9B922A5630527C82006D97F5 /* SearchSuggestionsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchSuggestionsList.swift; sourceTree = "<group>"; };
 		9B9CF9B030C3898B0009907D /* 1.14.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.14.md; sourceTree = "<group>"; };
 		9B9CF9B130C3898B0009907D /* 1.15.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.15.md; sourceTree = "<group>"; };
+		9B9CF9B630C4916E0009907D /* WebViewContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewContainer.swift; sourceTree = "<group>"; };
+		9B9CF9B830C491EA0009907D /* WebViewHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewHost.swift; sourceTree = "<group>"; };
 		9BA3D274307426CD006CCCC0 /* WebViewColorExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewColorExtractor.swift; sourceTree = "<group>"; };
 		9BA3D27630742A5D006CCCC0 /* NSColor+isShadeOfBlack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSColor+isShadeOfBlack.swift"; sourceTree = "<group>"; };
 		9BA3D3C3307438E0006CCCC0 /* TabShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabShape.swift; sourceTree = "<group>"; };
@@ -1680,6 +1684,8 @@
 				9BB1711430BD0364001CF4ED /* NewTab */,
 				9B54928B30BD1D4100E0FEED /* WhatsNew */,
 				9B8E284B306C693700190F1C /* BrowserContentView.swift */,
+				9B9CF9B630C4916E0009907D /* WebViewContainer.swift */,
+				9B9CF9B830C491EA0009907D /* WebViewHost.swift */,
 				9B8E2849306C690F00190F1C /* WebView.swift */,
 			);
 			path = Browser;
@@ -2347,6 +2353,8 @@
 				9B06F8A33082EF5B007663F1 /* NotesManager.swift in Sources */,
 				9B42C42030BE34DB00B88CC9 /* StackedAgentWebViews.swift in Sources */,
 				EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */,
+				9B9CF9B930C491EA0009907D /* WebViewHost.swift in Sources */,
+				9B9CF9B730C4916E0009907D /* WebViewContainer.swift in Sources */,
 				9B3E83AB308535BB00CF5125 /* NotesViewModel.swift in Sources */,
 				9B54B368308002F300C78191 /* AppLogging.swift in Sources */,
 				9B4EFCA3308D3EC20059D101 /* ComfyPortalUpdateView.swift in Sources */,
