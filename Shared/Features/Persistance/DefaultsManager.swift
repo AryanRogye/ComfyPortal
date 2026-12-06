@@ -46,5 +46,10 @@ final class DefaultsManager {
             Defaults[.isInactiveTabBackgroundVisible] = isInactiveTabBackgroundVisible
         }
     }
+    var tabHoverTime: TabHoverTime = Defaults[.tabHoverTime] {
+        didSet {
+            Defaults[.tabHoverTime] = tabHoverTime
+        }
+    }
     #endif
 }

@@ -16,10 +16,12 @@ struct AppearanceSettings: View {
                     AppAppearanceSettingsView()
 
                     InactiveTabBackgroundSettingsView()
-                        .padding(.vertical, 12)
+                        .padding(.top, 12)
+
+                    TabHoverConfigSettingsView()
                 }
                 .padding(.horizontal)
-                .padding(.top)
+                .padding(.vertical)
             }
         }
     }

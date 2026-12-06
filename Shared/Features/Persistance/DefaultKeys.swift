@@ -111,6 +111,10 @@ extension Defaults.Keys {
         "tabExpirationTime",
         default: .never
     )
+    static let tabHoverTime = Key<TabHoverTime>(
+        "tabHoverTime",
+        default: .oneSecond
+    )
     #endif
 
     #if DEBUG

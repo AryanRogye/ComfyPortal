@@ -7,6 +7,7 @@
 
 import AppKit
 import SwiftUI
+import Defaults
 
 final class RegularTabContainer: NSView {
 
@@ -233,8 +234,10 @@ extension RegularTabContainer {
 
         onHover(true, frame)
 
+        guard let hoverTime = Defaults[.tabHoverTime].value else { return }
+
         hoverTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(hoverTime))
             guard !Task.isCancelled else { return }
             guard !vm.isDragging else { return }
             isPreviewVisible = true
