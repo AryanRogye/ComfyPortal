@@ -22,6 +22,10 @@ struct WebView: NSViewRepresentable {
     let onOpenUrl: (URL) -> Void
     let didJustNavigateTo: (URL, String?) -> Void
 
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {}
+}
+
+extension WebView {
     func makeNSView(context: Context) -> NSView {
         let container = WebViewHost()
         let webView = viewModel.webView
@@ -45,11 +49,15 @@ struct WebView: NSViewRepresentable {
 
         return container
     }
+}
 
+extension WebView {
     func updateNSView(_ uiView: NSView, context: Context) {
         viewModel.webView?.onFocus = onFocus
     }
+}
 
+extension WebView {
     func makeCoordinator() -> Coordinator {
         Coordinator(
             onOpenLinkInNewTab: { url in
@@ -67,8 +75,6 @@ struct WebView: NSViewRepresentable {
             viewModel: viewModel
         )
     }
-
-    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {}
 }
 
 extension WebView {
@@ -127,6 +133,7 @@ extension WebView {
 
 extension WebView.Coordinator {
 
+    /// Delegate function gets called when network filters get triggered
     func webView(_ webView: WKWebView, didJustBlock blockedURL: URL) {
         blockStatsStore.add(blockedURL)
     }
@@ -211,6 +218,11 @@ extension WebView.Coordinator {
         return .allow
     }
 
+    private static func isWebRequest(_ request: URLRequest) -> Bool {
+        guard let scheme = request.url?.scheme?.lowercased() else { return false }
+        return scheme == "http" || scheme == "https"
+    }
+
     /// Keep ordinary target=_blank links in this tab while preserving
     /// separate browsing contexts for scripted sign-in windows.
     func webView(
@@ -236,6 +248,7 @@ extension WebView.Coordinator {
         }
     }
 
+    /// Open Finder To Pick File
     func webView(
         _ webView: WKWebView,
         runOpenPanelWith parameters: WKOpenPanelParameters,
@@ -248,16 +261,58 @@ extension WebView.Coordinator {
         return await panel.begin() == .OK ? panel.urls : nil
     }
 
-    private static func isWebRequest(_ request: URLRequest) -> Bool {
-        guard let scheme = request.url?.scheme?.lowercased() else { return false }
-        return scheme == "http" || scheme == "https"
+    /// Audio and Video capture permissions
+    func webView(
+        _ webView: WKWebView,
+        requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+        initiatedByFrame frame: WKFrameInfo,
+        type: WKMediaCaptureType,
+        decisionHandler: @escaping (WKPermissionDecision) -> Void
+    ) {
+        decisionHandler(.prompt)
     }
 
-    /// Errors
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        guard viewModel.webView === webView else { return }
-        viewModel.handleLoadFailure(error, phase: "committed")
+    /// Location Permissions
+    func webView(
+        _ webView: WKWebView,
+        requestGeolocationPermissionFor origin: WKSecurityOrigin,
+        initiatedByFrame frame: WKFrameInfo,
+        decisionHandler: @escaping (WKPermissionDecision) -> Void
+    ) {
+        decisionHandler(.prompt)
     }
+
+    /// Navigation Did Finish
+    /// - Tag: WKNavigationDelegate_didFinishNavigation_ns
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard viewModel.webView === webView else { return }
+        viewModel.logNavigation("Main-frame navigation finished")
+        passwordManager.dismissFillSuggestion(for: viewModel.id)
+        viewModel.clearError()
+        viewModel.refreshFaviconURL()
+        viewModel.updateWebAppearance()
+        viewModel.loadPID()
+        viewModel.navigationDidFinish()
+
+        guard let url = webView.url else { return }
+        let title = webView.title ?? url.host() ?? url.absoluteString
+
+        viewModel.recordHistory(url: url, title: title)
+    }
+
+    /// Private Navigation Delegate Function To Store Into History
+    func _webView(_ webView: WKWebView!, navigation: WKNavigation!, didSameDocumentNavigation navigationType: _WKSameDocumentNavigationType) {
+        guard let webView else { return }
+        if viewModel.webView === webView {
+            viewModel.logNavigation("Same-document navigation type=\(navigationType.rawValue)")
+        }
+        guard let url = webView.url else { return }
+        didJustNavigateTo(url, webView.title)
+    }
+}
+
+// MARK: - Context Menu
+extension WebView.Coordinator {
 
     /// Private API For adding Context Menu to WebKit
     @MainActor
@@ -308,81 +363,6 @@ extension WebView.Coordinator {
     @objc private func openLinkInNewTab(_ sender: NSMenuItem) {
         guard let url = sender.representedObject as? URL else { return }
         onOpenLinkInNewTab(url)
-    }
-
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        guard viewModel.webView === webView else { return }
-        viewModel.handleLoadFailure(error, phase: "provisional")
-    }
-
-    /// Handling termination here prevents WebKit from silently reloading the page.
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        handleWebContentProcessTermination(in: webView, reason: "unavailable")
-    }
-
-    /// ComfyWebKit reports a more specific category than the public delegate callback.
-    func _webView(_ webView: WKWebView, webContentProcessDidTerminateWith reason: _WKProcessTerminationReason) {
-        let category = switch reason {
-        case .exceededMemoryLimit: "memoryLimit"
-        case .exceededCPULimit: "cpuLimit"
-        case .requestedByClient: "clientRequested"
-        case .crash: "crash"
-        case .exceededSharedProcessCrashLimit: "sharedProcessCrashLimit"
-        @unknown default: "unknown(\(reason.rawValue))"
-        }
-        handleWebContentProcessTermination(in: webView, reason: category)
-    }
-
-    private func handleWebContentProcessTermination(in webView: WKWebView, reason: String) {
-        guard viewModel.webView === webView else { return }
-        passwordManager.dismissFillSuggestion(for: viewModel.id)
-        viewModel.handleWebContentProcessTermination(reason: reason)
-    }
-
-    func webView(
-        _ webView: WKWebView,
-        requestMediaCapturePermissionFor origin: WKSecurityOrigin,
-        initiatedByFrame frame: WKFrameInfo,
-        type: WKMediaCaptureType,
-        decisionHandler: @escaping (WKPermissionDecision) -> Void
-    ) {
-        decisionHandler(.prompt)
-    }
-
-    func webView(
-        _ webView: WKWebView,
-        requestGeolocationPermissionFor origin: WKSecurityOrigin,
-        initiatedByFrame frame: WKFrameInfo,
-        decisionHandler: @escaping (WKPermissionDecision) -> Void
-    ) {
-        decisionHandler(.prompt)
-    }
-
-    /// Navigation Did Finish
-    /// - Tag: WKNavigationDelegate_didFinishNavigation_ns
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        guard viewModel.webView === webView else { return }
-        viewModel.logNavigation("Main-frame navigation finished")
-        passwordManager.dismissFillSuggestion(for: viewModel.id)
-        viewModel.clearError()
-        viewModel.refreshFaviconURL()
-        viewModel.updateWebAppearance()
-        viewModel.loadPID()
-        viewModel.navigationDidFinish()
-
-        guard let url = webView.url else { return }
-        let title = webView.title ?? url.host() ?? url.absoluteString
-
-        viewModel.recordHistory(url: url, title: title)
-    }
-
-    func _webView(_ webView: WKWebView!, navigation: WKNavigation!, didSameDocumentNavigation navigationType: _WKSameDocumentNavigationType) {
-        guard let webView else { return }
-        if viewModel.webView === webView {
-            viewModel.logNavigation("Same-document navigation type=\(navigationType.rawValue)")
-        }
-        guard let url = webView.url else { return }
-        didJustNavigateTo(url, webView.title)
     }
 }
 
@@ -662,4 +642,43 @@ extension WebView.Coordinator: WKDownloadDelegate {
 
         return destination
     }
+}
+
+// MARK: - Errors
+extension WebView.Coordinator {
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        guard viewModel.webView === webView else { return }
+        viewModel.handleLoadFailure(error, phase: "provisional")
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        guard viewModel.webView === webView else { return }
+        viewModel.handleLoadFailure(error, phase: "committed")
+    }
+
+    /// Handling termination here prevents WebKit from silently reloading the page.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        handleWebContentProcessTermination(in: webView, reason: "unavailable")
+    }
+
+    /// ComfyWebKit reports a more specific category than the public delegate callback.
+    func _webView(_ webView: WKWebView, webContentProcessDidTerminateWith reason: _WKProcessTerminationReason) {
+        let category = switch reason {
+        case .exceededMemoryLimit: "memoryLimit"
+        case .exceededCPULimit: "cpuLimit"
+        case .requestedByClient: "clientRequested"
+        case .crash: "crash"
+        case .exceededSharedProcessCrashLimit: "sharedProcessCrashLimit"
+        @unknown default: "unknown(\(reason.rawValue))"
+        }
+        handleWebContentProcessTermination(in: webView, reason: category)
+    }
+
+    private func handleWebContentProcessTermination(in webView: WKWebView, reason: String) {
+        guard viewModel.webView === webView else { return }
+        passwordManager.dismissFillSuggestion(for: viewModel.id)
+        viewModel.handleWebContentProcessTermination(reason: reason)
+    }
+
 }
