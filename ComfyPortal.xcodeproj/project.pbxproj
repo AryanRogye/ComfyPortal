@@ -1296,6 +1296,16 @@
 			path = Helpers;
 			sourceTree = "<group>";
 		};
+		9B58D97230C608F0001C5A66 /* Hover */ = {
+			isa = PBXGroup;
+			children = (
+				9B58D96B30C5FF14001C5A66 /* TabHoverConfig.swift */,
+				9B3E84F3308572EA00CF5125 /* HoverTabInfoContainer.swift */,
+				9B54B346307DB71300C78191 /* HoverTabInfoView.swift */,
+			);
+			path = Hover;
+			sourceTree = "<group>";
+		};
 		9B65167A3075BC3B00B0DEBE /* Recovered References */ = {
 			isa = PBXGroup;
 			children = (
@@ -1834,11 +1844,9 @@
 		9BA3D418307450D6006CCCC0 /* Tab */ = {
 			isa = PBXGroup;
 			children = (
+				9B58D97230C608F0001C5A66 /* Hover */,
 				9B4EFC79308C0CC50059D101 /* TabSwitcher */,
 				9B54B4233080A6C300C78191 /* TopTabs */,
-				9B58D96B30C5FF14001C5A66 /* TabHoverConfig.swift */,
-				9B3E84F3308572EA00CF5125 /* HoverTabInfoContainer.swift */,
-				9B54B346307DB71300C78191 /* HoverTabInfoView.swift */,
 			);
 			path = Tab;
 			sourceTree = "<group>";

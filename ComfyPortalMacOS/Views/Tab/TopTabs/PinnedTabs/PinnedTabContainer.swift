@@ -229,7 +229,6 @@ extension PinnedTabContainer {
     override func mouseEntered(with event: NSEvent) {
         guard !isPreviewVisible else { return }
         guard hoverTask == nil else { return }
-        guard let superview else { return }
         guard !vm.isDragging else { return }
 
         onHover(true, frame)
@@ -244,10 +243,11 @@ extension PinnedTabContainer {
             guard !Task.isCancelled else { return }
             guard !vm.isDragging else { return }
             isPreviewVisible = true
-            let point = superview.convert(
-                event.locationInWindow,
-                from: nil
+            let tabBottom = CGPoint(
+                x: bounds.midX,
+                y: isFlipped ? bounds.maxY : bounds.minY
             )
+            let point = convert(tabBottom, to: nil)
             onHoverAreaForTab(.init(tab: tab, point: point))
         }
     }
