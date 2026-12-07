@@ -119,6 +119,12 @@ extension Defaults.Keys {
         "showTabPreviewProcessDetails",
         default: false
     )
+    #if DEBUG
+    static let showLogsOnWindow = Key<Bool>(
+        "showLogsOnWindow",
+        default: false
+    )
+    #endif
     #endif
 
     #if DEBUG

@@ -11,6 +11,9 @@ import Defaults
 struct AppLoggingGeneralSettings: View {
     @Default(.enableAppLogging) private var enableAppLogging
 
+    #if DEBUG
+    @Default(.showLogsOnWindow) private var showLogsOnWindow
+    #endif
 
     var body: some View {
         GeneralSettingsRow(header: "Enable App Logging") {
@@ -18,5 +21,12 @@ struct AppLoggingGeneralSettings: View {
                 .labelsHidden()
                 .toggleStyle(.switch)
         }
+        #if DEBUG
+        GeneralSettingsRow(header: "Show Logs On Window") {
+            Toggle("Show Logs On Window", isOn: $showLogsOnWindow)
+                .labelsHidden()
+                .toggleStyle(.switch)
+        }
+        #endif
     }
 }

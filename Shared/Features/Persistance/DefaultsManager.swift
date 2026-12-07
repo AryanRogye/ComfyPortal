@@ -56,5 +56,12 @@ final class DefaultsManager {
             Defaults[.showHoverPreviewProcessDetails] = showHoverPreviewProcessDetails
         }
     }
+    #if DEBUG
+    var showLogsOnWindow: Bool = Defaults[.showLogsOnWindow] {
+        didSet {
+            Defaults[.showLogsOnWindow] = showLogsOnWindow
+        }
+    }
+    #endif
     #endif
 }
