@@ -76,34 +76,57 @@ enum MCPTool: String, CaseIterable {
         case .FocusTab:
             "Selects the specified tab, waking it if it is hibernated."
         case .TypeIntoElement:
-            "Types into an input, textarea, or editable element using an element ID from GetElementsOnTab. Works on background tabs."
+            """
+            Types into an input, textarea, or editable element using an element ID from `GetElementsOnTab`.
+            If this tab is in the background, call `BeginBackgroundTabWork` on it first.
+            """
         case .RunJavascript:
-            "Evaluates JavaScript in the specified tab's current page and returns the result. Works on background tabs."
+            """
+            Evaluates JavaScript in the specified tab's current page and returns the result.
+            If this tab is in the background, call `BeginBackgroundTabWork` on it first.
+            """
         case .GetElementsOnTab:
-            "Lists visible interactive elements in the specified tab, including their MCP element IDs. Works on background tabs."
+            """
+            Lists visible interactive elements in the specified tab, including their MCP element IDs.
+            If this tab is in the background, call `BeginBackgroundTabWork` on it first.
+            """
         case .ClickElementIdOnTab:
             """
-            Clicks an element in the specified tab, including background tabs. Use GetElementsOnTab on the same tab to find its element ID.
-            After navigation or a page update, use GetElementsOnTab again before choosing another element.
+            Clicks an element in the specified tab.
+            If this tab is in the background, call `BeginBackgroundTabWork` on it first.
+            Use `GetElementsOnTab` on the same tab to find its element ID.
+            After navigation or a page update, use `GetElementsOnTab` again before choosing another element.
             """
         case .ListTabs:
             "Lists regular and pinned tabs with their IDs, titles, URLs, and status."
         case .CreateNewTab:
-            "Opens and selects a new regular tab for a URL or search query and returns the new tab ID."
+            """
+            Opens a new regular tab for a URL or search query and returns the new tab ID.
+            Set `switchTo` to false by default so the user is not interrupted. Use true only if they want to watch or need to sign in.
+            When `switchTo` is false, call `BeginBackgroundTabWork` on the returned ID before using the tab.
+            """
         case .ImageForTab:
-            "Captures a PNG screenshot of the specified tab's webpage. Works on background tabs with a loaded page."
+            """
+            Captures a PNG screenshot of the specified tab's webpage. Works on background tabs with a loaded page.
+            If this tab is in the background, call `BeginBackgroundTabWork` on it first.
+            """
         case .ScrollTab:
-            "Scrolls the main document in the specified tab and returns the resulting position and distance moved. Works on background tabs."
+            """
+            Scrolls the main document in the specified tab and returns the resulting position and distance moved.
+            If this tab is in the background, call `BeginBackgroundTabWork` on it first.
+            """
         case .CloseTab:
             "Closes a regular tab if at least one other regular tab will remain open."
         case .DropFileIntoElement:
             """
-            Dispatches a simulated file drop on an element in the specified tab, including background tabs.
-            Use GetElementsOnTab on the same tab to find the drop target. The result reports whether the drop event was dispatched.
+            Dispatches a simulated file drop on an element in the specified tab. The result reports whether the drop event was dispatched.
+            If this tab is in the background, call `BeginBackgroundTabWork` on it first.
+            Use `GetElementsOnTab` on the same tab to find the drop target.
             """
         case .BeginBackgroundTabWork:
             """
             Marks the specified tab as being worked on by an agent, so the user can see in the tab UI that it is in use.
+            Without this, the webview may be throttled or suspended, so pages can load incompletely and actions can fail.
             Call this before a series of actions on a tab, and call EndBackgroundTabWork on the same tab when finished.
             """
         case .EndBackgroundTabWork:
@@ -167,7 +190,7 @@ enum MCPTool: String, CaseIterable {
                 named: self.rawValue,
                 description: self.description,
                 parameters: .init(name: "search-text", type: "string", description: "URL to open or query to search for"),
-                .init(name: "switchTo", type: "boolean", description: "if we should switch to the new tab after opening"),
+                .init(name: "switchTo", type: "boolean", description: "Whether to select the new tab. Default false; use true only if the user wants to watch or needs to sign in"),
                 required: "search-text", "switchTo"
             )
         case .ImageForTab:
