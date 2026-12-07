@@ -43,13 +43,21 @@ enum Constants {
             color(light: "#E0E0E0", dark: "#161616")
         }
 
+        var privateWindowBackground: Color {
+            color(light: "#D0C8CC", dark: "#3D1F1F")
+        }
+
         // MARK: - Tab Background
         var tabBackground: Color {
             color(light: "#E0E0E0", dark: "#3A3A3C")
         }
 
         var newTabBackground: Color {
-            color(light: "#FFFFFF", dark: "#000000")
+            color(light: "#FFFFFF", dark: "#000000").opacity(0.1)
+        }
+
+        var newTabPrivateBackground: Color {
+            color(light: "#B8A5AC", dark: "#281818").opacity(0.5)
         }
 
         // MARK: - Panel Button

@@ -21,6 +21,7 @@ struct DownloadPanelPositionPreferenceKey: PreferenceKey {
 
 struct BrowserPanel: View {
 
+    @Environment(\.colorScheme) private var colorScheme
     @Bindable var webDownloadManager: WebDownloadManager
     @Binding var downloadsPanelButton: CGPoint
     let target: WebViewModel
@@ -39,7 +40,16 @@ struct BrowserPanel: View {
         return target.iconColor ?? .primary
     }
 
+    private var newTabBackground: Color {
+        target.isPrivate
+        ? Constants.Theme(colorScheme).newTabPrivateBackground
+        : Constants.Theme(colorScheme).newTabBackground
+    }
+
     var backgroundColor: Color? {
+        if target.isShowingNewTabPage {
+            return newTabBackground
+        }
         if let nsColor = target.dominantColorInPage {
             return Color(nsColor: nsColor)
         }

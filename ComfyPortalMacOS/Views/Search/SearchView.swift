@@ -10,6 +10,7 @@ import Defaults
 
 struct SearchView: View {
 
+    @Environment(\.colorScheme) private var colorScheme
     let target: WebViewModel?
     let height: CGFloat
     let faviconService: FaviconService
@@ -20,6 +21,21 @@ struct SearchView: View {
     @State private var searchSuggestions: [SearchSuggestion] = []
     @Bindable private var extensionStore = WebExtensionStore.shared
 
+    private var backgroundColor: Color {
+        if let target, target.isShowingNewTabPage {
+            return target.isPrivate
+            ? Constants.Theme(colorScheme).newTabPrivateBackground
+            : Constants.Theme(colorScheme).newTabBackground
+        }
+        let color: Color
+        if let target, let nsColor = target.dominantColorInPage {
+            color = Color(nsColor: nsColor)
+        } else {
+            color = Color(nsColor: .windowBackgroundColor)
+        }
+        return color
+    }
+
     var body: some View {
             HStack {
                 backButton
@@ -28,7 +44,7 @@ struct SearchView: View {
 
                 reloadButton
 
-                if let target {
+                if let target, !target.isShowingNewTabPage {
                     SearchTextField(
                         target: target,
                         highlightedSuggestionID: $highlightedSuggestionID,
@@ -51,16 +67,18 @@ struct SearchView: View {
                         clearSearchSuggestions: { searchSuggestions = [] },
                     )
                     .id(target.id)
-                }
 
-                ForEach(extensionStore.extensions, id: \.id) { safariExtension in
-                    SearchImageViewButton(
-                        nsImage: safariExtension.image,
-                        size: height,
-                        action: {
-                            WebExtensionHost.shared.performAction(for: safariExtension.bundleIdentifier)
-                        }
-                    )
+                    ForEach(extensionStore.extensions, id: \.id) { safariExtension in
+                        SearchImageViewButton(
+                            nsImage: safariExtension.image,
+                            size: height,
+                            action: {
+                                WebExtensionHost.shared.performAction(for: safariExtension.bundleIdentifier)
+                            }
+                        )
+                    }
+                } else {
+                    Spacer()
                 }
             }
             .padding(.leading, 8)
@@ -68,14 +86,8 @@ struct SearchView: View {
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .background {
-                let color: Color
-                if let target, let nsColor = target.dominantColorInPage {
-                    color = Color(nsColor: nsColor)
-                } else {
-                    color = Color(nsColor: .windowBackgroundColor)
-                }
                 return UnevenRoundedRectangle(topLeadingRadius: 12, topTrailingRadius: 12)
-                    .fill(color)
+                    .fill(backgroundColor)
             }
             .overlay(alignment: .top) {
                 if !searchSuggestions.isEmpty {

@@ -14,12 +14,12 @@ import AppKit
 /// row reuse and scrolling, while individual rows are hosted SwiftUI views.
 class SearchSuggestionCollectionView: NSCollectionView {
     
-    let distanceFromTop: CGFloat = 0
-    let paddingAround: CGFloat = 10
+    private static let distanceFromTop: CGFloat = 0
+    private static let paddingAround: CGFloat = 10
     
     let cellWidth: CGFloat = 520
-    let cellHeight: CGFloat = 46
-    let lineSpacing: CGFloat = 2
+    private static let cellHeight: CGFloat = 46
+    private static let lineSpacing: CGFloat = 2
     
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -39,15 +39,15 @@ class SearchSuggestionCollectionView: NSCollectionView {
         layout.scrollDirection = .vertical
         layout.itemSize = NSSize(
             width: cellWidth,
-            height: cellHeight
+            height: Self.cellHeight
         )
-        layout.minimumLineSpacing = lineSpacing
+        layout.minimumLineSpacing = Self.lineSpacing
         
         layout.sectionInset = NSEdgeInsets(
-            top: distanceFromTop,
-            left: paddingAround,
-            bottom: paddingAround,
-            right: paddingAround
+            top: Self.distanceFromTop,
+            left: Self.paddingAround,
+            bottom: Self.paddingAround,
+            right: Self.paddingAround
         )
         
         collectionViewLayout = layout
@@ -76,7 +76,7 @@ class SearchSuggestionCollectionView: NSCollectionView {
     /// Example:
     ///     Three rows need top inset + bottom inset + three row heights + two
     ///     line spacings, so all rows live inside the clickable document view.
-    func documentHeight(for itemCount: Int) -> CGFloat {
+    static func documentHeight(for itemCount: Int) -> CGFloat {
         guard itemCount > 0 else {
             return distanceFromTop + paddingAround
         }

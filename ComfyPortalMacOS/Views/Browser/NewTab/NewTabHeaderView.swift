@@ -11,6 +11,7 @@ import SwiftUI
 struct NewTabHeaderView: View {
 
     @Bindable var tab: WebViewModel
+    var isQueryFieldFocused: FocusState<Bool>.Binding
 
     @State private var orb = OrbRenderer()
 
@@ -28,13 +29,16 @@ struct NewTabHeaderView: View {
     var body: some View {
         VStack(spacing: spacing) {
             icon
-
-            appName
-
-            if tab.isPrivate {
-                privateLabel
-            }
         }
+    }
+
+    /// Private tabs rest on the red-rimmed orb instead of the regular logo.
+    private var restingOrbState: OrbState {
+        tab.isPrivate ? .private : .logo
+    }
+
+    private var orbPallete: OrbPalette {
+        tab.isPrivate ? .comfyPortalPrivate : .comfyPortal
     }
 
     @ViewBuilder
@@ -43,14 +47,22 @@ struct NewTabHeaderView: View {
             OrbView(renderer: orb)
                 .frame(width: size, height: size)
                 .onAppear {
+                    orb.palette = orbPallete
                     if completedStartingAnimation { return }
+                    orb.state = restingOrbState
                     startingAnimation = Task {
                         try? await Task.sleep(for: .seconds(1))
-                        if Task.isCancelled { return }
+                        if Task.isCancelled {
+                            completedStartingAnimation = true
+                            return
+                        }
                         orb.state = .thinking
                         try? await Task.sleep(for: .seconds(2))
-                        if Task.isCancelled { return }
-                        orb.state = .logo
+                        if Task.isCancelled || isQueryFieldFocused.wrappedValue == true {
+                            completedStartingAnimation = true
+                            return
+                        }
+                        orb.state = restingOrbState
                         completedStartingAnimation = true
                     }
                 }
@@ -58,17 +70,18 @@ struct NewTabHeaderView: View {
                     startingAnimation?.cancel()
                     startingAnimation = nil
                 }
+                .onChange(of: isQueryFieldFocused.wrappedValue) { _, newValue in
+                    if newValue {
+                        orb.state = .thinking
+                    } else {
+                        orb.state = restingOrbState
+                    }
+                }
         } else {
             Image("ComfyPortalIcon")
                 .resizable()
                 .frame(width: size, height: size)
         }
-    }
-
-    private var appName: some View {
-        Text("ComfyPortal")
-            .font(.system(size: 34, weight: .semibold, design: .rounded))
-            .foregroundStyle(.primary)
     }
 
     private var privateLabel: some View {

@@ -19,7 +19,6 @@ struct WhatsNewView: View {
     }
 
     var body: some View {
-        newTabBackground
         Group {
             if let release = whatsNewManager.release, let view = WhatsNewWebView(json: release) {
                 view

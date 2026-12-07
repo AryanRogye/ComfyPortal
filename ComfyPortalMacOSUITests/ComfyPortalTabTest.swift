@@ -10,6 +10,29 @@ import XCTest
 @MainActor
 final class ComfyPortalTabTest: ComfyPortalUITestCase {
 
+    func testNewTabSearchKeepsKeyboardFocusAfterSwitchingBack() async throws {
+        let app = makeApplication()
+        app.launchEnvironment["UI_TESTING"] = "1"
+        app.launch()
+        app.activate()
+
+        let queryField = app.textFields["newTabPageSearchField"]
+        XCTAssertTrue(queryField.waitForExistence(timeout: 10))
+        queryField.click()
+
+        let tabs = app.descendants(matching: .any).matching(identifier: "browser.tab")
+        let originalTab = tabs.firstMatch
+        app.typeKey("t", modifierFlags: .command)
+        XCTAssertTrue(tabs.element(boundBy: 1).waitForExistence(timeout: 10))
+        originalTab.click()
+        XCTAssertTrue(queryField.waitForExistence(timeout: 5))
+
+        // Tab switching schedules WebKit focus half a second after selection.
+        try await Task.sleep(for: .seconds(1))
+        app.typeText("focus check")
+        XCTAssertEqual(queryField.value as? String, "focus check")
+    }
+
     func testDraggingAboveRegularTabReordersWithoutMovingWindow() throws {
         let app = makeApplication()
         app.launchEnvironment["UI_TESTING"] = "1"

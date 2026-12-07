@@ -26,14 +26,26 @@ struct NewTabPageView: View {
     @FocusState private var isQueryFieldFocused: Bool
 
     private var newTabBackground: Color {
-        Constants.Theme(colorScheme).newTabBackground
+        tab.isPrivate
+        ? Constants.Theme(colorScheme).newTabPrivateBackground
+        : Constants.Theme(colorScheme).newTabBackground
+    }
+
+    private var iconOffset: CGFloat {
+        40
     }
 
     var body: some View {
         newTabBackground
-        VStack(spacing: 28) {
-            NewTabHeaderView(tab: tab)
-                .padding(.top, 150)
+        VStack(spacing: 12) {
+            Spacer(minLength: 0)
+                .frame(maxHeight: 145)
+
+            NewTabHeaderView(
+                tab: tab,
+                isQueryFieldFocused: $isQueryFieldFocused
+            )
+            .offset(y: iconOffset)
 
             NewTabQueryField(
                 tabManager: tabManager,
@@ -45,23 +57,24 @@ struct NewTabPageView: View {
 
             /// For Now Will Stay Commented
 //            NewTabConnectorUpdatesSection()
-
-            Spacer()
         }
         .frame(maxWidth: 620)
         .padding(.horizontal, 32)
+        .padding(.vertical, 16)
         .frame(
             maxWidth: .infinity,
             maxHeight: .infinity,
-            alignment: .center
+            alignment: .top
         )
-        .background(newTabBackground)
         /// clicking empty space puts focus back in the field
         .contentShape(Rectangle())
         .onTapGesture {
             isQueryFieldFocused = false
         }
-        .onAppear {
+        .task {
+            // Let the previous tab's field editor detach before requesting focus.
+            await Task.yield()
+            guard !Task.isCancelled else { return }
             isQueryFieldFocused = true
         }
     }

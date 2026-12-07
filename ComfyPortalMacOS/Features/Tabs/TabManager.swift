@@ -180,13 +180,15 @@ final class TabManager {
         /// load the page color
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard self?.activeTabID == destination.id else { return }
-            /// Focus the webview on loading
-            if let regular = self?.activeRawTab as? RegularTab, regular.split != nil {
-                if !regular.isSplitFocused, !destination.isSearchFocused, let webView = destination.webView {
-                    webView.window?.makeFirstResponder(webView)
+            // The native New Tab page owns focus while it covers WebKit.
+            if !destination.isShowingNewTabPage {
+                if let regular = self?.activeRawTab as? RegularTab, regular.split != nil {
+                    if !regular.isSplitFocused, !destination.isSearchFocused, let webView = destination.webView {
+                        webView.window?.makeFirstResponder(webView)
+                    }
+                } else {
+                    destination.webView?.focus()
                 }
-            } else {
-                destination.webView?.focus()
             }
             /// Grab Color
             destination.updateWebAppearance()

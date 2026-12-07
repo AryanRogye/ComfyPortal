@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import SwiftUI
 
 // MARK: - SearchSuggestionCollectionCoordinator
 /// Coordinates the AppKit collection view used by the omnibar suggestions.
@@ -22,16 +23,23 @@ final class SearchSuggestionCollectionCoordinator: NSObject, NSCollectionViewDat
     var suggestions: [SearchSuggestion]
     var highlightedID: SearchSuggestion.ID?
     var onSelect: (SearchSuggestion) -> Void
-    
+    let foregroundStyle: Color
+    let secondaryStyle: Color
+
+
     init(
         faviconService: FaviconService,
         suggestions: [SearchSuggestion],
         highlightedID: SearchSuggestion.ID?,
+        foregroundStyle: Color,
+        secondaryStyle: Color,
         onSelect: @escaping (SearchSuggestion) -> Void
     ) {
         self.faviconService = faviconService
         self.suggestions = suggestions
         self.highlightedID = highlightedID
+        self.foregroundStyle = foregroundStyle
+        self.secondaryStyle = secondaryStyle
         self.onSelect = onSelect
     }
     
@@ -57,11 +65,13 @@ final class SearchSuggestionCollectionCoordinator: NSObject, NSCollectionViewDat
         item.configure(
             with: suggestion,
             faviconService: faviconService,
+            foregroundStyle: foregroundStyle,
+            secondaryStyle: secondaryStyle,
             isHighlighted: suggestion.id == highlightedID,
             onTap: { [weak self] in
                 guard let self else { return }
                 self.onSelect(suggestion)
-            }
+            },
         )
         
         return item

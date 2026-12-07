@@ -139,6 +139,7 @@ struct ComfyPortalView: View {
                         sidebarPanelContentView
 
                         Rectangle()
+                            .fill(.clear)
                             .frame(width: browserPanelWidth)
                     }
                     .animation(.smooth(duration: 0.3), value: currentOptionSelected)

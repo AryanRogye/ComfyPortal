@@ -22,6 +22,8 @@ struct SearchSuggestionsList: NSViewRepresentable {
     var faviconService: FaviconService
     var suggestions: [SearchSuggestion]
     var highlightedID: SearchSuggestion.ID? = nil
+    var foregroundStyle: Color = .black
+    var secondaryStyle: Color = .gray
     var onSelect: (SearchSuggestion) -> Void
 }
 
@@ -32,6 +34,8 @@ extension SearchSuggestionsList {
             faviconService: faviconService,
             suggestions: suggestions,
             highlightedID: highlightedID,
+            foregroundStyle: foregroundStyle,
+            secondaryStyle: secondaryStyle,
             onSelect: onSelect
         )
     }

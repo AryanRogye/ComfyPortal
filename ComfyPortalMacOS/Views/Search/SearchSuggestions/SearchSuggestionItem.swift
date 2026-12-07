@@ -38,13 +38,17 @@ final class SearchSuggestionItem: NSCollectionViewItem {
     func configure(
         with suggestion: SearchSuggestion,
         faviconService: FaviconService,
+        foregroundStyle: Color,
+        secondaryStyle: Color,
         isHighlighted: Bool,
         onTap: @escaping () -> Void
     ) {
         self.onTap = onTap
         self.vm = SearchSuggestionRowViewModel(
             faviconService: faviconService,
-            suggestion: suggestion
+            suggestion: suggestion,
+            foregroundStlye: foregroundStyle,
+            secondaryStyle: secondaryStyle
         )
         self.vm?.isHighlighted = isHighlighted
         

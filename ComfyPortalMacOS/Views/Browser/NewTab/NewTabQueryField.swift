@@ -16,7 +16,7 @@ private extension View {
     ) -> some View {
         if #available(macOS 26.0, *) {
             self
-                .glassEffect(.regular.tint(color.opacity(0.2)).interactive(), in: .rect(cornerRadius: 16))
+                .glassEffect(.regular, in: .rect(cornerRadius: 16))
         } else {
             self
                 .background {
@@ -33,6 +33,7 @@ private extension View {
 
 struct NewTabQueryField: View {
 
+    @Environment(\.colorScheme) private var colorScheme
     @Bindable var tabManager: TabManager
     @Bindable var tab: WebViewModel
     let faviconService: FaviconService
@@ -46,6 +47,15 @@ struct NewTabQueryField: View {
     @State private var searchSuggestions: [SearchSuggestion] = []
     @State private var highlightedSuggestionID: SearchSuggestion.ID?
 
+    private var searchSuggestionsForegroundStyle: Color {
+        switch colorScheme {
+        case .light:
+                .black
+        default:
+                .white
+        }
+    }
+
     var body: some View {
         VStack {
             HStack(spacing: 12) {
@@ -56,57 +66,38 @@ struct NewTabQueryField: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 14)
             .frame(minHeight: 52)
+            .layoutPriority(1)
 
-            HStack {
-                Spacer()
-
-                Button {
-                    submit()
-                } label: {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .font(.system(size: 30))
-                        .foregroundStyle(query.isEmpty ? .secondary : .primary)
-                        .fontWeight(.semibold)
-                        .opacity(query.isEmpty ? 0.4 : 1)
-                        .contentShape(Circle())
+            if !searchSuggestions.isEmpty {
+                VStack(spacing: 0) {
+                    SearchSuggestionsList(
+                        faviconService: faviconService,
+                        suggestions: searchSuggestions,
+                        highlightedID: highlightedSuggestionID,
+                        foregroundStyle: searchSuggestionsForegroundStyle
+                    ) { suggestion in
+                        selectSuggestion(suggestion)
+                    }
                 }
-                .buttonStyle(.plain)
-                .disabled(query.isEmpty)
-                .animation(.smooth(duration: 0.2), value: query.isEmpty)
-                .accessibilityLabel("Search")
+                .frame(
+                    minHeight: 0,
+                    maxHeight: min(
+                        238,
+                        SearchSuggestionCollectionView.documentHeight(for: searchSuggestions.count)
+                    )
+                )
+                .layoutPriority(-1)
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 14)
-            .contentShape(.rect)
-            .onTapGesture {
-                isQueryFieldFocused.wrappedValue = true
-            }
+
+            NewTabQuerySearchControls(
+                query: query,
+                isQueryFieldFocused: isQueryFieldFocused,
+                onSubmit: submit
+            )
+            .layoutPriority(1)
         }
         .backgroundView(color: background, isFocused: isQueryFieldFocused.wrappedValue)
         .animation(.smooth(duration: 0.2), value: isQueryFieldFocused.wrappedValue)
-        /// Suggestions float over the content below so the layout does not jump
-        .overlay(alignment: .top) {
-            if !searchSuggestions.isEmpty {
-                GeometryReader { proxy in
-                    FloatingOverlayPanel(
-                        overlayHeight: min(
-                            20 + CGFloat(searchSuggestions.count) * 48,
-                            308
-                        )
-                    ) {
-                        SearchSuggestionsList(
-                            faviconService: faviconService,
-                            suggestions: searchSuggestions,
-                            highlightedID: highlightedSuggestionID
-                        ) { suggestion in
-                            selectSuggestion(suggestion)
-                        }
-                    }
-                    .offset(y: proxy.size.height + 8)
-                }
-            }
-        }
-        .zIndex(1)
         /// when the top search bar takes focus, stop showing our suggestions
         .onChange(of: tab.isSearchFocused) { _, focused in
             if focused {
@@ -203,5 +194,39 @@ struct NewTabQueryField: View {
         }
 
         highlightedSuggestionID = searchSuggestions[nextIndex].id
+    }
+}
+
+private struct NewTabQuerySearchControls: View {
+
+    let query: String
+    var isQueryFieldFocused: FocusState<Bool>.Binding
+    let onSubmit: () -> Void
+
+    var body: some View {
+        HStack {
+            Spacer()
+
+            Button {
+                onSubmit()
+            } label: {
+                Image(systemName: "arrow.up.circle.fill")
+                    .font(.system(size: 30))
+                    .foregroundStyle(query.isEmpty ? .secondary : .primary)
+                    .fontWeight(.semibold)
+                    .opacity(query.isEmpty ? 0.4 : 1)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .disabled(query.isEmpty)
+            .animation(.smooth(duration: 0.2), value: query.isEmpty)
+            .accessibilityLabel("Search")
+        }
+        .padding(.horizontal, 18)
+        .padding(.bottom, 14)
+        .contentShape(.rect)
+        .onTapGesture {
+            isQueryFieldFocused.wrappedValue = true
+        }
     }
 }
