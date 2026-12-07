@@ -8,6 +8,16 @@
 import SwiftUI
 
 struct RegularTabsTopBarNSContainer: NSViewRepresentable {
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var newTabPageBackground: Color? {
+        if let target = tabManager.activeRawTab, target.webViewModel.isShowingNewTabPage {
+            return Constants.Theme(colorScheme).newTabBackground
+        }
+        return nil
+    }
+
+
     @Bindable var tabManager: TabManager
     @Bindable var faviconService: FaviconService
     let isInactiveTabBackgroundVisible: Bool
@@ -87,7 +97,7 @@ extension RegularTabsTopBarNSContainer {
         nsView.state.tabs = tabManager.tabs
         nsView.state.activeID = tabManager.activeTabID
         nsView.state.iconColor = tabManager.activeTab?.iconColor
-        nsView.state.selectedTabBackgroundColor = selectedTabBackgroundColor
+        nsView.state.selectedTabBackgroundColor = newTabPageBackground ?? selectedTabBackgroundColor
         nsView.state.isInactiveTabBackgroundVisible = isInactiveTabBackgroundVisible
 
         nsView.invalidateIntrinsicContentSize()

@@ -19,29 +19,6 @@ struct BrowserContentView: View {
 
     var body: some View {
         ZStack {
-            WebView(
-                tabManager: tabManager,
-                passwordManager: passwordManager,
-                webDownloadManager: webDownloadManager,
-                blockStatsStore: blockStatsStore,
-                viewModel: tab,
-                onFocus: { [weak tab] value in
-                    tab?.isWebViewFocused = value
-                },
-                onFinishDownload: { point, url in
-                    onFinishDownload(point, url)
-                },
-                onOpenUrl: { url in
-                    tabManager.addTab(isPrivate: tab.isPrivate, switchTo: true, loadingUrl: url)
-                },
-                didJustNavigateTo: { url, title in
-                    tabManager.services.searchCoordinator.recordHistoryVisit(
-                        url: url, title: title, isPrivate: tab.isPrivate
-                    )
-                }
-            )
-            .id(tab.id)
-
             if tab.isShowingNewTabPage {
                 NewTabPageView(
                     tabManager: tabManager,
@@ -53,6 +30,29 @@ struct BrowserContentView: View {
                 WhatsNewView(
                     whatsNewManager: whatsNewManager
                 )
+            } else {
+                WebView(
+                    tabManager: tabManager,
+                    passwordManager: passwordManager,
+                    webDownloadManager: webDownloadManager,
+                    blockStatsStore: blockStatsStore,
+                    viewModel: tab,
+                    onFocus: { [weak tab] value in
+                        tab?.isWebViewFocused = value
+                    },
+                    onFinishDownload: { point, url in
+                        onFinishDownload(point, url)
+                    },
+                    onOpenUrl: { url in
+                        tabManager.addTab(isPrivate: tab.isPrivate, switchTo: true, loadingUrl: url)
+                    },
+                    didJustNavigateTo: { url, title in
+                        tabManager.services.searchCoordinator.recordHistoryVisit(
+                            url: url, title: title, isPrivate: tab.isPrivate
+                        )
+                    }
+                )
+                .id(tab.id)
             }
 
             VStack(spacing: 0) {

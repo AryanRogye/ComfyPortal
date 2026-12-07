@@ -57,13 +57,15 @@ struct NewTabPageView: View {
             maxHeight: .infinity,
             alignment: .top
         )
-//        .background(newTabBackground.opacity(0.2))
         /// clicking empty space puts focus back in the field
         .contentShape(Rectangle())
         .onTapGesture {
             isQueryFieldFocused = false
         }
-        .onAppear {
+        .task {
+            // Let the previous tab's field editor detach before requesting focus.
+            await Task.yield()
+            guard !Task.isCancelled else { return }
             isQueryFieldFocused = true
         }
     }

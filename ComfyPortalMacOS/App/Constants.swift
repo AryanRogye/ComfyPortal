@@ -49,7 +49,7 @@ enum Constants {
         }
 
         var newTabBackground: Color {
-            color(light: "#FFFFFF", dark: "#000000")
+            color(light: "#FFFFFF", dark: "#000000").opacity(0.1)
         }
 
         // MARK: - Panel Button
