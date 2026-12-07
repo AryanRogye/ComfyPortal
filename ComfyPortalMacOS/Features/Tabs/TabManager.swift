@@ -1092,6 +1092,7 @@ extension TabManager {
                 Page Title: \(tab.webViewModel.pageTitle)
                 isFocused: \(activeTabID == tab.id)
                 isLoadingCurrentUrl: \(tab.webViewModel.isLoading)
+                isWorkingInBackground: \(tab.webViewModel.isWorkingInBackground)
                 isPinned: False
                 isHibernated: False
                 """
@@ -1106,6 +1107,7 @@ extension TabManager {
                 Page Title: \(tab.webViewModel.pageTitle)
                 isFocused: \(activeTabID == tab.id)
                 isLoadingCurrentUrl: \(tab.webViewModel.isLoading)
+                isWorkingInBackground: \(tab.webViewModel.isWorkingInBackground)
                 isPinned: True
                 isHibernated: \(tab.webViewModel.isHibernated ? "True" : "False")
                 """
