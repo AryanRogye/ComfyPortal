@@ -12,8 +12,11 @@ struct ComfyPortalRoot: View {
 
     @Environment(\.colorScheme) private var colorScheme
 
-    private var theme: Constants.Theme {
-        Constants.Theme(colorScheme)
+    private var windowBackground: Color {
+        if let currentTab = tabManager.activeRawTab, currentTab.isPrivate {
+            return Constants.Theme(colorScheme).privateWindowBackground
+        }
+        return Constants.Theme(colorScheme).windowBackground
     }
 
     @Bindable var tabManager: TabManager
@@ -47,7 +50,7 @@ struct ComfyPortalRoot: View {
             VisualEffectView(material: selectedMaterial, blendingMode: .behindWindow)
                 .ignoresSafeArea()
 
-            theme.windowBackground
+            windowBackground
                 .opacity(opacity)
                 .ignoresSafeArea()
 

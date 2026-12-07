@@ -23,7 +23,9 @@ struct SearchView: View {
 
     private var backgroundColor: Color {
         if let target, target.isShowingNewTabPage {
-            return Constants.Theme(colorScheme).newTabBackground
+            return target.isPrivate
+            ? Constants.Theme(colorScheme).newTabPrivateBackground
+            : Constants.Theme(colorScheme).newTabBackground
         }
         let color: Color
         if let target, let nsColor = target.dominantColorInPage {

@@ -29,10 +29,6 @@ struct NewTabHeaderView: View {
     var body: some View {
         VStack(spacing: spacing) {
             icon
-
-            if tab.isPrivate {
-                privateLabel
-            }
         }
     }
 

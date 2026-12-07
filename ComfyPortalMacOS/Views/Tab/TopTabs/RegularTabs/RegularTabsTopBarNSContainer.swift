@@ -12,7 +12,9 @@ struct RegularTabsTopBarNSContainer: NSViewRepresentable {
 
     private var newTabPageBackground: Color? {
         if let target = tabManager.activeRawTab, target.webViewModel.isShowingNewTabPage {
-            return Constants.Theme(colorScheme).newTabBackground
+            return target.isPrivate
+            ? Constants.Theme(colorScheme).newTabPrivateBackground
+            : Constants.Theme(colorScheme).newTabBackground
         }
         return nil
     }

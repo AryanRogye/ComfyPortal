@@ -26,7 +26,9 @@ struct NewTabPageView: View {
     @FocusState private var isQueryFieldFocused: Bool
 
     private var newTabBackground: Color {
-        Constants.Theme(colorScheme).newTabBackground
+        tab.isPrivate
+        ? Constants.Theme(colorScheme).newTabPrivateBackground
+        : Constants.Theme(colorScheme).newTabBackground
     }
 
     var body: some View {

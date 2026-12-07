@@ -41,7 +41,9 @@ struct BrowserPanel: View {
     }
 
     private var newTabBackground: Color {
-        Constants.Theme(colorScheme).newTabBackground
+        target.isPrivate
+        ? Constants.Theme(colorScheme).newTabPrivateBackground
+        : Constants.Theme(colorScheme).newTabBackground
     }
 
     var backgroundColor: Color? {
