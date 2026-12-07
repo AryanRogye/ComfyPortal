@@ -18,8 +18,8 @@ struct NotesHeader: View {
     @State private var showError: Bool = false
 
     var body: some View {
-        HStack {
-            Text(vm.isSaving ? "Saving" : "Your notes").font(.title3.weight(.semibold))
+        HStack(alignment: .center) {
+            Text(vm.isSaving ? "Saving" : "Notes").font(.title3.weight(.semibold))
 
             if vm.isSaving {
                 ProgressView()
@@ -55,6 +55,8 @@ struct NotesHeader: View {
                     isCreating = true
                 } label: {
                     Image(systemName: "square.and.pencil")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.borderless)
                 .help("Create a note")
