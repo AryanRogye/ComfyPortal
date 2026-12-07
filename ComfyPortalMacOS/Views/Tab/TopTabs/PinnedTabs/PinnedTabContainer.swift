@@ -219,6 +219,12 @@ extension PinnedTabContainer {
         return []
     }
 
+    override func draggingEnded(
+        _ sender: any NSDraggingInfo
+    ) {
+        cancelTabSwitch()
+    }
+
     override func draggingExited(
         _ sender: (any NSDraggingInfo)?
     ) {
@@ -228,8 +234,8 @@ extension PinnedTabContainer {
     private func scheduleTabSwitch() {
         AppLogging[.tabBehavior].log("Scheduled Tab Switch")
         isDraggingFile = true
-        hoverTask?.cancel()
         dragTask?.cancel()
+        cancelHover()
         dragTask = Task {
             try? await Task.sleep(for: .seconds(0.5))
             if Task.isCancelled { return }
