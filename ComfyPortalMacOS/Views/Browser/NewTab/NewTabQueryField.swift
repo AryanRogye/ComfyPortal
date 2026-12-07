@@ -16,7 +16,7 @@ private extension View {
     ) -> some View {
         if #available(macOS 26.0, *) {
             self
-                .glassEffect(.regular.tint(color.opacity(0.2)).interactive(), in: .rect(cornerRadius: 16))
+                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 16))
         } else {
             self
                 .background {

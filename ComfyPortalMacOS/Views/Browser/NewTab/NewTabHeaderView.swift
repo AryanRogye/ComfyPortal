@@ -11,6 +11,7 @@ import SwiftUI
 struct NewTabHeaderView: View {
 
     @Bindable var tab: WebViewModel
+    var isQueryFieldFocused: FocusState<Bool>.Binding
 
     @State private var orb = OrbRenderer()
 
@@ -28,8 +29,6 @@ struct NewTabHeaderView: View {
     var body: some View {
         VStack(spacing: spacing) {
             icon
-
-            appName
 
             if tab.isPrivate {
                 privateLabel
@@ -50,6 +49,10 @@ struct NewTabHeaderView: View {
                         orb.state = .thinking
                         try? await Task.sleep(for: .seconds(2))
                         if Task.isCancelled { return }
+                        if isQueryFieldFocused.wrappedValue == true {
+                            completedStartingAnimation = true
+                            return
+                        }
                         orb.state = .logo
                         completedStartingAnimation = true
                     }
@@ -58,17 +61,18 @@ struct NewTabHeaderView: View {
                     startingAnimation?.cancel()
                     startingAnimation = nil
                 }
+                .onChange(of: isQueryFieldFocused.wrappedValue) { _, newValue in
+                    if newValue {
+                        orb.state = .thinking
+                    } else {
+                        orb.state = .logo
+                    }
+                }
         } else {
             Image("ComfyPortalIcon")
                 .resizable()
                 .frame(width: size, height: size)
         }
-    }
-
-    private var appName: some View {
-        Text("ComfyPortal")
-            .font(.system(size: 34, weight: .semibold, design: .rounded))
-            .foregroundStyle(.primary)
     }
 
     private var privateLabel: some View {

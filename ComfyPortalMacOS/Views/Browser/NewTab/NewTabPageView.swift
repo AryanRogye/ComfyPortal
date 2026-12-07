@@ -31,17 +31,25 @@ struct NewTabPageView: View {
 
     var body: some View {
         newTabBackground
-        VStack(spacing: 28) {
-            NewTabHeaderView(tab: tab)
-                .padding(.top, 150)
+        VStack {
+            Spacer()
 
-            NewTabQueryField(
-                tabManager: tabManager,
-                tab: tab,
-                faviconService: faviconService,
-                isQueryFieldFocused: $isQueryFieldFocused,
-                background: newTabBackground
-            )
+            VStack(spacing: 12) {
+                NewTabHeaderView(
+                    tab: tab,
+                    isQueryFieldFocused: $isQueryFieldFocused
+                )
+                .offset(y: 40)
+
+                NewTabQueryField(
+                    tabManager: tabManager,
+                    tab: tab,
+                    faviconService: faviconService,
+                    isQueryFieldFocused: $isQueryFieldFocused,
+                    background: newTabBackground
+                )
+            }
+            .offset(y: -140)
 
             /// For Now Will Stay Commented
 //            NewTabConnectorUpdatesSection()
@@ -55,7 +63,7 @@ struct NewTabPageView: View {
             maxHeight: .infinity,
             alignment: .center
         )
-        .background(newTabBackground)
+//        .background(newTabBackground.opacity(0.2))
         /// clicking empty space puts focus back in the field
         .contentShape(Rectangle())
         .onTapGesture {
