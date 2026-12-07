@@ -12,7 +12,8 @@ struct AppLoggingGeneralSettings: View {
     @Default(.enableAppLogging) private var enableAppLogging
 
     #if DEBUG
-    @Default(.showLogsOnWindow) private var showLogsOnWindow
+    /// Goes through DefaultsManager so DebugLogsOnWindow sees the change live.
+    @Environment(DefaultsManager.self) private var defaultsManager
     #endif
 
     var body: some View {
@@ -22,8 +23,9 @@ struct AppLoggingGeneralSettings: View {
                 .toggleStyle(.switch)
         }
         #if DEBUG
+        @Bindable var defaultsManager = defaultsManager
         GeneralSettingsRow(header: "Show Logs On Window") {
-            Toggle("Show Logs On Window", isOn: $showLogsOnWindow)
+            Toggle("Show Logs On Window", isOn: $defaultsManager.showLogsOnWindow)
                 .labelsHidden()
                 .toggleStyle(.switch)
         }

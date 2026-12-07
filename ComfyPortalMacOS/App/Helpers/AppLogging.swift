@@ -73,4 +73,5 @@ extension AppLogging.Key {
     static let navigation = AppLogging.Key("Navigation")
     static let lifecycle = AppLogging.Key("Lifecycle")
     static let windowBehavior = AppLogging.Key("WindowBehavior")
+    static let tabBehavior = AppLogging.Key("TabBehavior")
 }

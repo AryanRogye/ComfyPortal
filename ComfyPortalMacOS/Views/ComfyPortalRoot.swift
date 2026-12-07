@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Defaults
+import LoggingCore
 
 struct ComfyPortalRoot: View {
 
@@ -68,6 +69,8 @@ struct ComfyPortalRoot: View {
             .clipShape(.rect(cornerRadius: 12))
             .padding(4)
             .allowsHitTesting(!tabManager.tabSwitcher.isTabSwitcherShown)
+
+            DebugLogsOnWindow(defaultsManager: defaultsManager)
 
             BackgroundAgentTabIndicator(
                 tabManager: tabManager,
@@ -140,4 +143,42 @@ struct ComfyPortalRoot: View {
         updateController: updateController,
         whatsNewManager: whatsNewManager
     )
+}
+
+private struct DebugLogsOnWindow: View {
+
+    #if DEBUG
+    @Bindable private var loggingCore = LoggingCore.shared
+    @Bindable var defaultsManager: DefaultsManager
+    #endif
+
+    var body: some View {
+        #if DEBUG
+        if defaultsManager.showLogsOnWindow {
+            /// Last few entries from today's log, newest at the bottom.
+            let todayLogs = loggingCore.userLogs.first { Calendar.current.isDateInToday($0.key) }?.value ?? []
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(todayLogs.suffix(5)) { entry in
+                    Text("[\(entry.category)] \(entry.message)")
+                        .lineLimit(1)
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(.white)
+                }
+            }
+            .padding(6)
+            .frame(maxWidth: 600, alignment: .leading)
+            .fixedSize(horizontal: true, vertical: false)
+            .background(.black.opacity(0.6), in: .rect(cornerRadius: 6))
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .padding(12)
+            .allowsHitTesting(false)
+            .opacity(todayLogs.isEmpty ? 0 : 1)
+            .onAppear { loggingCore.loadLogs() }
+        } else {
+            EmptyView()
+        }
+        #else
+        EmptyView()
+        #endif
+    }
 }
