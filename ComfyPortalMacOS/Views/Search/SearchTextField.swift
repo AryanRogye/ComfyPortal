@@ -10,6 +10,7 @@ import Defaults
 
 struct SearchTextField: View {
 
+    @Environment(\.colorScheme) private var colorScheme
     @Bindable var target: WebViewModel
     @Binding var highlightedSuggestionID: SearchSuggestion.ID?
     let searchSuggestions: [SearchSuggestion]
@@ -18,10 +19,6 @@ struct SearchTextField: View {
     let onSearching: (String) -> Void
     let onSelectSuggestion: (SearchSuggestion) -> Void
     let clearSearchSuggestions: () -> Void
-
-    var iconColor: Color? {
-        target.iconColor ?? nil
-    }
 
     @State private var hoveringOverSearch: Bool = false
     @FocusState private var textFieldFocused: Bool
@@ -64,7 +61,7 @@ struct SearchTextField: View {
         if let iconColor {
             return iconColor
         } else {
-            if textFieldBackground.isDark() {
+            if target.dominantColorInPage?.isDark() == true {
                 return .white
             } else {
                 return .black
@@ -72,11 +69,15 @@ struct SearchTextField: View {
         }
     }
 
+    var iconColor: Color? {
+        target.iconColor ?? nil
+    }
+
     private var textColor: Color {
         if let iconColor {
             return iconColor.opacity(0.9)
         } else {
-            if textFieldBackground.isDark() {
+            if target.dominantColorInPage?.isDark() == true {
                 return .white
             } else {
                 return .black
