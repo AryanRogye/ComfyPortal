@@ -159,6 +159,9 @@ final class RegularTabContainer: NSView {
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
         setAccessibilityIdentifier("browser.tab")
+
+        /// Register drag for file's
+        registerForDraggedTypes([.fileURL])
     }
 
     override func viewWillMove(toSuperview newSuperview: NSView?) {
@@ -199,6 +202,30 @@ final class RegularTabContainer: NSView {
 
     required init?(coder: NSCoder) {
         fatalError("Not Yet Implemented")
+    }
+}
+
+// MARK: - Dragging Related
+extension RegularTabContainer {
+    override func draggingEntered(
+        _ sender: any NSDraggingInfo
+    ) -> NSDragOperation {
+        scheduleTabSwitch()
+        return []
+    }
+
+    override func draggingExited(
+        _ sender: (any NSDraggingInfo)?
+    ) {
+        cancelTabSwitch()
+    }
+
+    private func scheduleTabSwitch() {
+        AppLogging[.tabBehavior].log("Scheduled Tab Switch")
+    }
+
+    private func cancelTabSwitch() {
+        AppLogging[.tabBehavior].log("Cancelled Tab Switch")
     }
 }
 
