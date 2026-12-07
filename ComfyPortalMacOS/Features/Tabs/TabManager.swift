@@ -730,6 +730,12 @@ extension TabManager {
             )
         }
     }
+
+    func returnToPinned(_ tab: any Tab) {
+        guard let pinned = tab as? PinnedTab else { return }
+        guard pinned.initialUrl != pinned.webViewModel.currentURL else { return }
+        pinned.webViewModel.loadURL(pinned.initialUrl)
+    }
 }
 
 // MARK: - Dragging

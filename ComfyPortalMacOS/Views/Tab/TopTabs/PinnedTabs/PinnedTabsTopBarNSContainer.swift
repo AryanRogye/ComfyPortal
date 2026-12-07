@@ -61,6 +61,9 @@ extension PinnedTabsTopBarNSContainer {
                 },
                 onDuplicateTab: { tab in
                     tabManager.duplicateTab(tab)
+                },
+                onReturnToPinned: { tab in
+                    tabManager.returnToPinned(tab)
                 }
             )
         )
