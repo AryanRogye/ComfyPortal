@@ -7,6 +7,7 @@
 
 import AppKit
 import SwiftUI
+import Defaults
 
 final class RegularTabContainer: NSView {
 
@@ -228,20 +229,25 @@ extension RegularTabContainer {
     override func mouseEntered(with event: NSEvent) {
         guard !isPreviewVisible else { return }
         guard hoverTask == nil else { return }
-        guard let superview else { return }
         guard !vm.isDragging else { return }
 
         onHover(true, frame)
 
+        guard let hoverTime = Defaults[.tabHoverTime].value else { return }
+        if tab.webViewModel.isHibernated || tab.webViewModel.isShowingNewTabPage || tab.webViewModel.isShowingWhatsNewPage {
+            return
+        }
+
         hoverTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(hoverTime))
             guard !Task.isCancelled else { return }
             guard !vm.isDragging else { return }
             isPreviewVisible = true
-            let point = superview.convert(
-                event.locationInWindow,
-                from: nil
+            let tabBottom = CGPoint(
+                x: bounds.midX,
+                y: isFlipped ? bounds.maxY : bounds.minY
             )
+            let point = convert(tabBottom, to: nil)
             onHoverAreaForTab(.init(tab: tab, point: point))
         }
     }

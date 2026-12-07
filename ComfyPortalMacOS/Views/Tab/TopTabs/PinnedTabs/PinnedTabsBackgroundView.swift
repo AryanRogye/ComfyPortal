@@ -68,9 +68,6 @@ final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
         wantsLayer = true
 
         updateAppearance()
-        layer?.borderColor = NSColor.gray.withAlphaComponent(0.2).cgColor
-        layer?.borderWidth = 1
-        layer?.cornerRadius = PinnedTabsBackgroundView.cornerRadius
     }
 
     override func viewDidChangeEffectiveAppearance() {
@@ -86,8 +83,15 @@ final class PinnedTabsBackgroundView: TopTabBarBackgroundProviding {
         let theme = Constants.Theme(isDarkMode ? .dark : .light)
 
         layer?.backgroundColor = NSColor(
-            theme.quitSecondaryColor
+            theme.pinnedBackgroundColor
         ).cgColor
+
+        layer?.borderColor = NSColor(
+            theme.pinnedBackgroundStrokeColor
+        ).cgColor
+
+        layer?.borderWidth = 0.5
+        layer?.cornerRadius = PinnedTabsBackgroundView.cornerRadius
     }
 
     @MainActor required init?(coder: NSCoder) {

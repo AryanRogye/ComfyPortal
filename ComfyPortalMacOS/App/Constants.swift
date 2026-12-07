@@ -16,8 +16,25 @@ enum Constants {
             self = scheme == .dark ? .dark : .light
         }
 
-        // MARK: - Quit Dialog
+        var pinnedBackgroundColor: Color {
+            switch self {
+            case .light:
+                Color.black.opacity(0.05)
+            case .dark:
+                Color.white.opacity(0.10)
+            }
+        }
 
+        var pinnedBackgroundStrokeColor: Color {
+            switch self {
+            case .light:
+                Color.black.opacity(0.10)
+            case .dark:
+                Color.white.opacity(0.14)
+            }
+        }
+
+        // MARK: - Quit Dialog
         var quitSecondaryColor: Color {
             color(light: "#E5E5E5", dark: "#2E2E2E")
         }
