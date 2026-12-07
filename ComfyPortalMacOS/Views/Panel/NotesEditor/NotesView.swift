@@ -297,3 +297,7 @@ private enum NotesSaveError: LocalizedError {
         }
     }
 }
+
+#Preview {
+    NotesView(notesManager: NotesManager())
+}

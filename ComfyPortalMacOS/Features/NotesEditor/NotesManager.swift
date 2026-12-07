@@ -25,6 +25,16 @@ extension UserNote: Identifiable {
     }
 }
 
+extension UserNote {
+    /// When the note's file was last written, read fresh from disk on every call.
+    /// Uses FileManager instead of `url.resourceValues` because NSURL caches
+    /// resource values, which would keep showing the old date after a save.
+    var modificationDate: Date? {
+        try? FileManager.default
+            .attributesOfItem(atPath: url.path(percentEncoded: false))[.modificationDate] as? Date
+    }
+}
+
 @Observable
 @MainActor
 public final class NotesManager {
