@@ -14,8 +14,16 @@ enum OrbState: String, CaseIterable, Identifiable {
     case thinking
     /// Morphed into a spinning orb for long running tasks.
     case orb
+    /// Resting pillow logo with a red rim, shown for private tabs.
+    /// Behaves like `logo` (settles and pauses), only the colors differ.
+    case `private`
 
     var id: String { rawValue }
+
+    /// True for the calm logo states that settle back and stop drawing.
+    var isResting: Bool {
+        self == .logo || self == .private
+    }
 }
 
 /// Orb colors: three linear-ish RGB colors that drive the swirl and rim.
@@ -24,15 +32,29 @@ enum OrbState: String, CaseIterable, Identifiable {
 struct OrbPalette: Equatable {
     let restColors: [SIMD4<Float>]
     let busyColors: [SIMD4<Float>]
+    let privateColors: [SIMD4<Float>]
 
     func colors(for state: OrbState) -> [SIMD4<Float>] {
-        state == .logo ? restColors : busyColors
+        switch state {
+        case .logo: restColors
+        case .private: privateColors
+        case .thinking, .orb: busyColors
+        }
     }
 
     /// Pillow blues with a gold accent at rest, blue-green lagoon while busy.
     static let comfyPortal = OrbPalette(
         restColors: [[0.20, 0.33, 0.62, 1], [0.55, 0.75, 0.98, 1], [0.98, 0.74, 0.28, 1]],
-        busyColors: [[0.06, 0.30, 0.62, 1], [0.12, 0.74, 0.62, 1], [0.58, 0.96, 0.84, 1]]
+        busyColors: [[0.06, 0.30, 0.62, 1], [0.12, 0.74, 0.62, 1], [0.58, 0.96, 0.84, 1]],
+        /// Deep and bright reds so the glass rim reads as a red border.
+        privateColors: [[0.62, 0.06, 0.08, 1], [0.95, 0.22, 0.24, 1], [1.00, 0.55, 0.50, 1]]
+    )
+
+    /// Private tabs: red at rest, a rose (deep red, coral, pink) swirl while busy.
+    static let comfyPortalPrivate = OrbPalette(
+        restColors: comfyPortal.restColors,
+        busyColors: [[0.60, 0.05, 0.10, 1], [1.00, 0.38, 0.40, 1], [1.00, 0.75, 0.80, 1]],
+        privateColors: comfyPortal.privateColors
     )
 }
 
@@ -168,7 +190,7 @@ extension OrbRenderer {
     }
 
     /// Pauses the view when idle or hidden, and picks the frame rate:
-    /// 120 fps for the logo and dragging, 60 fps for the slow thinking and orb swirl.
+    /// 120 fps for the resting logo and dragging, 60 fps for the slow thinking and orb swirl.
     private func updatePausedState() {
         guard let view else { return }
         let shouldPause = isIdle || !isOnScreen
@@ -179,7 +201,7 @@ extension OrbRenderer {
             }
             view.isPaused = shouldPause
         }
-        let framesPerSecond = (state == .logo || isDragging) ? 120 : 60
+        let framesPerSecond = (state.isResting || isDragging) ? 120 : 60
         if view.preferredFramesPerSecond != framesPerSecond {
             view.preferredFramesPerSecond = framesPerSecond
         }
@@ -188,7 +210,7 @@ extension OrbRenderer {
     /// Returns true once the logo has settled and nothing is moving any more.
     /// Snaps the last tiny bit of motion so the frozen frame is exact.
     private func snapToRestIfSettled() -> Bool {
-        guard state == .logo, !isDragging else { return false }
+        guard state.isResting, !isDragging else { return false }
         let fullTurn = 2 * Float.pi
         let yawTarget = (yaw / fullTurn).rounded() * fullTurn
         let pitchTarget = (pitch / fullTurn).rounded() * fullTurn
@@ -238,7 +260,7 @@ extension OrbRenderer {
         }
 
         let morphTarget: Float = state == .orb ? 1 : 0
-        let thinkingTarget: Float = state == .logo ? 0 : 1
+        let thinkingTarget: Float = state.isResting ? 0 : 1
         morph += (morphTarget - morph) * (1 - exp(-dt * 3.0))
         thinking += (thinkingTarget - thinking) * (1 - exp(-dt * 2.5))
 

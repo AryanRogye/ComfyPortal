@@ -32,24 +32,37 @@ struct NewTabHeaderView: View {
         }
     }
 
+    /// Private tabs rest on the red-rimmed orb instead of the regular logo.
+    private var restingOrbState: OrbState {
+        tab.isPrivate ? .private : .logo
+    }
+
+    private var orbPallete: OrbPalette {
+        tab.isPrivate ? .comfyPortalPrivate : .comfyPortal
+    }
+
     @ViewBuilder
     private var icon: some View {
         if let orb {
             OrbView(renderer: orb)
                 .frame(width: size, height: size)
                 .onAppear {
+                    orb.palette = orbPallete
                     if completedStartingAnimation { return }
+                    orb.state = restingOrbState
                     startingAnimation = Task {
                         try? await Task.sleep(for: .seconds(1))
-                        if Task.isCancelled { return }
-                        orb.state = .thinking
-                        try? await Task.sleep(for: .seconds(2))
-                        if Task.isCancelled { return }
-                        if isQueryFieldFocused.wrappedValue == true {
+                        if Task.isCancelled {
                             completedStartingAnimation = true
                             return
                         }
-                        orb.state = .logo
+                        orb.state = .thinking
+                        try? await Task.sleep(for: .seconds(2))
+                        if Task.isCancelled || isQueryFieldFocused.wrappedValue == true {
+                            completedStartingAnimation = true
+                            return
+                        }
+                        orb.state = restingOrbState
                         completedStartingAnimation = true
                     }
                 }
@@ -61,7 +74,7 @@ struct NewTabHeaderView: View {
                     if newValue {
                         orb.state = .thinking
                     } else {
-                        orb.state = .logo
+                        orb.state = restingOrbState
                     }
                 }
         } else {
