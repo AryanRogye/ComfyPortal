@@ -31,14 +31,21 @@ struct NewTabPageView: View {
         : Constants.Theme(colorScheme).newTabBackground
     }
 
+    private var iconOffset: CGFloat {
+        40
+    }
+
     var body: some View {
         newTabBackground
         VStack(spacing: 12) {
+            Spacer(minLength: 0)
+                .frame(maxHeight: 145)
+
             NewTabHeaderView(
                 tab: tab,
                 isQueryFieldFocused: $isQueryFieldFocused
             )
-            .offset(y: 40)
+            .offset(y: iconOffset)
 
             NewTabQueryField(
                 tabManager: tabManager,
