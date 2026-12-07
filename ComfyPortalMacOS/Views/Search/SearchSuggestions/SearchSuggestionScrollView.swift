@@ -82,7 +82,7 @@ class SearchSuggestionScrollView: NSScrollView {
         let width = contentView.bounds.width
         let height = max(
             contentView.bounds.height,
-            collectionView.documentHeight(for: itemCount)
+            SearchSuggestionCollectionView.documentHeight(for: itemCount)
         )
         
         collectionView.frame = NSRect(

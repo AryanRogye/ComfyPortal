@@ -17,7 +17,14 @@ import SwiftUI
 struct SearchSuggestionRow: View {
     
     @Bindable var vm: SearchSuggestionRowViewModel
-    
+
+    private var foregroundStlye: Color {
+        vm.foregroundStlye
+    }
+    private var secondaryStyle: Color {
+        vm.secondaryStyle
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             icon
@@ -26,14 +33,14 @@ struct SearchSuggestionRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(vm.suggestion.title)
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(foregroundStlye)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 
                 if let subtitle = vm.suggestion.subtitle {
                     Text(subtitle)
                         .font(.system(size: 12))
-                        .foregroundStyle(.gray)
+                        .foregroundStyle(secondaryStyle)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -92,8 +99,10 @@ struct SearchSuggestionRow: View {
                     subtitle: "github.com/AryanRogye/ComfyBrowser",
                     url: URL(string: "https://github.com/AryanRogye/ComfyBrowser"),
                     score: 1
-                )
-            )
+                ),
+                foregroundStlye: .black,
+                secondaryStyle: .gray
+            ),
         )
     }
     .padding()

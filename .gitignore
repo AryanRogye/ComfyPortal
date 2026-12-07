@@ -26,6 +26,7 @@ buildServer.json
 *.swp
 *~
 references/
+references/UITestingSearchView/
 references/TabShapeExperiment/
 Docs/
 ComfyPortalMacOS/Resources/NotesEditorDist
