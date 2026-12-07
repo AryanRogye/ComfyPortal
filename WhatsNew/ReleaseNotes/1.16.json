@@ -1,0 +1,199 @@
+{
+  "title": "ComfyPortal 1.16 — What's New",
+  "sections": [
+    {
+      "heading": "Tabs and Browsing",
+      "entries": [
+        {
+          "title": "Open links side by side",
+          "description": [
+            {
+              "text": "Right-click a link and choose ",
+              "bold": false
+            },
+            {
+              "text": "Open Link In Split View",
+              "bold": true
+            },
+            {
+              "text": " to read it alongside the page you're on.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Duplicate a tab",
+          "description": [
+            {
+              "text": "Right-click a regular or pinned tab and choose ",
+              "bold": false
+            },
+            {
+              "text": "Duplicate",
+              "bold": true
+            },
+            {
+              "text": " to open another copy of the page.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Find your way back to a pinned page",
+          "description": [
+            {
+              "text": "Right-click a pinned tab and choose ",
+              "bold": false
+            },
+            {
+              "text": "Return To Pinned",
+              "bold": true
+            },
+            {
+              "text": " after following links away from its original page.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Switch tabs while dragging a file",
+          "description": [
+            {
+              "text": "Hover over a regular or pinned tab while dragging a file to switch to it, then drop the file on the page.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Adjust tab previews",
+          "description": [
+            {
+              "text": "Previews stay aligned with their tabs. In Settings → Appearance → ",
+              "bold": false
+            },
+            {
+              "text": "Tab Hover",
+              "bold": true
+            },
+            {
+              "text": ", you can change how long they take to appear or turn on ",
+              "bold": false
+            },
+            {
+              "text": "Show Process Details",
+              "bold": true
+            },
+            {
+              "text": ".",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "More complete history",
+          "description": [
+            {
+              "text": "History now remembers where you went on sites that change the address without reloading the page.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Retry a crashed page",
+          "description": [
+            {
+              "text": "If a page crashes, ComfyPortal shows a ",
+              "bold": false
+            },
+            {
+              "text": "Retry",
+              "bold": true
+            },
+            {
+              "text": " button so you can decide when to reload.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "New Tabs and Notes",
+      "entries": [
+        {
+          "title": "A fresh New Tab page",
+          "description": [
+            {
+              "text": "The redesigned page brings search and suggestions together. Private tabs have a distinct look so you can spot them at a glance.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Easier-to-scan Notes",
+          "description": [
+            {
+              "text": "The redesigned list shows a short preview and when each note was last edited. Use ",
+              "bold": false
+            },
+            {
+              "text": "Search notes",
+              "bold": true
+            },
+            {
+              "text": " to find an entry, or right-click it to delete it.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Window, Updates, and Logs",
+      "entries": [
+        {
+          "title": "Resize from the top edge",
+          "description": [
+            {
+              "text": "Dragging the top edge now resizes the browser window instead of moving it.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Clearer update progress",
+          "description": [
+            {
+              "text": "The update window shows whether your update is downloading or being extracted.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Live App Logs",
+          "description": [
+            {
+              "text": "See new entries as they arrive, newest first. Search by day, filter to errors, and copy the entries you see.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Background Tabs",
+      "entries": [
+        {
+          "title": "Fewer interruptions from connected tools",
+          "description": [
+            {
+              "text": "Tabs opened by MCP tools now open in the background by default, so you can keep browsing while they work.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "intro": "Your browser got its act together. Your desktop has asked for more time."
+}

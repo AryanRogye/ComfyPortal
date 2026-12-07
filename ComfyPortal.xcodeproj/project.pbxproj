@@ -149,6 +149,7 @@
 		9B54B42B3081390E00C78191 /* RegularTabContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B42A3081390E00C78191 /* RegularTabContainer.swift */; };
 		9B58D96C30C5FF1A001C5A66 /* TabHoverConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58D96B30C5FF14001C5A66 /* TabHoverConfig.swift */; };
 		9B58D96E30C5FFFF001C5A66 /* TabHoverConfigSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58D96D30C5FFF8001C5A66 /* TabHoverConfigSettingsView.swift */; };
+		9B58D9EE30C774E5001C5A66 /* 1.16.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B58D9ED30C774E5001C5A66 /* 1.16.json */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
 		9B6F8AFD304E4E3000F6148E /* ComfyPortalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AC3304E4E3000F6148E /* ComfyPortalApp.swift */; };
@@ -523,6 +524,8 @@
 		9B54B42A3081390E00C78191 /* RegularTabContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabContainer.swift; sourceTree = "<group>"; };
 		9B58D96B30C5FF14001C5A66 /* TabHoverConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabHoverConfig.swift; sourceTree = "<group>"; };
 		9B58D96D30C5FFF8001C5A66 /* TabHoverConfigSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabHoverConfigSettingsView.swift; sourceTree = "<group>"; };
+		9B58D9EC30C774D9001C5A66 /* 1.16.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.16.md; sourceTree = "<group>"; };
+		9B58D9ED30C774E5001C5A66 /* 1.16.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.16.json; sourceTree = "<group>"; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -1174,6 +1177,7 @@
 				9B54927A30BD181F00E0FEED /* 1.13.md */,
 				9B9CF9B030C3898B0009907D /* 1.14.md */,
 				9B9CF9B130C3898B0009907D /* 1.15.md */,
+				9B58D9EC30C774D9001C5A66 /* 1.16.md */,
 				9B5492A130BD220300E0FEED /* ReleaseNotes */,
 			);
 			path = WhatsNew;
@@ -1216,6 +1220,7 @@
 		9B5492A130BD220300E0FEED /* ReleaseNotes */ = {
 			isa = PBXGroup;
 			children = (
+				9B58D9ED30C774E5001C5A66 /* 1.16.json */,
 				9B54929B30BD220300E0FEED /* 1.8.json */,
 				9B54929C30BD220300E0FEED /* 1.9.json */,
 				9B54929D30BD220300E0FEED /* 1.10.json */,
@@ -2256,6 +2261,7 @@
 				9B4EFC75308C078D0059D101 /* ComfyPortal_Debug.icon in Resources */,
 				9B363909307C15A30066AB62 /* README.md in Resources */,
 				9BB9F02430A3B5D1005C7C35 /* strip-gradient.js in Resources */,
+				9B58D9EE30C774E5001C5A66 /* 1.16.json in Resources */,
 				9B8E2855306C6C2300190F1C /* NetworkBlockingRules.json in Resources */,
 				9B84082A309BBEF60082ED9D /* scrollTab.js in Resources */,
 				9B8E2856306C6C2300190F1C /* push-notification.js in Resources */,
@@ -2682,7 +2688,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -2699,7 +2705,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.15;
+				MARKETING_VERSION = 1.16;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
@@ -2727,7 +2733,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -2750,7 +2756,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.15;
+				MARKETING_VERSION = 1.16;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
