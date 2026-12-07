@@ -147,10 +147,8 @@ struct ComfyPortalRoot: View {
 
 private struct DebugLogsOnWindow: View {
 
-    #if DEBUG
     @Bindable private var loggingCore = LoggingCore.shared
     @Bindable var defaultsManager: DefaultsManager
-    #endif
 
     var body: some View {
         #if DEBUG
