@@ -29,14 +29,14 @@ struct ComfyPortalRoot: View {
 
     private var selectedMaterial: NSVisualEffectView.Material {
         if colorScheme == .dark {
-            .headerView
+            .dark
         } else {
-            .hudWindow
+            .light
         }
     }
     private var opacity: CGFloat {
         if colorScheme == .dark {
-            0.4
+            0.80
         } else {
             0.5
         }
@@ -44,7 +44,7 @@ struct ComfyPortalRoot: View {
 
     var body: some View {
         ZStack {
-            VisualEffectView(material: selectedMaterial)
+            VisualEffectView(material: selectedMaterial, blendingMode: .behindWindow)
                 .ignoresSafeArea()
 
             theme.windowBackground

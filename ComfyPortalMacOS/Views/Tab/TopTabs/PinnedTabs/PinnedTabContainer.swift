@@ -68,7 +68,7 @@ final class PinnedTabContainer: NSView {
                         .fill(vm.selectedBackgroundColor)
                 }
             }
-            .opacity(vm.tab.isHibernated ? 0.5 : 1)
+            .opacity(vm.tab.isHibernated ? 0.7 : 1)
             .ignoresSafeArea()
         }
     }
