@@ -91,6 +91,10 @@ final class PinnedTabContainer: NSView {
     private var hoverTask: Task<Void, Never>?
     private var isPreviewVisible = false
 
+    /// Drag File Information
+    private var dragTask: Task<Void, Never>?
+    private var isDraggingFile: Bool = false
+
     private let onHover: (Bool, NSRect) -> Void
 
     init(
@@ -154,11 +158,15 @@ final class PinnedTabContainer: NSView {
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
         setAccessibilityIdentifier("browser.tab")
+
+        /// Register drag for file's
+        registerForDraggedTypes([.fileURL])
     }
 
     override func viewWillMove(toSuperview newSuperview: NSView?) {
         if newSuperview == nil {
             cancelHover()
+            cancelTabSwitch()
         }
 
         super.viewWillMove(toSuperview: newSuperview)
@@ -202,6 +210,47 @@ final class PinnedTabContainer: NSView {
     }
 }
 
+// MARK: - Dragging Related
+extension PinnedTabContainer {
+    override func draggingEntered(
+        _ sender: any NSDraggingInfo
+    ) -> NSDragOperation {
+        scheduleTabSwitch()
+        return []
+    }
+
+    override func draggingEnded(
+        _ sender: any NSDraggingInfo
+    ) {
+        cancelTabSwitch()
+    }
+
+    override func draggingExited(
+        _ sender: (any NSDraggingInfo)?
+    ) {
+        cancelTabSwitch()
+    }
+
+    private func scheduleTabSwitch() {
+        AppLogging[.tabBehavior].log("Scheduled Tab Switch")
+        isDraggingFile = true
+        dragTask?.cancel()
+        cancelHover()
+        dragTask = Task {
+            try? await Task.sleep(for: .seconds(0.5))
+            if Task.isCancelled { return }
+            onClick(tab)
+            AppLogging[.tabBehavior].log("Switched To Tab From Drag")
+        }
+    }
+
+    private func cancelTabSwitch() {
+        AppLogging[.tabBehavior].log("Cancelled Tab Switch From Drag")
+        isDraggingFile = false
+        dragTask?.cancel()
+    }
+}
+
 // MARK: - Hover Related
 extension PinnedTabContainer {
 
@@ -230,6 +279,7 @@ extension PinnedTabContainer {
         guard !isPreviewVisible else { return }
         guard hoverTask == nil else { return }
         guard !vm.isDragging else { return }
+        guard !isDraggingFile else { return }
 
         onHover(true, frame)
 
@@ -242,6 +292,7 @@ extension PinnedTabContainer {
             try? await Task.sleep(for: .seconds(hoverTime))
             guard !Task.isCancelled else { return }
             guard !vm.isDragging else { return }
+            guard !isDraggingFile else { return }
             isPreviewVisible = true
             let tabBottom = CGPoint(
                 x: bounds.midX,
