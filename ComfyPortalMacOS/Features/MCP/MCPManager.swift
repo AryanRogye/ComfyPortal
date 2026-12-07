@@ -112,11 +112,21 @@ final class MCPManager {
         server = Server(
             name: "ComfyPortalMCP",
             version: "1.0.0",
+            instructions: """
+            # ComfyPortalMCP controls the user's browser.
+
+            Open new tabs in the background by default so you don't interrupt the
+            user. Use a foreground tab only if they want to watch or need to sign in.
+
+            Before reading or interacting with a background tab, you MUST call
+            `BeginBackgroundTabWork` on it. Without this, the webview may be throttled
+            or suspended, so pages can load incompletely and actions can fail.
+            """,
             capabilities: .init(
                 logging: .init(),
                 resources: .init(subscribe: true, listChanged: true),
                 tools: .init(listChanged: true)
-            )
+            ),
         )
 
         let transport = StatelessHTTPServerTransport()
@@ -500,9 +510,6 @@ extension MCPManager {
             return paramError(params: "ID, mcp-id, filePath")
         }
     }
-
-//    var onBeginBackgroundTabWork: ((String) async throws -> Void)?
-//    var onEndBackgroundTabWork: ((String) async throws -> Void)?
 
     private func handleBeginBackgroundTabWork(params: CallTool.Parameters) async throws -> CallTool.Result {
         if let tabID = params.arguments?["ID"]?.stringValue {
