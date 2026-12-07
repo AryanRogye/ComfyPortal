@@ -28,6 +28,16 @@ struct TabHoverConfigSettingsView: View {
                     Text(config.rawValue).tag(config)
                 }
             }
+
+            if defaultsManager.tabHoverTime != .never {
+                HStack {
+                    Text("Show Process Details")
+                    Spacer()
+                    Toggle("", isOn: $defaultsManager.showHoverPreviewProcessDetails)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                }
+            }
         }
     }
 }

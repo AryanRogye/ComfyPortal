@@ -115,6 +115,10 @@ extension Defaults.Keys {
         "tabHoverTime",
         default: .oneSecond
     )
+    static let showHoverPreviewProcessDetails = Key<Bool>(
+        "showTabPreviewProcessDetails",
+        default: false
+    )
     #endif
 
     #if DEBUG

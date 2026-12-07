@@ -51,5 +51,10 @@ final class DefaultsManager {
             Defaults[.tabHoverTime] = tabHoverTime
         }
     }
+    var showHoverPreviewProcessDetails: Bool = Defaults[.showHoverPreviewProcessDetails] {
+        didSet {
+            Defaults[.showHoverPreviewProcessDetails] = showHoverPreviewProcessDetails
+        }
+    }
     #endif
 }
