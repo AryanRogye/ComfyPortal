@@ -67,6 +67,10 @@ extension Defaults.Keys {
     )
 
     #if os(macOS)
+    static let seenOnboarding = Key<Bool>(
+        "seenOnboarding",
+        default: false
+    )
     static let lastVersionSeen = Key<String>(
         "lastVersionSeen",
         default: ""
