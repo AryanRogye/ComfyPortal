@@ -25,7 +25,7 @@ struct WelcomePage: View {
             RevealText(
                 Text("Welcome to")
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.secondary),
+                    .foregroundStyle(.white.mix(with: .gray, by: 0.5)),
                 delay: 0.3,
                 duration: 0.7
             )
@@ -38,7 +38,7 @@ struct WelcomePage: View {
 
             Text("A browser that feels at home on your Mac.")
                 .font(.system(size: 17))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.mix(with: .gray, by: 0.5))
                 .offset(y: 10)
                 .staggeredAppear(delay: browserThatFeelsLikeHomeDelay)
 

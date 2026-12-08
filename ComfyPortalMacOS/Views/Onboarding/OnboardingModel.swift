@@ -41,7 +41,6 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
     }
 }
 
-
 @Observable
 final class OnboardingModel {
     private(set) var step: OnboardingStep = .welcome

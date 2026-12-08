@@ -38,6 +38,14 @@ enum AppAppearance: String, CaseIterable, Identifiable {
             NSAppearance(named: .darkAqua)
         }
     }
+
+    var symbolName: String {
+        switch self {
+        case .system: "circle.lefthalf.filled"
+        case .light: "sun.max.fill"
+        case .dark: "moon.fill"
+        }
+    }
 }
 
 /// Using ObservableObject for AppStorage

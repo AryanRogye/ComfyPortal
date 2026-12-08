@@ -32,12 +32,13 @@ struct OnboardingPageLayout<Demo: View>: View {
                 Text(eyebrow.uppercased())
                     .font(.system(size: 11, weight: .bold, design: .rounded))
                     .tracking(1.6)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.mix(with: .gray, by: 0.5))
                     .staggeredAppear(delay: 0.05)
 
                 RevealText(
                     Text(title)
-                        .font(.system(size: 34, weight: .bold, design: .rounded)),
+                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white),
                     delay: 0.1,
                     duration: 0.9
                 )
@@ -45,7 +46,7 @@ struct OnboardingPageLayout<Demo: View>: View {
 
                 Text(message)
                     .font(.system(size: 14))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.mix(with: .gray, by: 0.5))
                     .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .staggeredAppear(delay: 0.35)
@@ -58,6 +59,7 @@ struct OnboardingPageLayout<Demo: View>: View {
         }
         .padding(.horizontal, 48)
         .padding(.top, 36)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -70,6 +72,6 @@ struct DemoPanel<Content: View>: View {
         content
             .padding(22)
             .frame(maxWidth: .infinity)
-//            .glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+            .glassRect(cornerRadius: cornerRadius)
     }
 }

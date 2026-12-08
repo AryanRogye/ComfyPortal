@@ -36,4 +36,13 @@ extension View {
             background(.ultraThinMaterial, in: .capsule)
         }
     }
+
+    @ViewBuilder
+    func glassRect(cornerRadius: CGFloat) -> some View {
+        if #available(macOS 26.0, *) {
+            glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
+        } else {
+            background(.ultraThinMaterial, in: .rect(cornerRadius: cornerRadius))
+        }
+    }
 }

@@ -30,9 +30,7 @@ struct OnboardingBackground: View {
                         colors: meshColors,
                         smoothsColors: true
                     )
-                    .opacity(colorScheme == .dark ? 0.55 : 0.45)
-                    .blur(radius: 40)
-//
+
                     // A soft spotlight behind wherever the content sits.
                     RadialGradient(
                         colors: [spotlightColor.opacity(colorScheme == .dark ? 0.22 : 0.35), .clear],
