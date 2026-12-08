@@ -78,7 +78,7 @@ extension WebView {
 }
 
 extension WebView {
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKNavigationDelegatePrivate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKNavigationDelegatePrivate, WKUIDelegatePrivate {
 
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
@@ -308,6 +308,10 @@ extension WebView.Coordinator {
         }
         guard let url = webView.url else { return }
         didJustNavigateTo(url, webView.title)
+    }
+
+    func _webView(_ webView: WKWebView!, getWindowFrameWithCompletionHandler completionHandler: ((CGRect) -> Void)!) {
+        completionHandler(webView.window?.frame ?? .zero)
     }
 }
 
