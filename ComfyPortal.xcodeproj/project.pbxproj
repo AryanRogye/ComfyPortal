@@ -166,6 +166,7 @@
 		9B58DA6630C89A4F001C5A66 /* View+staggeredAppear.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DA6530C89A4A001C5A66 /* View+staggeredAppear.swift */; };
 		9B58DA6A30C89F13001C5A66 /* MiniBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DA6930C89F13001C5A66 /* MiniBrowser.swift */; };
 		9B58DAAC30C8B6EA001C5A66 /* FinishPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DAAB30C8B6EA001C5A66 /* FinishPage.swift */; };
+		9B58DABE30C8B862001C5A66 /* SearchPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DABD30C8B862001C5A66 /* SearchPage.swift */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
 		9B6F8AFD304E4E3000F6148E /* ComfyPortalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AC3304E4E3000F6148E /* ComfyPortalApp.swift */; };
@@ -558,6 +559,7 @@
 		9B58DA6530C89A4A001C5A66 /* View+staggeredAppear.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+staggeredAppear.swift"; sourceTree = "<group>"; };
 		9B58DA6930C89F13001C5A66 /* MiniBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniBrowser.swift; sourceTree = "<group>"; };
 		9B58DAAB30C8B6EA001C5A66 /* FinishPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinishPage.swift; sourceTree = "<group>"; };
+		9B58DABD30C8B862001C5A66 /* SearchPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchPage.swift; sourceTree = "<group>"; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -1384,6 +1386,7 @@
 			children = (
 				9B58DA5430C7D3D7001C5A66 /* WelcomePage.swift */,
 				9B58DA5830C7D858001C5A66 /* AppearancePage.swift */,
+				9B58DABD30C8B862001C5A66 /* SearchPage.swift */,
 				9B58DAAB30C8B6EA001C5A66 /* FinishPage.swift */,
 			);
 			path = Pages;
@@ -2504,6 +2507,7 @@
 				A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */,
 				9B8E2859306C6C2300190F1C /* HistoryStore.swift in Sources */,
 				9B3E85083085E15C00CF5125 /* PinnedTab.swift in Sources */,
+				9B58DABE30C8B862001C5A66 /* SearchPage.swift in Sources */,
 				9B40840530A814A100AB2826 /* TaskQueue.swift in Sources */,
 				9BB9F16C30A521F3005C7C35 /* RegularTabsInactiveBackgroundView.swift in Sources */,
 				9B54B4253080A6CE00C78191 /* TopTabContainer.swift in Sources */,

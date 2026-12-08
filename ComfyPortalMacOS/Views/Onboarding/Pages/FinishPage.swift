@@ -40,8 +40,8 @@ struct FinishPage: View {
                 HStack(spacing: 10) {
                     choiceChip(symbol: appearanceManager.appearance.symbolName, title: appearanceManager.appearance.rawValue, step: .appearance)
                         .staggeredAppear(delay: 1.0)
-//                    choiceChip(symbol: searchEngine.symbolName, title: searchEngine.rawValue, step: .search)
-//                        .staggeredAppear(delay: 1.1)
+                    choiceChip(symbol: searchEngine.symbolName, title: searchEngine.rawValue, step: .search)
+                        .staggeredAppear(delay: 1.1)
                     //                    choiceChip(
                     //                        symbol: model.shareWeeklyUsageCount ? "chart.bar.fill" : "chart.bar",
                     //                        title: model.shareWeeklyUsageCount ? "Counted weekly" : "Not counted",

@@ -7,6 +7,7 @@
 
 import Foundation
 import Defaults
+import SwiftUI
 
 enum SearchEngine: String, CaseIterable, Defaults.Serializable {
     case google = "Google"

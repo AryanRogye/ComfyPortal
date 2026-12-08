@@ -12,7 +12,7 @@ import SwiftUI
 enum OnboardingStep: Int, CaseIterable, Identifiable {
     case welcome
     case appearance
-//    case search
+    case search
 //    case tabs
 //    case privateBrowsing
 //    case extras
@@ -29,8 +29,8 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
         switch self {
         case .welcome, .appearance, .finish:
                 .logo
-//        case .search:
-//                .thinking
+        case .search:
+                .thinking
 //        case .tabs:
 //                .logo
 //        case .privateBrowsing:
@@ -88,9 +88,6 @@ final class OnboardingModel {
     func move(to newStep: OnboardingStep) {
         guard newStep != step else { return }
         isMovingForward = newStep.rawValue > step.rawValue
-//        if newStep != .privateBrowsing {
-//            isPreviewingPrivate = false
-//        }
         withAnimation(.spring(duration: 0.7, bounce: 0.18)) {
             step = newStep
         }
