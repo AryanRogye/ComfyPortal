@@ -310,8 +310,60 @@ extension WebView.Coordinator {
         didJustNavigateTo(url, webView.title)
     }
 
+    /// Private Size UI Delegate Function
     func _webView(_ webView: WKWebView!, getWindowFrameWithCompletionHandler completionHandler: ((CGRect) -> Void)!) {
         completionHandler(webView.window?.frame ?? .zero)
+    }
+
+    /// TODO: Implement To Show Cool UI
+    func _webView(_ webview: WKWebView!, mouseDidMoveOverElement hitTestResult: _WKHitTestResult!, with flags: NSEvent.ModifierFlags, userInfo: (any NSSecureCoding)!) {
+
+    }
+}
+
+// MARK: - Alerts
+extension WebView.Coordinator {
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async {
+        let alert = NSAlert()
+        alert.messageText = frame.request.url?.host ?? "Website"
+        alert.informativeText = message
+        alert.addButton(withTitle: "OK")
+        alert.runModal()
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo) async -> Bool {
+        let alert = NSAlert()
+
+        alert.messageText = frame.request.url?.host ?? "Website"
+        alert.informativeText = message
+
+        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Cancel")
+
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?, initiatedByFrame frame: WKFrameInfo) async -> String? {
+        let alert = NSAlert()
+
+        alert.messageText = frame.request.url?.host ?? "Website"
+        alert.informativeText = prompt
+
+        let textField = NSTextField(
+            frame: NSRect(x: 0, y: 0, width: 250, height: 24)
+        )
+
+        textField.stringValue = defaultText ?? ""
+
+        alert.accessoryView = textField
+        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Cancel")
+
+        alert.window.initialFirstResponder = textField
+
+        return alert.runModal() == .alertFirstButtonReturn
+        ? textField.stringValue
+        : nil
     }
 }
 
