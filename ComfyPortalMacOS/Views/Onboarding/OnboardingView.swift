@@ -38,13 +38,13 @@ struct OnboardingView: View {
         switch step {
         case .welcome: WelcomePage()
         case .appearance: AppearancePage()
+        case .finish: FinishPage()
         default: EmptyView()
 //        case .search: SearchPage()
 //        case .tabs: TabsPage()
 //        case .privateBrowsing: PrivateBrowsingPage()
 //        case .extras: ExtrasPage()
 //        case .usageCounts: UsageCountsPage()
-//        case .finish: FinishPage()
         }
     }
 

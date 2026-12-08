@@ -87,4 +87,13 @@ enum SearchEngine: String, CaseIterable, Defaults.Serializable {
         }
         return components.url
     }
+
+    var symbolName: String {
+        switch self {
+        case .google: "magnifyingglass"
+        case .duckDuckGo: "bird.fill"
+        case .braveSearch: "shield.lefthalf.filled"
+        case .yandex: "y.circle.fill"
+        }
+    }
 }

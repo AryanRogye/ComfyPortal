@@ -12,11 +12,11 @@ import SwiftUI
 enum OnboardingStep: Int, CaseIterable, Identifiable {
     case welcome
     case appearance
-    case search
-    case tabs
-    case privateBrowsing
-    case extras
-    case usageCounts
+//    case search
+//    case tabs
+//    case privateBrowsing
+//    case extras
+//    case usageCounts
     case finish
 
     var id: Int { rawValue }
@@ -27,16 +27,16 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
     /// so the orb morphs into its spinning form there.
     func orbState(isPreviewingPrivate: Bool) -> OrbState {
         switch self {
-        case .welcome, .appearance, .usageCounts, .finish:
+        case .welcome, .appearance, .finish:
                 .logo
-        case .search:
-                .thinking
-        case .tabs:
-                .logo
-        case .privateBrowsing:
-            isPreviewingPrivate ? .private : .logo
-        case .extras:
-                .orb
+//        case .search:
+//                .thinking
+//        case .tabs:
+//                .logo
+//        case .privateBrowsing:
+//            isPreviewingPrivate ? .private : .logo
+//        case .extras:
+//                .orb
         }
     }
 }
@@ -88,9 +88,9 @@ final class OnboardingModel {
     func move(to newStep: OnboardingStep) {
         guard newStep != step else { return }
         isMovingForward = newStep.rawValue > step.rawValue
-        if newStep != .privateBrowsing {
-            isPreviewingPrivate = false
-        }
+//        if newStep != .privateBrowsing {
+//            isPreviewingPrivate = false
+//        }
         withAnimation(.spring(duration: 0.7, bounce: 0.18)) {
             step = newStep
         }
