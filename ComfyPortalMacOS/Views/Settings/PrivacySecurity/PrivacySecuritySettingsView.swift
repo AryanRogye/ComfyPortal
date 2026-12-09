@@ -18,18 +18,45 @@ struct PrivacySecuritySettingsView: View {
     private var enableNetworkBlocking
 
     var body: some View {
-        ScrollView {
-            Form {
-                VStack(alignment: .leading, spacing: 8) {
-                    Section {
-                        Toggle("Block Popups", isOn: $enablePopupBlocking)
-                        Toggle("Enable Network Blocking", isOn: $enableNetworkBlocking)
+        Form {
+            Section {
+                Toggle("Block Popups", isOn: $enablePopupBlocking)
+                    .toggleStyle(.switch)
+                Toggle("Enable Network Blocking", isOn: $enableNetworkBlocking)
+                    .toggleStyle(.switch)
+            }
+            Section {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack {
+                        Text("Share Anonymous Usage Statistics")
+                        Spacer()
+                        Text("toggle here")
                     }
+                    Text("""
+                        Help me see whether ComfyPortal is actually being used. If enabled, it sends the message below to count weekly active installs. No browsing history, search queries, or persistent IDs are collected.. As a solo dev, this helps a ton.
+                        """)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Divider()
+
+                    VStack(alignment: .leading) {
+                        Text(makeStyledUsageInfo())
+                            .fontDesign(.monospaced)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+                    .background(.quaternary, in: .rect(cornerRadius: 12))
+
+                    Text("IP addresses are used for rate limiting and are not stored in the analytics database.")
+                        .foregroundStyle(.secondary)
+                        .font(.caption)
+
+                    /// TODO: Add a link to the open source code for this
                 }
-                .padding(.horizontal)
-                .padding(.top)
             }
         }
+        .formStyle(.grouped)
         .onChange(of: enablePopupBlocking) {
             postEnablePopupBlockingDidChange()
         }
@@ -54,4 +81,43 @@ struct PrivacySecuritySettingsView: View {
         )
     }
 
+    private func makeStyledUsageInfo() -> AttributedString {
+        var string = AttributedString("""
+        {
+          "token": "Random weekly UUID",
+          "week": "2026-W50"
+        }
+        """)
+
+        if let openBracket = string.range(of: "{") {
+            string[openBracket].foregroundColor = .white
+        }
+        if let closeBracket = string.range(of: "}") {
+            string[closeBracket].foregroundColor = .white
+        }
+        if let tokenKey = string.range(of: #""token""#) {
+            string[tokenKey].foregroundColor = Color(hex: "#FFFF00")!
+        }
+        if let weekKey = string.range(of: #""week""#) {
+            string[weekKey].foregroundColor = Color(hex: "#FFFF00")!
+        }
+        if let tokenContent = string.range(of: #""Random weekly UUID""#) {
+            string[tokenContent].foregroundColor = Color(hex: "#10B800")!
+        }
+        if let weekContent = string.range(of: #""2026-W50""#) {
+            string[weekContent].foregroundColor = Color(hex: "#10B800")!
+        }
+        if let colonContent = string.range(of: ":") {
+            string[colonContent].foregroundColor = .white
+        }
+
+
+        return string
+    }
+
+}
+
+#Preview {
+    PrivacySecuritySettingsView()
+        .frame(width: 500, height: 500)
 }
