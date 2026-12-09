@@ -52,6 +52,7 @@ struct ComfyPortalMacOSApp: App {
                 .environment(appDelegate.passwordManager)
                 .environment(appDelegate.webDownloadManager)
                 .environment(appDelegate.defaultsManager)
+                .environment(appDelegate.analyticsManager)
         }
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)

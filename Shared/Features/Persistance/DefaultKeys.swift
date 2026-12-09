@@ -71,6 +71,10 @@ extension Defaults.Keys {
         "seenOnboarding",
         default: false
     )
+    static let analyticsEnabled = Key<Bool>(
+        "analyticsEnabled",
+        default: false
+    )
     static let lastVersionSeen = Key<String>(
         "lastVersionSeen",
         default: ""

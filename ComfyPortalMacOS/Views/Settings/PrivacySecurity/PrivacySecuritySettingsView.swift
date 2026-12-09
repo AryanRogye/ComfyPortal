@@ -11,6 +11,8 @@ import Defaults
 
 struct PrivacySecuritySettingsView: View {
 
+    @Environment(AnalyticsManager.self) private var analyticsManager
+
     @Default(.enablePopupBlocking)
     private var enablePopupBlocking
 
@@ -18,6 +20,7 @@ struct PrivacySecuritySettingsView: View {
     private var enableNetworkBlocking
 
     var body: some View {
+        @Bindable var analyticsManager = analyticsManager
         Form {
             Section {
                 Toggle("Block Popups", isOn: $enablePopupBlocking)
@@ -29,8 +32,11 @@ struct PrivacySecuritySettingsView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack {
                         Text("Share Anonymous Usage Statistics")
+
                         Spacer()
-                        Text("toggle here")
+
+                        Toggle("", isOn: $analyticsManager.analyticsEnabled)
+                            .toggleStyle(.switch)
                     }
                     Text("""
                         Help me see whether ComfyPortal is actually being used. If enabled, it sends the message below to count weekly active installs. No browsing history, search queries, or persistent IDs are collected.. As a solo dev, this helps a ton.
@@ -48,9 +54,24 @@ struct PrivacySecuritySettingsView: View {
                     .padding()
                     .background(.quaternary, in: .rect(cornerRadius: 12))
 
-                    Text("IP addresses are used for rate limiting and are not stored in the analytics database.")
-                        .foregroundStyle(.secondary)
-                        .font(.caption)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label(
+                            "IP addresses are used for rate limiting, not stored in the analytics database.",
+                            systemImage: "shield.lefthalf.filled"
+                        )
+
+                        Label(
+                            "Random tokens rotate every week.",
+                            systemImage: "arrow.trianglehead.clockwise.rotate.90"
+                        )
+
+                        Label(
+                            "Tokens are deleted after aggregation. Only counts remain.",
+                            systemImage: "trash"
+                        )
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
                     /// TODO: Add a link to the open source code for this
                 }

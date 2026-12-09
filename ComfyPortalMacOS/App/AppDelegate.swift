@@ -23,6 +23,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public let defaultsManager = DefaultsManager()
     public let mcpManager = MCPManager()
     public let whatsNewManager = WhatsNewManager()
+    public let analyticsManager = AnalyticsManager()
 
     override init() {
         setenv("FAVICON_FINDER_IGNORE_INFO_PRINTS", "1", 1)

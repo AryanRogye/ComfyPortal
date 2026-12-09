@@ -169,6 +169,9 @@
 		9B58DABE30C8B862001C5A66 /* SearchPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DABD30C8B862001C5A66 /* SearchPage.swift */; };
 		9B58DAC030C8BBA7001C5A66 /* ExtrasPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DABF30C8BBA7001C5A66 /* ExtrasPage.swift */; };
 		9B58DAC230C8BEC0001C5A66 /* MCPPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DAC130C8BEBF001C5A66 /* MCPPage.swift */; };
+		9B58DAC730C8F482001C5A66 /* AnalyticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DAC630C8F47E001C5A66 /* AnalyticsManager.swift */; };
+		9B58DAC930C8F638001C5A66 /* AnalyticsDateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DAC830C8F60C001C5A66 /* AnalyticsDateStore.swift */; };
+		9B58DACB30C8FE62001C5A66 /* AnalyticsTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DACA30C8FE5C001C5A66 /* AnalyticsTokenStore.swift */; };
 		9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B69826B2F8F31DB00D437F7 /* ComfyPortal.icon */; };
 		9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B6F8680304B3C4F00F6148E /* Defaults */; };
 		9B6F8AFD304E4E3000F6148E /* ComfyPortalApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8AC3304E4E3000F6148E /* ComfyPortalApp.swift */; };
@@ -564,6 +567,9 @@
 		9B58DABD30C8B862001C5A66 /* SearchPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchPage.swift; sourceTree = "<group>"; };
 		9B58DABF30C8BBA7001C5A66 /* ExtrasPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtrasPage.swift; sourceTree = "<group>"; };
 		9B58DAC130C8BEBF001C5A66 /* MCPPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPPage.swift; sourceTree = "<group>"; };
+		9B58DAC630C8F47E001C5A66 /* AnalyticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsManager.swift; sourceTree = "<group>"; };
+		9B58DAC830C8F60C001C5A66 /* AnalyticsDateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsDateStore.swift; sourceTree = "<group>"; };
+		9B58DACA30C8FE5C001C5A66 /* AnalyticsTokenStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsTokenStore.swift; sourceTree = "<group>"; };
 		9B65167B3075FF5800B0DEBE /* CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = CustomWebKit.xcconfig; sourceTree = "<group>"; };
 		9B65167F307612DF00B0DEBE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9B6516803076269A00B0DEBE /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
@@ -1407,6 +1413,16 @@
 			path = Extensions;
 			sourceTree = "<group>";
 		};
+		9B58DAC530C8F474001C5A66 /* Analytics */ = {
+			isa = PBXGroup;
+			children = (
+				9B58DACA30C8FE5C001C5A66 /* AnalyticsTokenStore.swift */,
+				9B58DAC830C8F60C001C5A66 /* AnalyticsDateStore.swift */,
+				9B58DAC630C8F47E001C5A66 /* AnalyticsManager.swift */,
+			);
+			path = Analytics;
+			sourceTree = "<group>";
+		};
 		9B65167A3075BC3B00B0DEBE /* Recovered References */ = {
 			isa = PBXGroup;
 			children = (
@@ -1739,6 +1755,7 @@
 		9B8E2869306C6CD900190F1C /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				9B58DAC530C8F474001C5A66 /* Analytics */,
 				9B54928830BD183E00E0FEED /* WhatsNew */,
 				9BE765CF30BB91D700C33464 /* Haptic */,
 				9BC79FDE3097C04800BE9EC7 /* MCP */,
@@ -2475,6 +2492,7 @@
 				9B54B35C307EDC2A00C78191 /* ProxyConfig.swift in Sources */,
 				9B840828309BBB590082ED9D /* NSImage+base64.swift in Sources */,
 				9B54B4293081356F00C78191 /* RegularTabsBackgroundView.swift in Sources */,
+				9B58DAC930C8F638001C5A66 /* AnalyticsDateStore.swift in Sources */,
 				9BC7A019309A33D600BE9EC7 /* MCPTokenStore.swift in Sources */,
 				9B06F89B3082A599007663F1 /* PanelOptions.swift in Sources */,
 				9B54B41E30808C4F00C78191 /* QuitView.swift in Sources */,
@@ -2538,6 +2556,7 @@
 				9B0031B0308427AC00D360DE /* WebViewScriptMessageHandler.swift in Sources */,
 				9B8E285C306C6C2300190F1C /* PopupFilteringService.swift in Sources */,
 				9B58DA3E30C7CA69001C5A66 /* OnboardingView.swift in Sources */,
+				9B58DAC730C8F482001C5A66 /* AnalyticsManager.swift in Sources */,
 				9BB9F12B30A4FDD2005C7C35 /* RegularTabsHoverBackgroundView.swift in Sources */,
 				9B8E285D306C6C2300190F1C /* SearchQueryIntent.swift in Sources */,
 				9B8E285E306C6C2300190F1C /* SearchEngine.swift in Sources */,
@@ -2630,6 +2649,7 @@
 				9B42C41830BE151500B88CC9 /* BackgroundAgentTabIndicator.swift in Sources */,
 				679F85ABC0FA49FF79591AC1 /* GeneralSettingsOption.swift in Sources */,
 				BD4525FC2A5EE532B87FAB58 /* GeneralSettingsRow.swift in Sources */,
+				9B58DACB30C8FE62001C5A66 /* AnalyticsTokenStore.swift in Sources */,
 				9BB9F1C930A56F8F005C7C35 /* TabExpirationSettings.swift in Sources */,
 				51BEE4C7DC89CC95F832D709 /* PrivacySecuritySettingsView.swift in Sources */,
 				B8B462482FBDA99BDE811FCB /* PasswordSettings.swift in Sources */,
