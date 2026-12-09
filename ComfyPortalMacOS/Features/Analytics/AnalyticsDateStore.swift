@@ -5,6 +5,8 @@
 //  Created by Aryan Rogye on 12/8/26.
 //
 
+import Foundation
+
 final class AnalyticsDateStore {
 
     private static let key = "lastSentAnalytics"
