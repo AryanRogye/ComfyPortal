@@ -7,6 +7,7 @@
 
 import Foundation
 import Defaults
+import SwiftUI
 
 enum SearchEngine: String, CaseIterable, Defaults.Serializable {
     case google = "Google"
@@ -86,5 +87,14 @@ enum SearchEngine: String, CaseIterable, Defaults.Serializable {
             components.queryItems = [URLQueryItem(name: "q", value: query)]
         }
         return components.url
+    }
+
+    var symbolName: String {
+        switch self {
+        case .google: "magnifyingglass"
+        case .duckDuckGo: "bird.fill"
+        case .braveSearch: "shield.lefthalf.filled"
+        case .yandex: "y.circle.fill"
+        }
     }
 }

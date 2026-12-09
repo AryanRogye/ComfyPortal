@@ -23,6 +23,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public let defaultsManager = DefaultsManager()
     public let mcpManager = MCPManager()
     public let whatsNewManager = WhatsNewManager()
+    public let analyticsManager = AnalyticsManager()
+
+    private var analyticsTimer: Timer?
 
     override init() {
         setenv("FAVICON_FINDER_IGNORE_INFO_PRINTS", "1", 1)
@@ -32,6 +35,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
+
+        /// Analytics Timer If Enabled By User
+        analyticsManager.markAnalytics()
+        let analyticsTimer = Timer(timeInterval: 60 * 60, repeats: true) { [weak analyticsManager] _ in
+            // The timer is installed on the main run loop below.
+            MainActor.assumeIsolated {
+                analyticsManager?.markAnalytics()
+            }
+        }
+        analyticsTimer.tolerance = 60
+        RunLoop.main.add(analyticsTimer, forMode: .common)
+        self.analyticsTimer = analyticsTimer
 
         AppLogging[.startup].log("[AppDelegate]: applicationDidFinishLaunching")
         AppAppearanceManager.shared.updateAppearance()
@@ -85,7 +100,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    public func applicationWillTerminate(_ notification: Notification) {}
+    public func applicationDidBecomeActive(_ notification: Notification) {
+        guard !ProcessInfo.isSwiftUIPreview else { return }
+        analyticsManager.markAnalytics()
+    }
+
+    public func applicationWillTerminate(_ notification: Notification) {
+        analyticsTimer?.invalidate()
+        analyticsTimer = nil
+    }
 
     public func openUrl(_ url: URL) {
         if appCoordinator == nil {

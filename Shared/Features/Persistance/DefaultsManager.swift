@@ -21,6 +21,11 @@ final class DefaultsManager {
 
     #if os(macOS)
 
+    var seenOnboarding: Bool = Defaults[.seenOnboarding] {
+        didSet {
+            Defaults[.seenOnboarding] = seenOnboarding
+        }
+    }
     var darkModeTabBorderOpacity: CGFloat = Defaults[.darkModeTabBorderOpacity] {
         didSet {
             Defaults[.darkModeTabBorderOpacity] = darkModeTabBorderOpacity

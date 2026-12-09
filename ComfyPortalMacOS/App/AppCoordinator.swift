@@ -27,6 +27,8 @@ class AppCoordinator {
     private let windowCoordinator = WindowCoordinator()
 
     var mainWindowID: UUID?
+    lazy var onboardingID = UUID().uuidString
+    lazy var onboardingWindow: NSWindow? = nil
     var windows: [UUID: NSWindow] = [:]
 
     init(
@@ -55,12 +57,25 @@ class AppCoordinator {
         self.defaultsManager = defaultsManager
         self.updateController = updateController
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
-        openMainApp()
-        openWhatsNewIfNeeded()
-        assignWebExtensionClosures()
-        assignMCPClosures()
-        registerShortcuts()
-        open(url)
+
+        if !defaultsManager.seenOnboarding {
+            onboardingWindow = windowCoordinator.showWindow(
+                id: onboardingID,
+                title: "ComfyPortal",
+                content: OnboardingView(onFinish: { [weak self] in
+                    guard let self else { return }
+                    onboardingWindow?.close()
+                    defaultsManager.seenOnboarding = true
+                    startApp()
+                    open(url)
+                })
+                .environment(defaultsManager)
+                .environment(mcpManager)
+            )
+        } else {
+            startApp()
+            open(url)
+        }
     }
 
     init(
@@ -88,6 +103,26 @@ class AppCoordinator {
         self.mcpManager = mcpManager
         self.whatsNewManager = whatsNewManager
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
+
+        if !defaultsManager.seenOnboarding {
+            onboardingWindow = windowCoordinator.showWindow(
+                id: onboardingID,
+                title: "ComfyPortal",
+                content: OnboardingView(onFinish: { [weak self] in
+                    guard let self else { return }
+                    onboardingWindow?.close()
+                    defaultsManager.seenOnboarding = true
+                    startApp()
+                })
+                .environment(defaultsManager)
+                .environment(mcpManager)
+            )
+        } else {
+            startApp()
+        }
+    }
+
+    private func startApp() {
         openMainApp()
         openWhatsNewIfNeeded()
         assignWebExtensionClosures()

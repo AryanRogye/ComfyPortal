@@ -11,6 +11,8 @@ import SwiftUI
 struct AppInfo: View {
 
     @Environment(TabManager.self) private var tabManager
+    @Environment(DefaultsManager.self) private var defaultsManager
+    @State private var didClickResetOnboarding: Bool = false
 
     var body: some View {
         VStack {
@@ -64,11 +66,40 @@ struct AppInfo: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }
-                .padding(.vertical)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .padding(.horizontal)
+
+            Divider().padding(.vertical, 8)
+
+            Button {
+                defaultsManager.seenOnboarding.toggle()
+                didClickResetOnboarding = true
+            } label: {
+                HStack(spacing: 8) {
+                    HStack {
+                        Text(defaultsManager.seenOnboarding ? "Reset Onboarding" : "Cancel Reset Onboarding")
+                            .foregroundStyle(defaultsManager.seenOnboarding ? .primary : Color(.yellow).mix(with: .white, by: 0.5))
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(defaultsManager.seenOnboarding ? .secondary : Color(.yellow).mix(with: .white, by: 0.5))
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal)
+
+            if didClickResetOnboarding && !defaultsManager.seenOnboarding {
+                Text("Onboarding will show up on next app start")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.horizontal)
+            }
+
         }
     }
 

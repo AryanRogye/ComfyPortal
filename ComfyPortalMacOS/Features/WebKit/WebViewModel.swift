@@ -678,6 +678,7 @@ extension WebViewModel {
         webView.removeFromSuperview()
 
         findController = nil
+        DeinitRegistry.shouldDeinit(webView)
         self.webView = nil
 
         pid = nil

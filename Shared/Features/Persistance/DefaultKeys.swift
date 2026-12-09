@@ -67,6 +67,14 @@ extension Defaults.Keys {
     )
 
     #if os(macOS)
+    static let seenOnboarding = Key<Bool>(
+        "seenOnboarding",
+        default: false
+    )
+    static let analyticsEnabled = Key<Bool>(
+        "analyticsEnabled",
+        default: false
+    )
     static let lastVersionSeen = Key<String>(
         "lastVersionSeen",
         default: ""
@@ -77,7 +85,7 @@ extension Defaults.Keys {
     )
     static let lightModeTabBorderOpacity = Key<CGFloat>(
         "darkModeTabBorderOpacity",
-        default: 0.6
+        default: 0.2
     )
     static let enableAppLogging = Key<Bool>(
         "enableAppLogging",
@@ -89,7 +97,7 @@ extension Defaults.Keys {
     )
     static let isInactiveTabBackgroundVisible = Key<Bool>(
         "isInactiveTabBackgroundVisible",
-        default: true,
+        default: false,
     )
     static let enableMCPServer = Key<Bool>(
         "enableMCPServer",
