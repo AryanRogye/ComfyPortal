@@ -9,7 +9,9 @@ import SwiftUI
 
 /// Progress dots on the left, Back and Continue on the right.
 struct OnboardingFooter: View {
+
     @Environment(OnboardingModel.self) private var model
+    let onEnd: () -> Void
 
     var body: some View {
         HStack {
@@ -50,7 +52,11 @@ struct OnboardingFooter: View {
 
     private var continueButton: some View {
         Button {
-            model.goForward()
+            if model.step == .finish {
+                onEnd()
+            } else {
+                model.goForward()
+            }
         } label: {
             Text(continueTitle)
                 .font(.system(size: 13, weight: .semibold))
@@ -60,7 +66,7 @@ struct OnboardingFooter: View {
         }
         .glassProminentButtonStyle()
         .controlSize(.large)
-        .tint(model.isPreviewingPrivate ? Color.comfyPrivateRed : Color.comfyBlue)
+        .tint(Color.comfyBlue)
         .keyboardShortcut(.defaultAction)
     }
 

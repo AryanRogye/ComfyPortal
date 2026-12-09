@@ -13,9 +13,10 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
     case welcome
     case appearance
     case search
+    case mcp
+    case extras
 //    case tabs
 //    case privateBrowsing
-//    case extras
 //    case usageCounts
     case finish
 
@@ -25,18 +26,16 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
     ///
     /// Example: the extras step talks about background work,
     /// so the orb morphs into its spinning form there.
-    func orbState(isPreviewingPrivate: Bool) -> OrbState {
+    var orbState: OrbState {
         switch self {
         case .welcome, .appearance, .finish:
                 .logo
         case .search:
                 .thinking
+        case .extras, .mcp:
+                .orb
 //        case .tabs:
 //                .logo
-//        case .privateBrowsing:
-//            isPreviewingPrivate ? .private : .logo
-//        case .extras:
-//                .orb
         }
     }
 }
@@ -45,18 +44,13 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
 final class OnboardingModel {
     private(set) var step: OnboardingStep = .welcome
 
-    /// Which way the last move went, so pages slide in from the correct side.
-    private(set) var isMovingForward = true
-
     var isDoneWithWelcome = false
-    var isPreviewingPrivate = false
     var isFinished = false
 
     /// The one live orb. It flies between pages instead of being recreated.
     let orb = OrbRenderer()
 
     var isFirstStep: Bool { step == .welcome }
-    var isLastStep: Bool { step == .finish }
 
     /// Flicks the orb like a quick mouse drag, so it spins a few turns
     /// and springs back to face forward. Uses the renderer's own drag path,
@@ -87,7 +81,6 @@ final class OnboardingModel {
 
     func move(to newStep: OnboardingStep) {
         guard newStep != step else { return }
-        isMovingForward = newStep.rawValue > step.rawValue
         withAnimation(.spring(duration: 0.7, bounce: 0.18)) {
             step = newStep
         }
@@ -96,8 +89,8 @@ final class OnboardingModel {
 
     func syncOrbWithStep() {
         guard let orb else { return }
-        orb.palette = isPreviewingPrivate ? .comfyPortalPrivate : .comfyPortal
-        orb.state = step.orbState(isPreviewingPrivate: isPreviewingPrivate)
+        orb.palette = .comfyPortal
+        orb.state = step.orbState
     }
 }
 
@@ -105,6 +98,4 @@ extension Color {
     /// ComfyPortal blue. Used instead of `Color.accentColor`, which follows
     /// the system accent unless the person picked "Multicolor".
     static let comfyBlue = Color(red: 0.24, green: 0.45, blue: 0.86)
-    /// The private tab red, matching the orb's private rim.
-    static let comfyPrivateRed = Color(red: 0.85, green: 0.22, blue: 0.26)
 }

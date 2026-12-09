@@ -47,6 +47,7 @@ private struct EnginePicker: View {
                     Button {
                         withAnimation(.spring(duration: 0.45, bounce: 0.25)) {
                             searchEngine = engine
+                            postSearchEngineDidChange()
                         }
                     } label: {
                         Label(engine.rawValue, systemImage: engine.symbolName)
@@ -68,6 +69,15 @@ private struct EnginePicker: View {
             }
         }
     }
+
+    /// - Tag: settingsView_searchEngineDidChange_ns
+    private func postSearchEngineDidChange() {
+        NotificationCenter.default.post(
+            name: WebViewModel.searchEngineDidChange,
+            object: self
+        )
+    }
+
 }
 
 /// Types "comfy browser" into a fake address bar, then reveals the search URL.

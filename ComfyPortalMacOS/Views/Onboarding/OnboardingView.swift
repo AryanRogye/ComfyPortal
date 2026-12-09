@@ -10,11 +10,12 @@ import SwiftUI
 struct OnboardingView: View {
 
     @State private var model = OnboardingModel()
+    let onFinish: () -> Void
 
     var body: some View {
         ZStack {
             OnboardingBackground(
-                isPrivate: model.isPreviewingPrivate,
+                isPrivate: false,
                 progress: Double(model.step.rawValue) / Double(OnboardingStep.allCases.count - 1)
             )
 
@@ -22,7 +23,7 @@ struct OnboardingView: View {
                 page(for: model.step)
 
                 if model.isDoneWithWelcome {
-                    OnboardingFooter()
+                    OnboardingFooter { onFinish() }
                         .padding(.horizontal, 36)
                         .padding(.bottom, 28)
                 }
@@ -39,11 +40,9 @@ struct OnboardingView: View {
         case .welcome: WelcomePage()
         case .appearance: AppearancePage()
         case .search: SearchPage()
+        case .mcp: MCPPage()
+        case .extras: ExtrasPage()
         case .finish: FinishPage()
-        default: EmptyView()
-//        case .tabs: TabsPage()
-//        case .privateBrowsing: PrivateBrowsingPage()
-//        case .extras: ExtrasPage()
 //        case .usageCounts: UsageCountsPage()
         }
     }

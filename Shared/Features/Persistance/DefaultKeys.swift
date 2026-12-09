@@ -81,7 +81,7 @@ extension Defaults.Keys {
     )
     static let lightModeTabBorderOpacity = Key<CGFloat>(
         "darkModeTabBorderOpacity",
-        default: 0.6
+        default: 0.2
     )
     static let enableAppLogging = Key<Bool>(
         "enableAppLogging",
@@ -93,7 +93,7 @@ extension Defaults.Keys {
     )
     static let isInactiveTabBackgroundVisible = Key<Bool>(
         "isInactiveTabBackgroundVisible",
-        default: true,
+        default: false,
     )
     static let enableMCPServer = Key<Bool>(
         "enableMCPServer",

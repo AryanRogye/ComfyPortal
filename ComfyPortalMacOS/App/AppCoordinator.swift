@@ -28,6 +28,7 @@ class AppCoordinator {
 
     var mainWindowID: UUID?
     lazy var onboardingID = UUID().uuidString
+    lazy var onboardingWindow: NSWindow? = nil
     var windows: [UUID: NSWindow] = [:]
 
     init(
@@ -58,17 +59,21 @@ class AppCoordinator {
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
 
         if !defaultsManager.seenOnboarding {
-            windowCoordinator.showWindow(
+            onboardingWindow = windowCoordinator.showWindow(
                 id: onboardingID,
                 title: "ComfyPortal",
-                content: OnboardingView()
+                content: OnboardingView(onFinish: { [weak self] in
+                    guard let self else { return }
+                    onboardingWindow?.close()
+                    defaultsManager.seenOnboarding = true
+                    startApp()
+                    open(url)
+                })
+                .environment(defaultsManager)
+                .environment(mcpManager)
             )
         } else {
-            openMainApp()
-            openWhatsNewIfNeeded()
-            assignWebExtensionClosures()
-            assignMCPClosures()
-            registerShortcuts()
+            startApp()
             open(url)
         }
     }
@@ -100,18 +105,29 @@ class AppCoordinator {
         AppLogging[.startup].log("[AppCoordinator]: Assigned Member Variables")
 
         if !defaultsManager.seenOnboarding {
-            windowCoordinator.showWindow(
+            onboardingWindow = windowCoordinator.showWindow(
                 id: onboardingID,
                 title: "ComfyPortal",
-                content: OnboardingView()
+                content: OnboardingView(onFinish: { [weak self] in
+                    guard let self else { return }
+                    onboardingWindow?.close()
+                    defaultsManager.seenOnboarding = true
+                    startApp()
+                })
+                .environment(defaultsManager)
+                .environment(mcpManager)
             )
         } else {
-            openMainApp()
-            openWhatsNewIfNeeded()
-            assignWebExtensionClosures()
-            assignMCPClosures()
-            registerShortcuts()
+            startApp()
         }
+    }
+
+    private func startApp() {
+        openMainApp()
+        openWhatsNewIfNeeded()
+        assignWebExtensionClosures()
+        assignMCPClosures()
+        registerShortcuts()
     }
 
     /// Function Opens a URL
