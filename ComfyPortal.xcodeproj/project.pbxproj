@@ -229,8 +229,6 @@
 		9B840828309BBB590082ED9D /* NSImage+base64.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840827309BBB550082ED9D /* NSImage+base64.swift */; };
 		9B84082A309BBEF60082ED9D /* scrollTab.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B840829309BBEF60082ED9D /* scrollTab.js */; };
 		9B84082B309BBEF60082ED9D /* scrollTab.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B840829309BBEF60082ED9D /* scrollTab.js */; };
-		9B840833309BD18B0082ED9D /* MCPToolCreator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840832309BD18B0082ED9D /* MCPToolCreator.swift */; };
-		9B840835309BD1A90082ED9D /* MCPTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840834309BD1A90082ED9D /* MCPTool.swift */; };
 		9B8AECF630A7EEBE002CA64F /* AppearanceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8AECF530A7EEBB002CA64F /* AppearanceSettings.swift */; };
 		9B8AECF830A7F277002CA64F /* InactiveTabBackgroundSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8AECF730A7F26C002CA64F /* InactiveTabBackgroundSettingsView.swift */; };
 		9B8E280F306C674B00190F1C /* ComfyPortalMacOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E280C306C674B00190F1C /* ComfyPortalMacOSApp.swift */; };
@@ -332,14 +330,12 @@
 		9BB9F1D030A58610005C7C35 /* TabExpirationProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1CF30A58610005C7C35 /* TabExpirationProviding.swift */; };
 		9BB9F1D430A588EC005C7C35 /* TabSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1D330A588EC005C7C35 /* TabSwitch.swift */; };
 		9BBCC25130B4F952000B94BE /* ComfyPortalCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBCC25030B4F952000B94BE /* ComfyPortalCommands.swift */; };
-		9BC79FDD3097BFB300BE9EC7 /* MCP in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FDC3097BFB300BE9EC7 /* MCP */; };
-		9BC79FE03097C14C00BE9EC7 /* MCPManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */; };
 		9BC79FE33097CD3800BE9EC7 /* Hummingbird in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FE23097CD3800BE9EC7 /* Hummingbird */; };
-		9BC79FE53097CFA300BE9EC7 /* Router+registerMCP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */; };
 		9BC79FE73097DA7A00BE9EC7 /* elementsOnPage.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */; };
 		9BC79FE83097DA7A00BE9EC7 /* elementsOnPage.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */; };
 		9BC79FED30981FD400BE9EC7 /* JavascriptRunnerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */; };
-		9BC7A019309A33D600BE9EC7 /* MCPTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC7A018309A33D600BE9EC7 /* MCPTokenStore.swift */; };
+		9BCFA54C30CA199800E0A425 /* MCPToolKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCFA54B30CA199500E0A425 /* MCPToolKeys.swift */; };
+		9BCFA59D30CA357D00E0A425 /* MCPKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BCFA59C30CA357D00E0A425 /* MCPKit */; };
 		9BD1C5BC30A9252B001DDF77 /* SearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */; };
 		9BE7659C30BB61F100C33464 /* TopTabsDragController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE7659B30BB61EA00C33464 /* TopTabsDragController.swift */; };
 		9BE765D430BB927400C33464 /* HapticManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE765D330BB927100C33464 /* HapticManager.swift */; };
@@ -629,8 +625,6 @@
 		9B840825309BB51D0082ED9D /* WebNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebNotificationService.swift; sourceTree = "<group>"; };
 		9B840827309BBB550082ED9D /* NSImage+base64.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSImage+base64.swift"; sourceTree = "<group>"; };
 		9B840829309BBEF60082ED9D /* scrollTab.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = scrollTab.js; sourceTree = "<group>"; };
-		9B840832309BD18B0082ED9D /* MCPToolCreator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPToolCreator.swift; sourceTree = "<group>"; };
-		9B840834309BD1A90082ED9D /* MCPTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPTool.swift; sourceTree = "<group>"; };
 		9B8AECF530A7EEBB002CA64F /* AppearanceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettings.swift; sourceTree = "<group>"; };
 		9B8AECF730A7F26C002CA64F /* InactiveTabBackgroundSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InactiveTabBackgroundSettingsView.swift; sourceTree = "<group>"; };
 		9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal_Debug.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -704,13 +698,11 @@
 		9BB9F1CF30A58610005C7C35 /* TabExpirationProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabExpirationProviding.swift; sourceTree = "<group>"; };
 		9BB9F1D330A588EC005C7C35 /* TabSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSwitch.swift; sourceTree = "<group>"; };
 		9BBCC25030B4F952000B94BE /* ComfyPortalCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalCommands.swift; sourceTree = "<group>"; };
-		9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPManager.swift; sourceTree = "<group>"; };
-		9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Router+registerMCP.swift"; sourceTree = "<group>"; };
 		9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = elementsOnPage.js; sourceTree = "<group>"; };
 		9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JavascriptRunnerView.swift; sourceTree = "<group>"; };
-		9BC7A018309A33D600BE9EC7 /* MCPTokenStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPTokenStore.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BCC342D308423170043FCE2 /* ComfyPortalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ComfyPortalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9BCFA54B30CA199500E0A425 /* MCPToolKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPToolKeys.swift; sourceTree = "<group>"; };
 		9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchTextField.swift; sourceTree = "<group>"; };
 		9BE7659B30BB61EA00C33464 /* TopTabsDragController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopTabsDragController.swift; sourceTree = "<group>"; };
 		9BE765D330BB927100C33464 /* HapticManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticManager.swift; sourceTree = "<group>"; };
@@ -778,6 +770,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B4EFC91308D272E0059D101 /* Sparkle in Frameworks */,
+				9BCFA59D30CA357D00E0A425 /* MCPKit in Frameworks */,
 				9BC79FE33097CD3800BE9EC7 /* Hummingbird in Frameworks */,
 				9BB9F03530A3C28D005C7C35 /* LocalShortcuts in Frameworks */,
 				9BE88DB130B650CB003F4E32 /* Deinit in Frameworks */,
@@ -791,7 +784,6 @@
 				9BE88E9030B78F50003F4E32 /* FaviconFinder in Frameworks */,
 				9BB9F03830A3C2E7005C7C35 /* LoggingCore in Frameworks */,
 				9B8E2818306C67B100190F1C /* Defaults in Frameworks */,
-				9BC79FDD3097BFB300BE9EC7 /* MCP in Frameworks */,
 				9BB9F03230A3C241005C7C35 /* ComfyMarkdownUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -2040,11 +2032,7 @@
 		9BC79FDE3097C04800BE9EC7 /* MCP */ = {
 			isa = PBXGroup;
 			children = (
-				9BC79FDF3097C14900BE9EC7 /* MCPManager.swift */,
-				9B840834309BD1A90082ED9D /* MCPTool.swift */,
-				9B840832309BD18B0082ED9D /* MCPToolCreator.swift */,
-				9BC7A018309A33D600BE9EC7 /* MCPTokenStore.swift */,
-				9BC79FE43097CF9E00BE9EC7 /* Router+registerMCP.swift */,
+				9BCFA54B30CA199500E0A425 /* MCPToolKeys.swift */,
 			);
 			path = MCP;
 			sourceTree = "<group>";
@@ -2226,7 +2214,6 @@
 				9BA3D45230745288006CCCC0 /* LocalShortcuts */,
 				9B4EFC90308D272E0059D101 /* Sparkle */,
 				9B4EFDF8308D60F80059D101 /* LoggingCore */,
-				9BC79FDC3097BFB300BE9EC7 /* MCP */,
 				9BC79FE23097CD3800BE9EC7 /* Hummingbird */,
 				9BB9F02A30A3BDFA005C7C35 /* ComfyMarkdownCore */,
 				9BB9F02C30A3BDFA005C7C35 /* ComfyMarkdownUI */,
@@ -2237,6 +2224,7 @@
 				9BE88DAD30B642A6003F4E32 /* Deinit */,
 				9BE88DB030B650CB003F4E32 /* Deinit */,
 				9BE88E8F30B78F50003F4E32 /* FaviconFinder */,
+				9BCFA59C30CA357D00E0A425 /* MCPKit */,
 			);
 			productName = ComfyPortalMacOS;
 			productReference = 9B8E2800306C674300190F1C /* ComfyPortal_Debug.app */;
@@ -2325,13 +2313,13 @@
 			packageReferences = (
 				9B6F867F304B3C4F00F6148E /* XCRemoteSwiftPackageReference "Defaults" */,
 				9B4EFC8F308D272E0059D101 /* XCRemoteSwiftPackageReference "Sparkle" */,
-				9BC79FDB3097BFB300BE9EC7 /* XCRemoteSwiftPackageReference "swift-sdk" */,
 				9BC79FE13097CD3700BE9EC7 /* XCRemoteSwiftPackageReference "hummingbird" */,
 				9BB9F02E30A3C241005C7C35 /* XCRemoteSwiftPackageReference "ComfyMarkdownStore" */,
 				9BB9F03330A3C28D005C7C35 /* XCRemoteSwiftPackageReference "LocalShortcuts" */,
 				9BB9F03630A3C2E7005C7C35 /* XCLocalSwiftPackageReference "LoggingCore" */,
 				9BE88DAF30B650CB003F4E32 /* XCRemoteSwiftPackageReference "Deinit" */,
 				9BE88E8E30B78F50003F4E32 /* XCRemoteSwiftPackageReference "FaviconFinder" */,
+				9BCFA59B30CA357D00E0A425 /* XCRemoteSwiftPackageReference "MCPKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 9BC8E5B42F5E2B58004C4DCD /* Products */;
@@ -2487,19 +2475,18 @@
 				9B58DA5D30C8949E001C5A66 /* OrbSlot.swift in Sources */,
 				9B8E2924306CA26A00190F1C /* OutlookControllerView.swift in Sources */,
 				EAA200000000000000000001 /* EmailRow.swift in Sources */,
-				9B840835309BD1A90082ED9D /* MCPTool.swift in Sources */,
 				9BA3D45930745B00006CCCC0 /* ComfyPortalViewModel.swift in Sources */,
 				9B54B35C307EDC2A00C78191 /* ProxyConfig.swift in Sources */,
 				9B840828309BBB590082ED9D /* NSImage+base64.swift in Sources */,
 				9B54B4293081356F00C78191 /* RegularTabsBackgroundView.swift in Sources */,
 				9B58DAC930C8F638001C5A66 /* AnalyticsDateStore.swift in Sources */,
-				9BC7A019309A33D600BE9EC7 /* MCPTokenStore.swift in Sources */,
 				9B06F89B3082A599007663F1 /* PanelOptions.swift in Sources */,
 				9B54B41E30808C4F00C78191 /* QuitView.swift in Sources */,
 				9B3E84F4308572EF00CF5125 /* HoverTabInfoContainer.swift in Sources */,
 				9BE88E8D30B76AAB003F4E32 /* WebExtensionStore.swift in Sources */,
 				9B06F8A33082EF5B007663F1 /* NotesManager.swift in Sources */,
 				9B42C42030BE34DB00B88CC9 /* StackedAgentWebViews.swift in Sources */,
+				9BCFA54C30CA199800E0A425 /* MCPToolKeys.swift in Sources */,
 				EAA200000000000000000000 /* EmailRevealLayout.swift in Sources */,
 				9B9CF9B930C491EA0009907D /* WebViewHost.swift in Sources */,
 				9B9CF9B730C4916E0009907D /* WebViewContainer.swift in Sources */,
@@ -2541,7 +2528,6 @@
 				9B54B42B3081390E00C78191 /* RegularTabContainer.swift in Sources */,
 				9B8E294E306DB05500190F1C /* AsyncButton.swift in Sources */,
 				9B58DAC230C8BEC0001C5A66 /* MCPPage.swift in Sources */,
-				9BC79FE53097CFA300BE9EC7 /* Router+registerMCP.swift in Sources */,
 				9B4EFCA7308D49BB0059D101 /* UpdateDetailPopover.swift in Sources */,
 				9BB1711830BD12B6001CF4ED /* NewTabConnectorUpdatesSection.swift in Sources */,
 				9B4EFDFE308D63390059D101 /* AppLogsView.swift in Sources */,
@@ -2614,7 +2600,6 @@
 				9B4EFB02308BEF2A0059D101 /* TabSwitcher.swift in Sources */,
 				9B3E85213086B7B900CF5125 /* PinnedTabsTopBarNSContainer.swift in Sources */,
 				9B3B0CCD309D4E9C00596F77 /* EnableReportFeedback.swift in Sources */,
-				9BC79FE03097C14C00BE9EC7 /* MCPManager.swift in Sources */,
 				9B3638C5307C0EFB0066AB62 /* PasswordKeychainManager.swift in Sources */,
 				9B8E2865306C6C2300190F1C /* SuggestionIndex.swift in Sources */,
 				9B58DA6A30C89F13001C5A66 /* MiniBrowser.swift in Sources */,
@@ -2643,7 +2628,6 @@
 				9B54936E30BD5E5E00E0FEED /* OrbView.swift in Sources */,
 				3AFDE11A03B0E2A7008848BB /* AutoRetryGeneralSettings.swift in Sources */,
 				44B4FD080A65CE5951D50108 /* MCPSettings.swift in Sources */,
-				9B840833309BD18B0082ED9D /* MCPToolCreator.swift in Sources */,
 				2BB051B65C49C1252368E9F0 /* WarnBeforeQuitting.swift in Sources */,
 				2FAEB16822CFDF2BE786A84C /* AppLoggingGeneralSettings.swift in Sources */,
 				9B42C41830BE151500B88CC9 /* BackgroundAgentTabIndicator.swift in Sources */,
@@ -3254,20 +3238,20 @@
 				kind = branch;
 			};
 		};
-		9BC79FDB3097BFB300BE9EC7 /* XCRemoteSwiftPackageReference "swift-sdk" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "git@github.com:modelcontextprotocol/swift-sdk.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.12.1;
-			};
-		};
 		9BC79FE13097CD3700BE9EC7 /* XCRemoteSwiftPackageReference "hummingbird" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "git@github.com:hummingbird-project/hummingbird.git";
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 2.28.1;
+			};
+		};
+		9BCFA59B30CA357D00E0A425 /* XCRemoteSwiftPackageReference "MCPKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/AryanRogye/MCPKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.1.1;
 			};
 		};
 		9BE88DAF30B650CB003F4E32 /* XCRemoteSwiftPackageReference "Deinit" */ = {
@@ -3339,15 +3323,15 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = LoggingCore;
 		};
-		9BC79FDC3097BFB300BE9EC7 /* MCP */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9BC79FDB3097BFB300BE9EC7 /* XCRemoteSwiftPackageReference "swift-sdk" */;
-			productName = MCP;
-		};
 		9BC79FE23097CD3800BE9EC7 /* Hummingbird */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 9BC79FE13097CD3700BE9EC7 /* XCRemoteSwiftPackageReference "hummingbird" */;
 			productName = Hummingbird;
+		};
+		9BCFA59C30CA357D00E0A425 /* MCPKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9BCFA59B30CA357D00E0A425 /* XCRemoteSwiftPackageReference "MCPKit" */;
+			productName = MCPKit;
 		};
 		9BE88DAD30B642A6003F4E32 /* Deinit */ = {
 			isa = XCSwiftPackageProductDependency;

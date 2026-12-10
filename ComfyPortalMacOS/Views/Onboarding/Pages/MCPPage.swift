@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import MCPKit
 
 struct MCPPage: View {
 

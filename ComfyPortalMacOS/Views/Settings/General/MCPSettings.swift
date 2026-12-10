@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-import MCP
+import MCPKit
 
 struct MCPGeneralSettings: View {
     @Environment(MCPManager.self) var mcpManager
@@ -101,13 +101,15 @@ struct MCPGeneralSettings: View {
 
 
 struct MCPToolsView: View {
-    @State private var searchText = ""
-    @State private var expandedTools: Set<MCPTool> = []
 
-    private var filteredTools: [MCPTool] {
-        MCPTool.allCases.filter {
+    @Environment(MCPManager.self) var mcpManager
+    @State private var searchText = ""
+    @State private var expandedTools: Set<Tool.Keys> = []
+
+    private var filteredTools: [Tool.Keys] {
+        mcpManager.tools.filter {
             searchText.isEmpty ||
-            $0.rawValue.localizedCaseInsensitiveContains(searchText) ||
+            $0.name.localizedCaseInsensitiveContains(searchText) ||
             $0.description.localizedCaseInsensitiveContains(searchText)
         }
     }
@@ -153,7 +155,7 @@ struct MCPToolsView: View {
 
                 Spacer()
 
-                Text("\(MCPTool.allCases.count) Tools")
+                Text("\(mcpManager.tools.count) Tools")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
             }
@@ -164,7 +166,7 @@ struct MCPToolsView: View {
         }
     }
 
-    private func toolCard(_ tool: MCPTool) -> some View {
+    private func toolCard(_ tool: Tool.Keys) -> some View {
         let isExpanded = expandedTools.contains(tool)
 
         return VStack(alignment: .leading, spacing: 12) {
@@ -188,7 +190,7 @@ struct MCPToolsView: View {
                         )
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(tool.rawValue)
+                        Text(tool.name)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.primary)
 
@@ -234,7 +236,7 @@ struct MCPToolsView: View {
         }
     }
 
-    private func toolDetails(_ tool: MCPTool) -> some View {
+    private func toolDetails(_ tool: Tool.Keys) -> some View {
         let properties = properties(for: tool)
         let required = requiredParameters(for: tool)
 
@@ -356,7 +358,7 @@ struct MCPToolsView: View {
     }
 
     private func properties(
-        for tool: MCPTool
+        for tool: Tool.Keys
     ) -> [String: MCP.Value] {
         let schema = objectValue(tool.tool.inputSchema)
 
@@ -368,7 +370,7 @@ struct MCPToolsView: View {
     }
 
     private func requiredParameters(
-        for tool: MCPTool
+        for tool: Tool.Keys
     ) -> Set<String> {
         let schema = objectValue(tool.tool.inputSchema)
 

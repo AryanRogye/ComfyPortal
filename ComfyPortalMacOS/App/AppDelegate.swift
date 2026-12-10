@@ -8,6 +8,7 @@
 import AppKit
 import LoggingCore
 import os
+import MCPKit
 
 class AppDelegate: NSObject, NSApplicationDelegate {
 
@@ -21,7 +22,28 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public let webDownloadManager = WebDownloadManager()
     public let updateController = UpdateController()
     public let defaultsManager = DefaultsManager()
-    public let mcpManager = MCPManager()
+    public lazy var mcpManager = MCPManager(
+        serverName: "ComfyPortalMCP",
+        serverVersion: "1.0.0",
+        instructions:
+        """
+        # ComfyPortalMCP controls the user's browser.
+
+        Open new tabs in the background by default so you don't interrupt the
+        user. Use a foreground tab only if they want to watch or need to sign in.
+
+        Before reading or interacting with a background tab, you MUST call
+        `BeginBackgroundTabWork` on it. Without this, the webview may be throttled
+        or suspended, so pages can load incompletely and actions can fail.
+        """,
+        bearerKeychainTokenServiceName: "ComfyPortal.MCP",
+        tools: [
+            .focusTab, .typeIntoElement, .runJavascript, .getElementsOnTab,
+            .clickElementIdOnTab, .listTabs, .createNewTab, .imageForTab,
+            .scrollTab, .closeTab, .dropFileIntoElement,
+            .beginBackgroundTabWork, .endBackgroundTabWork,
+        ]
+    )
     public let whatsNewManager = WhatsNewManager()
     public let analyticsManager = AnalyticsManager()
 
@@ -33,7 +55,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         super.init()
     }
 
-    public func applicationDidFinishLaunching(_ notification: Notification) {
+    public func applicationDidFinishLaunching(_ notification: AppKit.Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
 
         /// Analytics Timer If Enabled By User
@@ -100,12 +122,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    public func applicationDidBecomeActive(_ notification: Notification) {
+    public func applicationDidBecomeActive(_ notification: AppKit.Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
         analyticsManager.markAnalytics()
     }
 
-    public func applicationWillTerminate(_ notification: Notification) {
+    public func applicationWillTerminate(_ notification: AppKit.Notification) {
         analyticsTimer?.invalidate()
         analyticsTimer = nil
     }

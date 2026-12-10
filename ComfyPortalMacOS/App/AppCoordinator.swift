@@ -9,6 +9,7 @@ import AppKit
 import Foundation
 import SwiftUI
 import os
+import MCPKit
 
 @MainActor
 class AppCoordinator {
@@ -127,6 +128,7 @@ class AppCoordinator {
         openWhatsNewIfNeeded()
         assignWebExtensionClosures()
         assignMCPClosures()
+        mcpManager.startIfEnabled()
         registerShortcuts()
     }
 
@@ -274,58 +276,58 @@ extension AppCoordinator {
     }
 
     private func assignMCPClosures() {
-        mcpManager.onListTabs = { [weak self] in
-            guard let self else { return [] }
-            return tabManager.getDescription()
-        }
-        mcpManager.onFocusTab = { [weak self] id in
-            guard let self else { return false }
-            return tabManager.focusTab(id)
-        }
-        mcpManager.getElementsOnTab = { [weak self] tabID in
-            guard let self else { return nil }
-            return try await tabManager.getElementsOnTab(tabID: tabID)
-        }
-        mcpManager.clickElementOnTab = { [weak self] tabID, id in
-            guard let self else { return false }
-            return await tabManager.clickElement(tabID: tabID, id: id)
-        }
-        mcpManager.runJavascript = { [weak self] tabID, javascript in
-            guard let self else { return nil }
-            return try await tabManager.runJavascript(tabID: tabID, javascript: javascript)
-        }
-        mcpManager.typeIntoElement = { [weak self] tabID, mcpId, text, clearFirst, pressEnter in
-            guard let self else { return nil }
-            return try await tabManager.typeTextIntoInput(tabID: tabID, mcpId: mcpId, text: text, clearFirst: clearFirst, pressEnter: pressEnter)
-        }
-        mcpManager.onSearchNewTab = { [weak self] search, switchTo in
-            guard let self else { return nil }
-            return tabManager.addTab(switchTo: switchTo, ignoreLastAddedTab: true, loadingSearch: search)
-        }
-        mcpManager.screenshotForTabID = { [weak self] id in
-            guard let self else { return nil }
-            return await tabManager.getScreenshotFor(tabID: id)
-        }
-        mcpManager.scrollTab = { [weak self] tabID, direction, amount in
-            guard let self else { return nil }
-            return try await tabManager.scrollTab(tabID: tabID, direction: direction, amount: amount)
-        }
-        mcpManager.closeTab = { [weak self] id in
-            guard let self else { return }
-            return try tabManager.closeRegularTabMCP(id)
-        }
-        mcpManager.onDropFileIntoMCPId = { [weak self] tabID, mcpId, filePath in
-            guard let self else { return false }
-            return try await tabManager.dropFilePathIntoInput(tabID: tabID, mcpId: mcpId, filePath: filePath)
-        }
-        mcpManager.onBeginBackgroundTabWork = { [weak self] tabID in
-            guard let self else { return }
-            try tabManager.beginBackgroundTabWork(tabID: tabID)
-        }
-        mcpManager.onEndBackgroundTabWork = { [weak self] tabID in
-            guard let self else { return }
-            try tabManager.endBackgroundTabWork(tabID: tabID)
-        }
+        mcpManager.registerAction(
+            for: Tool[.focusTab].id,
+            action: handleFocusTab
+        )
+        mcpManager.registerAction(
+            for: Tool[.typeIntoElement].id,
+            action: handleTypeIntoElement
+        )
+        mcpManager.registerAction(
+            for: Tool[.runJavascript].id,
+            action: handleRunJavascript
+        )
+        mcpManager.registerAction(
+            for: Tool[.getElementsOnTab].id,
+            action: handleGetElementsOnTab
+        )
+        mcpManager.registerAction(
+            for: Tool[.clickElementIdOnTab].id,
+            action: handleClickElementIdOnTab
+        )
+        mcpManager.registerAction(
+            for: Tool[.listTabs].id,
+            action: handleListTabs
+        )
+        mcpManager.registerAction(
+            for: Tool[.createNewTab].id,
+            action: handleCreateNewTab
+        )
+        mcpManager.registerAction(
+            for: Tool[.imageForTab].id,
+            action: handleScreenshotForTabID
+        )
+        mcpManager.registerAction(
+            for: Tool[.scrollTab].id,
+            action: handleScrollTab
+        )
+        mcpManager.registerAction(
+            for: Tool[.closeTab].id,
+            action: handleCloseTab
+        )
+        mcpManager.registerAction(
+            for: Tool[.dropFileIntoElement].id,
+            action: handleDropFileIntoElement
+        )
+        mcpManager.registerAction(
+            for: Tool[.beginBackgroundTabWork].id,
+            action: handleBeginBackgroundTabWork
+        )
+        mcpManager.registerAction(
+            for: Tool[.endBackgroundTabWork].id,
+            action: handleEndBackgroundTabWork
+        )
     }
 
     private func registerShortcuts() {
@@ -416,4 +418,254 @@ extension AppCoordinator {
         AppLogging[.startup].log("[AppCoordinator]: Registering Shortcut Done")
     }
 
+}
+
+extension AppCoordinator {
+
+    // MARK: - FocusTab
+    private func handleFocusTab(params: CallTool.Parameters) async -> CallTool.Result {
+        if let id = params.arguments?["ID"]?.stringValue {
+            let focused = await MainActor.run {
+                self.tabManager.focusTab(id)
+            }
+            return .init(
+                content: [.text(text: "Focused: \(focused ? "True" : "False")", annotations: .none, _meta: .none)],
+                isError: !focused
+            )
+        } else {
+            return paramError(params: "ID")
+        }
+    }
+
+    // MARK: - TypeIntoElements
+    private func handleTypeIntoElement(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let tabID = params.arguments?["ID"]?.stringValue,
+           let mcp_id = params.arguments?["mcp-id"]?.stringValue,
+           let text = params.arguments?["text"]?.stringValue,
+           let clearFirst = params.arguments?["clearFirst"]?.boolValue,
+           let pressEnter = params.arguments?["pressEnter"]?.boolValue {
+            let result = try await self.tabManager.typeTextIntoInput(tabID: tabID, mcpId: mcp_id, text: text, clearFirst: clearFirst, pressEnter: pressEnter)
+            if let result {
+                return .init(
+                    content: [.text(text: result, annotations: .none, _meta: .none)],
+                    isError: pageResultFailed(result)
+                )
+            } else {
+                return .init(
+                    content: [.text(text: "Error Running Javascript", annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
+        } else {
+            return paramError(params: "ID, mcp-id, text, clearFirst, or pressEnter")
+        }
+    }
+
+    // MARK: - Handle Run Javascript
+    private func handleRunJavascript(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if  let tabID = params.arguments?["ID"]?.stringValue,
+            let javascript = params.arguments?["javascript"]?.stringValue {
+            let result = try await tabManager.runJavascript(tabID: tabID, javascript: javascript)
+            if let result {
+                return .init(
+                    content: [.text(text: result, annotations: .none, _meta: .none)],
+                )
+            } else {
+                return .init(
+                    content: [.text(text: "Error Running Javascript", annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
+        } else {
+            return paramError(params: "ID, javascript")
+        }
+    }
+
+    // MARK: - Get Elements On Focused Page
+    private func handleGetElementsOnTab(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let tabID = params.arguments?["ID"]?.stringValue {
+            let element = try await self.tabManager.getElementsOnTab(tabID: tabID)
+
+            if let element {
+                return .init(
+                    content: [.text(text: element, annotations: .none, _meta: .none)]
+                )
+            } else {
+                return .init(
+                    content: [.text(text: "Error Getting Elements On Focused Page", annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
+        } else {
+            return paramError(params: "ID")
+        }
+    }
+
+    // MARK: - Click Element ID On Focused Page
+    private func handleClickElementIdOnTab(params: CallTool.Parameters) async -> CallTool.Result {
+        if let tabID = params.arguments?["ID"]?.stringValue,
+           let mcp_id = params.arguments?["mcp-id"]?.stringValue {
+            let clicked = await self.tabManager.clickElement(tabID: tabID, id: mcp_id)
+
+            return .init(
+                content: [.text(text: "Clicking: \(clicked)", annotations: .none, _meta: .none)],
+                isError: !clicked
+            )
+        } else {
+            return paramError(params: "ID, mcp-id")
+        }
+    }
+
+    // MARK: - List Tabs
+    private func handleListTabs(params: CallTool.Parameters) async -> CallTool.Result {
+        let tabs = await MainActor.run {
+            self.tabManager.getDescription()
+        }
+
+        if tabs.isEmpty {
+            return .init(
+                content: [
+                    .text(text: "Tabs is empty.", annotations: .none, _meta: .none)
+                ],
+                isError: false
+            )
+        } else {
+            let content: [Tool.Content] = tabs.map {
+                .text(text: $0, annotations: .none, _meta: .none)
+            }
+
+            return .init(
+                content: content,
+                isError: false
+            )
+        }
+    }
+
+    // MARK: - Create New Tab
+    private func handleCreateNewTab(params: CallTool.Parameters) async -> CallTool.Result {
+        if let search = params.arguments?["search-text"]?.stringValue,
+           let switchTo = params.arguments?["switchTo"]?.boolValue {
+            let webViewModel = await MainActor.run {
+                self.tabManager.addTab(switchTo: switchTo, ignoreLastAddedTab: true, loadingSearch: search)
+            }
+
+            if let webViewModel {
+                return .init(
+                    content: [.text(text: "Created Tab With ID: \(webViewModel.id)", annotations: .none, _meta: .none)],
+                )
+            } else {
+                return .init(
+                    content: [.text(text: "Error Creating New Tab", annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
+        } else {
+            return paramError(params: "search-text, switchTo")
+        }
+    }
+
+    private func handleScreenshotForTabID(params: CallTool.Parameters) async -> CallTool.Result {
+        if let id = params.arguments?["ID"]?.stringValue {
+            let image = await self.tabManager.getScreenshotFor(tabID: id)
+            if let image {
+                if let base64 = image.base64 {
+                    return .init(
+                        content: [.image(data: base64, mimeType: "image/png", annotations: .none, _meta: .none)]
+                    )
+                } else {
+                    return .init(
+                        content: [.text(text: "Error Converting Image Into Base64", annotations: .none, _meta: .none)],
+                        isError: true
+                    )
+                }
+            } else {
+                return .init(
+                    content: [.text(text: "Error Getting Image For Tab: \(id)", annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
+        } else {
+            return paramError(params: "ID")
+        }
+    }
+
+    private func handleScrollTab(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let direction = params.arguments?["direction"]?.stringValue,
+           let tabID = params.arguments?["ID"]?.stringValue,
+           let amount = params.arguments?["amount"]?.doubleValue
+            ?? params.arguments?["amount"]?.intValue.map({ Double($0) }) {
+            let result = try await self.tabManager.scrollTab(tabID: tabID, direction: direction, amount: amount)
+
+            return .init(
+                content: [.text(text: "Scroll Result: \(result)", annotations: .none, _meta: .none)],
+                isError: pageResultFailed(result)
+            )
+        } else {
+            return paramError(params: "ID direction amount")
+        }
+    }
+
+    private func handleCloseTab(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let tabID = params.arguments?["tabID"]?.stringValue {
+            try tabManager.closeRegularTabMCP(tabID)
+            return .init(
+                content: [.text(text: "Closed Tab", annotations: .none, _meta: .none)],
+                isError: false
+            )
+        } else {
+            return paramError(params: "tabID")
+        }
+    }
+
+    private func handleDropFileIntoElement(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let tabID = params.arguments?["ID"]?.stringValue,
+           let mcpId = params.arguments?["mcp-id"]?.stringValue,
+           let filePath = params.arguments?["filePath"]?.stringValue {
+            let dropped = try await tabManager.dropFilePathIntoInput(tabID: tabID, mcpId: mcpId, filePath: filePath)
+
+            return .init(
+                content: [.text(text: "Dropped File Result: \(dropped)", annotations: .none, _meta: .none)],
+                isError: !dropped
+            )
+        } else {
+            return paramError(params: "ID, mcp-id, filePath")
+        }
+    }
+
+    private func handleBeginBackgroundTabWork(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let tabID = params.arguments?["ID"]?.stringValue {
+            try tabManager.beginBackgroundTabWork(tabID: tabID)
+            return .init(
+                content: [.text(text: "Marked Background", annotations: .none, _meta: .none)]
+            )
+        } else {
+            return paramError(params: "ID")
+        }
+    }
+
+    private func handleEndBackgroundTabWork(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let tabID = params.arguments?["ID"]?.stringValue {
+            try tabManager.endBackgroundTabWork(tabID: tabID)
+            return .init(
+                content: [.text(text: "Marked Background", annotations: .none, _meta: .none)]
+            )
+        } else {
+            return paramError(params: "ID")
+        }
+    }
+
+    private func pageResultFailed(_ result: String) -> Bool {
+        guard let data = result.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return true
+        }
+        return object["success"] as? Bool != true
+    }
+
+    private func paramError(params: String) -> CallTool.Result {
+        return .init(
+            content: [.text(text: "Error Finding \(params) in Params", annotations: .none, _meta: .none)],
+            isError: true
+        )
+    }
 }
