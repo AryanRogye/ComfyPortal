@@ -6,8 +6,6 @@
 //
 
 import SwiftUI
-import PhotosUI
-import WebKit
 
 /// Main screen: full-bleed web view + tab bar + navigation toolbar.
 struct PortalView: View {
@@ -17,98 +15,53 @@ struct PortalView: View {
     @State private var tabManager = TabManager()
     @State private var defaultsManager = DefaultsManager()
 
-    @State private var showSidebar = false
     @State private var showAdvancedVideo = false
-    @AppStorage("ShowIntelligence") private var showIntelligence = false
-
     @Environment(\.scenePhase) private var scenePhase
 
-    @State private var imageToSave: UIImage?
-    @State private var error: String?
-    @State private var showError: Bool = false
-
-    @State private var addressBarText: String = ""
-    @State private var searchPreference: SearchPreference = .activeTab
     @State private var searchSuggestions: [SearchSuggestion] = []
-    @FocusState private var isAddressBarFocused: Bool
+    @State private var isShowingAllTabs: Bool = false
+    @State private var sizing = TabBarSizing()
 
     var body: some View {
-        ZStack {
-            VStack(spacing: 0) {
-                PortalContainer(showSidebar: $showSidebar) {
-                    Rectangle()
-                        .fill(.ultraThinMaterial)
-                        .ignoresSafeArea()
+        ZStack(alignment: .top) {
+            ComfyPortalBackground()
 
-                    /// Main Content Here
-                    VStack(spacing: 0) {
-                        /// Top Bar
-                        TopBar(
-                            tabManager: tabManager,
-                            showSidebar: $showSidebar,
-                            showAdvancedVideo: $showAdvancedVideo,
-                            searchPreference: $searchPreference,
-                            searchSuggestions: $searchSuggestions,
-                            addressBarText: $addressBarText,
-                            isAddressBarFocused: $isAddressBarFocused,
-                            onScreenshot: onScreenshot,
-                        )
-                        .environment(defaultsManager)
-
-                        if searchSuggestions.isEmpty {
-                            /// Web View
-                            BrowserSplitLayout {
-                                if let activeTab = tabManager.activeTab {
-                                    BrowserContentView(
-                                        tab: activeTab,
-                                        showAdvancedVideo: showAdvancedVideo
-                                    )
-
-                                    if let splitTab = tabManager.splitTab {
-                                        BrowserContentView(
-                                            tab: splitTab,
-                                            showAdvancedVideo: showAdvancedVideo
-                                        )
-                                    }
-                                }
+            if let activeTab = tabManager.activeTab {
+                WebViewViews(
+                    faviconService: faviconService,
+                    tabs: tabManager.tabs.map(\.webViewModel),
+                    activeTab: activeTab,
+                    isShowingAllTabs: isShowingAllTabs,
+                    onCloseTab: { tab in
+                        tabManager.close(tab: tab)
+                        if tabManager.tabs.isEmpty {
+                            withAnimation(.spring) {
+                                isShowingAllTabs = false
                             }
-                        } else {
-                            SearchSuggestionsList(
-                                searchSuggestions: searchSuggestions,
-                                faviconService: faviconService,
-                                onSearch: searchSuggestion
-                            )
+                        }
+                    },
+                    onSelectTab: { tab in
+                        withAnimation(.spring) {
+                            tabManager.switchTo(tab)
+                            isShowingAllTabs = false
                         }
                     }
-                } sidebar: {
-                    SidebarView(
-                        showSidebar: $showSidebar,
-                        showIntelligence: $showIntelligence,
-                        tabManager: tabManager,
-                        faviconService: faviconService
-                    )
-                    .environment(passkeyService)
-                    .environment(defaultsManager)
-                }
-                if showIntelligence, let activeTab = tabManager.activeTab {
-                    IntelligenceView(currentTab: activeTab)
-                }
-            }
-
-            if let imageToSave {
-                SavePhotosUI(
-                    imageToSave: imageToSave,
-                    error: $error,
-                    showError: $showError,
-                    onFinished: { self.imageToSave = nil }
+                )
+                .ignoresSafeArea(.all, edges: .bottom)
+                .simultaneousGesture(
+                    TapGesture().onEnded {
+                        sizing.collapseTabView()
+                    }
                 )
             }
-        }
-        .onChange(of: tabManager.splitTabID) { _, newValue in
-            /// if we dont have a split value set dont show a video player
-            if newValue == nil {
-                showAdvancedVideo = false
-            }
+
+            ComfyPortalTabBar(
+                tabManager: tabManager,
+                faviconService: faviconService,
+                sizing: sizing,
+                isShowingAllTabs: $isShowingAllTabs,
+                searchSuggestions: $searchSuggestions
+            )
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
@@ -121,52 +74,5 @@ struct PortalView: View {
                 break
             }
         }
-        .alert(isPresented: $showError) {
-            Alert(
-                title: Text("Error"),
-                message: Text("\(error, default: "Unknown Error")")
-            )
-        }
-    }
-
-    private func searchSuggestion(_ suggestion: SearchSuggestion) {
-        if let target = (searchPreference == .splitTab ? tabManager.splitTab : nil) ?? tabManager.activeTab {
-            if let url = suggestion.url {
-                // This search flow was ported from macOS, where open-tab suggestions
-                // switch to the existing tab. On iOS, selecting a suggestion should
-                // continue navigation in the current/new tab, so we intentionally
-                // load the URL instead of calling tabManager.switchTo(_:).
-                target.loadURL(url.absoluteString)
-                searchSuggestions.removeAll()
-                withAnimation(.bouncy(duration: 0.4, extraBounce: 0.15)) {
-                    isAddressBarFocused = false
-                    addressBarText = ""
-                }
-            }
-        }
-    }
-
-    private func onScreenshot() {
-        switch searchPreference {
-        case .activeTab:
-            tabManager.activeTab?.webView.takeSnapshot(with: .none, completionHandler: save)
-        case .splitTab:
-            tabManager.splitTab?.webView.takeSnapshot(with: .none, completionHandler: save)
-        }
-    }
-
-    private func save(_ image: UIImage?, error: (any Error)?) {
-        if let error {
-            self.error = error.localizedDescription
-            self.showError = true
-            return
-        }
-        guard let image else {
-            self.error = "No image to save."
-            self.showError = true
-            return
-        }
-
-        self.imageToSave = image
     }
 }

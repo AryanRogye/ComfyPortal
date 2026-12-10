@@ -29,7 +29,7 @@ struct TopBar: View {
     @State private var isTopBarCollapsed: Bool = false
 
     private var target: WebViewModel? {
-        (searchPreference == .splitTab ? tabManager.splitTab : nil) ?? tabManager.activeTab
+        tabManager.activeTab
     }
 
     private var height: CGFloat {
@@ -177,15 +177,6 @@ struct TopBar: View {
             .debugBorder(defaultsManager: defaultsManager)
 
             Menu {
-                if tabManager.splitTab != nil {
-                    Picker("Search Preference", selection: $searchPreference) {
-                        ForEach(SearchPreference.allCases, id: \.self) { pref in
-                            Text(pref.rawValue).tag(pref)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                }
-
                 Toggle("Show Advanced Video", isOn: $showAdvancedVideo)
                 Button("Screenshot") { onScreenshot() }
             } label: {
