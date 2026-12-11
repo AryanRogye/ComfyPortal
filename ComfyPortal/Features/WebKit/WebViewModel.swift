@@ -132,7 +132,7 @@ final class WebViewModel: Identifiable {
 
     private static let privateDataStore = WKWebsiteDataStore.nonPersistent()
 
-    // MARK: – Init
+    public var lastImage: UIImage?
 
     init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices) {
         self.id = id
@@ -270,6 +270,34 @@ final class WebViewModel: Identifiable {
         }
     }
 
+    public func loadScreenshot() {
+        Task {
+            lastImage = try? await self.webView.takeSnapshot(configuration: .none)
+        }
+    }
+
+    public func getScreenshot() async -> UIImage? {
+        try? await self.webView.takeSnapshot(configuration: .none)
+    }
+
+    /// Waits until the web view has drawn a frame on screen.
+    /// After a tab switch the web view is put back on screen and is blank for a moment,
+    /// so the tab switcher keeps a snapshot on top until this returns.
+    ///
+    /// Two `requestAnimationFrame`s = the page has drawn at least one full frame.
+    /// The `setTimeout` makes sure this never waits longer than 1.5s.
+    public func waitUntilWebViewHasDrawn() async {
+        _ = try? await webView.callAsyncJavaScript(
+            """
+            await Promise.race([
+                new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))),
+                new Promise(done => setTimeout(done, 1500))
+            ])
+            """,
+            contentWorld: .defaultClient
+        )
+    }
+
     private func load(_ url: URL) {
         retryTask?.cancel(); retryTask = nil
         pendingLoadTask?.cancel()
@@ -374,7 +402,12 @@ extension WebViewModel {
             webView.observe(\.isLoading, options: .new) { [weak self] _, change in
                 guard let self else { return }
                 let val = change.newValue ?? false
-                Task { @MainActor in self.isLoading = val }
+                Task { @MainActor in
+                    self.isLoading = val
+                    if !val {
+                        self.loadScreenshot()
+                    }
+                }
             }
         )
         kvoTokens.append(

@@ -26,12 +26,12 @@ struct PortalView: View {
         ZStack(alignment: .top) {
             ComfyPortalBackground()
 
-            if let activeTab = tabManager.activeTab {
+            if let activeTab = tabManager.activeRawTab {
                 WebViewViews(
                     faviconService: faviconService,
-                    tabs: tabManager.tabs.map(\.webViewModel),
+                    tabs: tabManager.tabs,
                     activeTab: activeTab,
-                    isShowingAllTabs: isShowingAllTabs,
+                    isShowingAllTabs: $isShowingAllTabs,
                     onCloseTab: { tab in
                         tabManager.close(tab: tab)
                         if tabManager.tabs.isEmpty {

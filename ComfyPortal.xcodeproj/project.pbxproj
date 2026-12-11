@@ -7,13 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		9B15FE9A30928D540068C04C /* Color+hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FE9930928D540068C04C /* Color+hex.swift */; };
-		9B15FE9D3092CB960068C04C /* ComfyPortalTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FE9C3092CB960068C04C /* ComfyPortalTabBar.swift */; };
-		9B15FE9F3092CBAC0068C04C /* PortalTabBarButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FE9E3092CBAC0068C04C /* PortalTabBarButton.swift */; };
-		9B15FEA13092D6B90068C04C /* ComfyPortalTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FEA03092D6B90068C04C /* ComfyPortalTabView.swift */; };
-		9B15FEA33092D6D10068C04C /* TabBarSizing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FEA23092D6D10068C04C /* TabBarSizing.swift */; };
-		9B15FEA53092D8340068C04C /* ComfyPortalBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FEA43092D8340068C04C /* ComfyPortalBackground.swift */; };
-		9B15FF7B3093AF830068C04C /* WebViewViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FF7A3093AF830068C04C /* WebViewViews.swift */; };
 		0A18F318DEAB030795D1714E /* UpdateSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1402EC5D3A388111914E34CB /* UpdateSettings.swift */; };
 		13249E8E20B20C798D8A3723 /* DownloadsLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08CBD07322048DA243C92B7F /* DownloadsLocation.swift */; };
 		1AA44FCF73705793BBF9272F /* SearchEngineGeneralSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97EADBC8750BEC987E1F44E9 /* SearchEngineGeneralSettings.swift */; };
@@ -46,6 +39,13 @@
 		9B06F89B3082A599007663F1 /* PanelOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F89A3082A599007663F1 /* PanelOptions.swift */; };
 		9B06F8A03082EA55007663F1 /* NotesStore.mm in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F89E3082EA55007663F1 /* NotesStore.mm */; };
 		9B06F8A33082EF5B007663F1 /* NotesManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F89C3082E9D3007663F1 /* NotesManager.swift */; };
+		9B15FE9A30928D540068C04C /* Color+hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FE9930928D540068C04C /* Color+hex.swift */; };
+		9B15FE9D3092CB960068C04C /* ComfyPortalTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FE9C3092CB960068C04C /* ComfyPortalTabBar.swift */; };
+		9B15FE9F3092CBAC0068C04C /* PortalTabBarButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FE9E3092CBAC0068C04C /* PortalTabBarButton.swift */; };
+		9B15FEA13092D6B90068C04C /* ComfyPortalTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FEA03092D6B90068C04C /* ComfyPortalTabView.swift */; };
+		9B15FEA33092D6D10068C04C /* TabBarSizing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FEA23092D6D10068C04C /* TabBarSizing.swift */; };
+		9B15FEA53092D8340068C04C /* ComfyPortalBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FEA43092D8340068C04C /* ComfyPortalBackground.swift */; };
+		9B15FF7B3093AF830068C04C /* WebViewViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B15FF7A3093AF830068C04C /* WebViewViews.swift */; };
 		9B252BA33081FD25007EA10E /* NotesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B252BA23081FD24007EA10E /* NotesView.swift */; };
 		9B3635E63078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
 		9B3635E73078205B0066AB62 /* mark.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B3635E53078205B0066AB62 /* mark.js */; };
@@ -372,13 +372,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		9B15FE9930928D540068C04C /* Color+hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+hex.swift"; sourceTree = "<group>"; };
-		9B15FE9C3092CB960068C04C /* ComfyPortalTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalTabBar.swift; sourceTree = "<group>"; };
-		9B15FE9E3092CBAC0068C04C /* PortalTabBarButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortalTabBarButton.swift; sourceTree = "<group>"; };
-		9B15FEA03092D6B90068C04C /* ComfyPortalTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalTabView.swift; sourceTree = "<group>"; };
-		9B15FEA23092D6D10068C04C /* TabBarSizing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarSizing.swift; sourceTree = "<group>"; };
-		9B15FEA43092D8340068C04C /* ComfyPortalBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalBackground.swift; sourceTree = "<group>"; };
-		9B15FF7A3093AF830068C04C /* WebViewViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewViews.swift; sourceTree = "<group>"; };
 		08CBD07322048DA243C92B7F /* DownloadsLocation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DownloadsLocation.swift; sourceTree = "<group>"; };
 		1402EC5D3A388111914E34CB /* UpdateSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpdateSettings.swift; sourceTree = "<group>"; };
 		15EC2EA6DE3E38BA06F253C8 /* MCPSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MCPSettings.swift; sourceTree = "<group>"; };
@@ -407,6 +400,13 @@
 		9B06F89C3082E9D3007663F1 /* NotesManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesManager.swift; sourceTree = "<group>"; };
 		9B06F89D3082EA33007663F1 /* NotesStore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NotesStore.h; sourceTree = "<group>"; };
 		9B06F89E3082EA55007663F1 /* NotesStore.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = NotesStore.mm; sourceTree = "<group>"; };
+		9B15FE9930928D540068C04C /* Color+hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+hex.swift"; sourceTree = "<group>"; };
+		9B15FE9C3092CB960068C04C /* ComfyPortalTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalTabBar.swift; sourceTree = "<group>"; };
+		9B15FE9E3092CBAC0068C04C /* PortalTabBarButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortalTabBarButton.swift; sourceTree = "<group>"; };
+		9B15FEA03092D6B90068C04C /* ComfyPortalTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalTabView.swift; sourceTree = "<group>"; };
+		9B15FEA23092D6D10068C04C /* TabBarSizing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarSizing.swift; sourceTree = "<group>"; };
+		9B15FEA43092D8340068C04C /* ComfyPortalBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalBackground.swift; sourceTree = "<group>"; };
+		9B15FF7A3093AF830068C04C /* WebViewViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewViews.swift; sourceTree = "<group>"; };
 		9B2502F03081F8C5007EA10E /* eslint.config.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = eslint.config.js; sourceTree = "<group>"; };
 		9B2502F13081F8C5007EA10E /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = index.html; sourceTree = "<group>"; };
 		9B251C0D3081F8C5007EA10E /* package.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = package.json; sourceTree = "<group>"; };
@@ -779,17 +779,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		9B15FE9B3092CB870068C04C /* TabBar */ = {
-			isa = PBXGroup;
-			children = (
-				9B15FE9C3092CB960068C04C /* ComfyPortalTabBar.swift */,
-				9B15FEA03092D6B90068C04C /* ComfyPortalTabView.swift */,
-				9B15FEA23092D6D10068C04C /* TabBarSizing.swift */,
-				9B15FE9E3092CBAC0068C04C /* PortalTabBarButton.swift */,
-			);
-			path = TabBar;
-			sourceTree = "<group>";
-		};
 		2C7BAB33EA72B88206D2D882 /* Updates */ = {
 			isa = PBXGroup;
 			children = (
@@ -864,6 +853,17 @@
 				9B06F8963082A3EE007663F1 /* BrowserPanelButtonStyle.swift */,
 			);
 			path = Panel;
+			sourceTree = "<group>";
+		};
+		9B15FE9B3092CB870068C04C /* TabBar */ = {
+			isa = PBXGroup;
+			children = (
+				9B15FE9C3092CB960068C04C /* ComfyPortalTabBar.swift */,
+				9B15FEA03092D6B90068C04C /* ComfyPortalTabView.swift */,
+				9B15FEA23092D6D10068C04C /* TabBarSizing.swift */,
+				9B15FE9E3092CBAC0068C04C /* PortalTabBarButton.swift */,
+			);
+			path = TabBar;
 			sourceTree = "<group>";
 		};
 		9B2502EE3081F831007EA10E /* Web */ = {

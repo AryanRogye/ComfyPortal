@@ -29,6 +29,11 @@ final class TabManager {
         return allTabs.first { $0.id == activeTabID }
     }
 
+    var activeRawTab: any Tab? {
+        guard let activeTabID else { return nil }
+        return tabs.first { $0.id == activeTabID }
+    }
+
     var allTabs: [WebViewModel] {
         tabs.map(\.webViewModel)
     }
@@ -124,10 +129,11 @@ final class TabManager {
     }
 
     func switchTo(_ tab: WebViewModel) {
-        guard allTabs.contains(where: { $0.id == tab.id }) else { return }
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else { return }
         /// re-tapping the active tab is a no-op
         guard tab.id != activeTabID else { return }
         activeTabID = tab.id
+        saveTabs()
     }
 }
 

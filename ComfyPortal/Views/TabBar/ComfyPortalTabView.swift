@@ -82,6 +82,7 @@ struct ComfyPortalTabView: View {
                     if !isShowingAllTabs && !tabManager.tabs.isEmpty {
                         Button {
                             withAnimation(.spring) {
+                                self.tabManager.activeRawTab?.webViewModel.loadScreenshot()
                                 isShowingAllTabs = true
                             }
                         } label: {
