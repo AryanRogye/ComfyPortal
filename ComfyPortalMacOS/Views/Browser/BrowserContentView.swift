@@ -16,6 +16,7 @@ struct BrowserContentView: View {
     let faviconService: FaviconService
     @Bindable var whatsNewManager: WhatsNewManager
     let onFinishDownload: (CGPoint, URL) -> Void
+    let didJustShiftClickOver: (URL, CGRect) -> Void
 
     var body: some View {
         ZStack {
@@ -50,6 +51,9 @@ struct BrowserContentView: View {
                         tabManager.services.searchCoordinator.recordHistoryVisit(
                             url: url, title: title, isPrivate: tab.isPrivate
                         )
+                    },
+                    didJustShiftClickOver: { url, rect in
+                        didJustShiftClickOver(url, rect)
                     }
                 )
                 .id(tab.id)

@@ -61,9 +61,11 @@ struct ComfyPortalView: View {
         min(900, max(350, sidebarWidth - dragOffset))
     }
 
+    @State private var shiftClickedUrl: URL?
+    @State private var shiftClickedRect: CGRect?
+
     var body: some View {
         ZStack {
-
             if let target {
                 if let nsColor = target.webViewModel.dominantColorInPage {
                     if let t = target as? RegularTab {
@@ -159,6 +161,21 @@ struct ComfyPortalView: View {
                     }
                 )
             }
+
+            if let shiftClickedUrl, let shiftClickedRect {
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(.blue, lineWidth: 2)
+                    .background(.blue.opacity(0.1))
+                    .frame(width: shiftClickedRect.width, height: shiftClickedRect.height)
+                    .offset(x: shiftClickedRect.minX, y: shiftClickedRect.minY)
+                    .onTapGesture {
+                        self.shiftClickedUrl = nil
+                        self.shiftClickedRect = nil
+                    }
+                /// ZStack centers children by default; pin to top-left so the
+                /// offset is measured from the same (0, 0) as the rect.
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
         }
         .coordinateSpace(name: "browser")
         .overlay(alignment: .topLeading) {
@@ -218,6 +235,12 @@ struct ComfyPortalView: View {
             onFinishDownload: { point, url in
                 downloadStartPosition = point
                 downloadURL = url
+            },
+            didJustShiftClickOver: { url, rect in
+                /// if any is set then we dont trigger UI
+                if shiftClickedUrl != nil  || shiftClickedRect != nil { return }
+                self.shiftClickedUrl = url
+                self.shiftClickedRect = rect
             }
         )
         .overlay(alignment: .topTrailing) {
