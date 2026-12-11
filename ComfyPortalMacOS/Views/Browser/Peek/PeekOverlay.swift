@@ -11,11 +11,13 @@ struct PeekOverlay: View {
 
     let shiftClickedUrl: URL
     let shiftClickedRect: CGRect
+    let backgroundColor: Color
     let onClose: () -> Void
 
-    init(shiftClickedUrl: URL, shiftClickedRect: CGRect, onClose: @escaping () -> Void) {
-        self.shiftClickedUrl = shiftClickedUrl
-        self.shiftClickedRect = shiftClickedRect
+    init(peekConfig: PeekConfig, onClose: @escaping () -> Void) {
+        self.shiftClickedUrl = peekConfig.shiftClickedUrl
+        self.shiftClickedRect = peekConfig.shiftClickedRect
+        self.backgroundColor = peekConfig.backgroundColor
         self.onClose = onClose
 
         _xOffset = .init(initialValue: shiftClickedRect.minX)
@@ -65,19 +67,27 @@ struct PeekOverlay: View {
             let endHeight = geo.size.height - (topInset + bottomInset)
 
             RoundedRectangle(cornerRadius: 8)
-                .stroke(.blue, lineWidth: 2)
-                .background(.blue.opacity(0.1))
+                .fill(backgroundColor)
+                .background(backgroundColor, in: .rect(cornerRadius: 22))
+                .clipShape(.rect(cornerRadius: 22))
                 .frame(width: width, height: height)
                 .offset(x: xOffset, y: yOffset)
                 .onTapGesture {
-                    onClose()
+                    withAnimation(.snappy(duration: 0.2), completionCriteria: .removed) {
+                        xOffset = startXOffset
+                        yOffset = startYOffset
+                        width = startWidth
+                        height = startHeight
+                    } completion: {
+                        onClose()
+                    }
                 }
             /// ZStack centers children by default; pin to top-left so the
             /// offset is measured from the same (0, 0) as the rect.
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .task {
                     try? await Task.sleep(for: .seconds(0.1))
-                    withAnimation(.spring) {
+                    withAnimation(.snappy(duration: 0.3)) {
                         xOffset = endXOffset
                         yOffset = endYOffset
                         width = endWidth

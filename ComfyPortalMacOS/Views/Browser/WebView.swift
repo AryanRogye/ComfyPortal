@@ -21,7 +21,7 @@ struct WebView: NSViewRepresentable {
     let onFinishDownload: (CGPoint, URL) -> Void
     let onOpenUrl: (URL) -> Void
     let didJustNavigateTo: (URL, String?) -> Void
-    let didJustShiftClickOver: (URL, CGRect) -> Void
+    let didJustShiftClickOver: (PeekConfig) -> Void
 
     static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {}
 }
@@ -89,7 +89,7 @@ extension WebView {
         let onFinishDownload: (CGPoint, URL) -> Void
         let onOpenUrl: (URL) -> Void
         let didJustNavigateTo: (URL, String?) -> Void
-        let didJustShiftClickOver: (URL, CGRect) -> Void
+        let didJustShiftClickOver: (PeekConfig) -> Void
         let passwordManager: PasswordManager
         let webDownloadManager: WebDownloadManager
         let blockStatsStore: BlockStatsStore
@@ -106,7 +106,7 @@ extension WebView {
             onFinishDownload: @escaping (CGPoint, URL) -> Void,
             onOpenUrl: @escaping (URL) -> Void,
             didJustNavigateTo: @escaping (URL, String?) -> Void,
-            didJustShiftClickOver: @escaping (URL, CGRect) -> Void,
+            didJustShiftClickOver: @escaping (PeekConfig) -> Void,
             passwordManager: PasswordManager,
             webDownloadManager: WebDownloadManager,
             blockStatsStore: BlockStatsStore,
@@ -153,8 +153,17 @@ extension WebView.Coordinator {
     ) {
 
         if navigationAction.navigationType == .linkActivated, ModifierMonitor.shared.isHoldingShift {
-            if let url = navigationAction.request.url {
-                didJustShiftClickOver(url, lastHitTestElementPoint)
+            /// if we did shift click and is loading we just keep still till it is done loading
+            if webView.isLoading {
+                decisionHandler(.cancel)
+                return
+            }
+            if let url = navigationAction.request.url, let color = viewModel.dominantColorInPage {
+                self.didJustShiftClickOver(.init(
+                    shiftClickedUrl: url,
+                    shiftClickedRect: lastHitTestElementPoint,
+                    backgroundColor: .init(nsColor: color)
+                ))
                 decisionHandler(.cancel)
                 return
             }

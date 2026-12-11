@@ -61,8 +61,7 @@ struct ComfyPortalView: View {
         min(900, max(350, sidebarWidth - dragOffset))
     }
 
-    @State private var shiftClickedUrl: URL?
-    @State private var shiftClickedRect: CGRect?
+    @State private var peekConfig: PeekConfig?
 
     var body: some View {
         ZStack {
@@ -162,14 +161,14 @@ struct ComfyPortalView: View {
                 )
             }
 
-            if let shiftClickedUrl, let shiftClickedRect {
-
+            if let peekConfig {
+                peekConfig.backgroundColor
+                    .opacity(0.5)
+                    .ignoresSafeArea()
                 PeekOverlay(
-                    shiftClickedUrl: shiftClickedUrl,
-                    shiftClickedRect: shiftClickedRect
+                    peekConfig: peekConfig
                 ) {
-                    self.shiftClickedUrl = nil
-                    self.shiftClickedRect = nil
+                    self.peekConfig = nil
                 }
             }
         }
@@ -232,11 +231,10 @@ struct ComfyPortalView: View {
                 downloadStartPosition = point
                 downloadURL = url
             },
-            didJustShiftClickOver: { url, rect in
+            didJustShiftClickOver: { config in
                 /// if any is set then we dont trigger UI
-                if shiftClickedUrl != nil  || shiftClickedRect != nil { return }
-                self.shiftClickedUrl = url
-                self.shiftClickedRect = rect
+                guard peekConfig == nil else { return }
+                self.peekConfig = config
             }
         )
         .overlay(alignment: .topTrailing) {

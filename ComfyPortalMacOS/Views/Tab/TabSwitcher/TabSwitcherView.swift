@@ -92,7 +92,7 @@ struct TabSwitcherView: View {
                 whatsNewManager: whatsNewManager,
                 onFinishDownload: { point, url in
                 },
-                didJustShiftClickOver: { url, rect in }
+                didJustShiftClickOver: { config in }
             )
         }
 

@@ -5,6 +5,10 @@
 //  Created by Aryan Rogye on 12/11/26.
 //
 
-struct PeekConfig {
+import SwiftUI
 
+struct PeekConfig {
+    let shiftClickedUrl: URL
+    let shiftClickedRect: CGRect
+    let backgroundColor: Color
 }
