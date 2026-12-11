@@ -139,7 +139,17 @@ struct PeekOverlay: View {
 
             if showControls {
                 Rectangle()
-                    .fill(.red)
+                    .fill(.clear)
+                    .overlay {
+                        VStack(alignment: .center) {
+                            /// close peek
+                            Image(systemName: "xmark")
+                            /// Expand
+                            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            /// split with current tab
+                            Image(systemName: "square.split.2x1")
+                        }
+                    }
                     .zIndex(1)
                     .frame(width: rightInset * 0.75, height: 100)
                     .onTapGesture {
@@ -162,10 +172,10 @@ struct PeekOverlay: View {
     }
 
     private func closePeek() {
-        withAnimation(.snappy(duration: 0.15), completionCriteria: .removed) {
+        withAnimation(.snappy(duration: 0.05), completionCriteria: .removed) {
             showControls = false
         } completion: {
-            withAnimation(.snappy(duration: 0.25), completionCriteria: .removed) {
+            withAnimation(.snappy(duration: 0.2), completionCriteria: .removed) {
                 xOffset = startXOffset
                 yOffset = startYOffset
                 width = startWidth
