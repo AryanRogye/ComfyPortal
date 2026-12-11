@@ -530,6 +530,9 @@ extension TabManager {
             }
             /// Called Split on another tab and it has a currentUrl
             /// if this is pinned tab we want to do it on that current
+            else if let interactionState = tab.webViewModel.webView?.interactionState {
+                split.webView?.interactionState = interactionState
+            }
             else if let url = tab.webViewModel.currentURL {
                 split.loadURL(url)
             }
@@ -555,6 +558,9 @@ extension TabManager {
                 split.loadHome()
             }
             /// Split on other tab
+            else if let interactionState = tab.webViewModel.webView?.interactionState {
+                split.webView?.interactionState = interactionState
+            }
             else if let url = tab.webViewModel.currentURL {
                 split.loadURL(url)
             }

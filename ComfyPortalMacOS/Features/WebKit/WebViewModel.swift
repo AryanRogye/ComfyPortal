@@ -789,8 +789,6 @@ extension WebViewModel {
 
         wv.isInspectable = true
 
-        // MARK: - Register Extension
-
         WebExtensionHost.shared.register(id: id, wv)
 
         return wv
