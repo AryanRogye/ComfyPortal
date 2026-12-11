@@ -163,18 +163,14 @@ struct ComfyPortalView: View {
             }
 
             if let shiftClickedUrl, let shiftClickedRect {
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(.blue, lineWidth: 2)
-                    .background(.blue.opacity(0.1))
-                    .frame(width: shiftClickedRect.width, height: shiftClickedRect.height)
-                    .offset(x: shiftClickedRect.minX, y: shiftClickedRect.minY)
-                    .onTapGesture {
-                        self.shiftClickedUrl = nil
-                        self.shiftClickedRect = nil
-                    }
-                /// ZStack centers children by default; pin to top-left so the
-                /// offset is measured from the same (0, 0) as the rect.
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
+                PeekOverlay(
+                    shiftClickedUrl: shiftClickedUrl,
+                    shiftClickedRect: shiftClickedRect
+                ) {
+                    self.shiftClickedUrl = nil
+                    self.shiftClickedRect = nil
+                }
             }
         }
         .coordinateSpace(name: "browser")
