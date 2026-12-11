@@ -8,5 +8,6 @@
 (() => {
     const style = document.createElement("style");
     style.textContent = ".nl-blob > .gradient-strip { display: none !important; }";
-    document.head.append(style);
+    // At document start `document.head` can still be null, so fall back to the root element.
+    (document.head || document.documentElement).append(style);
 })();

@@ -489,13 +489,17 @@ extension WebView.Coordinator: WKScriptMessageHandler {
 
         let controller = webView.configuration.userContentController
 
-        controller.addUserScript(
+        /// Goes through `addUserScriptIfNeeded` because this runs every time the
+        /// web view is attached (tab switch, split). A second copy of the script
+        /// throws "Can't create duplicate variable: 'originalRequestPermission'".
+        addUserScriptIfNeeded(
             WKUserScript(
                 source: text,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true,
                 in: .page
-            )
+            ),
+            to: controller
         )
 
         controller.removeScriptMessageHandler(
