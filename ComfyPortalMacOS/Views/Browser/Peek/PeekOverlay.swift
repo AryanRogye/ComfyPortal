@@ -9,16 +9,44 @@ import SwiftUI
 
 struct PeekOverlay: View {
 
+    @Bindable var tabManager: TabManager
+    @Bindable var passwordManager: PasswordManager
+    @Bindable var webDownloadManager: WebDownloadManager
+    @Bindable var blockStatsStore: BlockStatsStore
+    let faviconService: FaviconService
+    @Bindable var whatsNewManager: WhatsNewManager
+    let onFinishDownload: (CGPoint, URL) -> Void
+    @State private var tab: WebViewModel
+
+
     let shiftClickedUrl: URL
     let shiftClickedRect: CGRect
     let backgroundColor: Color
     let onClose: () -> Void
 
-    init(peekConfig: PeekConfig, onClose: @escaping () -> Void) {
+    init(
+        peekConfig: PeekConfig,
+        tabManager: TabManager,
+        passwordManager: PasswordManager,
+        webDownloadManager: WebDownloadManager,
+        blockStatsStore: BlockStatsStore,
+        faviconService: FaviconService,
+        whatsNewManager: WhatsNewManager,
+        onFinishDownload: @escaping (CGPoint, URL) -> Void,
+        onClose: @escaping () -> Void
+    ) {
         self.shiftClickedUrl = peekConfig.shiftClickedUrl
         self.shiftClickedRect = peekConfig.shiftClickedRect
         self.backgroundColor = peekConfig.backgroundColor
         self.onClose = onClose
+        self.onFinishDownload = onFinishDownload
+        self._tab = .init(initialValue: .init(services: tabManager.services))
+        self._tabManager = .init(tabManager)
+        self._passwordManager = .init(passwordManager)
+        self._webDownloadManager = .init(webDownloadManager)
+        self._blockStatsStore = .init(blockStatsStore)
+        self.faviconService = faviconService
+        self._whatsNewManager = .init(whatsNewManager)
 
         _xOffset = .init(initialValue: shiftClickedRect.minX)
         _yOffset = .init(initialValue: shiftClickedRect.minY)
@@ -30,6 +58,7 @@ struct PeekOverlay: View {
     @State private var yOffset: CGFloat
     @State private var width: CGFloat
     @State private var height: CGFloat
+    @State private var showControls: Bool = false
 
     /// Start Offset X and Y
     private var startXOffset: CGFloat {
@@ -45,6 +74,11 @@ struct PeekOverlay: View {
     }
     private var startHeight: CGFloat {
         shiftClickedRect.height
+    }
+
+    /// End Controls Offset Y
+    private var controlsYOffset: CGFloat {
+        topInset
     }
 
     /// End Offset X and Y
@@ -66,34 +100,79 @@ struct PeekOverlay: View {
             let endWidth = geo.size.width - (leftInset + rightInset)
             let endHeight = geo.size.height - (topInset + bottomInset)
 
-            RoundedRectangle(cornerRadius: 8)
-                .fill(backgroundColor)
-                .background(backgroundColor, in: .rect(cornerRadius: 22))
-                .clipShape(.rect(cornerRadius: 22))
-                .frame(width: width, height: height)
-                .offset(x: xOffset, y: yOffset)
-                .onTapGesture {
-                    withAnimation(.snappy(duration: 0.2), completionCriteria: .removed) {
-                        xOffset = startXOffset
-                        yOffset = startYOffset
-                        width = startWidth
-                        height = startHeight
-                    } completion: {
-                        onClose()
-                    }
-                }
+            let startControlsXOffset: CGFloat = endWidth - leftInset
+            let endControlsXOffset: CGFloat = leftInset + endWidth
+
+            BrowserContentView(
+                tabManager: tabManager,
+                passwordManager: passwordManager,
+                webDownloadManager: webDownloadManager,
+                blockStatsStore: blockStatsStore,
+                tab: tab,
+                faviconService: faviconService,
+                whatsNewManager: whatsNewManager,
+                onFinishDownload: onFinishDownload,
+                didJustShiftClickOver: { _ in }
+            )
+            .zIndex(2)
+            .background(backgroundColor, in: .rect(cornerRadius: 22))
+            .clipShape(.rect(cornerRadius: 22))
+            .frame(width: width, height: height)
+            .offset(x: xOffset, y: yOffset)
             /// ZStack centers children by default; pin to top-left so the
             /// offset is measured from the same (0, 0) as the rect.
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .task {
-                    try? await Task.sleep(for: .seconds(0.1))
-                    withAnimation(.snappy(duration: 0.3)) {
-                        xOffset = endXOffset
-                        yOffset = endYOffset
-                        width = endWidth
-                        height = endHeight
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .task {
+                tab.loadURL(shiftClickedUrl)
+                try? await Task.sleep(for: .seconds(0.1))
+                withAnimation(.snappy(duration: 0.3), completionCriteria: .removed) {
+                    xOffset = endXOffset
+                    yOffset = endYOffset
+                    width = endWidth
+                    height = endHeight
+                } completion: {
+                    withAnimation(.snappy(duration: 0.25)) {
+                        showControls = true
                     }
                 }
+            }
+
+            if showControls {
+                Rectangle()
+                    .fill(.red)
+                    .zIndex(1)
+                    .frame(width: rightInset * 0.75, height: 100)
+                    .onTapGesture {
+                        closePeek()
+                    }
+                    .offset(x: endControlsXOffset, y: controlsYOffset)
+                    .transition(
+                        .offset(
+                            x: startControlsXOffset - endControlsXOffset
+                        )
+                        .combined(with: .opacity)
+                    )
+                    .frame(
+                        maxWidth: .infinity,
+                        maxHeight: .infinity,
+                        alignment: .topLeading
+                    )
+            }
+        }
+    }
+
+    private func closePeek() {
+        withAnimation(.snappy(duration: 0.15), completionCriteria: .removed) {
+            showControls = false
+        } completion: {
+            withAnimation(.snappy(duration: 0.25), completionCriteria: .removed) {
+                xOffset = startXOffset
+                yOffset = startYOffset
+                width = startWidth
+                height = startHeight
+            } completion: {
+                onClose()
+            }
         }
     }
 }

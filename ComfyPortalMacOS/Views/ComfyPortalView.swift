@@ -166,7 +166,17 @@ struct ComfyPortalView: View {
                     .opacity(0.5)
                     .ignoresSafeArea()
                 PeekOverlay(
-                    peekConfig: peekConfig
+                    peekConfig: peekConfig,
+                    tabManager: tabManager,
+                    passwordManager: passwordManager,
+                    webDownloadManager: webDownloadManager,
+                    blockStatsStore: blockStatsStore,
+                    faviconService: faviconService,
+                    whatsNewManager: whatsNewManager,
+                    onFinishDownload: { point, url in
+                        downloadStartPosition = point
+                        downloadURL = url
+                    },
                 ) {
                     self.peekConfig = nil
                 }
