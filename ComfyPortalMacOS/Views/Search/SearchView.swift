@@ -11,6 +11,7 @@ import Defaults
 struct SearchView: View {
 
     @Environment(\.colorScheme) private var colorScheme
+    @Bindable var tabManager: TabManager
     let target: WebViewModel?
     let height: CGFloat
     let faviconService: FaviconService
@@ -46,6 +47,7 @@ struct SearchView: View {
 
                 if let target, !target.isShowingNewTabPage {
                     SearchTextField(
+                        tabManager: tabManager,
                         target: target,
                         highlightedSuggestionID: $highlightedSuggestionID,
                         searchSuggestions: searchSuggestions,
@@ -193,6 +195,7 @@ private struct SearchViewButton: View {
 
 #Preview {
     SearchView(
+        tabManager: .init(),
         target: .init(services: WebViewModelServices(
             networkFilteringService: NetworkFilteringService(),
             popupFilteringService: PopupFilteringService(),

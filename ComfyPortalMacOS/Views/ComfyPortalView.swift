@@ -188,6 +188,7 @@ struct ComfyPortalView: View {
     // MARK: - Search View
     private func searchView(target: WebViewModel) -> some View {
         SearchView(
+            tabManager: tabManager,
             target: target,
             height: searchBarHeight,
             faviconService: faviconService,

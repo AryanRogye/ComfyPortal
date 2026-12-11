@@ -11,6 +11,7 @@ import Defaults
 struct SearchTextField: View {
 
     @Environment(\.colorScheme) private var colorScheme
+    @Bindable var tabManager: TabManager
     @Bindable var target: WebViewModel
     @Binding var highlightedSuggestionID: SearchSuggestion.ID?
     let searchSuggestions: [SearchSuggestion]
@@ -143,14 +144,7 @@ struct SearchTextField: View {
             }
             .foregroundStyle(textColor)
             .onSubmit {
-                if let highlightedSuggestionID,
-                   let suggestion = searchSuggestions.first(where: { $0.id == highlightedSuggestionID }) {
-                    onSelectSuggestion(suggestion)
-                    return
-                }
-                if target.search.isEmpty { return }
-                target.loadURL(target.search)
-                target.isSearchFocused = false
+                submit()
             }
             .onKeyPress(.downArrow) {
                 moveSelection(1)
@@ -195,6 +189,30 @@ struct SearchTextField: View {
             }
         }
         .animation(.bouncy, value: hoveringOverSearch)
+        .background {
+            Button("") { submit(openInNewTab: true) }
+                .keyboardShortcut(.return, modifiers: .command)
+                .disabled(!textFieldFocused)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func submit(openInNewTab: Bool = false) {
+        if let highlightedSuggestionID,
+           let suggestion = searchSuggestions.first(where: { $0.id == highlightedSuggestionID }) {
+            onSelectSuggestion(suggestion)
+            return
+        }
+        if target.search.isEmpty { return }
+
+        if openInNewTab {
+            print("Called Add Tab With Search And Modifier")
+            tabManager.addTab(switchTo: true, loadingSearch: target.search)
+        } else {
+            target.loadURL(target.search)
+        }
+        target.isSearchFocused = false
     }
 
     private func moveSelection(_ direction: Int) {

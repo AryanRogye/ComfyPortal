@@ -315,6 +315,7 @@
 		9BB9F1CE30A585FA005C7C35 /* TabExpirationTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1CD30A585FA005C7C35 /* TabExpirationTime.swift */; };
 		9BB9F1D030A58610005C7C35 /* TabExpirationProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1CF30A58610005C7C35 /* TabExpirationProviding.swift */; };
 		9BB9F1D430A588EC005C7C35 /* TabSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1D330A588EC005C7C35 /* TabSwitch.swift */; };
+		9BBA8EC230CBDB0600EC0446 /* ModifierMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBA8EC130CBDAFD00EC0446 /* ModifierMonitor.swift */; };
 		9BBCC25130B4F952000B94BE /* ComfyPortalCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBCC25030B4F952000B94BE /* ComfyPortalCommands.swift */; };
 		9BC79FE33097CD3800BE9EC7 /* Hummingbird in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FE23097CD3800BE9EC7 /* Hummingbird */; };
 		9BC79FE73097DA7A00BE9EC7 /* elementsOnPage.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */; };
@@ -669,6 +670,7 @@
 		9BB9F1CD30A585FA005C7C35 /* TabExpirationTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabExpirationTime.swift; sourceTree = "<group>"; };
 		9BB9F1CF30A58610005C7C35 /* TabExpirationProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabExpirationProviding.swift; sourceTree = "<group>"; };
 		9BB9F1D330A588EC005C7C35 /* TabSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSwitch.swift; sourceTree = "<group>"; };
+		9BBA8EC130CBDAFD00EC0446 /* ModifierMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierMonitor.swift; sourceTree = "<group>"; };
 		9BBCC25030B4F952000B94BE /* ComfyPortalCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalCommands.swift; sourceTree = "<group>"; };
 		9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = elementsOnPage.js; sourceTree = "<group>"; };
 		9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JavascriptRunnerView.swift; sourceTree = "<group>"; };
@@ -1901,6 +1903,7 @@
 			children = (
 				9BA3D41C3074512A006CCCC0 /* Shortcuts.swift */,
 				9BA3D41A307450F0006CCCC0 /* LocalShortcuts+Defaults.swift */,
+				9BBA8EC130CBDAFD00EC0446 /* ModifierMonitor.swift */,
 			);
 			path = Commands;
 			sourceTree = "<group>";
@@ -2431,6 +2434,7 @@
 				9BC79FED30981FD400BE9EC7 /* JavascriptRunnerView.swift in Sources */,
 				9BA3D46630746981006CCCC0 /* ProccesInfo.c in Sources */,
 				9BA3D41B307450F4006CCCC0 /* LocalShortcuts+Defaults.swift in Sources */,
+				9BBA8EC230CBDB0600EC0446 /* ModifierMonitor.swift in Sources */,
 				9B8E2917306C863900190F1C /* AppDelegate.swift in Sources */,
 				9BA3D457307458F7006CCCC0 /* ComfyPortalView.swift in Sources */,
 				9B8E2846306C688400190F1C /* Tab.swift in Sources */,

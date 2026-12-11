@@ -155,9 +155,16 @@ struct NewTabQueryField: View {
             }
             return .handled
         }
+        .background {
+            Button("") { submit(openInNewTab: true) }
+                .keyboardShortcut(.return, modifiers: .command)
+                .disabled(!isQueryFieldFocused.wrappedValue)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
     }
 
-    private func submit() {
+    private func submit(openInNewTab: Bool = false) {
         if let highlightedSuggestionID,
            let suggestion = searchSuggestions.first(where: { $0.id == highlightedSuggestionID }) {
             selectSuggestion(suggestion)
@@ -165,7 +172,12 @@ struct NewTabQueryField: View {
         }
         if query.isEmpty { return }
         clearSearchSuggestions()
-        tab.loadURL(query)
+
+        if openInNewTab {
+            tabManager.addTab(switchTo: true, loadingSearch: query)
+        } else {
+            tab.loadURL(query)
+        }
     }
 
     private func selectSuggestion(_ suggestion: SearchSuggestion) {
@@ -201,14 +213,14 @@ private struct NewTabQuerySearchControls: View {
 
     let query: String
     var isQueryFieldFocused: FocusState<Bool>.Binding
-    let onSubmit: () -> Void
+    let onSubmit: (Bool) -> Void
 
     var body: some View {
         HStack {
             Spacer()
 
             Button {
-                onSubmit()
+                onSubmit(false)
             } label: {
                 Image(systemName: "arrow.up.circle.fill")
                     .font(.system(size: 30))

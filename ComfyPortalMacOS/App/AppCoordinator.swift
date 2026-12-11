@@ -130,6 +130,8 @@ class AppCoordinator {
         assignMCPClosures()
         mcpManager.startIfEnabled()
         registerShortcuts()
+        /// this triggers the monitor to start
+        let _ = ModifierMonitor.shared
     }
 
     /// Function Opens a URL
