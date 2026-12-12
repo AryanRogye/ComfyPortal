@@ -21,6 +21,7 @@ struct WebView: NSViewRepresentable {
     let onFinishDownload: (CGPoint, URL) -> Void
     let onOpenUrl: (URL) -> Void
     let didJustNavigateTo: (URL, String?) -> Void
+    let didJustShiftClickOver: (PeekConfig) -> Void
 
     static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {}
 }
@@ -69,6 +70,7 @@ extension WebView {
             onFinishDownload: onFinishDownload,
             onOpenUrl: onOpenUrl,
             didJustNavigateTo: didJustNavigateTo,
+            didJustShiftClickOver: didJustShiftClickOver,
             passwordManager: passwordManager,
             webDownloadManager: webDownloadManager,
             blockStatsStore: blockStatsStore,
@@ -87,6 +89,7 @@ extension WebView {
         let onFinishDownload: (CGPoint, URL) -> Void
         let onOpenUrl: (URL) -> Void
         let didJustNavigateTo: (URL, String?) -> Void
+        let didJustShiftClickOver: (PeekConfig) -> Void
         let passwordManager: PasswordManager
         let webDownloadManager: WebDownloadManager
         let blockStatsStore: BlockStatsStore
@@ -95,6 +98,7 @@ extension WebView {
         private var downloadDestinations: [ObjectIdentifier: URL] = [:]
         private var downloadLocations: [ObjectIdentifier: CGPoint] = [:]
         private var pendingClick: CGPoint?
+        private var lastHitTestElementPoint: CGRect = .zero
 
         init(
             onOpenLinkInNewTab: @escaping (URL) -> Void,
@@ -102,6 +106,7 @@ extension WebView {
             onFinishDownload: @escaping (CGPoint, URL) -> Void,
             onOpenUrl: @escaping (URL) -> Void,
             didJustNavigateTo: @escaping (URL, String?) -> Void,
+            didJustShiftClickOver: @escaping (PeekConfig) -> Void,
             passwordManager: PasswordManager,
             webDownloadManager: WebDownloadManager,
             blockStatsStore: BlockStatsStore,
@@ -112,6 +117,7 @@ extension WebView {
             self.onFinishDownload = onFinishDownload
             self.onOpenUrl = onOpenUrl
             self.didJustNavigateTo = didJustNavigateTo
+            self.didJustShiftClickOver = didJustShiftClickOver
             self.passwordManager = passwordManager
             self.webDownloadManager = webDownloadManager
             self.blockStatsStore = blockStatsStore
@@ -145,6 +151,24 @@ extension WebView.Coordinator {
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
+
+        if navigationAction.navigationType == .linkActivated, ModifierMonitor.shared.isHoldingShift {
+            /// if we did shift click and is loading we just keep still till it is done loading
+            if webView.isLoading {
+                decisionHandler(.cancel)
+                return
+            }
+            if let url = navigationAction.request.url, let color = viewModel.dominantColorInPage {
+                self.didJustShiftClickOver(.init(
+                    shiftClickedUrl: url,
+                    shiftClickedRect: lastHitTestElementPoint,
+                    backgroundColor: .init(nsColor: color)
+                ))
+                decisionHandler(.cancel)
+                return
+            }
+        }
+
         if viewModel.webView === webView, navigationAction.targetFrame?.isMainFrame == true {
             let type = switch navigationAction.navigationType {
             case .linkActivated: "linkActivated"
@@ -315,9 +339,21 @@ extension WebView.Coordinator {
         completionHandler(webView.window?.frame ?? .zero)
     }
 
-    /// TODO: Implement To Show Cool UI
     func _webView(_ webview: WKWebView!, mouseDidMoveOverElement hitTestResult: _WKHitTestResult!, with flags: NSEvent.ModifierFlags, userInfo: (any NSSecureCoding)!) {
+        guard let hitTestResult, let contentView = webview.window?.contentView else { return }
 
+        /// Window coordinates always have a bottom-left origin, no matter which
+        /// views are flipped. Flip into top-left (SwiftUI) coordinates ourselves.
+        /// e.g. content height 900, link maxY 700 in window -> y = 200 from the top
+        let rectInWindow = webview.convert(hitTestResult.elementBoundingBox, to: nil)
+        let contentInWindow = contentView.convert(contentView.bounds, to: nil)
+
+        self.lastHitTestElementPoint = CGRect(
+            x: rectInWindow.minX - contentInWindow.minX,
+            y: contentInWindow.maxY - rectInWindow.maxY,
+            width: rectInWindow.width,
+            height: rectInWindow.height
+        )
     }
 }
 

@@ -316,6 +316,8 @@
 		9BB9F1D030A58610005C7C35 /* TabExpirationProviding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1CF30A58610005C7C35 /* TabExpirationProviding.swift */; };
 		9BB9F1D430A588EC005C7C35 /* TabSwitch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1D330A588EC005C7C35 /* TabSwitch.swift */; };
 		9BBA8EC230CBDB0600EC0446 /* ModifierMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBA8EC130CBDAFD00EC0446 /* ModifierMonitor.swift */; };
+		9BBA8EC530CBE8E000EC0446 /* PeekOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBA8EC430CBE8DE00EC0446 /* PeekOverlay.swift */; };
+		9BBA8EC730CBEC1800EC0446 /* PeekConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBA8EC630CBEC0F00EC0446 /* PeekConfig.swift */; };
 		9BBCC25130B4F952000B94BE /* ComfyPortalCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBCC25030B4F952000B94BE /* ComfyPortalCommands.swift */; };
 		9BC79FE33097CD3800BE9EC7 /* Hummingbird in Frameworks */ = {isa = PBXBuildFile; productRef = 9BC79FE23097CD3800BE9EC7 /* Hummingbird */; };
 		9BC79FE73097DA7A00BE9EC7 /* elementsOnPage.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */; };
@@ -671,6 +673,8 @@
 		9BB9F1CF30A58610005C7C35 /* TabExpirationProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabExpirationProviding.swift; sourceTree = "<group>"; };
 		9BB9F1D330A588EC005C7C35 /* TabSwitch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSwitch.swift; sourceTree = "<group>"; };
 		9BBA8EC130CBDAFD00EC0446 /* ModifierMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModifierMonitor.swift; sourceTree = "<group>"; };
+		9BBA8EC430CBE8DE00EC0446 /* PeekOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeekOverlay.swift; sourceTree = "<group>"; };
+		9BBA8EC630CBEC0F00EC0446 /* PeekConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeekConfig.swift; sourceTree = "<group>"; };
 		9BBCC25030B4F952000B94BE /* ComfyPortalCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalCommands.swift; sourceTree = "<group>"; };
 		9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = elementsOnPage.js; sourceTree = "<group>"; };
 		9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JavascriptRunnerView.swift; sourceTree = "<group>"; };
@@ -1745,6 +1749,7 @@
 		9B8E286E306C6D2200190F1C /* Browser */ = {
 			isa = PBXGroup;
 			children = (
+				9BBA8EC330CBE8DB00EC0446 /* Peek */,
 				9B3B0CD0309D539900596F77 /* Overlays */,
 				9B54B41230807B8A00C78191 /* Find */,
 				9B36360E30782FDD0066AB62 /* Password */,
@@ -1964,6 +1969,15 @@
 				9B4EFB01308BEF260059D101 /* TabSwitcher.swift */,
 			);
 			path = Switcher;
+			sourceTree = "<group>";
+		};
+		9BBA8EC330CBE8DB00EC0446 /* Peek */ = {
+			isa = PBXGroup;
+			children = (
+				9BBA8EC630CBEC0F00EC0446 /* PeekConfig.swift */,
+				9BBA8EC430CBE8DE00EC0446 /* PeekOverlay.swift */,
+			);
+			path = Peek;
 			sourceTree = "<group>";
 		};
 		9BC79FDE3097C04800BE9EC7 /* MCP */ = {
@@ -2499,6 +2513,7 @@
 				9B8E291F306C865900190F1C /* Color+hex.swift in Sources */,
 				9BA3D275307426D7006CCCC0 /* WebViewColorExtractor.swift in Sources */,
 				9BA3D4F030748E2F006CCCC0 /* WebKitHiddenPageThrottling.swift in Sources */,
+				9BBA8EC730CBEC1800EC0446 /* PeekConfig.swift in Sources */,
 				9B4EFC7B308C0CD80059D101 /* WindowCard.swift in Sources */,
 				9B8E285F306C6C2300190F1C /* MicrosoftSessionSnapshot.swift in Sources */,
 				9BB9F1D030A58610005C7C35 /* TabExpirationProviding.swift in Sources */,
@@ -2578,6 +2593,7 @@
 				9B8AECF830A7F277002CA64F /* InactiveTabBackgroundSettingsView.swift in Sources */,
 				9B58DA5730C7D466001C5A66 /* RevealText.swift in Sources */,
 				CF959062344426A6696A12BD /* PasswordRow.swift in Sources */,
+				9BBA8EC530CBE8E000EC0446 /* PeekOverlay.swift in Sources */,
 				33ED4A1A6BC3F86475655E40 /* NetworkSettings.swift in Sources */,
 				2551EC8657FFECA139E925E0 /* EnableProxyNetworkSettings.swift in Sources */,
 				9B58DA6630C89A4F001C5A66 /* View+staggeredAppear.swift in Sources */,
