@@ -62,6 +62,13 @@ struct ComfyPortalView: View {
     }
 
     @State private var peekConfig: PeekConfig?
+    /// True once the peek has been expanded into the content area, so the dim fades out.
+    @State private var isPeekExpanded: Bool = false
+
+    /// Frame of the area under the top tab bar, in the "browser" coordinate space.
+    /// Same rect whether or not the active tab is split.
+    /// e.g. window 1200x800 with the tab bar showing -> (0, 45, 1200, 755)
+    @State private var browserContentRect: CGRect = .zero
 
     var body: some View {
         ZStack {
@@ -90,60 +97,68 @@ struct ComfyPortalView: View {
                     topTabBar
                 }
 
-                if let tabID = tabManager.activeTabID,
-                   let primary = tabManager.tabs.first(where: { $0.id == tabID }),
-                   let split = primary.split {
-                    HStack(spacing: 0) {
-                        HStack(spacing: 12) {
+                /// Everything under the tab bar, split or not, is measured as one area.
+                VStack(spacing: 0) {
+                    if let tabID = tabManager.activeTabID,
+                       let primary = tabManager.tabs.first(where: { $0.id == tabID }),
+                       let split = primary.split {
+                        HStack(spacing: 0) {
+                            HStack(spacing: 12) {
 
-                            /// Regular Browser
-                            VStack(spacing: 0) {
-                                searchView(target: primary.webViewModel)
-                                browserView(activeTab: primary.webViewModel)
-                                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12))
-                            }
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(.white.opacity(
-                                        !primary.isSplitFocused && (primary.webViewModel.isWebViewFocused || primary.webViewModel.isSearchFocused)
-                                        ? 0.4
-                                        : 0.2
-                                    ))
+                                /// Regular Browser
+                                VStack(spacing: 0) {
+                                    searchView(target: primary.webViewModel)
+                                    browserView(activeTab: primary.webViewModel)
+                                        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12))
+                                }
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(.white.opacity(
+                                            !primary.isSplitFocused && (primary.webViewModel.isWebViewFocused || primary.webViewModel.isSearchFocused)
+                                            ? 0.4
+                                            : 0.2
+                                        ))
+                                }
+
+                                /// Split Browser
+                                VStack(spacing: 0) {
+                                    searchView(target: split.webViewModel)
+                                    browserView(activeTab: split.webViewModel)
+                                        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12))
+                                }
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(.white.opacity(
+                                            primary.isSplitFocused ? 0.4 : 0.2
+                                        ))
+                                }
                             }
 
-                            /// Split Browser
-                            VStack(spacing: 0) {
-                                searchView(target: split.webViewModel)
-                                browserView(activeTab: split.webViewModel)
-                                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12))
-                            }
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(.white.opacity(
-                                        primary.isSplitFocused ? 0.4 : 0.2
-                                    ))
-                            }
+                            sidebarPanelContentView
+
+                            Rectangle()
+                                .fill(.clear)
+                                .frame(width: browserPanelWidth)
                         }
+                        .padding(4)
+                    } else if let activeTab = tabManager.activeTab {
+                        searchView(target: activeTab)
+                        HStack(spacing: 0) {
+                            browserView(activeTab: activeTab)
 
-                        sidebarPanelContentView
+                            sidebarPanelContentView
 
-                        Rectangle()
-                            .fill(.clear)
-                            .frame(width: browserPanelWidth)
+                            Rectangle()
+                                .fill(.clear)
+                                .frame(width: browserPanelWidth)
+                        }
+                        .animation(.smooth(duration: 0.3), value: currentOptionSelected)
                     }
-                    .padding(4)
-                } else if let activeTab = tabManager.activeTab {
-                    searchView(target: activeTab)
-                    HStack(spacing: 0) {
-                        browserView(activeTab: activeTab)
-
-                        sidebarPanelContentView
-
-                        Rectangle()
-                            .fill(.clear)
-                            .frame(width: browserPanelWidth)
-                    }
-                    .animation(.smooth(duration: 0.3), value: currentOptionSelected)
+                }
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .named("browser"))
+                } action: { rect in
+                    browserContentRect = rect
                 }
             }
 
@@ -162,11 +177,22 @@ struct ComfyPortalView: View {
             }
 
             if let peekConfig {
+                /// Expanded peek should sit under the search bar, over the web content only.
+                /// Split panes also sit inside a 4pt padding, so trim that on every side first.
+                /// e.g. not split, rect (0, 45, 1200, 755) -> (0, 85, 1200, 715)
+                let splitPadding: CGFloat = target.flatMap { ($0 as? RegularTab)?.split } != nil ? 4 : 0
+                let peekExpandedRect = CGRect(
+                    x: browserContentRect.minX + splitPadding,
+                    y: browserContentRect.minY + splitPadding + searchBarHeight,
+                    width: browserContentRect.width - splitPadding * 2,
+                    height: browserContentRect.height - splitPadding * 2 - searchBarHeight
+                )
                 peekConfig.backgroundColor
-                    .opacity(0.5)
+                    .opacity(isPeekExpanded ? 0 : 0.5)
                     .ignoresSafeArea()
                 PeekOverlay(
                     peekConfig: peekConfig,
+                    browserContentRect: peekExpandedRect,
                     tabManager: tabManager,
                     passwordManager: passwordManager,
                     webDownloadManager: webDownloadManager,
@@ -177,8 +203,14 @@ struct ComfyPortalView: View {
                         downloadStartPosition = point
                         downloadURL = url
                     },
+                    onExpand: {
+                        withAnimation(.snappy(duration: 0.3)) {
+                            isPeekExpanded = true
+                        }
+                    }
                 ) {
                     self.peekConfig = nil
+                    self.isPeekExpanded = false
                 }
             }
         }
@@ -244,6 +276,7 @@ struct ComfyPortalView: View {
             didJustShiftClickOver: { config in
                 /// if any is set then we dont trigger UI
                 guard peekConfig == nil else { return }
+                self.isPeekExpanded = false
                 self.peekConfig = config
             }
         )

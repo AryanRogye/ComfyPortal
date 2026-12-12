@@ -22,10 +22,15 @@ struct PeekOverlay: View {
     let shiftClickedUrl: URL
     let shiftClickedRect: CGRect
     let backgroundColor: Color
+    /// Area under the tab bar, in the same coordinate space as this overlay.
+    /// Pressing expand grows the peek into this rect so it reads as the real content.
+    let browserContentRect: CGRect
+    let onExpand: () -> Void
     let onClose: () -> Void
 
     init(
         peekConfig: PeekConfig,
+        browserContentRect: CGRect,
         tabManager: TabManager,
         passwordManager: PasswordManager,
         webDownloadManager: WebDownloadManager,
@@ -33,11 +38,14 @@ struct PeekOverlay: View {
         faviconService: FaviconService,
         whatsNewManager: WhatsNewManager,
         onFinishDownload: @escaping (CGPoint, URL) -> Void,
+        onExpand: @escaping () -> Void,
         onClose: @escaping () -> Void
     ) {
         self.shiftClickedUrl = peekConfig.shiftClickedUrl
         self.shiftClickedRect = peekConfig.shiftClickedRect
         self.backgroundColor = peekConfig.backgroundColor
+        self.browserContentRect = browserContentRect
+        self.onExpand = onExpand
         self.onClose = onClose
         self.onFinishDownload = onFinishDownload
         self._tab = .init(initialValue: .init(services: tabManager.services))
@@ -59,6 +67,7 @@ struct PeekOverlay: View {
     @State private var width: CGFloat
     @State private var height: CGFloat
     @State private var showControls: Bool = false
+    @State private var cornerRadius: CGFloat = 22
 
     /// Start Offset X and Y
     private var startXOffset: CGFloat {
@@ -115,8 +124,8 @@ struct PeekOverlay: View {
                 didJustShiftClickOver: { _ in }
             )
             .zIndex(2)
-            .background(backgroundColor, in: .rect(cornerRadius: 22))
-            .clipShape(.rect(cornerRadius: 22))
+            .background(backgroundColor, in: .rect(cornerRadius: cornerRadius))
+            .clipShape(.rect(cornerRadius: cornerRadius))
             .frame(width: width, height: height)
             .offset(x: xOffset, y: yOffset)
             /// ZStack centers children by default; pin to top-left so the
@@ -144,17 +153,22 @@ struct PeekOverlay: View {
                         VStack(alignment: .center) {
                             /// close peek
                             Image(systemName: "xmark")
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    closePeek()
+                                }
                             /// Expand
                             Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    expandPeekIntoBrowserContent()
+                                }
                             /// split with current tab
                             Image(systemName: "square.split.2x1")
                         }
                     }
                     .zIndex(1)
                     .frame(width: rightInset * 0.75, height: 100)
-                    .onTapGesture {
-                        closePeek()
-                    }
                     .offset(x: endControlsXOffset, y: controlsYOffset)
                     .transition(
                         .offset(
@@ -167,6 +181,24 @@ struct PeekOverlay: View {
                         maxHeight: .infinity,
                         alignment: .topLeading
                     )
+            }
+        }
+    }
+
+    /// Hides the controls, then grows the peek to fill `browserContentRect`
+    /// with square corners so it looks like the page is now the tab's content.
+    /// The peek stays there afterwards.
+    private func expandPeekIntoBrowserContent() {
+        withAnimation(.snappy(duration: 0.05), completionCriteria: .removed) {
+            showControls = false
+        } completion: {
+            onExpand()
+            withAnimation(.snappy(duration: 0.3)) {
+                xOffset = browserContentRect.minX
+                yOffset = browserContentRect.minY
+                width = browserContentRect.width
+                height = browserContentRect.height
+                cornerRadius = 0
             }
         }
     }
