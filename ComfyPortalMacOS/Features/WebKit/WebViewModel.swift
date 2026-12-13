@@ -812,58 +812,6 @@ extension WebViewModel {
             completion(image)
         }
     }
-    private func loadPageColor() {
-        guard let webView else { return }
-        colorTaskQueue.enqueue {
-            do {
-                let result = try await webView.evaluateJavaScript(
-                    "window.comfyExtractBackgroundColor()"
-                )
-
-                guard let dict = result as? [String: Any],
-                      let r = dict["r"] as? Double,
-                      let g = dict["g"] as? Double,
-                      let b = dict["b"] as? Double else {
-                    return
-                }
-
-                let a = (dict["a"] as? Double) ?? 1.0
-
-                let color = NSColor(
-                    srgbRed: CGFloat(r / 255.0),
-                    green: CGFloat(g / 255.0),
-                    blue: CGFloat(b / 255.0),
-                    alpha: CGFloat(a)
-                )
-
-                self.dominantColorInPage = color
-                if color.isDark() {
-                    self.iconColor = .white.opacity(0.8)
-                } else {
-                    self.iconColor = .black.opacity(0.8)
-                }
-            } catch {
-                // Silently handle if script hasn't loaded or page failed
-            }
-        }
-//        window.comfyExtractBackgroundColor
-//        self.webView?.takeSnapshot(with: nil) { image, error in
-//            if error != nil {
-//                /// silent error
-//                return
-//            }
-//            if let image {
-//                self.snapshot = image
-//                self.dominantColorInPage = WebViewColorExtractor.getDominantColor(from: image)
-//                guard let dominantColorInPage = self.dominantColorInPage else { return }
-//                if dominantColorInPage.isDark() {
-//                    self.iconColor = .white.opacity(0.8)
-//                } else {
-//                    self.iconColor = .black.opacity(0.8)
-//                }
-//            }
-//        }
-    }
 }
 
 // MARK: – KVO
@@ -875,6 +823,21 @@ extension WebViewModel {
                 guard let self else { return }
                 let val = change.newValue ?? false
                 Task { @MainActor [weak self] in self?.canGoBack = val }
+            }
+        )
+        kvoTokens.append(
+            webView.observe(\.underPageBackgroundColor, options: [.initial, .new]) { [weak self] webView, _ in
+                guard let self else { return }
+                Task { @MainActor in
+                    if let color = webView.underPageBackgroundColor {
+                        self.dominantColorInPage = color
+                        if color.isDark() {
+                            self.iconColor = .white.opacity(0.8)
+                        } else {
+                            self.iconColor = .black.opacity(0.8)
+                        }
+                    }
+                }
             }
         )
         kvoTokens.append(
@@ -1328,10 +1291,6 @@ extension WebViewModel {
     public func updateWebAppearance() {
         guard let webView else { return }
         webView.appearance = AppAppearanceManager.shared.appearance.nsAppearance
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            guard let self else { return }
-            loadPageColor()
-        }
     }
 }
 

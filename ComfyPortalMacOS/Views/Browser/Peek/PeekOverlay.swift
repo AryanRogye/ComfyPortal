@@ -98,10 +98,11 @@ struct PeekOverlay: View {
         topInset
     }
 
-    private let leftInset: CGFloat   = 50
-    private let rightInset: CGFloat  = 50
-    private let topInset: CGFloat    = 30
-    private let bottomInset: CGFloat = 30
+    private let leftInset             : CGFloat = 100
+    private let rightInset            : CGFloat = 100
+    private let topInset              : CGFloat = 50
+    private let bottomInset           : CGFloat = 50
+    private let controlsLeadingPadding: CGFloat = 5
 
     var body: some View {
         GeometryReader { geo in
@@ -110,7 +111,7 @@ struct PeekOverlay: View {
             let endHeight = geo.size.height - (topInset + bottomInset)
 
             let startControlsXOffset: CGFloat = endWidth - leftInset
-            let endControlsXOffset: CGFloat = leftInset + endWidth
+            let endControlsXOffset: CGFloat = leftInset + endWidth + 5
 
             BrowserContentView(
                 tabManager: tabManager,
@@ -155,7 +156,8 @@ struct PeekOverlay: View {
                     endControlsXOffset: endControlsXOffset,
                     controlsYOffset: controlsYOffset,
                     onClosePeek: closePeek,
-                    expandPeekIntoBrowserContent: expandPeekIntoBrowserContent
+                    expandPeekIntoBrowserContent: expandPeekIntoBrowserContent,
+                    onSplit: splitTab
                 )
             }
         }
@@ -165,16 +167,19 @@ struct PeekOverlay: View {
     /// with square corners so it looks like the page is now the tab's content.
     /// The peek stays there afterwards.
     private func expandPeekIntoBrowserContent() {
+        tabManager.addTab(tab)
         withAnimation(.snappy(duration: 0.05), completionCriteria: .removed) {
             showControls = false
         } completion: {
             onExpand()
-            withAnimation(.snappy(duration: 0.3)) {
+            withAnimation(.snappy(duration: 0.3), completionCriteria: .removed) {
                 xOffset = browserContentRect.minX
                 yOffset = browserContentRect.minY
                 width = browserContentRect.width
                 height = browserContentRect.height
                 cornerRadius = 0
+            } completion: {
+                onClose()
             }
         }
     }
@@ -193,6 +198,11 @@ struct PeekOverlay: View {
             }
         }
     }
+
+    private func splitTab() {
+        tabManager.splitTab(tab)
+        onClose()
+    }
 }
 
 private struct PeekControls: View {
@@ -206,29 +216,28 @@ private struct PeekControls: View {
 
     let onClosePeek: () -> Void
     let expandPeekIntoBrowserContent: () -> Void
+    let onSplit: () -> Void
 
-    private var backgroundColor: Color {
+    private var accentColor: Color {
         if let dominantColorInPage {
             return Color(nsColor: dominantColorInPage)
         }
-        return .white
+        return .black
     }
 
-    private var accentColor: Color {
-        iconColor ?? .black
+    private var backgroundColor: Color {
+        iconColor ?? .white
     }
 
     private var size: CGFloat {
-        (rightInset * 0.75) * 0.75
+        35
     }
 
     var body: some View {
         Rectangle()
             .fill(.clear)
-            .overlay {
-                VStack(alignment: .center) {
-
-
+            .overlay(alignment: .topLeading) {
+                VStack(alignment: .leading) {
                     /// close peek
                     circleLabel(systemName: "xmark") {
                         onClosePeek()
@@ -240,12 +249,12 @@ private struct PeekControls: View {
                     }
                     /// split with current tab
                     circleLabel(systemName: "square.split.2x1") {
-                        expandPeekIntoBrowserContent()
+                        onSplit()
                     }
                 }
             }
             .zIndex(1)
-            .frame(width: rightInset * 0.75, height: 100)
+            .frame(width: rightInset * 0.75, height: 200, alignment: .topLeading)
             .offset(x: endControlsXOffset, y: controlsYOffset)
             .transition(
                 .offset(
@@ -288,6 +297,7 @@ private struct PeekControls: View {
         endControlsXOffset: 120,
         controlsYOffset: 100,
         onClosePeek: {},
-        expandPeekIntoBrowserContent: {}
+        expandPeekIntoBrowserContent: {},
+        onSplit: {}
     )
 }
