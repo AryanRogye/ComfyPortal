@@ -1300,7 +1300,6 @@ extension WebViewModel {
     private static func attachScripts(to controller: WKUserContentController) {
         Self.attachStripGradient(to: controller)
         Self.attachStreamingCompatibility(to: controller)
-        Self.attachDOMColorExtractor(to: controller)
         Self.attachOutlookScripts(to: controller)
         Self.attachFillFocusedFieldScript(to: controller)
         Self.attachMarkJS(to: controller)
@@ -1348,24 +1347,6 @@ extension WebViewModel {
             forMainFrameOnly: false,
             in: .page
         ))
-    }
-
-    private static func attachDOMColorExtractor(to controller: WKUserContentController) {
-        guard let url = Bundle.main.url(
-            forResource: "colorExtractor",
-            withExtension: "js"
-        ) else {
-            fatalError("Missing colorExtractor.js")
-        }
-
-        if let js = try? String(contentsOf: url, encoding: .utf8) {
-            controller.addUserScript(WKUserScript(
-                source: js,
-                injectionTime: .atDocumentStart,
-                forMainFrameOnly: true,
-                in: .page
-            ))
-        }
     }
 
     private static func attachPictureInPicture(to controller: WKUserContentController) {

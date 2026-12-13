@@ -9,7 +9,14 @@ import AppKit
 import Foundation
 import SwiftUI
 import os
+#if canImport(MCPKit)
 import MCPKit
+#else
+@Observable
+@MainActor
+final class MCPManager {}
+#endif
+
 
 @MainActor
 class AppCoordinator {
@@ -128,7 +135,9 @@ class AppCoordinator {
         openWhatsNewIfNeeded()
         assignWebExtensionClosures()
         assignMCPClosures()
+#if canImport(MCPKit)
         mcpManager.startIfEnabled()
+#endif
         registerShortcuts()
         /// this triggers the monitor to start
         let _ = ModifierMonitor.shared
@@ -278,6 +287,7 @@ extension AppCoordinator {
     }
 
     private func assignMCPClosures() {
+#if canImport(MCPKit)
         mcpManager.registerAction(
             for: Tool[.focusTab].id,
             action: handleFocusTab
@@ -330,6 +340,7 @@ extension AppCoordinator {
             for: Tool[.endBackgroundTabWork].id,
             action: handleEndBackgroundTabWork
         )
+#endif
     }
 
     private func registerShortcuts() {
@@ -422,6 +433,7 @@ extension AppCoordinator {
 
 }
 
+#if canImport(MCPKit)
 extension AppCoordinator {
 
     // MARK: - FocusTab
@@ -671,3 +683,4 @@ extension AppCoordinator {
         )
     }
 }
+#endif

@@ -5,6 +5,8 @@
 //  Created by Aryan Rogye on 10/8/26.
 //
 
+#if canImport(MCPKit)
+
 import SwiftUI
 import MCPKit
 
@@ -668,3 +670,5 @@ struct MCPCodeSnippetCard: View {
         }
     }
 }
+
+#endif

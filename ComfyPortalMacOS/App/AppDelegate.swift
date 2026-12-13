@@ -8,7 +8,9 @@
 import AppKit
 import LoggingCore
 import os
+#if canImport(MCPKit)
 import MCPKit
+#endif
 
 class AppDelegate: NSObject, NSApplicationDelegate {
 
@@ -22,6 +24,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     public let webDownloadManager = WebDownloadManager()
     public let updateController = UpdateController()
     public let defaultsManager = DefaultsManager()
+
+#if canImport(MCPKit)
     public lazy var mcpManager = MCPManager(
         serverName: "ComfyPortalMCP",
         serverVersion: "1.0.0",
@@ -44,6 +48,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             .beginBackgroundTabWork, .endBackgroundTabWork,
         ]
     )
+#else
+    public let mcpManager = MCPManager()
+#endif
     public let whatsNewManager = WhatsNewManager()
     public let analyticsManager = AnalyticsManager()
 
@@ -193,35 +200,51 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         appCoordinator?.reopenMainWindow()
 
-        if !defaultsManager.warnBeforeQuitting {
-            self.mcpManager.stopServer { [weak self] in
-                DispatchQueue.main.async {
-                    self?.appCoordinator?.saveTabs()
-                    sender.reply(toApplicationShouldTerminate: true)
-                }
-            }
-            return .terminateLater
-        } else {
+        func saveTabsAndClose() {
+            self.appCoordinator?.saveTabs()
+            sender.reply(toApplicationShouldTerminate: true)
+        }
 
+        if defaultsManager.warnBeforeQuitting {
+            /// we set the onQuitApp to terminate the app
             comfyPortalVM.onQuitApp = { [weak self] in
                 guard let self else {
                     sender.reply(toApplicationShouldTerminate: false)
                     return
                 }
+
+
+                #if canImport(MCPKit)
                 self.mcpManager.stopServer { [weak self] in
                     DispatchQueue.main.async {
-                        self?.appCoordinator?.saveTabs()
-                        sender.reply(toApplicationShouldTerminate: true)
+                        saveTabsAndClose()
                     }
                 }
+                #else
+                saveTabsAndClose()
+                #endif
             }
+            /// we set the cancel quit
             comfyPortalVM.onCancelQuit = {
                 sender.reply(toApplicationShouldTerminate: false)
             }
 
+            /// set to show the UI
             comfyPortalVM.isRequestingQuit = true
 
             return .terminateLater
+        } else {
+            #if canImport(MCPKit)
+            self.mcpManager.stopServer { [weak self] in
+                DispatchQueue.main.async {
+                    saveTabsAndClose()
+                }
+            }
+            return .terminateLater
+            #else
+            self.appCoordinator?.saveTabs()
+            return .terminateNow
+            #endif
         }
     }
 
