@@ -152,7 +152,8 @@ extension WebView.Coordinator {
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
 
-        if navigationAction.navigationType == .linkActivated, ModifierMonitor.shared.isHoldingShift {
+        /// if a link is pressed, is holding shift and is not working in the background
+        if navigationAction.navigationType == .linkActivated, ModifierMonitor.shared.isHoldingShift, !viewModel.isWorkingInBackground {
             /// if we did shift click and is loading we just keep still till it is done loading
             if webView.isLoading {
                 decisionHandler(.cancel)
