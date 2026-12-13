@@ -324,6 +324,7 @@
 		9BCFA54C30CA199800E0A425 /* MCPToolKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCFA54B30CA199500E0A425 /* MCPToolKeys.swift */; };
 		9BCFA59D30CA357D00E0A425 /* MCPKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BCFA59C30CA357D00E0A425 /* MCPKit */; };
 		9BD1C5BC30A9252B001DDF77 /* SearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */; };
+		9BD2455930CD24AD00794CD7 /* UIColor.isDark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD2455830CD24A900794CD7 /* UIColor.isDark.swift */; };
 		9BE7659C30BB61F100C33464 /* TopTabsDragController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE7659B30BB61EA00C33464 /* TopTabsDragController.swift */; };
 		9BE765D430BB927400C33464 /* HapticManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE765D330BB927100C33464 /* HapticManager.swift */; };
 		9BE88DAE30B642A6003F4E32 /* Deinit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88DAD30B642A6003F4E32 /* Deinit */; };
@@ -678,6 +679,7 @@
 		9BCC342D308423170043FCE2 /* ComfyPortalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ComfyPortalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BCFA54B30CA199500E0A425 /* MCPToolKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPToolKeys.swift; sourceTree = "<group>"; };
 		9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchTextField.swift; sourceTree = "<group>"; };
+		9BD2455830CD24A900794CD7 /* UIColor.isDark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIColor.isDark.swift; sourceTree = "<group>"; };
 		9BE7659B30BB61EA00C33464 /* TopTabsDragController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopTabsDragController.swift; sourceTree = "<group>"; };
 		9BE765D330BB927100C33464 /* HapticManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticManager.swift; sourceTree = "<group>"; };
 		9BE88E8130B69644003F4E32 /* ExtensionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionSettingsView.swift; sourceTree = "<group>"; };
@@ -1431,6 +1433,7 @@
 		9B6F8AC7304E4E3000F6148E /* Extensions */ = {
 			isa = PBXGroup;
 			children = (
+				9BD2455830CD24A900794CD7 /* UIColor.isDark.swift */,
 				9B15FE9930928D540068C04C /* Color+hex.swift */,
 				9B6F8AC6304E4E3000F6148E /* View+if.swift */,
 			);
@@ -2594,6 +2597,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9BD2455930CD24AD00794CD7 /* UIColor.isDark.swift in Sources */,
 				9B6F8AFD304E4E3000F6148E /* ComfyPortalApp.swift in Sources */,
 				9B6F8AFE304E4E3000F6148E /* Root.swift in Sources */,
 				9B6F8AFF304E4E3000F6148E /* View+if.swift in Sources */,

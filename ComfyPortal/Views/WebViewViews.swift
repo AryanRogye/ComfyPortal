@@ -1,12 +1,4 @@
-//
-//  WebViewViews.swift
-//  ComfyPortal
-//
-//  Created by Aryan Rogye on 10/29/26.
-//
-
 import SwiftUI
-import WebKit
 
 struct WebViewViews: View {
     let faviconService: FaviconService
@@ -16,454 +8,291 @@ struct WebViewViews: View {
     let onCloseTab: (WebViewModel) -> Void
     let onSelectTab: (WebViewModel) -> Void
 
-    @State private var shouldShowContent: Bool = true
+    var body: some View {
+        AllTabViewContainer(
+            faviconService: faviconService,
+            tabs: tabs.map(\.webViewModel),
+            selectedTab: activeTab.webViewModel,
+            isShowingAllTabs: isShowingAllTabs,
+            onClose: onCloseTab,
+            onSelect: onSelectTab
+        )
+        .padding(.bottom, 70)
+    }
+}
+
+private struct AllTabViewContainer: View {
+    let faviconService: FaviconService
+    let tabs: [WebViewModel]
+    let selectedTab: WebViewModel
+    let isShowingAllTabs: Bool
+    let onClose: (WebViewModel) -> Void
+    let onSelect: (WebViewModel) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var destination: CGRect?
+    @State private var overviewReady = false
+    @State private var expansion: Expansion?
+
+    private struct Expansion: Identifiable {
+        let id = UUID()
+        let tab: WebViewModel
+        let frame: CGRect
+        let image: UIImage?
+    }
 
     var body: some View {
-        ZStack {
-            GeometryReader { geometry in
-                let browserSize = CGSize(
-                    width: geometry.size.width,
-                    height: max(1, geometry.size.height - 70)
-                )
-
-                AllTabViewContainer(tabs: tabs, selectedTab: activeTab, isShowingAllTabs: $isShowingAllTabs) {
-                    BrowserContentView(
-                        tab: activeTab.webViewModel,
-                        showAdvancedVideo: false
-                    )
-                } onTap: { tab in
-                    self.onSelectTab(tab)
+        GeometryReader { geometry in
+            let size = geometry.size
+            ZStack(alignment: .topLeading) {
+                if isShowingAllTabs || expansion != nil {
+                    grid(width: size.width)
+                        .allowsHitTesting(isShowingAllTabs)
+                        .accessibilityHidden(!isShowingAllTabs)
+                        .transition(.opacity)
                 }
-                .frame(width: browserSize.width, height: browserSize.height)
+
+                BrowserContentView(tab: selectedTab, showAdvancedVideo: false)
+                    .transaction { $0.animation = nil }
+                    .modifier(PageFrame(size: size, card: destination))
+                    .opacity(overviewReady ? 0 : 1)
+                    .allowsHitTesting(!isShowingAllTabs && expansion == nil)
+                    .accessibilityHidden(isShowingAllTabs)
+
+                if let expansion {
+                    TabExpansion(
+                        tab: expansion.tab,
+                        image: expansion.image,
+                        start: expansion.frame,
+                        size: size,
+                        reduceMotion: reduceMotion,
+                        didExpand: {
+                            guard self.expansion?.id == expansion.id else { return }
+                            overviewReady = false
+                        },
+                        didFinish: {
+                            guard self.expansion?.id == expansion.id else { return }
+                            self.expansion = nil
+                        }
+                    )
+                    .id(expansion.id)
+                    .transition(.identity)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
             }
-        }
-    }
-}
-
-struct AllTabViewContainer<Content: View>: UIViewRepresentable {
-
-    let tabs: [any Tab]
-    let selectedTab: any Tab
-    @Binding var isShowingAllTabs: Bool
-    @ViewBuilder var content: () -> Content
-    let onTap: (WebViewModel) -> Void
-
-    func makeUIView(context: Context) -> AllTabView<Content> {
-        let v = AllTabView(
-            tabs: tabs,
-            selectedTab: selectedTab,
-            isShowingAllTabs: isShowingAllTabs,
-            content: content,
-            onTap: onTap
-        )
-        return v
-    }
-
-    func updateUIView(_ uiView: AllTabView<Content>, context: Context) {
-        uiView.updateContent(content())
-        uiView.update(tabs, selectedTab: selectedTab)
-        uiView.setNeedsLayout()
-        if isShowingAllTabs {
-            uiView.animateSmaller()
-        }
-    }
-}
-
-final class AllTabView<Content: View>: UIView {
-    var tabs: [any Tab]
-    var selectedTab: any Tab
-    var isShowingAllTabs: Bool
-    private let host: UIHostingController<Content>
-
-    let onTap: (WebViewModel) -> Void
-
-    // MARK: - Update Properties
-    private var cardsDidGetChanged: Bool = false
-    private var boundsSetTo: CGRect? = nil
-    private var lastSelected: UUID? = nil
-
-    var didChange: Bool {
-        cardsDidGetChanged || boundsSetTo != bounds || lastSelected != selectedTab.id
-    }
-
-    // MARK: - View Properties
-    private var cardViews: [UUID: TabView] = [:]
-
-    init(
-        tabs: [any Tab],
-        selectedTab: any Tab,
-        isShowingAllTabs: Bool,
-        @ViewBuilder content: () -> Content,
-        onTap: @escaping (WebViewModel) -> Void
-    ) {
-        self.tabs = tabs
-        self.selectedTab = selectedTab
-        self.isShowingAllTabs = isShowingAllTabs
-        self.onTap = onTap
-
-        host = UIHostingController(rootView: content())
-        super.init(frame: .zero)
-
-        host.view.frame = bounds
-        host.view.layer.zPosition = 2
-        host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        addSubview(host.view)
-    }
-    
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    let leftInset: CGFloat = 10
-    let rightInset: CGFloat = 10
-    let topInset: CGFloat = 10
-    let bottomInset: CGFloat = 10
-    let rowSpacing: CGFloat = 20
-
-    var cardWidth: CGFloat {
-        (bounds.width / 2) - (leftInset + rightInset)
-    }
-
-    var leftCardX: CGFloat {
-        leftInset
-    }
-
-    var rightCardX: CGFloat {
-        (bounds.width / 2) + leftInset
-    }
-
-    public func animateSmaller() {
-        /// first we'll ask all the views to draw
-        drawCards()
-        layoutIfNeeded()
-        for view in cardViews.values {
-            view.layoutIfNeeded()
-            view.updateImageView()
-        }
-
-        /// now we'll hide the host
-        host.view.isHidden = true
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            for (index, tab) in self.tabs.enumerated() {
-                guard let view = self.cardViews[tab.id] else { continue }
-                view.isHidden = false
-                if tab.id == self.selectedTab.id {
-                    UIView.animate(withDuration: 0.3) {
-                        view.frame = self.frame(for: index)
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
+            .clipped()
+            .onChange(of: isShowingAllTabs) { _, showing in
+                if showing {
+                    overviewReady = reduceMotion || expansion != nil
+                    expansion = nil
+                } else {
+                    destination = nil
+                    if expansion == nil {
+                        overviewReady = false
                     }
                 }
             }
         }
     }
 
-    public func animateBigger(_ tab: any Tab) {
-        /// we'll get the view of the card view
-        guard let view = self.cardViews[tab.id] else { return }
+    /// Shrink the live page once the scroll view has laid out its selected card.
+    private func grid(width: CGFloat) -> some View {
+        let count = typeSize.isAccessibilitySize ? 1 : max(2, Int(width / 210))
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 16), count: count)
 
-        /// set the frame of the selected to the bounds so it expands up
-        UIView.animate(withDuration: 0.3) {
-            view.frame = self.bounds
-        }
-        /// Once is done animating
-        completion: { isFinished in
-            guard isFinished else { return }
-
-            /// mark it as tapped so that the SwiftUI View can set the new view
-            self.onTap(tab.webViewModel)
-
-            /// set the content to non hidden anymore, the SwiftUI View should already have
-            /// set its content
-            self.host.view.isHidden = false
-
-            for (index, tab) in self.tabs.enumerated() {
-                guard let view = self.cardViews[tab.id] else { continue }
-                if tab.id != self.selectedTab.id {
-                    view.isHidden = true
-                    view.frame = self.frame(for: index)
-                } else {
-                    view.frame = self.bounds
+        return ScrollViewReader { reader in
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 20) {
+                    ForEach(tabs) { tab in
+                        TabPreview(
+                            tab: tab,
+                            faviconService: faviconService,
+                            selected: tab.id == selectedTab.id,
+                            select: { frame in
+                                guard expansion == nil else { return }
+                                expansion = Expansion(tab: tab, frame: frame, image: tab.lastImage)
+                                overviewReady = true
+                                destination = nil
+                                onSelect(tab)
+                            },
+                            close: {
+                                withAnimation(reduceMotion ? nil : .snappy) {
+                                    onClose(tab)
+                                }
+                            }
+                        )
+                        .id(tab.id)
+                    }
+                }
+                .padding(16)
+            }
+            .coordinateSpace(name: "tabOverview")
+            .onAppear {
+                withTransaction(Transaction(animation: nil)) {
+                    reader.scrollTo(selectedTab.id, anchor: .center)
+                }
+            }
+            .onPreferenceChange(SelectedCardFrame.self) { frame in
+                guard isShowingAllTabs, !overviewReady, destination == nil,
+                      let frame, !frame.isEmpty else { return }
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.36)) {
+                    destination = frame
+                } completion: {
+                    guard destination == frame else { return }
+                    overviewReady = true
                 }
             }
         }
     }
+}
 
-    // MARK: - Drawing
-    private func drawCards() {
+private struct SelectedCardFrame: PreferenceKey {
+    static let defaultValue: CGRect? = nil
 
-        guard didChange else { return }
-
-        for view in cardViews.values {
-            view.removeFromSuperview()
-        }
-
-        cardViews.removeAll()
-
-        for (index, tab) in tabs.enumerated() {
-
-            let view = TabView(tab: tab) {
-                self.animateBigger(tab)
-            }
-            view.layer.zPosition = 1
-
-            if tab.id != selectedTab.id {
-                view.isHidden = true
-                view.frame = frame(for: index)
-            } else {
-                view.frame = bounds
-            }
-
-            insertSubview(view, belowSubview: host.view)
-            cardViews[tab.id] = view
-        }
-
-        self.cardsDidGetChanged = false
-        self.boundsSetTo = bounds
-        self.lastSelected = selectedTab.id
-        bringSubviewToFront(host.view)
-    }
-
-    // MARK: - Update
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        drawCards()
-    }
-    func updateContent(_ content: Content) {
-        self.host.rootView = content
-    }
-
-    func update(_ tabs: [any Tab], selectedTab: any Tab) {
-        if !self.tabs.elementsEqual(tabs, by: { $0.id == $1.id }) {
-            cardsDidGetChanged = true
-        }
-
-        self.tabs = tabs
-        self.selectedTab = selectedTab
-
-        for view in cardViews.values {
-            view.updateImageView()
-        }
-    }
-
-    // MARK: - Helpers
-    private func frame(for index: Int) -> CGRect {
-        let x = index % 2 == 0 ? leftCardX : rightCardX
-        let y = topInset + CGFloat(index / 2) * (cardWidth + rowSpacing)
-
-        return .init(
-            x: x,
-            y: y,
-            width: cardWidth,
-            height: cardWidth,
-        )
+    static func reduce(value: inout CGRect?, nextValue: () -> CGRect?) {
+        value = nextValue() ?? value
     }
 }
 
-final class TabView: UIView {
-    let tab: any Tab
-    let onTap: () -> Void
-    var imageView: UIImageView?
+/// Scale the page without changing WebKit's viewport or the document's scroll position.
+private struct PageFrame: ViewModifier {
+    let size: CGSize
+    let card: CGRect?
 
-    init(tab: any Tab, onTap: @escaping () -> Void) {
-        self.tab = tab
-        self.onTap = onTap
-        super.init(frame: .zero)
-        clipsToBounds = true
-
-        backgroundColor = .yellow
-        layer.cornerRadius = 10
-        layer.borderWidth = 1
-        layer.borderColor = UIColor.black.cgColor
-
-        let touchDown = UITapGestureRecognizer(
-            target: self,
-            action: #selector(handleTap)
-        )
-        touchDown.cancelsTouchesInView = false
-        addGestureRecognizer(touchDown)
-
-        let iv = UIImageView(frame: bounds)
-        iv.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        iv.contentMode = .scaleAspectFill
-        addSubview(iv)
-        imageView = iv
-
-        updateImageView()
-    }
-
-    public func updateImageView() {
-        Task {
-            var image: UIImage? = nil
-            if let i = self.tab.webViewModel.lastImage {
-                image = i
-            } else if let i = await self.tab.webViewModel.getScreenshot() {
-                image = i
-            }
-            guard let image else { return }
-            layer.backgroundColor = UIColor.clear.cgColor
-            imageView?.image = image
-        }
-    }
-
-    @MainActor
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    @objc private func handleTap() {
-        onTap()
+    func body(content: Content) -> some View {
+        let rect = card ?? CGRect(origin: .zero, size: size)
+        content
+            .frame(width: size.width, height: size.height)
+            .scaleEffect(max(rect.width / max(size.width, 1), rect.height / max(size.height, 1)), anchor: .top)
+            .frame(width: rect.width, height: rect.height, alignment: .top)
+            .clipShape(.rect(cornerRadius: card == nil ? 0 : 18))
+            .offset(x: rect.minX, y: rect.minY)
     }
 }
 
-//struct AllTabViewContainer<Content: View>: View {
-//
-//    let tabs: [any Tab]
-//    let selectedTab: any Tab
-//    @Binding var isShowingAllTabs: Bool
-//    @ViewBuilder var content: Content
-//    let onTap: (WebViewModel) -> Void
-//
-//    let columns = [
-//        GridItem(.flexible()),
-//        GridItem(.flexible())
-//    ]
-//
-//    @Namespace private var nm
-//
-//    @State private var tabImages: [UUID: UIImage] = [:]
-//    /// Every cell's frame, so the content can grow out of whichever cell is selected right now.
-//    /// `onGeometryChange` only fires when a frame changes, so storing only the
-//    /// selected cell's frame would go stale when you tap a different cell.
-//    @State private var cellFrames: [UUID: CGRect] = [:]
-//
-//    /// The tab whose cell image is growing to full screen after a tap
-//    @State private var expandingTab: WebViewModel? = nil
-//    @State private var isExpandingCardFullSize = false
-//
-//    var body: some View {
-//        GeometryReader { geo in
-//            let cellWidth = (geo.size.width - 48) / 2
-//            let cellHeight = geo.size.width / 2
-//            let scale = cellWidth / geo.size.width
-//            let selectedCellFrame = cellFrames[selectedTab.id] ?? .zero
-//
-//            ZStack {
-//                ScrollView {
-//                    LazyVGrid(columns: columns, spacing: 16) {
-//                        ForEach(tabs.map(\.webViewModel), id: \.id) { tab in
-//                            Group {
-//                                if let image = tabImages[tab.id] {
-//                                    Image(uiImage: image)
-//                                        .resizable()
-//                                        .scaledToFill()
-//                                } else {
-//                                    Rectangle().fill(.white)
-//                                }
-//                            }
-//                            .frame(width: cellWidth, height: cellHeight)
-//                            .clipped()
-//                            .contentShape(Rectangle())
-//                            .onGeometryChange(for: CGRect.self) { proxy in
-//                                proxy.frame(in: .named("tab-container"))
-//                            } action: { frame in
-//                                cellFrames[tab.id] = frame
-//                            }
-//                            .onTapGesture {
-//                                expandCard(tab)
-//                            }
-//                        }
-//                    }
-//                    .padding()
-//                }
-//                .opacity(isShowingAllTabs ? 1 : 0)
-//                .allowsHitTesting(isShowingAllTabs)
-//
-//                content
-//                    .frame(width: geo.size.width, height: geo.size.height)
-//                    .scaleEffect(isShowingAllTabs ? scale : 1)
-//                    .frame(
-//                        width: isShowingAllTabs ? cellWidth : geo.size.width,
-//                        height: isShowingAllTabs ? cellHeight : geo.size.height
-//                    )
-//                    .clipped()
-//                    .position(
-//                        x: isShowingAllTabs && selectedCellFrame != .zero ? selectedCellFrame.midX : geo.size.width / 2,
-//                        y: isShowingAllTabs && selectedCellFrame != .zero ? selectedCellFrame.midY : geo.size.height / 2
-//                    )
-//                    .opacity(isShowingAllTabs ? 0 : 1)
-//                    .allowsHitTesting(!isShowingAllTabs)
-//
-//                /// The tapped cell's image, growing from the cell to full screen.
-//                /// The real web view can't do this itself, it's rebuilt on tab switch and starts blank.
-//                if let expandingTab {
-//                    let cellFrame = cellFrames[expandingTab.id] ?? .zero
-//
-//                    Group {
-//                        if let image = tabImages[expandingTab.id] {
-//                            Image(uiImage: image)
-//                                .resizable()
-//                                .scaledToFill()
-//                        } else {
-//                            Rectangle().fill(.white)
-//                        }
-//                    }
-//                    .frame(
-//                        width: isExpandingCardFullSize ? geo.size.width : cellWidth,
-//                        height: isExpandingCardFullSize ? geo.size.height : cellHeight
-//                    )
-//                    .clipped()
-//                    .position(
-//                        x: isExpandingCardFullSize ? geo.size.width / 2 : cellFrame.midX,
-//                        y: isExpandingCardFullSize ? geo.size.height / 2 : cellFrame.midY
-//                    )
-//                    .allowsHitTesting(false)
-//                }
-//            }
-//            .coordinateSpace(name: "tab-container")
-//        }
-//        .task(id: isShowingAllTabs) {
-//            if isShowingAllTabs {
-//                for tab in tabs {
-//                    tabImages[tab.id] = await tab.webViewModel.getScreenshot()
-//                }
-//            }
-//        }
-//    }
-//}
+private struct TabExpansion: View {
+    let tab: WebViewModel
+    let image: UIImage?
+    let start: CGRect
+    let size: CGSize
+    let reduceMotion: Bool
+    let didExpand: () -> Void
+    let didFinish: () -> Void
 
-// MARK: - Tapping A Cell
-//extension AllTabViewContainer {
-//
-//    /// 1. Put the tapped cell's image on top, exactly where the cell is
-//    /// 2. Grow it to full screen
-//    /// 3. Switch to the real tab underneath it (no animation)
-//    /// 4. Remove the image once the real web view has drawn
-//    private func expandCard(_ tab: WebViewModel) {
-//        guard expandingTab == nil else { return }
-//        expandingTab = tab
-//
-//        /// Wait one run loop so the image is drawn at the cell's size first,
-//        /// otherwise SwiftUI would insert it already at full size and skip the animation
-//        DispatchQueue.main.async {
-//            withAnimation(.spring(duration: 0.35)) {
-//                isExpandingCardFullSize = true
-//            } completion: {
-//                var noAnimation = Transaction()
-//                noAnimation.disablesAnimations = true
-//
-//                withTransaction(noAnimation) {
-//                    onTap(tab)
-//                    isShowingAllTabs = false
-//                }
-//
-//                Task {
-//                    await tab.waitUntilWebViewHasDrawn()
-//                    withTransaction(noAnimation) {
-//                        expandingTab = nil
-//                        isExpandingCardFullSize = false
-//                    }
-//                }
-//            }
-//        }
-//    }
-//}
+    @State private var expanded = false
+    @State private var animationFinished = false
+
+    var body: some View {
+        TabImage(tab: tab, image: image)
+            .modifier(PageFrame(size: size, card: expanded || reduceMotion ? nil : start))
+            .onAppear {
+                withAnimation(reduceMotion ? nil : .smooth(duration: 0.34)) {
+                    expanded = true
+                } completion: {
+                    didExpand()
+                    animationFinished = true
+                }
+            }
+            .task(id: animationFinished) {
+                guard animationFinished else { return }
+                if image != nil {
+                    await tab.waitUntilWebViewHasDrawn()
+                }
+                guard !Task.isCancelled else { return }
+                didFinish()
+            }
+    }
+}
+
+private struct TabPreview: View {
+    let tab: WebViewModel
+    let faviconService: FaviconService
+    let selected: Bool
+    let select: (CGRect) -> Void
+    let close: () -> Void
+
+    var body: some View {
+        let title = tab.pageTitle.isEmpty ? tab.currentURL?.host ?? "New Tab" : tab.pageTitle
+        VStack(spacing: 8) {
+            GeometryReader { proxy in
+                let frame = proxy.frame(in: .named("tabOverview"))
+                Button {
+                    select(frame)
+                } label: {
+                    TabImage(tab: tab, image: tab.lastImage)
+                        .clipShape(.rect(cornerRadius: 18))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 18)
+                                .strokeBorder(selected ? Color.accentColor : .primary.opacity(0.12),
+                                              lineWidth: selected ? 3 : 1)
+                        }
+                        .shadow(color: .black.opacity(0.14), radius: 6, y: 3)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .preference(key: SelectedCardFrame.self, value: selected ? frame : nil)
+                .overlay(alignment: .topLeading) {
+                    Button(action: close) {
+                        Image(systemName: "xmark")
+                            .font(.caption.bold())
+                            .frame(width: 26, height: 26)
+                            .background(.regularMaterial, in: .circle)
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Close \(title)")
+                }
+            }
+            .aspectRatio(0.8, contentMode: .fit)
+
+            HStack(spacing: 6) {
+                if let icon = faviconService.favicon(for: tab.currentURL, declaredAt: tab.faviconURL) {
+                    Image(uiImage: icon)
+                        .resizable()
+                        .frame(width: 16, height: 16)
+                        .clipShape(.rect(cornerRadius: 4))
+                } else {
+                    Image(systemName: tab.isPrivate ? "lock.fill" : "globe")
+                }
+                Text(title)
+                    .lineLimit(1)
+            }
+            .font(.subheadline.weight(selected ? .semibold : .regular))
+            .accessibilityHidden(true)
+        }
+        .task {
+            guard !selected, tab.lastImage == nil, !tab.webView.bounds.isEmpty,
+                  let image = await tab.getScreenshot(), !Task.isCancelled,
+                  tab.lastImage == nil else { return }
+            tab.lastImage = image
+        }
+    }
+}
+
+private struct TabImage: View {
+    let tab: WebViewModel
+    let image: UIImage?
+
+    var body: some View {
+        Color(uiColor: .secondarySystemGroupedBackground)
+            .overlay(alignment: .top) {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Image(systemName: tab.isPrivate ? "lock.fill" : "globe")
+                        .font(.largeTitle)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            .clipped()
+            .contentShape(.rect)
+    }
+}

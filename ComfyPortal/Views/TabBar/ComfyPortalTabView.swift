@@ -10,6 +10,7 @@ import Defaults
 
 struct ComfyPortalTabView: View {
 
+    @Environment(DefaultsManager.self) private var defaultsManager
     @Bindable var tabManager: TabManager
     let target: WebViewModel?
     @Bindable var sizing: TabBarSizing
@@ -94,7 +95,10 @@ struct ComfyPortalTabView: View {
 
                     Spacer()
 
-                    Button {} label: {
+                    NavigationLink {
+                        SettingsView(tabManager: tabManager)
+                            .environment(defaultsManager)
+                    } label: {
                         Image(systemName: "gear")
                             .padding(4)
                             .glassEffect(.regular, in: .circle)

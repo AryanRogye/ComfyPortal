@@ -179,6 +179,16 @@ struct WebView: UIViewRepresentable {
                 viewModel.recordHistory(url: url, title: title)
             }
         }
+
+        @objc(_webView:navigation:didSameDocumentNavigation:)
+        func didSameDocumentNavigation(
+            _ webView: WKWebView!,
+            navigation: WKNavigation!,
+            navigationType: Int
+        ) {
+            guard let webView else { return }
+            print("Same document navigation:", webView.url)
+        }
     }
 }
 
