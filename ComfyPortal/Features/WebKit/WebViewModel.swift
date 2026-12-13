@@ -55,6 +55,16 @@ final class WebViewModel: Identifiable {
     private(set) var networkingState = WebViewNetworkFilteringState()
     private(set) var popupBlockingState = PopupBlockingState()
 
+    /// This is applied when we load a page, we can take a snapshot and extract the most dominant color
+    /// in page
+    private(set) var dominantColorInPage: UIColor?
+
+    /// Icon Color is applied based on the shade of the `dominantColorInPage`
+    private(set) var iconColor: Color?
+
+    /// when icon color is requested we use this to handle color requests in order
+    private var colorTaskQueue = TaskQueue()
+
     @Observable
     @MainActor
     final class WebViewNetworkFilteringState {
@@ -147,11 +157,7 @@ final class WebViewModel: Identifiable {
         config.mediaTypesRequiringUserActionForPlayback = []
         config.websiteDataStore = isPrivate ? Self.privateDataStore : .default()
 
-        Self.attachStreamingCompatibility(to: config.userContentController)
-        Self.attachOutlookScripts(to: config.userContentController)
-        Self.attachFillFocusedFieldScript(to: config.userContentController)
-        Self.attachMarkJS(to: config.userContentController)
-        Self.attachPictureInPicture(to: config.userContentController)
+        Self.attachScripts(to: config.userContentController)
 
         /// Load Popup Blocking
         var popupBlockingScript: WKUserScript?
@@ -381,6 +387,61 @@ final class WebViewModel: Identifiable {
     }
 }
 
+// MARK: - Appearance
+extension WebViewModel {
+    private func loadPageColor() {
+        colorTaskQueue.enqueue {
+            do {
+                let result = try await self.webView.evaluateJavaScript(
+                    "window.comfyExtractBackgroundColor()"
+                )
+
+                guard let dict = result as? [String: Any],
+                      let r = dict["r"] as? Double,
+                      let g = dict["g"] as? Double,
+                      let b = dict["b"] as? Double else {
+                    return
+                }
+
+                let a = (dict["a"] as? Double) ?? 1.0
+
+                let color = UIColor(
+                    red: CGFloat(r / 255.0),
+                    green: CGFloat(g / 255.0),
+                    blue: CGFloat(b / 255.0),
+                    alpha: CGFloat(a)
+                )
+
+                self.dominantColorInPage = color
+                if color.isDark() {
+                    self.iconColor = .white.opacity(0.8)
+                } else {
+                    self.iconColor = .black.opacity(0.8)
+                }
+            } catch {
+                // Silently handle if script hasn't loaded or page failed
+            }
+        }
+        //        window.comfyExtractBackgroundColor
+        //        self.webView?.takeSnapshot(with: nil) { image, error in
+        //            if error != nil {
+        //                /// silent error
+        //                return
+        //            }
+        //            if let image {
+        //                self.snapshot = image
+        //                self.dominantColorInPage = WebViewColorExtractor.getDominantColor(from: image)
+        //                guard let dominantColorInPage = self.dominantColorInPage else { return }
+        //                if dominantColorInPage.isDark() {
+        //                    self.iconColor = .white.opacity(0.8)
+        //                } else {
+        //                    self.iconColor = .black.opacity(0.8)
+        //                }
+        //            }
+        //        }
+    }
+}
+
 // MARK: - KVO
 extension WebViewModel {
     private func startObserving() {
@@ -399,10 +460,22 @@ extension WebViewModel {
             }
         )
         kvoTokens.append(
+            webView.observe(
+                \.underPageBackgroundColor,
+                 options: [.initial, .new]
+            ) { [weak self] _, _ in
+                guard let self else { return }
+                Task { @MainActor in
+                    self.dominantColorInPage = self.webView.underPageBackgroundColor
+                }
+            }
+        )
+        kvoTokens.append(
             webView.observe(\.isLoading, options: .new) { [weak self] _, change in
                 guard let self else { return }
                 let val = change.newValue ?? false
                 Task { @MainActor in
+//                    self.loadPageColor()
                     self.isLoading = val
                     if !val {
                         self.loadScreenshot()
@@ -670,6 +743,33 @@ extension WebViewModel {
 
 // MARK: - Scripts
 extension WebViewModel {
+
+    private static func attachScripts(to controller: WKUserContentController) {
+        Self.attachStreamingCompatibility(to: controller)
+        Self.attachDOMColorExtractor(to: controller)
+        Self.attachOutlookScripts(to: controller)
+        Self.attachFillFocusedFieldScript(to: controller)
+        Self.attachMarkJS(to: controller)
+        Self.attachPictureInPicture(to: controller)
+    }
+
+    private static func attachDOMColorExtractor(to controller: WKUserContentController) {
+        guard let url = Bundle.main.url(
+            forResource: "colorExtractor",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing colorExtractor.js")
+        }
+
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            controller.addUserScript(WKUserScript(
+                source: js,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
+        }
+    }
 
     /// The CMake WebKit build omits HTMLMediaElement+RemotePlayback.idl, so
     /// assigning video.disableRemotePlayback does not set the reflected HTML
