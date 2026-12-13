@@ -366,6 +366,10 @@ final class TabManager {
         return vm
     }
 
+    func addTab(_ tab: WebViewModel) {
+
+    }
+
     /// Function handles inspecting the webview
     public func toggleWebInspector() {
         guard let activeRawTab else { return }

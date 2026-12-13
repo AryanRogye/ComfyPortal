@@ -25,3 +25,4 @@ ENABLE_HARDENED_RUNTIME = NO
 // The local WebKit frameworks are built for Apple Silicon only.
 // Archive builds every configured architecture, so match these binaries.
 ARCHS = arm64
+COMPILATION_CACHE_ENABLE_CACHING = YES

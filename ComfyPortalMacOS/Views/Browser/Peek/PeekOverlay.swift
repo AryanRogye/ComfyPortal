@@ -147,40 +147,16 @@ struct PeekOverlay: View {
             }
 
             if showControls {
-                Rectangle()
-                    .fill(.clear)
-                    .overlay {
-                        VStack(alignment: .center) {
-                            /// close peek
-                            Image(systemName: "xmark")
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    closePeek()
-                                }
-                            /// Expand
-                            Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    expandPeekIntoBrowserContent()
-                                }
-                            /// split with current tab
-                            Image(systemName: "square.split.2x1")
-                        }
-                    }
-                    .zIndex(1)
-                    .frame(width: rightInset * 0.75, height: 100)
-                    .offset(x: endControlsXOffset, y: controlsYOffset)
-                    .transition(
-                        .offset(
-                            x: startControlsXOffset - endControlsXOffset
-                        )
-                        .combined(with: .opacity)
-                    )
-                    .frame(
-                        maxWidth: .infinity,
-                        maxHeight: .infinity,
-                        alignment: .topLeading
-                    )
+                PeekControls(
+                    dominantColorInPage: tab.dominantColorInPage,
+                    iconColor: tab.iconColor,
+                    rightInset: rightInset,
+                    startControlsXOffset: startControlsXOffset,
+                    endControlsXOffset: endControlsXOffset,
+                    controlsYOffset: controlsYOffset,
+                    onClosePeek: closePeek,
+                    expandPeekIntoBrowserContent: expandPeekIntoBrowserContent
+                )
             }
         }
     }
@@ -217,4 +193,101 @@ struct PeekOverlay: View {
             }
         }
     }
+}
+
+private struct PeekControls: View {
+
+    let dominantColorInPage: NSColor?
+    let iconColor: Color?
+    let rightInset: CGFloat
+    let startControlsXOffset: CGFloat
+    let endControlsXOffset: CGFloat
+    let controlsYOffset: CGFloat
+
+    let onClosePeek: () -> Void
+    let expandPeekIntoBrowserContent: () -> Void
+
+    private var backgroundColor: Color {
+        if let dominantColorInPage {
+            return Color(nsColor: dominantColorInPage)
+        }
+        return .white
+    }
+
+    private var accentColor: Color {
+        iconColor ?? .black
+    }
+
+    private var size: CGFloat {
+        (rightInset * 0.75) * 0.75
+    }
+
+    var body: some View {
+        Rectangle()
+            .fill(.clear)
+            .overlay {
+                VStack(alignment: .center) {
+
+
+                    /// close peek
+                    circleLabel(systemName: "xmark") {
+                        onClosePeek()
+                    }
+
+                    /// Expand
+                    circleLabel(systemName: "arrow.up.left.and.arrow.down.right") {
+                        expandPeekIntoBrowserContent()
+                    }
+                    /// split with current tab
+                    circleLabel(systemName: "square.split.2x1") {
+                        expandPeekIntoBrowserContent()
+                    }
+                }
+            }
+            .zIndex(1)
+            .frame(width: rightInset * 0.75, height: 100)
+            .offset(x: endControlsXOffset, y: controlsYOffset)
+            .transition(
+                .offset(
+                    x: startControlsXOffset - endControlsXOffset
+                )
+                .combined(with: .opacity)
+            )
+            .frame(
+                maxWidth: .infinity,
+                maxHeight: .infinity,
+                alignment: .topLeading
+            )
+    }
+
+    private func circleLabel(systemName: String, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+        } label: {
+            Circle()
+                .fill(backgroundColor)
+                .frame(width: size, height: size)
+                .overlay {
+                    Image(systemName: systemName)
+                        .font(.system(size: 14))
+                        .fontWeight(.bold)
+                        .foregroundStyle(accentColor)
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+#Preview {
+    PeekControls(
+        dominantColorInPage: .white,
+        iconColor: .black,
+        rightInset: 50,
+        startControlsXOffset: 120,
+        endControlsXOffset: 120,
+        controlsYOffset: 100,
+        onClosePeek: {},
+        expandPeekIntoBrowserContent: {}
+    )
 }
