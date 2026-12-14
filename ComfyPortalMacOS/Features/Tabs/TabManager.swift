@@ -264,7 +264,8 @@ final class TabManager {
     }
 
     /// Releases the WebKit delegates and related resources owned by a tab.
-    private func cleanUpWebView(_ tab: WebViewModel) {
+    /// Also used by the peek overlay when a peeked page is closed without becoming a tab.
+    func cleanUpWebView(_ tab: WebViewModel) {
         if let webView = tab.webView {
             DeinitRegistry.shouldDeinit(webView)
             DeinitRegistry.shouldDeinit(tab)

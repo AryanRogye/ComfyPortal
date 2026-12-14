@@ -16,7 +16,10 @@ struct PeekOverlay: View {
     let faviconService: FaviconService
     @Bindable var whatsNewManager: WhatsNewManager
     let onFinishDownload: (CGPoint, URL) -> Void
-    @State private var tab: WebViewModel
+    /// Created by the parent once per peek. Do not create it in `init`:
+    /// SwiftUI re-runs `init` on every parent update, which would build
+    /// (and leak) a new WKWebView each time.
+    let tab: WebViewModel
 
 
     let shiftClickedUrl: URL
@@ -30,6 +33,7 @@ struct PeekOverlay: View {
 
     init(
         peekConfig: PeekConfig,
+        tab: WebViewModel,
         browserContentRect: CGRect,
         tabManager: TabManager,
         passwordManager: PasswordManager,
@@ -48,7 +52,7 @@ struct PeekOverlay: View {
         self.onExpand = onExpand
         self.onClose = onClose
         self.onFinishDownload = onFinishDownload
-        self._tab = .init(initialValue: .init(services: tabManager.services))
+        self.tab = tab
         self._tabManager = .init(tabManager)
         self._passwordManager = .init(passwordManager)
         self._webDownloadManager = .init(webDownloadManager)
@@ -194,6 +198,9 @@ struct PeekOverlay: View {
                 width = startWidth
                 height = startHeight
             } completion: {
+                /// The peeked page was never handed to `TabManager`, so nothing else
+                /// will break its WebKit retain cycle. Expand and split keep the page.
+                tabManager.cleanUpWebView(tab)
                 onClose()
             }
         }

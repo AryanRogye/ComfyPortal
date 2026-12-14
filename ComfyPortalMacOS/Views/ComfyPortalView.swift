@@ -62,13 +62,16 @@ struct ComfyPortalView: View {
     }
 
     @State private var peekConfig: PeekConfig?
-    /// True once the peek has been expanded into the content area, so the dim fades out.
-    @State private var isPeekExpanded: Bool = false
+    /// The page shown inside the peek. Owned here (not as @State inside `PeekOverlay`)
+    /// so it is created once per shift click, and so tapping the dim can clean it up.
+    @State private var peekTab: WebViewModel?
 
     /// Frame of the area under the top tab bar, in the "browser" coordinate space.
     /// Same rect whether or not the active tab is split.
     /// e.g. window 1200x800 with the tab bar showing -> (0, 45, 1200, 755)
     @State private var browserContentRect: CGRect = .zero
+
+    @State private var showPeekOpacity = false
 
     var body: some View {
         ZStack {
@@ -176,7 +179,22 @@ struct ComfyPortalView: View {
                 )
             }
 
-            if let peekConfig {
+            if showPeekOpacity {
+                Color.white.opacity(0.1).ignoresSafeArea()
+                    .onTapGesture {
+                        /// Closing from the dim never hands the page to `TabManager`,
+                        /// so break its WebKit retain cycle here or it never deinits.
+                        if let peekTab {
+                            tabManager.cleanUpWebView(peekTab)
+                        }
+                        self.peekTab = nil
+                        self.peekConfig = nil
+                        withAnimation(.spring) {
+                            showPeekOpacity = false
+                        }
+                    }
+            }
+            if let peekConfig, let peekTab {
                 /// Expanded peek should sit under the search bar, over the web content only.
                 /// Split panes also sit inside a 4pt padding, so trim that on every side first.
                 /// e.g. not split, rect (0, 45, 1200, 755) -> (0, 85, 1200, 715)
@@ -187,11 +205,11 @@ struct ComfyPortalView: View {
                     width: browserContentRect.width - splitPadding * 2,
                     height: browserContentRect.height - splitPadding * 2 - searchBarHeight
                 )
-                peekConfig.backgroundColor
-                    .opacity(isPeekExpanded ? 0 : 0.5)
-                    .ignoresSafeArea()
+
+
                 PeekOverlay(
                     peekConfig: peekConfig,
+                    tab: peekTab,
                     browserContentRect: peekExpandedRect,
                     tabManager: tabManager,
                     passwordManager: passwordManager,
@@ -204,13 +222,13 @@ struct ComfyPortalView: View {
                         downloadURL = url
                     },
                     onExpand: {
-                        withAnimation(.snappy(duration: 0.3)) {
-                            isPeekExpanded = true
-                        }
                     }
                 ) {
+                    self.peekTab = nil
                     self.peekConfig = nil
-                    self.isPeekExpanded = false
+                    withAnimation(.spring) {
+                        showPeekOpacity = false
+                    }
                 }
             }
         }
@@ -276,8 +294,11 @@ struct ComfyPortalView: View {
             didJustShiftClickOver: { config in
                 /// if any is set then we dont trigger UI
                 guard peekConfig == nil else { return }
-                self.isPeekExpanded = false
+                self.peekTab = WebViewModel(services: tabManager.services)
                 self.peekConfig = config
+                withAnimation(.spring) {
+                    showPeekOpacity = true
+                }
             }
         )
         .overlay(alignment: .topTrailing) {
