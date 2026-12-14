@@ -13,7 +13,9 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
     case welcome
     case appearance
     case search
+#if canImport(MCPKit)
     case mcp
+#endif
     case extras
 //    case tabs
 //    case privateBrowsing
@@ -32,8 +34,12 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
                 .logo
         case .search:
                 .thinking
-        case .extras, .mcp:
+        case .extras:
                 .orb
+#if canImport(MCPKit)
+        case .mcp:
+                .orb
+#endif
 //        case .tabs:
 //                .logo
         }

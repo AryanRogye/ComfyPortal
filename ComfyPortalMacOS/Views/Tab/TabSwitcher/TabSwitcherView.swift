@@ -91,7 +91,8 @@ struct TabSwitcherView: View {
                 faviconService: faviconService,
                 whatsNewManager: whatsNewManager,
                 onFinishDownload: { point, url in
-                }
+                },
+                didJustShiftClickOver: { config in }
             )
         }
 

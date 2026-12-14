@@ -43,9 +43,11 @@ struct GeneralSettingsView: View {
                     AutoRetryGeneralSettings()
                         .padding(.vertical, 12)
 
+#if canImport(MCPKit)
                     /// MCP Related
                     MCPGeneralSettings()
                         .padding(.vertical, 12)
+#endif
 
                     /// Warn Before Quitting
                     WarnBeforeQuitting()

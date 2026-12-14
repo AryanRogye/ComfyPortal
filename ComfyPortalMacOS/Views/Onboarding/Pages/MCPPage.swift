@@ -5,6 +5,8 @@
 //  Created by Aryan Rogye on 12/8/26.
 //
 
+#if canImport(MCPKit)
+
 import SwiftUI
 import MCPKit
 
@@ -159,3 +161,5 @@ struct MCPPage: View {
         withAnimation(.snappy) { isEditingAddress = false }
     }
 }
+
+#endif

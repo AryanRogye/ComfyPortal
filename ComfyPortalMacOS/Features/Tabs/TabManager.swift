@@ -264,7 +264,8 @@ final class TabManager {
     }
 
     /// Releases the WebKit delegates and related resources owned by a tab.
-    private func cleanUpWebView(_ tab: WebViewModel) {
+    /// Also used by the peek overlay when a peeked page is closed without becoming a tab.
+    func cleanUpWebView(_ tab: WebViewModel) {
         if let webView = tab.webView {
             DeinitRegistry.shouldDeinit(webView)
             DeinitRegistry.shouldDeinit(tab)
@@ -364,6 +365,12 @@ final class TabManager {
 
         onTabCreated(tabs.first(where: { $0.webViewModel.id == vm.id }))
         return vm
+    }
+
+    func addTab(_ vm: WebViewModel) {
+        let tab = RegularTab(vm: vm)
+        tabs.append(tab)
+        activateTab(tab)
     }
 
     /// Function handles inspecting the webview
@@ -570,6 +577,40 @@ extension TabManager {
 
             tabs[index].split = SplitTabState(webViewModel: split)
 
+            return
+        }
+    }
+
+    func splitTab(_ vm: WebViewModel) {
+        guard let activeRawTab else { return }
+
+        if let regularTab = activeRawTab as? RegularTab {
+
+            /// quit early if the tab we're flipping on already does have a split
+            guard regularTab.split == nil else { return }
+
+            /// Grab the index so we can update it
+            guard let index = tabs.firstIndex(where: { $0.id == regularTab.id }) else { return }
+
+            let split = vm
+            tabs[index].split = SplitTabState(webViewModel: split)
+            return
+        }
+        if let pinnedTab = activeRawTab as? PinnedTab {
+            guard let pinnedURL = pinnedTab.webViewModel.currentURL else { return }
+
+            /// Pinned tabs can't hold a split, so open the pinned page as a new
+            /// regular tab and put the peeked page beside it.
+            /// Named `pinnedCopy` so it doesn't shadow the peeked `vm` parameter.
+            guard let pinnedCopy = addTab(
+                switchTo: true,
+                ignoreLastAddedTab: true,
+                loadingUrl: pinnedURL
+            ) else { return }
+
+            guard let index = tabs.firstIndex(where: { $0.id == pinnedCopy.id }) else { return }
+
+            tabs[index].split = SplitTabState(webViewModel: vm)
             return
         }
     }

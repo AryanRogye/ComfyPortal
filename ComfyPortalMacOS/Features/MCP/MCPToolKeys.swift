@@ -5,6 +5,7 @@
 //  Created by Aryan Rogye on 12/9/26.
 //
 
+#if canImport(MCPKit)
 import MCPKit
 
 extension Tool.Keys {
@@ -164,3 +165,4 @@ extension Tool.Keys {
         required: "ID"
     )
 }
+#endif
