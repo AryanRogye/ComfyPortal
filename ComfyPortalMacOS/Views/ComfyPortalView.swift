@@ -63,7 +63,7 @@ struct ComfyPortalView: View {
 
     @State private var peekConfig: PeekConfig?
     /// The page shown inside the peek. Owned here (not as @State inside `PeekOverlay`)
-    /// so it is created once per shift click, and so tapping the dim can clean it up.
+    /// so it is created once per shift click instead of on every parent update.
     @State private var peekTab: WebViewModel?
 
     /// Frame of the area under the top tab bar, in the "browser" coordinate space.
@@ -71,11 +71,9 @@ struct ComfyPortalView: View {
     /// e.g. window 1200x800 with the tab bar showing -> (0, 45, 1200, 755)
     @State private var browserContentRect: CGRect = .zero
 
-    @State private var showPeekOpacity = false
-
     var body: some View {
         ZStack {
-            if let target {
+            if let target, !target.webViewModel.isShowingNewTabPage {
                 if let nsColor = target.webViewModel.dominantColorInPage {
                     if let t = target as? RegularTab {
                         Color(nsColor: nsColor)
@@ -179,21 +177,6 @@ struct ComfyPortalView: View {
                 )
             }
 
-            if showPeekOpacity {
-                Color.white.opacity(0.1).ignoresSafeArea()
-                    .onTapGesture {
-                        /// Closing from the dim never hands the page to `TabManager`,
-                        /// so break its WebKit retain cycle here or it never deinits.
-                        if let peekTab {
-                            tabManager.cleanUpWebView(peekTab)
-                        }
-                        self.peekTab = nil
-                        self.peekConfig = nil
-                        withAnimation(.spring) {
-                            showPeekOpacity = false
-                        }
-                    }
-            }
             if let peekConfig, let peekTab {
                 /// Expanded peek should sit under the search bar, over the web content only.
                 /// Split panes also sit inside a 4pt padding, so trim that on every side first.
@@ -226,9 +209,6 @@ struct ComfyPortalView: View {
                 ) {
                     self.peekTab = nil
                     self.peekConfig = nil
-                    withAnimation(.spring) {
-                        showPeekOpacity = false
-                    }
                 }
             }
         }
@@ -296,9 +276,6 @@ struct ComfyPortalView: View {
                 guard peekConfig == nil else { return }
                 self.peekTab = WebViewModel(services: tabManager.services)
                 self.peekConfig = config
-                withAnimation(.spring) {
-                    showPeekOpacity = true
-                }
             }
         )
         .overlay(alignment: .topTrailing) {

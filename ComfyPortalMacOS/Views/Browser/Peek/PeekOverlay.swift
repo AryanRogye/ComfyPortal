@@ -72,6 +72,10 @@ struct PeekOverlay: View {
     @State private var height: CGFloat
     @State private var showControls: Bool = false
     @State private var cornerRadius: CGFloat = 22
+    /// How "lifted" the peek is, from 0 (resting on the link) to 1 (fully open).
+    /// The dim and the card shadow both read this, and it animates inside the
+    /// same `withAnimation` as the card's frame, so all three move as one.
+    @State private var focusAmount: Double = 0
 
     /// Start Offset X and Y
     private var startXOffset: CGFloat {
@@ -117,6 +121,19 @@ struct PeekOverlay: View {
             let startControlsXOffset: CGFloat = endWidth - leftInset
             let endControlsXOffset: CGFloat = leftInset + endWidth + 5
 
+            /// Dim behind the peek. Black, not white: darkening pushes the page back,
+            /// while white just looks foggy. Tapping it closes the same way the X does.
+            Color.black
+                .opacity(0.3 * focusAmount)
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    closePeek()
+                }
+                /// Off while closing (focusAmount is already 0), so a double tap
+                /// cannot start a second close.
+                .allowsHitTesting(focusAmount > 0)
+
             BrowserContentView(
                 tabManager: tabManager,
                 passwordManager: passwordManager,
@@ -131,6 +148,8 @@ struct PeekOverlay: View {
             .zIndex(2)
             .background(backgroundColor, in: .rect(cornerRadius: cornerRadius))
             .clipShape(.rect(cornerRadius: cornerRadius))
+            /// Soft shadow so the card reads as floating above the dim.
+            .shadow(color: .black.opacity(0.35 * focusAmount), radius: 30, y: 12)
             .frame(width: width, height: height)
             .offset(x: xOffset, y: yOffset)
             /// ZStack centers children by default; pin to top-left so the
@@ -144,6 +163,7 @@ struct PeekOverlay: View {
                     yOffset = endYOffset
                     width = endWidth
                     height = endHeight
+                    focusAmount = 1
                 } completion: {
                     withAnimation(.snappy(duration: 0.25)) {
                         showControls = true
@@ -182,6 +202,7 @@ struct PeekOverlay: View {
                 width = browserContentRect.width
                 height = browserContentRect.height
                 cornerRadius = 0
+                focusAmount = 0
             } completion: {
                 onClose()
             }
@@ -197,6 +218,7 @@ struct PeekOverlay: View {
                 yOffset = startYOffset
                 width = startWidth
                 height = startHeight
+                focusAmount = 0
             } completion: {
                 /// The peeked page was never handed to `TabManager`, so nothing else
                 /// will break its WebKit retain cycle. Expand and split keep the page.
