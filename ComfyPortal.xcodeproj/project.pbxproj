@@ -568,6 +568,8 @@
 		9BB1711630BD0369001CF4ED /* NewTabPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB1711530BD0369001CF4ED /* NewTabPageView.swift */; };
 		9BB1711830BD12B6001CF4ED /* NewTabConnectorUpdatesSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB1711730BD12B6001CF4ED /* NewTabConnectorUpdatesSection.swift */; };
 		9BB1711A30BD12CE001CF4ED /* NewTabQueryField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB1711930BD12CE001CF4ED /* NewTabQueryField.swift */; };
+		9BB38B4430D08025000E1F9D /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB38B4330D08025000E1F9D /* HistoryView.swift */; };
+		9BB38B4530D08025000E1F9D /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB38B4330D08025000E1F9D /* HistoryView.swift */; };
 		9BB9F02330A3B5D1005C7C35 /* strip-gradient.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */; };
 		9BB9F02430A3B5D1005C7C35 /* strip-gradient.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */; };
 		9BB9F02830A3B91D005C7C35 /* PastReleasesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F02730A3B916005C7C35 /* PastReleasesView.swift */; };
@@ -934,6 +936,7 @@
 		9BB1711530BD0369001CF4ED /* NewTabPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTabPageView.swift; sourceTree = "<group>"; };
 		9BB1711730BD12B6001CF4ED /* NewTabConnectorUpdatesSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTabConnectorUpdatesSection.swift; sourceTree = "<group>"; };
 		9BB1711930BD12CE001CF4ED /* NewTabQueryField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTabQueryField.swift; sourceTree = "<group>"; };
+		9BB38B4330D08025000E1F9D /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "strip-gradient.js"; sourceTree = "<group>"; };
 		9BB9F02730A3B916005C7C35 /* PastReleasesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastReleasesView.swift; sourceTree = "<group>"; };
 		9BB9F12A30A4FDCD005C7C35 /* RegularTabsHoverBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabsHoverBackgroundView.swift; sourceTree = "<group>"; };
@@ -2023,6 +2026,7 @@
 		9B8E286D306C6D1500190F1C /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				9BB38B4230D08022000E1F9D /* History */,
 				9B58DA3C30C7CA66001C5A66 /* Onboarding */,
 				9B3B0CD1309D53B900596F77 /* Components */,
 				9B4EFDFC308D63300059D101 /* Logs */,
@@ -2234,6 +2238,14 @@
 				9BB1711730BD12B6001CF4ED /* NewTabConnectorUpdatesSection.swift */,
 			);
 			path = NewTab;
+			sourceTree = "<group>";
+		};
+		9BB38B4230D08022000E1F9D /* History */ = {
+			isa = PBXGroup;
+			children = (
+				9BB38B4330D08025000E1F9D /* HistoryView.swift */,
+			);
+			path = History;
 			sourceTree = "<group>";
 		};
 		9BB9F1CC30A585EB005C7C35 /* Expiration */ = {
@@ -2728,6 +2740,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9BB38B4530D08025000E1F9D /* HistoryView.swift in Sources */,
 				9B3383E130CF5D3600AEF7BF /* PastReleasesView.swift in Sources */,
 				9B3383E230CF5D3600AEF7BF /* Constants.swift in Sources */,
 				9B3383E330CF5D3600AEF7BF /* AIChatView.swift in Sources */,
@@ -2972,6 +2985,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9BB38B4430D08025000E1F9D /* HistoryView.swift in Sources */,
 				9BB9F02830A3B91D005C7C35 /* PastReleasesView.swift in Sources */,
 				9B4EFACD308A80830059D101 /* Constants.swift in Sources */,
 				9B8E2955306DC86700190F1C /* AIChatView.swift in Sources */,
@@ -3869,14 +3883,6 @@
 				minimumVersion = 2.10.0;
 			};
 		};
-		9B3383D030CF5D3600AEF7BF /* XCRemoteSwiftPackageReference "hummingbird" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "git@github.com:hummingbird-project/hummingbird.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.28.1;
-			};
-		};
 		9B3383D430CF5D3600AEF7BF /* XCRemoteSwiftPackageReference "ComfyMarkdownStore" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/AryanRogye/ComfyMarkdownStore";
@@ -3907,14 +3913,6 @@
 			requirement = {
 				branch = main;
 				kind = branch;
-			};
-		};
-		9B3383DF30CF5D3600AEF7BF /* XCRemoteSwiftPackageReference "MCPKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/AryanRogye/MCPKit.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.1.1;
 			};
 		};
 		9B4EFC8F308D272E0059D101 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
@@ -3994,11 +3992,6 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = LoggingCore;
 		};
-		9B3383CF30CF5D3600AEF7BF /* Hummingbird */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9B3383D030CF5D3600AEF7BF /* XCRemoteSwiftPackageReference "hummingbird" */;
-			productName = Hummingbird;
-		};
 		9B3383D130CF5D3600AEF7BF /* ComfyMarkdownCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ComfyMarkdownCore;
@@ -4039,11 +4032,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9B3383DD30CF5D3600AEF7BF /* XCRemoteSwiftPackageReference "FaviconFinder" */;
 			productName = FaviconFinder;
-		};
-		9B3383DE30CF5D3600AEF7BF /* MCPKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 9B3383DF30CF5D3600AEF7BF /* XCRemoteSwiftPackageReference "MCPKit" */;
-			productName = MCPKit;
 		};
 		9B4EFC90308D272E0059D101 /* Sparkle */ = {
 			isa = XCSwiftPackageProductDependency;

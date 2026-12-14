@@ -184,10 +184,10 @@ extension HistoryStore {
             in: .userDomainMask
         ).first ?? fileManager.temporaryDirectory
         
-        let bundleID = Bundle.main.bundleIdentifier ?? "ComfyBrowser"
-        
+        let folder = "ComfyPortal"
+
         return appSupport
-            .appending(path: bundleID, directoryHint: .isDirectory)
+            .appending(path: folder, directoryHint: .isDirectory)
             .appending(path: "SearchHistory.json", directoryHint: .notDirectory)
     }
 }
