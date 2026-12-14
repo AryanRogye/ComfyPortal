@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SearchAutoComplete
 
 /// `SuggestionIndex`
 /// stores history in RAM so lookup is fast
@@ -20,14 +21,18 @@ import Foundation
 @MainActor
 final class SearchCoordinator {
     
-    private(set) var historyStore = HistoryStore()
+    private(set) var historyStore: HistoryStore
     let suggestionIndex = SuggestionIndex()
-    let suggestionProvider = SearchSuggestionProvider()
+    let autoCompleteManager: AutoCompleteManager
     private var didLoadHistory = false
     private var pendingVisits: [(url: URL, title: String?)] = []
     private(set) var history: [HistoryRecord] = []
 
     init() {
+        let historyStore = HistoryStore(folderName: "ComfyPortal")
+        self.autoCompleteManager = .init(historyStore: historyStore)
+        self.historyStore = historyStore
+
         loadSearchHistory()
     }
 }
@@ -42,28 +47,47 @@ extension SearchCoordinator {
             searchEngine: searchEngine
         )
     }
-    
+
     public func suggestions(
         for query: String,
         with searchEngine: SearchEngine,
         tabs: [any Tab],
-    ) -> [SearchSuggestion] {
-        suggestionProvider.suggestions(
+        completion: @MainActor @Sendable @escaping ([SearchSuggestion]) -> Void
+    ) {
+        autoCompleteManager.suggestions(
             for: query,
-            tabs: tabs,
-            index: suggestionIndex,
-            searchEngine: searchEngine
+            tabs: tabs.map {
+                SearchTab(
+                    id: $0.id,
+                    title: $0.webViewModel.pageTitle,
+                    urlHost: $0.webViewModel.currentURL?.host(),
+                    url: $0.webViewModel.currentURL
+                )
+            },
+            searchEngine: searchEngine.rawValue,
+            completion: completion
         )
     }
+
+
+//    public func suggestions(
+//        for query: String,
+//        with searchEngine: SearchEngine,
+//        tabs: [any Tab],
+//    ) -> [SearchSuggestion] {
+//        suggestionProvider.suggestions(
+//            for: query,
+//            tabs: tabs,
+//            index: suggestionIndex,
+//            searchEngine: searchEngine
+//        )
+//    }
 }
 
 extension SearchCoordinator {
     internal func loadSearchHistory() {
         Task { @MainActor in
-            let store = await HistoryStore.make()
-            let recent = await store.recent(limit: 2000)
-            
-            historyStore = store
+            let recent = await historyStore.recent(limit: 2000)
             history = Array(recent.prefix(15))
 
             suggestionIndex.warm(with: recent)

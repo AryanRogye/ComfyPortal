@@ -7,6 +7,7 @@
 
 import AppKit
 import SwiftUI
+import SearchAutoComplete
 
 /// Renders the omnibar suggestion popup content.
 ///
@@ -101,16 +102,16 @@ extension SearchSuggestionsList {
         suggestions: [
             SearchSuggestion(
                 id: "tab",
-                kind: .openTab,
                 title: "GitHub",
+                kind: .openTab,
                 subtitle: "github.com",
                 url: URL(string: "https://github.com"),
                 score: 1
             ),
             SearchSuggestion(
                 id: "search",
-                kind: .search,
                 title: "swiftui search",
+                kind: .search,
                 subtitle: "Search with DuckDuckGo",
                 url: URL(string: "https://duckduckgo.com/?q=swiftui%20search"),
                 query: "swiftui search",

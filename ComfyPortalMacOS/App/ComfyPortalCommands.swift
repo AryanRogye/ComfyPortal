@@ -8,6 +8,7 @@
 import SwiftUI
 import Defaults
 import Deinit
+import SearchAutoComplete
 
 struct ComfyPortalCommands: Commands {
 

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SearchAutoComplete
 
 /// Renders one omnibar suggestion row.
 ///
@@ -79,10 +80,10 @@ struct SearchSuggestionRow: View {
             return "macwindow"
         case .history:
             return "clock.arrow.circlepath"
-        case .url:
-            return "globe"
         case .search:
             return "magnifyingglass"
+        case .calculator:
+            return "number"
         }
     }
 }
@@ -94,8 +95,8 @@ struct SearchSuggestionRow: View {
                 faviconService: FaviconService(),
                 suggestion: SearchSuggestion(
                     id: "preview",
-                    kind: .history,
                     title: "ComfyBrowser",
+                    kind: .history,
                     subtitle: "github.com/AryanRogye/ComfyBrowser",
                     url: URL(string: "https://github.com/AryanRogye/ComfyBrowser"),
                     score: 1

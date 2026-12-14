@@ -8,6 +8,7 @@
 import SwiftUI
 import Defaults
 import WebKit
+import SearchAutoComplete
 
 struct HoverTabInfo {
     let tab: any Tab
@@ -70,6 +71,8 @@ struct ComfyPortalView: View {
     /// Same rect whether or not the active tab is split.
     /// e.g. window 1200x800 with the tab bar showing -> (0, 45, 1200, 755)
     @State private var browserContentRect: CGRect = .zero
+
+    @State private var searchSuggestions: [SearchSuggestion] = []
 
     var body: some View {
         ZStack {
@@ -247,11 +250,15 @@ struct ComfyPortalView: View {
             onSelectSuggestion: { suggestion in
                 selectSuggestion(suggestion, from: target)
             },
+            searchSuggestions: $searchSuggestions,
             onSearching: { value in
                 tabManager.services.searchCoordinator.suggestions(
                     for: value,
                     with: target.searchEngine,
-                    tabs: tabManager.tabs
+                    tabs: tabManager.tabs,
+                    completion: { suggestions in
+                        self.searchSuggestions = suggestions
+                    }
                 )
             }
         )

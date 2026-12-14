@@ -1,8 +1,8 @@
 //
 //  HistoryStore.swift
-//  ComfyBrowser
+//  SearchAutoComplete
 //
-//  Created by Aryan Rogye on 5/16/26.
+//  Created by Aryan Rogye on 12/14/26.
 //
 
 import Foundation
@@ -15,14 +15,14 @@ import Foundation
 /// Example:
 ///     let historyStore = await HistoryStore.make()
 ///     await historyStore.recordVisit(url: url, title: title)
-actor HistoryStore {
-    
+public actor HistoryStore {
+
     private var recordsByURL: [String: HistoryRecord] = [:]
     private let fileURL: URL
     private let persistenceWriter = HistoryPersistenceWriter()
     private var pendingPersistTask: Task<Void, Never>?
     private var persistGeneration = 0
-    
+
     /// Creates an in-memory history store.
     ///
     /// This initializer does not load from disk. Use `HistoryStore.make()`
@@ -30,12 +30,13 @@ actor HistoryStore {
     ///
     /// Example:
     ///     let emptyStore = HistoryStore(records: previewRecords)
-    init(
+    public init(
         fileURL: URL? = nil,
+        folderName: String,
         fileManager: FileManager = .default,
         records: [HistoryRecord] = []
     ) {
-        self.fileURL = fileURL ?? Self.defaultHistoryFileURL(fileManager: fileManager)
+        self.fileURL = fileURL ?? Self.defaultHistoryFileURL(fileManager: fileManager, folderName: folderName)
         self.recordsByURL = Dictionary(
             uniqueKeysWithValues: records.map { ($0.normalizedURL, $0) }
         )
@@ -48,7 +49,7 @@ actor HistoryStore {
     /// Example:
     ///     await recordVisit(url: URL(string: "https://github.com")!, title: "GitHub")
     @discardableResult
-    func recordVisit(
+    public func recordVisit(
         url: URL,
         title: String?,
         visitedAt: Date = .now
@@ -79,11 +80,13 @@ actor HistoryStore {
     ///
     /// Example:
     ///     `await recent(limit: 10)` is useful for showing suggestions on empty focus.
-    func recent(
-        limit: Int
+    public func recent(
+        limit: Int,
+        excluding excludedURLs: Set<String> = []
     ) -> [HistoryRecord] {
         Array(
             recordsByURL.values
+                .filter { !excludedURLs.contains($0.normalizedURL) }
                 .sorted { $0.lastVisitedAt > $1.lastVisitedAt }
                 .prefix(max(0, limit))
         )
@@ -95,11 +98,12 @@ actor HistoryStore {
     ///     `await matching("git", limit: 8)` can return GitHub history rows.
     func matching(
         _ query: String,
-        limit: Int
+        limit: Int,
+        excluding excludedURLs: Set<String> = []
     ) -> [HistoryRecord] {
         Array(
             recordsByURL.values
-                .filter { $0.matches(query) }
+                .filter { !excludedURLs.contains($0.normalizedURL) && $0.matches(query) }
                 .sorted {
                     if $0.visitCount == $1.visitCount {
                         return $0.lastVisitedAt > $1.lastVisitedAt
@@ -118,81 +122,9 @@ actor HistoryStore {
         recordsByURL.removeAll()
         schedulePersist()
     }
-    
-    /// Immediately writes the latest in-memory history snapshot to disk.
-    ///
-    /// Most callers should rely on debounced persistence. `flush()` exists for
-    /// shutdown, tests, or future import/export tools that need a known save
-    /// point. It awaits the same serialized writer used by debounced saves.
-    ///
-    /// Example:
-    ///     await historyStore.flush()
-    func flush() async {
-        persistGeneration += 1
-        pendingPersistTask?.cancel()
-        await persistenceWriter.write(
-            records: sortedRecordsForPersistence(),
-            to: fileURL
-        )
-    }
 }
 
-extension HistoryStore {
-    
-    /// Creates a store and loads persisted history asynchronously.
-    ///
-    /// This should be the normal app startup path once history is wired into
-    /// `SearchCoordinator`. The file read happens in `loadRecords(from:)`,
-    /// which performs the blocking disk work in a detached task.
-    ///
-    /// Example:
-    ///     let historyStore = await HistoryStore.make()
-    static func make(
-        fileURL: URL? = nil,
-        fileManager: FileManager = .default
-    ) async -> HistoryStore {
-        let store = HistoryStore(
-            fileURL: fileURL,
-            fileManager: fileManager
-        )
-        await store.load()
-        return store
-    }
-    
-    /// Filters URLs that should never become omnibar suggestions.
-    ///
-    /// Example:
-    ///     about:blank is skipped, but https://example.com is recorded.
-    static func shouldRecord(
-        _ url: URL
-    ) -> Bool {
-        guard let scheme = url.scheme?.lowercased() else { return false }
-        guard scheme == "http" || scheme == "https" else { return false }
-        guard url.host(percentEncoded: false) != nil else { return false }
-        return true
-    }
-    
-    /// Returns the JSON file location used for history persistence.
-    ///
-    /// Example:
-    ///     ~/Library/Application Support/com.aryanrogye.ComfyBrowserMacOS/SearchHistory.json
-    static func defaultHistoryFileURL(
-        fileManager: FileManager = .default
-    ) -> URL {
-        let appSupport = fileManager.urls(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask
-        ).first ?? fileManager.temporaryDirectory
-        
-        let bundleID = Bundle.main.bundleIdentifier ?? "ComfyBrowser"
-        
-        return appSupport
-            .appending(path: bundleID, directoryHint: .isDirectory)
-            .appending(path: "SearchHistory.json", directoryHint: .notDirectory)
-    }
-}
-
-// MARK: - Persistence
+// MARK: - Loading
 extension HistoryStore {
     
     /// Applies persisted history from disk to the actor's in-memory dictionary.
@@ -220,6 +152,31 @@ extension HistoryStore {
         )
     }
     
+    /// Reads persisted history from disk outside the actor executor.
+    ///
+    /// Example:
+    ///     `HistoryStore.make()` awaits this helper, then applies the loaded
+    ///     records back to actor state.
+    private nonisolated static func loadRecords(
+        from fileURL: URL
+    ) async -> [HistoryRecord] {
+        await Task.detached(priority: .utility) { [fileURL] in
+            guard FileManager.default.fileExists(atPath: fileURL.path) else {
+                return []
+            }
+            
+            do {
+                let data = try Data(contentsOf: fileURL)
+                return try JSONDecoder().decode([HistoryRecord].self, from: data)
+            } catch {
+                return []
+            }
+        }.value
+    }
+}
+
+// MARK: - Persistance
+extension HistoryStore {
     /// Schedules a debounced write of the current history snapshot.
     ///
     /// Each mutation cancels the previous pending write and schedules a new
@@ -250,7 +207,11 @@ extension HistoryStore {
             to: fileURL
         )
     }
-    
+}
+
+// MARK: - Helpers
+extension HistoryStore {
+
     /// Sorts records into the order used by the persisted JSON file.
     ///
     /// Example:
@@ -260,29 +221,38 @@ extension HistoryStore {
             $0.lastVisitedAt > $1.lastVisitedAt
         }
     }
-    
-    /// Reads persisted history from disk outside the actor executor.
+
+    /// Filters URLs that should never become omnibar suggestions.
     ///
     /// Example:
-    ///     `HistoryStore.make()` awaits this helper, then applies the loaded
-    ///     records back to actor state.
-    private nonisolated static func loadRecords(
-        from fileURL: URL
-    ) async -> [HistoryRecord] {
-        await Task.detached(priority: .utility) { [fileURL] in
-            guard FileManager.default.fileExists(atPath: fileURL.path) else {
-                return []
-            }
-            
-            do {
-                let data = try Data(contentsOf: fileURL)
-                return try JSONDecoder().decode([HistoryRecord].self, from: data)
-            } catch {
-                return []
-            }
-        }.value
+    ///     about:blank is skipped, but https://example.com is recorded.
+    static func shouldRecord(
+        _ url: URL
+    ) -> Bool {
+        guard let scheme = url.scheme?.lowercased() else { return false }
+        guard scheme == "http" || scheme == "https" else { return false }
+        guard url.host(percentEncoded: false) != nil else { return false }
+        return true
     }
-    
+
+    /// Returns the JSON file location used for history persistence.
+    ///
+    /// Example:
+    ///     ~/Library/Application Support/com.aryanrogye.ComfyBrowserMacOS/SearchHistory.json
+    static func defaultHistoryFileURL(
+        fileManager: FileManager = .default,
+        folderName: String,
+    ) -> URL {
+        let appSupport = fileManager.urls(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask
+        ).first ?? fileManager.temporaryDirectory
+
+        return appSupport
+            .appending(path: folderName, directoryHint: .isDirectory)
+            .appending(path: "SearchHistory.json", directoryHint: .notDirectory)
+    }
+
 }
 
 /// Serializes history writes so an older debounced snapshot cannot overwrite a

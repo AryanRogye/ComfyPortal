@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Defaults
+import SearchAutoComplete
 
 struct SearchTextField: View {
 

@@ -1,11 +1,18 @@
 //
 //  SearchSuggestion.swift
-//  ComfyBrowser
+//  SearchAutoComplete
 //
-//  Created by Aryan Rogye on 5/16/26.
+//  Created by Aryan Rogye on 12/14/26.
 //
 
 import Foundation
+
+public enum SearchSuggestionKind: Sendable {
+    case search
+    case calculator
+    case openTab
+    case history
+}
 
 /// A single row shown in the omnibar suggestion popup.
 ///
@@ -22,47 +29,42 @@ import Foundation
 ///         tabID: tab.id,
 ///         score: 1100
 ///     )
-struct SearchSuggestion: Identifiable, Hashable, Sendable {
+public struct SearchSuggestion: Identifiable, Hashable, Sendable {
     /// Stable row ID used by SwiftUI selection/highlighting.
-    let id: String
-    
-    /// Tells the browser what should happen when the row is selected.
-    var kind: SearchSuggestionKind
-    
+    public let id: String
+
     /// Primary text shown in the row.
-    var title: String
-    
+    public var title: String
+
+    /// Kind of search suggestion
+    public var kind: SearchSuggestionKind
+
     /// Secondary text shown below the title, usually a URL or action label.
-    var subtitle: String?
-    
+    public var subtitle: String?
+
     /// Destination URL for history, direct URL, and search rows.
-    var url: URL?
-    
-    /// Existing tab ID for `.openTab` rows.
-    var tabID: UUID?
-    
+    public var url: URL?
+
     /// Raw search text for `.search` rows.
-    var query: String?
-    
+    public var query: String?
+
     /// Ranking score. Higher scores appear first.
-    var score: Int
-    
-    init(
+    public var score: Int
+
+    public init(
         id: String,
-        kind: SearchSuggestionKind,
         title: String,
+        kind: SearchSuggestionKind,
         subtitle: String? = nil,
         url: URL? = nil,
-        tabID: UUID? = nil,
         query: String? = nil,
         score: Int
     ) {
         self.id = id
-        self.kind = kind
         self.title = title
+        self.kind = kind
         self.subtitle = subtitle
         self.url = url
-        self.tabID = tabID
         self.query = query
         self.score = score
     }

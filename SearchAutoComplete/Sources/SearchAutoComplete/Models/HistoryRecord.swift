@@ -1,8 +1,8 @@
 //
 //  HistoryRecord.swift
-//  ComfyBrowser
+//  SearchAutoComplete
 //
-//  Created by Aryan Rogye on 5/16/26.
+//  Created by Aryan Rogye on 12/14/26.
 //
 
 import Foundation
@@ -16,30 +16,30 @@ import Foundation
 /// Example:
 ///     Visiting https://github.com three times creates one record with
 ///     `visitCount == 3`, not three separate suggestion rows.
-struct HistoryRecord: Identifiable, Codable, Hashable, Sendable {
+public struct HistoryRecord: Identifiable, Codable, Hashable, Sendable {
     /// Uses the normalized URL so history rows de-duplicate naturally.
-    var id: String { normalizedURL }
+    public var id: String { normalizedURL }
     
     /// Canonical URL key used for matching and persistence.
-    var normalizedURL: String
-    
+    public var normalizedURL: String
+
     /// The latest concrete URL loaded by WebKit.
-    var url: URL
-    
+    public var url: URL
+
     /// Best known page title from WebKit.
-    var title: String?
-    
+    public var title: String?
+
     /// Cached host so the UI can display compact URLs quickly.
-    var host: String?
-    
+    public var host: String?
+
     /// Number of times this normalized URL has been visited.
-    var visitCount: Int
-    
+    public var visitCount: Int
+
     /// First time the user visited this URL.
-    var firstVisitedAt: Date
-    
+    public var firstVisitedAt: Date
+
     /// Most recent time the user visited this URL.
-    var lastVisitedAt: Date
+    public var lastVisitedAt: Date
     
     nonisolated init(
         url: URL,
@@ -76,7 +76,7 @@ extension HistoryRecord {
     ///
     /// Example:
     ///     https://EXAMPLE.com/docs#intro -> https://example.com/docs
-    nonisolated static func normalizedKey(for url: URL) -> String {
+    public nonisolated static func normalizedKey(for url: URL) -> String {
         guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             return url.absoluteString.lowercased()
         }
@@ -96,7 +96,7 @@ extension HistoryRecord {
     ///
     /// Example:
     ///     If the page title is missing, this falls back to `github.com`.
-    nonisolated var displayTitle: String {
+    public nonisolated var displayTitle: String {
         title?.nilIfBlank ?? host ?? url.absoluteString
     }
     
@@ -104,7 +104,7 @@ extension HistoryRecord {
     ///
     /// Example:
     ///     https://github.com/AryanRogye -> github.com/AryanRogye
-    nonisolated var displayURL: String {
+    public nonisolated var displayURL: String {
         if let host {
             return host + url.path
         }
@@ -115,7 +115,7 @@ extension HistoryRecord {
     ///
     /// Example:
     ///     A record titled "GitHub" with URL `github.com` matches "git".
-    nonisolated func matches(_ query: String) -> Bool {
+    public nonisolated func matches(_ query: String) -> Bool {
         let normalizedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !normalizedQuery.isEmpty else { return true }
         

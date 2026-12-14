@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Defaults
+import SearchAutoComplete
 
 private extension View {
     @ViewBuilder
@@ -129,10 +130,13 @@ struct NewTabQueryField: View {
                 clearSearchSuggestions()
                 return
             }
-            searchSuggestions = tabManager.services.searchCoordinator.suggestions(
+            tabManager.services.searchCoordinator.suggestions(
                 for: newValue,
                 with: tab.searchEngine,
-                tabs: tabManager.tabs
+                tabs: tabManager.tabs,
+                completion: { suggestions in
+                    self.searchSuggestions = suggestions
+                }
             )
             highlightedSuggestionID = nil
         }

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Defaults
+import SearchAutoComplete
 
 struct SearchView: View {
 
@@ -16,10 +17,10 @@ struct SearchView: View {
     let height: CGFloat
     let faviconService: FaviconService
     var onSelectSuggestion: (SearchSuggestion) -> Void
-    var onSearching: (String) -> [SearchSuggestion]
+    @Binding var searchSuggestions: [SearchSuggestion]
+    var onSearching: (String) -> Void
 
     @State private var highlightedSuggestionID: SearchSuggestion.ID?
-    @State private var searchSuggestions: [SearchSuggestion] = []
     @Bindable private var extensionStore = WebExtensionStore.shared
 
     private var backgroundColor: Color {
@@ -58,7 +59,7 @@ struct SearchView: View {
                                 highlightedSuggestionID = nil
                                 return
                             }
-                            searchSuggestions = self.onSearching(str)
+                            self.onSearching(str)
                             highlightedSuggestionID = nil
                         },
                         onSelectSuggestion: { suggestion in
@@ -204,6 +205,7 @@ private struct SearchViewButton: View {
         height: 50,
         faviconService: FaviconService(),
         onSelectSuggestion: { _ in },
+        searchSuggestions: .constant([]),
         onSearching: { _ in [] }
     )
 }
