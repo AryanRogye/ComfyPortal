@@ -94,7 +94,7 @@ struct SearchView: View {
                     .fill(backgroundColor)
             }
             .overlay(alignment: .top) {
-                if !searchSuggestions.isEmpty {
+                if !searchSuggestions.isEmpty, target?.isSearchFocused == true {
                     FloatingOverlayPanel(
                         overlayHeight: min(20 + CGFloat(searchSuggestions.count) * 48, 308)
                     ) {
