@@ -49,9 +49,13 @@ profile; carrying it into this Developer ID app caused macOS to reject launch
 with “Unsatisfied entitlements”. HTTP/HTTPS handler declarations in Info.plist
 are retained, and the source entitlement file is not modified.
 
+Passkeys require a Developer ID provisioning profile for the app ID and signing
+certificate with `com.apple.developer.web-browser.public-key-credential` enabled.
+Install it in Xcode or pass `--provisioning-profile PATH` to `create_release.sh`.
+
 Before publishing the output, the script verifies dependency paths and the deep
 code signature, then runs an isolated test app with a copy of the packaged
-frameworks and the packaged app's entitlements. The test calls the custom PiP selector, loads a page from a local HTTP
+frameworks and its own signature without browser entitlements. The test calls the custom PiP selector, loads a page from a local HTTP
 server, executes JavaScript, canvas and WebGL code, and checks the WebContent,
 GPU and Networking process paths. It uses a nonpersistent website data store and does not access ComfyPortal's
 browser profile. A failed build, signature, or runtime check fails the release;
