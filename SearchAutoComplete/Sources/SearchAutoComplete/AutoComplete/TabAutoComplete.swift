@@ -13,13 +13,38 @@ public final class TabAutoComplete: AutoCompleteProvider {
         super.init(name: .tab)
     }
 
+    @MainActor
+    public override func resolveWithCompletion(
+        _ input: String,
+        tabs: [SearchTab],
+        searchEngine: String,
+        history: HistoryStore,
+        completion: @escaping @MainActor ([SearchSuggestion]) -> Void
+    ) {
+        let results = Self.matchingTabs(input, tabs: tabs)
+
+        completion(results)
+        return
+    }
+
     public override func resolve(
         _ input: String,
         tabs: [SearchTab],
         searchEngine: String,
         history: HistoryStore,
     ) -> AsyncStream<[SearchSuggestion]> {
-        let results = tabs.compactMap { tab -> SearchSuggestion? in
+        let results = Self.matchingTabs(input, tabs: tabs)
+
+        return AsyncStream { continuation in
+            continuation.yield(results)
+            continuation.finish()
+        }
+    }
+
+    /// Returns open tabs that can represent this query in the suggestion list.
+    static func matchingTabs(_ input: String, tabs: [SearchTab]) -> [SearchSuggestion] {
+        let query = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        return tabs.compactMap { tab -> SearchSuggestion? in
             guard let title = tab.title ?? tab.urlHost ?? tab.url?.absoluteString else {
                 return nil
             }
@@ -28,13 +53,13 @@ public final class TabAutoComplete: AutoCompleteProvider {
             }
 
             let score = scoreMatch(
-                query: input,
+                query: query,
                 title: title,
                 subtitle: subtitle,
                 baseScore: AutoCompleteScore.tab.rawValue
             )
 
-            guard input.isEmpty || score > AutoCompleteScore.tab.rawValue else {
+            guard query.isEmpty || score > AutoCompleteScore.tab.rawValue else {
                 return nil
             }
 
@@ -47,17 +72,12 @@ public final class TabAutoComplete: AutoCompleteProvider {
                 score: score
             )
         }
-
-        return AsyncStream { continuation in
-            continuation.yield(results)
-            continuation.finish()
-        }
     }
 
     /// Scores one source match against the query.
     ///
     /// Exact matches beat prefixes, and prefixes beat substring matches.
-    private func scoreMatch(
+    private static func scoreMatch(
         query: String,
         title: String,
         subtitle: String,

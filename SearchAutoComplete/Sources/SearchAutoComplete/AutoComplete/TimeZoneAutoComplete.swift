@@ -31,6 +31,19 @@ public final class TimeZoneAutoComplete: AutoCompleteProvider {
         super.init(name: .timeZone)
     }
 
+    @MainActor
+    public override func resolveWithCompletion(
+        _ input: String,
+        tabs: [SearchTab],
+        searchEngine: String,
+        history: HistoryStore,
+        completion: @escaping @MainActor ([SearchSuggestion]) -> Void
+    ) {
+        let results = suggestions(for: input, at: .now)
+        completion(results)
+        return
+    }
+
     public override func resolve(
         _ input: String,
         tabs: [SearchTab],

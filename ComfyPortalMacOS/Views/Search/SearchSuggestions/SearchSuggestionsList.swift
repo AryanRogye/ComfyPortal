@@ -73,7 +73,16 @@ extension SearchSuggestionsList {
         coordinator.onSelect = onSelect
 
         if previousSuggestions != suggestions {
-            nsView.reloadData(itemCount: suggestions.count)
+            let changes = suggestions.difference(from: previousSuggestions)
+            if changes.removals.isEmpty, previousHighlight == highlightedID {
+                let insertedIndexes = changes.insertions.compactMap { change -> IndexPath? in
+                    guard case let .insert(offset, _, _) = change else { return nil }
+                    return IndexPath(item: offset, section: 0)
+                }
+                nsView.insertItems(at: Set(insertedIndexes), itemCount: suggestions.count)
+            } else {
+                nsView.reloadData(itemCount: suggestions.count)
+            }
         } else if previousHighlight != highlightedID {
             let changedIDs = [previousHighlight, highlightedID].compactMap { $0 }
             let changedIndexes = suggestions.enumerated().compactMap { index, suggestion in

@@ -5,6 +5,24 @@ import Testing
 @MainActor
 @Suite
 struct HistorySuggestionsTests {
+    @Test(arguments: [
+        ("https://gmail.com", SearchSuggestionKind.openTab),
+        ("https://mail.google.com/mail/u/0/", SearchSuggestionKind.history)
+    ])
+    func gmailQueryReturnsOneSuggestionWhenTheInboxIsOpen(address: String, expectedKind: SearchSuggestionKind) async throws {
+        let url = try #require(URL(string: address))
+        let tab = SearchTab(id: UUID(), title: "Inbox (5)", urlHost: url.host, url: url)
+        let store = HistoryStore(folderName: "SearchAutoCompleteTests", records: [HistoryRecord(url: url, title: "Gmail")])
+        let manager = AutoCompleteManager(historyStore: store, providers: [TabAutoComplete(), HistoryAutoComplete()])
+
+        let results = await manager.suggestions(
+            for: " Gmail ", tabs: [tab], isPrivate: false, searchSuggestionsUseGoogle: false, searchEngine: "google"
+        )
+
+        #expect(results.map(\.kind) == [expectedKind])
+        #expect(results.map(\.url) == [url])
+    }
+
     @Test func matchesTitlesAndURLsAndRanksFrequentVisitsFirst() async throws {
         let docsURL = try #require(URL(string: "https://example.com/docs"))
         let tutorialURL = try #require(URL(string: "https://example.com/swift"))

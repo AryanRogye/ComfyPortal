@@ -12,9 +12,9 @@ public final class AutoCompleteManager {
         providers: [AutoCompleteProvider] = [
             CalculatorAutoComplete(),
             TimeZoneAutoComplete(),
-            SafariAutoCompelete(),
             TabAutoComplete(),
-            HistoryAutoComplete()
+            HistoryAutoComplete(),
+            SafariAutoCompelete()
         ]
     ) {
         self.init(historyStore: HistoryStore(folderName: folderName), providers: providers)
@@ -35,15 +35,55 @@ public final class AutoCompleteManager {
     }
 
     private var suggestionTask: Task<Void, Never>?
+    private var callbackRequest = 0
 
     func waitForCompletion() async {
         await suggestionTask?.value
     }
 
     public func cancel() {
+        callbackRequest += 1
         suggestionTask?.cancel()
         suggestionTask = nil
     }
+
+    public func suggestionsWithCompletionHandler(
+        for input: String,
+        tabs: [SearchTab],
+        searchEngine: String,
+        isPrivate: Bool,
+        searchSuggestionsUseGoogle: Bool,
+        completion: @MainActor @Sendable @escaping ([SearchSuggestion]) -> Void
+    ) {
+        cancel()
+        let request = callbackRequest
+        let activeProviders = providers.filter {
+            $0.name != .safari || (!isPrivate && searchSuggestionsUseGoogle)
+        }
+        guard !input.isEmpty, !activeProviders.isEmpty else {
+            completion([])
+            return
+        }
+
+        var pending = activeProviders.count
+        var accumulated: [SearchSuggestion] = []
+        for provider in activeProviders {
+            guard request == callbackRequest else { break }
+            provider.resolveWithCompletion(input, tabs: tabs, searchEngine: searchEngine, history: historyStore) { [weak self] batch in
+                guard self?.callbackRequest == request else { return }
+                pending -= 1
+                if batch.isEmpty {
+                    if pending == 0 && accumulated.isEmpty { completion([]) }
+                    return
+                }
+                accumulated.append(contentsOf: batch)
+                completion(accumulated.sorted {
+                    $0.score == $1.score ? $0.id < $1.id : $0.score > $1.score
+                })
+            }
+        }
+    }
+
 
     public func suggestions(
         for input: String,
@@ -92,12 +132,11 @@ public final class AutoCompleteManager {
         searchSuggestionsUseGoogle: Bool,
         completion: @MainActor @Sendable @escaping ([SearchSuggestion]) -> Void
     ) {
+        cancel()
         if input.isEmpty {
-            suggestionTask?.cancel()
             completion([])
             return
         }
-        suggestionTask?.cancel()
         suggestionTask = Task { [weak self] in
             guard !Task.isCancelled, let self else { return }
             let results = await suggestions(

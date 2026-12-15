@@ -13,6 +13,32 @@ public final class CalculatorAutoComplete: AutoCompleteProvider {
         super.init(name: .calculator)
     }
 
+    @MainActor
+    public override func resolveWithCompletion(
+        _ input: String,
+        tabs: [SearchTab],
+        searchEngine: String,
+        history: HistoryStore,
+        completion: @escaping @MainActor ([SearchSuggestion]) -> Void
+    ) {
+        let isEquation = input.contains("=")
+        let result = isEquation ? Calc.solveLinearEquation(input) : Calc.evaluate(input).map(Calc.format)
+        guard let result else {
+            completion([])
+            return
+        }
+
+        let suggestion = SearchSuggestion(
+            id: UUID().uuidString,
+            title: result,
+            kind: .calculator,
+            subtitle: "Calculator Result",
+            score: AutoCompleteScore.calculator.rawValue
+        )
+
+        completion([suggestion])
+    }
+
     public override func resolve(
         _ input: String,
         tabs: [SearchTab],
@@ -46,6 +72,7 @@ public final class CalculatorAutoComplete: AutoCompleteProvider {
 }
 
 private struct Calc {
+    private static let maximumNestingDepth = 64
     private static let wordOrSymbol = try! NSRegularExpression(
         pattern: #"\b[a-z]+(?:\s+by\b)?|[\u2212\u00D7\u00F7]"#
     )
@@ -86,11 +113,12 @@ private struct Calc {
 
     private static func linearTerms(_ side: Substring) -> (coefficient: Double, constant: Double)? {
         var remaining = side
-        guard let terms = readLinearTerms(&remaining), remaining.isEmpty else { return nil }
+        guard let terms = readLinearTerms(&remaining, depth: 0), remaining.isEmpty else { return nil }
         return terms
     }
 
-    private static func readLinearTerms(_ remaining: inout Substring) -> (coefficient: Double, constant: Double)? {
+    private static func readLinearTerms(_ remaining: inout Substring, depth: Int) -> (coefficient: Double, constant: Double)? {
+        guard depth <= maximumNestingDepth else { return nil }
         var coefficient = 0.0
         var constant = 0.0
         var isFirstTerm = true
@@ -101,7 +129,7 @@ private struct Calc {
                 let magnitude = number.flatMap { Double($0) } ?? 1
                 guard magnitude.isFinite else { return nil }
                 remaining = remaining[group.range.upperBound...]
-                guard let terms = readLinearTerms(&remaining),
+                guard let terms = readLinearTerms(&remaining, depth: depth + 1),
                       let closing = remaining.prefixMatch(of: /^\s*\)\s*/) else { return nil }
                 remaining = remaining[closing.range.upperBound...]
                 guard let divisor = readDivisor(&remaining) else { return nil }
@@ -154,7 +182,7 @@ private struct Calc {
 
         guard normalized.contains(where: { "+-*/^".contains($0) }) else { return nil }
         var p = Calc(chars: Array(normalized))
-        guard let v = p.expr(), p.i == p.chars.count, v.isFinite else { return nil }
+        guard let v = p.expr(depth: 0), p.i == p.chars.count, v.isFinite else { return nil }
         return v
     }
 
@@ -167,45 +195,46 @@ private struct Calc {
         return true
     }
 
-    private mutating func expr() -> Double? {
-        guard var v = term() else { return nil }
+    private mutating func expr(depth: Int) -> Double? {
+        guard var v = term(depth: depth) else { return nil }
         while true {
-            if eat("+") { guard let r = term() else { return nil }; v += r }
-            else if eat("-") { guard let r = term() else { return nil }; v -= r }
+            if eat("+") { guard let r = term(depth: depth) else { return nil }; v += r }
+            else if eat("-") { guard let r = term(depth: depth) else { return nil }; v -= r }
             else { return v }
         }
     }
 
-    private mutating func term() -> Double? {
-        guard var v = factor() else { return nil }
+    private mutating func term(depth: Int) -> Double? {
+        guard var v = factor(depth: depth) else { return nil }
         while true {
-            if eat("*") { guard let r = factor() else { return nil }; v *= r }
+            if eat("*") { guard let r = factor(depth: depth) else { return nil }; v *= r }
             else if eat("/") {
-                guard let r = factor(), r != 0 else { return nil }
+                guard let r = factor(depth: depth), r != 0 else { return nil }
                 v /= r
             }
             else { return v }
         }
     }
 
-    private mutating func factor() -> Double? {
-        if eat("+") { return factor() }
-        if eat("-") { return factor().map { -$0 } }
-        return power()
+    private mutating func factor(depth: Int) -> Double? {
+        guard depth <= Self.maximumNestingDepth else { return nil }
+        if eat("+") { return factor(depth: depth + 1) }
+        if eat("-") { return factor(depth: depth + 1).map { -$0 } }
+        return power(depth: depth)
     }
 
     /// Powers group from the right, so `2^3^2` evaluates as `2^(3^2)`.
-    private mutating func power() -> Double? {
-        guard let base = primary() else { return nil }
+    private mutating func power(depth: Int) -> Double? {
+        guard let base = primary(depth: depth) else { return nil }
         guard eat("^") else { return base }
-        guard let exponent = factor() else { return nil }
+        guard let exponent = factor(depth: depth + 1) else { return nil }
         let result = pow(base, exponent)
         return result.isFinite ? result : nil
     }
 
-    private mutating func primary() -> Double? {
+    private mutating func primary(depth: Int) -> Double? {
         if eat("(") {
-            guard let v = expr(), eat(")") else { return nil }
+            guard let v = expr(depth: depth + 1), eat(")") else { return nil }
             return v
         }
         let start = i

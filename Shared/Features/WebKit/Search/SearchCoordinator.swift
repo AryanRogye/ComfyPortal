@@ -88,10 +88,6 @@ extension SearchCoordinator {
             isPrivate: isPrivate,
             searchSuggestionsUseGoogle: searchSuggestionsUseGoogle,
             completion: { suggestions in
-//                print("Query: \(query)")
-//                for suggestion in suggestions {
-//                    print("\(suggestion.kind.rawValue)-\(suggestion.title)-\(suggestion.url)")
-//                }
                 completion(suggestions)
             }
         )

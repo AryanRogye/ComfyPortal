@@ -21,6 +21,19 @@ public class AutoCompleteProvider {
         self.name = name
     }
 
+    @MainActor
+    public func resolveWithCompletion(
+        _ input: String,
+        tabs: [SearchTab],
+        searchEngine: String,
+        history: HistoryStore,
+        completion: @escaping @MainActor ([SearchSuggestion]) -> Void
+    ) {
+        print("Not implemented")
+        completion([])
+        return
+    }
+
     public func resolve(
         _ input: String,
         tabs: [SearchTab],

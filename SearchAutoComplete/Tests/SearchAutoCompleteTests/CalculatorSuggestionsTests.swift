@@ -43,6 +43,7 @@ struct CalculatorSuggestionsTests {
         ("7 ÷ 2", "3.5"),
         ("3 minus negative two", "5"),
         ("+2 − 2", "0"),
+        (String(repeating: "(", count: 14) + "1+2" + String(repeating: ")", count: 14), "3"),
         ("six multiplied by 2", "12"),
     ])
     func calculatorAcceptsSymbolsWordsAndMixedExpressions(input: String, expected: String) async {
@@ -59,7 +60,11 @@ struct CalculatorSuggestionsTests {
     @Test(arguments: [
         "two", "one two + 3", "1 2 + 3", "2 plus", "0 / (1 / 0)", "cats plus dogs", "2^", "0^-1",
         "2x + 5 =", "x^2 = 4", "2x 5 = 10",
-        "2(x + 3 = 14", "x(x + 3) = 14", "x / 0 = 10", "2 / x = 10"
+        "2(x + 3 = 14", "x(x + 3) = 14", "x / 0 = 10", "2 / x = 10",
+        String(repeating: "(", count: 2_000) + "1+2" + String(repeating: ")", count: 2_000),
+        String(repeating: "-", count: 2_000) + "2",
+        String(repeating: "1^", count: 2_000) + "1",
+        String(repeating: "(", count: 2_000) + "x" + String(repeating: ")", count: 2_000) + "=2"
     ])
     func calculatorIgnoresIncompleteOrInvalidExpressions(input: String) async {
         let results = await AutoCompleteManager(folderName: "ComfyPortal", providers: [CalculatorAutoComplete()]).suggestions(

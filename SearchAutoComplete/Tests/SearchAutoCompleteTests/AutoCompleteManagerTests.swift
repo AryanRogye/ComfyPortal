@@ -5,6 +5,24 @@ import Testing
 @MainActor
 @Suite
 struct AutoCompleteManagerTests {
+    @Test func callbackPublishesBeforeRemoteProviderAndIgnoresStaleReplies() {
+        let google = ControlledSuggestionsProvider()
+        let manager = AutoCompleteManager(folderName: "SearchAutoCompleteTests", providers: [google, CalculatorAutoComplete()])
+        var snapshots: [[String]] = []
+        for query in ["1+1", "2+2"] {
+            manager.suggestionsWithCompletionHandler(
+                for: query, tabs: [], searchEngine: "google", isPrivate: false, searchSuggestionsUseGoogle: true
+            ) {
+                snapshots.append($0.map(\.title))
+            }
+        }
+        #expect(snapshots == [["2"], ["4"]])
+        let result = SearchSuggestion(id: "google", title: "Google result", kind: .search, score: 100)
+        google.callbacks[0]([result])
+        google.callbacks[1]([result])
+        #expect(snapshots == [["2"], ["4"], ["4", "Google result"]])
+    }
+
     @Test func publishesOneRankedSnapshotEvenWhenAProviderIsEmpty() async throws {
         let url = try #require(URL(string: "https://example.com"))
         let tab = SearchTab(id: UUID(), title: "2+2", urlHost: url.host, url: url)
@@ -117,12 +135,23 @@ struct AutoCompleteManagerTests {
 }
 
 private final class ControlledSuggestionsProvider: AutoCompleteProvider {
+    private(set) var callbacks: [@MainActor ([SearchSuggestion]) -> Void] = []
     private(set) var inputs: [String] = []
     let started = AsyncStream<Void>.makeStream()
     let reply = AsyncStream<[SearchSuggestion]>.makeStream()
 
     init() {
         super.init(name: .safari)
+    }
+
+    override func resolveWithCompletion(
+        _ input: String,
+        tabs: [SearchTab],
+        searchEngine: String,
+        history: HistoryStore,
+        completion: @escaping @MainActor ([SearchSuggestion]) -> Void
+    ) {
+        callbacks.append(completion)
     }
 
     override func resolve(

@@ -56,6 +56,16 @@ class SearchSuggestionScrollView: NSScrollView {
         collectionView.reloadData()
     }
 
+    /// Keeps existing rows on screen as more providers return suggestions.
+    func insertItems(at indexes: Set<IndexPath>, itemCount: Int) {
+        self.itemCount = itemCount
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0
+            collectionView.insertItems(at: indexes)
+            resizeDocumentView()
+        }
+    }
+
     func scrollToItem(at index: Int) {
         guard (0..<itemCount).contains(index) else { return }
         layoutSubtreeIfNeeded()

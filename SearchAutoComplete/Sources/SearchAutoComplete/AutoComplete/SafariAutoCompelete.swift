@@ -30,6 +30,62 @@ public final class SafariAutoCompelete: AutoCompleteProvider {
         }
     }
 
+    @MainActor
+    public override func resolveWithCompletion(
+        _ input: String,
+        tabs: [SearchTab],
+        searchEngine: String,
+        history: HistoryStore,
+        completion: @escaping @MainActor ([SearchSuggestion]) -> Void
+    ) {
+        guard var components = URLComponents(string: urlString) else {
+            completion([])
+            return
+        }
+        components.queryItems = [
+            URLQueryItem(name: "json", value: "t"),
+            URLQueryItem(name: "nolabels", value: "t"),
+            URLQueryItem(name: "client", value: "iphonesafari"),
+            URLQueryItem(name: "q", value: input)
+        ]
+
+        guard let url = components.url else {
+            completion([])
+            return
+        }
+
+        session.dataTask(with: url) { data, response, error in
+            guard error == nil,
+                  let data,
+                  let response = response as? HTTPURLResponse,
+                  response.statusCode == 200
+                    else {
+                Task { @MainActor in completion([]) }
+                return
+            }
+
+            do {
+                let response = try JSONDecoder().decode(Response.self, from: data)
+
+                var suggestions: [SearchSuggestion] = []
+                for (index, result) in response.results.enumerated() {
+                    let relevance = AutoCompleteScore.safari.rawValue - (index * 10)
+                    suggestions.append(.init(
+                        id: "google:\(result)",
+                        title: result,
+                        kind: .search,
+                        score: relevance
+                    ))
+                }
+                Task { @MainActor in completion(suggestions) }
+                return
+            } catch {
+                Task { @MainActor in completion([]) }
+                return
+            }
+        }.resume()
+    }
+
     public override func resolve(
         _ input: String,
         tabs: [SearchTab],
