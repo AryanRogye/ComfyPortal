@@ -8,7 +8,6 @@
 import SwiftUI
 import LocalAuthentication
 import Defaults
-import AuthenticationServices
 
 struct PrivacySecuritySettingsView: View {
 
@@ -21,8 +20,8 @@ struct PrivacySecuritySettingsView: View {
     @Default(.enableNetworkBlocking)
     private var enableNetworkBlocking
 
-    @State private var manager = ASAuthorizationWebBrowserPublicKeyCredentialManager()
-    @State private var authorization: ASAuthorizationWebBrowserPublicKeyCredentialManager.AuthorizationState = .notDetermined
+    @State private var manager: (any PortalPasskeyManager)?
+    @State private var authorization: PortalPasskeyState = .notDetermined
     @State private var isBitwardenInstalled = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -44,12 +43,14 @@ struct PrivacySecuritySettingsView: View {
                     } else if authorization == .denied {
                         Text("Access Denied")
                             .foregroundStyle(.secondary)
-                    } else {
+                    } else if let manager {
                         Button("Enable Passkeys") {
-                            manager.requestAuthorizationForPublicKeyCredentials { state in
+                            manager.requestAuthorization(forPublicKeyCredentials: { state in
                                 Task { @MainActor in authorization = state }
-                            }
+                            })
                         }
+                    } else {
+                        Text("Unavailable")
                     }
                 } label: {
                     Text("Use macOS Passkeys")
@@ -60,7 +61,10 @@ struct PrivacySecuritySettingsView: View {
                 }
             }
             .task(id: scenePhase) {
-                authorization = manager.authorizationStateForPlatformCredentials
+                if manager == nil {
+                    manager = loadPortalPasskeyManager()
+                }
+                authorization = manager?.authorizationStateForPlatformCredentials ?? .notDetermined
                 let installed = await WebExtensionDiscovery.installedExtensions()
                 isBitwardenInstalled = installed.contains { $0.bundleIdentifier == BitwardenPasskeyHelp.bundleIdentifier }
             }

@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import WebKit
 import LoggingCore
 import os
 #if canImport(MCPKit)
@@ -64,6 +65,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     public func applicationDidFinishLaunching(_ notification: AppKit.Notification) {
         guard !ProcessInfo.isSwiftUIPreview else { return }
+
+        // Start bundled XPC services before opening settings or restoring tabs
+        // can load the system WebKit through AuthenticationServices.
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = .nonPersistent()
+        let bootstrap = WKWebView(frame: .zero, configuration: configuration)
+        bootstrap.evaluateJavaScript("1") { [bootstrap] _, _ in
+            bootstrap.stopLoading()
+        }
 
         /// Analytics Timer If Enabled By User
         analyticsManager.markAnalytics()

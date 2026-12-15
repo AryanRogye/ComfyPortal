@@ -8,3 +8,4 @@
 #include <WebKit/WKPreferencesPrivate.h>
 #include <WebKit/WKNavigationDelegatePrivate.h>
 #include <WebKit/WKUIDelegatePrivate.h>
+#include "PasskeyAuthorization.h"

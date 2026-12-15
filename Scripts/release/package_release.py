@@ -164,6 +164,8 @@ class Runtime:
         for binary in binaries(self.app):
             own_id = dylib_id(binary)
             for dep in dependencies(binary):
+                if binary.parent == self.app / "Contents/MacOS" and "/AuthenticationServices.framework/" in dep:
+                    raise RuntimeError("Linking AuthenticationServices at startup loads system WebKit helpers")
                 if dep == own_id:
                     continue
                 if dep.startswith("@loader_path/"):
