@@ -922,6 +922,7 @@
 		9BB38C1730D1C329000E1F9D /* ComfyPortalMacOS.debug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ComfyPortalMacOS.debug.entitlements; sourceTree = "<group>"; };
 		9BB871ED30D1E0CD00F3DA98 /* 1.18.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.18.md; sourceTree = "<group>"; };
 		9BB871EE30D1E0DB00F3DA98 /* 1.18.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.18.json; sourceTree = "<group>"; };
+		9BB8720130D1EC7100F3DA98 /* PasskeyAuthorization.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PasskeyAuthorization.h; sourceTree = "<group>"; };
 		9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "strip-gradient.js"; sourceTree = "<group>"; };
 		9BB9F02730A3B916005C7C35 /* PastReleasesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastReleasesView.swift; sourceTree = "<group>"; };
 		9BB9F12A30A4FDCD005C7C35 /* RegularTabsHoverBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegularTabsHoverBackgroundView.swift; sourceTree = "<group>"; };
@@ -1987,6 +1988,7 @@
 				9B8E286B306C6CF200190F1C /* Tabs */,
 				9B8E286C306C6D0800190F1C /* WebKit */,
 				9BA3D46730746983006CCCC0 /* ComfyPortalMacOS-Bridging-Header.h */,
+				9BB8720130D1EC7100F3DA98 /* PasskeyAuthorization.h */,
 			);
 			path = Features;
 			sourceTree = "<group>";
