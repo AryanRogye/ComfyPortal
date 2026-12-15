@@ -13,3 +13,4 @@ PRODUCT_BUNDLE_IDENTIFIER = com.aryanrogye.ComfyPortalMacOS.Debug
 
 OTHER_SWIFT_FLAGS = $(inherited) -Xfrontend -warn-long-expression-type-checking=100 -Xfrontend -warn-long-function-bodies=100
 COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS = YES
+CODE_SIGN_ENTITLEMENTS = ComfyPortalMacOS/ComfyPortalMacOS.debug.entitlements
