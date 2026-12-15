@@ -2,6 +2,8 @@
 """Build, relocate, sign, and verify ComfyPortal with its own WebKit runtime."""
 
 import argparse
+from datetime import datetime
+import hashlib
 import os
 from pathlib import Path
 import plistlib
@@ -162,6 +164,8 @@ class Runtime:
         for binary in binaries(self.app):
             own_id = dylib_id(binary)
             for dep in dependencies(binary):
+                if binary.parent == self.app / "Contents/MacOS" and "/AuthenticationServices.framework/" in dep:
+                    raise RuntimeError("Linking AuthenticationServices at startup loads system WebKit helpers")
                 if dep == own_id:
                     continue
                 if dep.startswith("@loader_path/"):
@@ -188,8 +192,42 @@ def identity(requested):
     return matches[0]
 
 
-def sign(app, signing_identity, scratch):
-    app_entitlements = plistlib.loads((ROOT / "ComfyPortalMacOS/ComfyPortalMacOS.entitlements").read_bytes())
+PASSKEY = "com.apple.developer.web-browser.public-key-credential"
+
+
+def developer_id_profile(bundle_id, identity_key, supplied):
+    """Find an unexpired distribution profile for this app and signing certificate."""
+    library = Path.home() / "Library"
+    folders = [library / "Developer/Xcode/UserData/Provisioning Profiles",
+               library / "MobileDevice/Provisioning Profiles"]
+    candidates = [supplied] if supplied else [
+        path for folder in folders for path in folder.glob("*.provisionprofile")
+    ]
+    for path in candidates:
+        result = subprocess.run(["security", "cms", "-D", "-i", str(path)], capture_output=True)
+        if result.returncode:
+            if supplied:
+                raise RuntimeError(f"Cannot decode provisioning profile: {path}")
+            continue
+        profile = plistlib.loads(result.stdout)
+        allowed = profile["Entitlements"]
+        if not profile.get("ProvisionsAllDevices") or not allowed.get(PASSKEY):
+            continue
+        if profile["ExpirationDate"] <= datetime.utcnow():
+            continue
+        app_id = profile["ApplicationIdentifierPrefix"][0] + "." + bundle_id
+        if allowed.get("com.apple.application-identifier") != app_id:
+            continue
+        if any(hashlib.sha1(cert).hexdigest().upper() == identity_key.upper()
+               for cert in profile["DeveloperCertificates"]):
+            log(f"Using Developer ID profile: {profile['Name']}")
+            return path, app_id, profile["TeamIdentifier"][0]
+    raise RuntimeError(f"Passkeys require a valid Developer ID profile for {bundle_id} "
+                       f"authorizing {PASSKEY} and the selected certificate. "
+                       "Pass --provisioning-profile PATH or install it in Xcode.")
+
+
+def sign(app, signing_identity, scratch, app_entitlements):
     app_entitlements.pop("com.apple.security.get-task-allow", None)
     # This managed entitlement needs an Apple-authorized distribution profile.
     # macOS HTTP/HTTPS handlers are declared in Info.plist; do not carry the
@@ -238,6 +276,7 @@ def sign(app, signing_identity, scratch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--provisioning-profile", type=Path, help="Developer ID profile for passkeys")
     parser.add_argument("--app", type=Path, help="Package an existing Release .app instead of building")
     parser.add_argument("--output", type=Path, default=ROOT / "build/release/ComfyPortal.app")
     parser.add_argument("--webkit-products", type=Path, default=ROOT / "references/WebKit/WebKitBuild/cmake-mac/Release")
@@ -273,19 +312,28 @@ def main():
     source = source.resolve(strict=True)
     if source == output.resolve():
         raise RuntimeError("Source and output must differ")
+    entitlements = plistlib.loads((ROOT / "ComfyPortalMacOS/ComfyPortalMacOS.entitlements").read_bytes())
+    profile = None
+    if entitlements.get(PASSKEY):
+        info = plistlib.loads((source / "Contents/Info.plist").read_bytes())
+        profile, app_id, team = developer_id_profile(info["CFBundleIdentifier"], key, args.provisioning_profile)
+        entitlements["com.apple.application-identifier"] = app_id
+        entitlements["com.apple.developer.team-identifier"] = team
     with tempfile.TemporaryDirectory(prefix=".comfy-release-", dir=output.parent) as temp:
         scratch = Path(temp)
         app = scratch / "ComfyPortal.app"
         run("ditto", source, app)
         # A Developer ID signature does not use an Apple Development profile.
         (app / "Contents/embedded.provisionprofile").unlink(missing_ok=True)
+        if profile:
+            shutil.copyfile(profile, app / "Contents/embedded.provisionprofile")
         shutil.rmtree(app / "Contents/_CodeSignature", ignore_errors=True)
         runtime = Runtime(products, app)
         log("Embedding and relocating the custom WebKit runtime…")
         runtime.relocate()
         runtime.verify()
         log("Signing nested code and app…")
-        sign(app, key, scratch)
+        sign(app, key, scratch, entitlements)
         log("Testing bundled WebKit and its WebContent process without DYLD overrides…")
         run(sys.executable, ROOT / "Scripts/release/verify_runtime.py", app, key)
         if output.exists():

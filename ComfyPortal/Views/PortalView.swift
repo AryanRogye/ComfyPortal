@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SearchAutoComplete
 
 /// Main screen: full-bleed web view + tab bar + navigation toolbar.
 struct PortalView: View {

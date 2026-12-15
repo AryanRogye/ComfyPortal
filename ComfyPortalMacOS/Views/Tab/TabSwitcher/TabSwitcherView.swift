@@ -84,6 +84,7 @@ struct TabSwitcherView: View {
         ForEach(tabManager.tabs, id: \.id) { tab in
             BrowserContentView(
                 tabManager: tabManager,
+                comfyPortalVM: comfyPortalVM,
                 passwordManager: passwordManager,
                 webDownloadManager: webDownloadManager,
                 blockStatsStore: blockStatsStore,

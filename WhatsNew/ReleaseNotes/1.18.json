@@ -1,0 +1,151 @@
+{
+  "title": "ComfyPortal 1.18 — What's New",
+  "sections": [
+    {
+      "heading": "Tabs and Browsing",
+      "entries": [
+        {
+          "title": "Peek at a link",
+          "description": [
+            {
+              "text": "Shift-click a link to open it in a preview over your current page. Close it to return to what you were reading, or expand it into its own tab.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Open address bar input in a new tab",
+          "description": [
+            {
+              "text": "Press ",
+              "bold": false
+            },
+            {
+              "text": "⌘ Return",
+              "bold": true
+            },
+            {
+              "text": " to open the address or search you typed in a new tab.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Clearer pages",
+          "description": [
+            {
+              "text": "Fixed blurry rendering on sites like Google Docs.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Website dialogs",
+          "description": [
+            {
+              "text": "Sites can now show alerts, ask you to confirm an action, and prompt you for text.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Search and Suggestions",
+      "entries": [
+        {
+          "title": "Easier-to-find suggestions",
+          "description": [
+            {
+              "text": "The address bar ranks matching tabs and history more clearly, skips duplicate history suggestions, and keeps results tied to the pane you're using in Split View.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Answers as you type",
+          "description": [
+            {
+              "text": "Enter a calculation or a query like ",
+              "bold": false
+            },
+            {
+              "text": "time in Tokyo",
+              "bold": true
+            },
+            {
+              "text": " to get the answer in the suggestion list. Select the answer to copy it.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Control Google suggestions",
+          "description": [
+            {
+              "text": "Use ",
+              "bold": false
+            },
+            {
+              "text": "Allow Search Suggestions To Use Google",
+              "bold": true
+            },
+            {
+              "text": " in Settings → Privacy & Security to control Google suggestions for regular browsing. Private tabs keep Google suggestions off.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Setup and Privacy",
+      "entries": [
+        {
+          "title": "A guided first run",
+          "description": [
+            {
+              "text": "Choose your appearance and search engine, then get a tour of what ComfyPortal can do.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Sign in with passkeys",
+          "description": [
+            {
+              "text": "In Settings → Privacy & Security, choose ",
+              "bold": false
+            },
+            {
+              "text": "Enable Passkeys",
+              "bold": true
+            },
+            {
+              "text": " to sign in to supported websites with Touch ID or your Mac password. The same section has setup instructions if you use Bitwarden.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Optional weekly usage counts",
+          "description": [
+            {
+              "text": "Turn on ",
+              "bold": false
+            },
+            {
+              "text": "Share Anonymous Usage Statistics",
+              "bold": true
+            },
+            {
+              "text": " in Settings → Privacy & Security to help count weekly active installs.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "intro": "Peek at a link, sign in with a passkey, and give “Forgot password?” the afternoon off."
+}

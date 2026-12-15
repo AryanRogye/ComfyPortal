@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Defaults
+import SearchAutoComplete
 
 struct SearchView: View {
 
@@ -16,10 +17,10 @@ struct SearchView: View {
     let height: CGFloat
     let faviconService: FaviconService
     var onSelectSuggestion: (SearchSuggestion) -> Void
-    var onSearching: (String) -> [SearchSuggestion]
+    @Binding var searchSuggestions: [SearchSuggestion]
+    var onSearching: (String) -> Void
 
     @State private var highlightedSuggestionID: SearchSuggestion.ID?
-    @State private var searchSuggestions: [SearchSuggestion] = []
     @Bindable private var extensionStore = WebExtensionStore.shared
 
     private var backgroundColor: Color {
@@ -50,15 +51,16 @@ struct SearchView: View {
                         tabManager: tabManager,
                         target: target,
                         highlightedSuggestionID: $highlightedSuggestionID,
-                        searchSuggestions: searchSuggestions,
+                        searchSuggestions: $searchSuggestions,
                         height: height,
                         onSearching: { str in
                             guard !str.isEmpty else {
                                 searchSuggestions = []
                                 highlightedSuggestionID = nil
+                                self.onSearching(str)
                                 return
                             }
-                            searchSuggestions = self.onSearching(str)
+                            self.onSearching(str)
                             highlightedSuggestionID = nil
                         },
                         onSelectSuggestion: { suggestion in
@@ -92,14 +94,14 @@ struct SearchView: View {
                     .fill(backgroundColor)
             }
             .overlay(alignment: .top) {
-                if !searchSuggestions.isEmpty {
+                if !searchSuggestions.isEmpty, target?.isSearchFocused == true {
                     FloatingOverlayPanel(
                         overlayHeight: min(20 + CGFloat(searchSuggestions.count) * 48, 308)
                     ) {
                         SearchSuggestionsList(
                             faviconService: faviconService,
                             suggestions: searchSuggestions,
-                            highlightedID: highlightedSuggestionID
+                            highlightedID: highlightedSuggestionID,
                         ) { suggestion in
                             searchSuggestions = []
                             highlightedSuggestionID = nil
@@ -204,6 +206,7 @@ private struct SearchViewButton: View {
         height: 50,
         faviconService: FaviconService(),
         onSelectSuggestion: { _ in },
+        searchSuggestions: .constant([]),
         onSearching: { _ in [] }
     )
 }

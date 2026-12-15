@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SearchAutoComplete
 
 enum SearchPreference: String, CaseIterable {
     case activeTab = "Regular Tab"
@@ -36,17 +37,27 @@ struct TopBar: View {
         isTopBarCollapsed ? 20 : 50
     }
 
-    /// While Searching we can call this to get a list
-    /// of searchSuggestions (uses users history)
-    public func searching(
-        _ value: String
-    ) -> [SearchSuggestion] {
-        guard let target else { return [] }
-        return tabManager.services.searchCoordinator.suggestions(
+    /// Updates the rows while the same tab and query are still active.
+    private func updateSearchSuggestions(for value: String) {
+        guard let target, isAddressBarFocused, !value.isEmpty else {
+            clearSearchSuggestions()
+            return
+        }
+        let tabID = target.id
+        tabManager.services.searchCoordinator.suggestions(
             for: value,
             with: target.searchEngine,
-            tabs: tabManager.rawTabs
-        )
+            tabs: tabManager.rawTabs,
+            isPrivate: target.isPrivate
+        ) { suggestions in
+            guard tabManager.activeTabID == tabID, isAddressBarFocused, addressBarText == value else { return }
+            searchSuggestions = suggestions
+        }
+    }
+
+    private func clearSearchSuggestions() {
+        tabManager.services.searchCoordinator.autoCompleteManager.cancel()
+        searchSuggestions = []
     }
 
     var body: some View {
@@ -133,13 +144,15 @@ struct TopBar: View {
             if newValue && isTopBarCollapsed {
                 isTopBarCollapsed = false
             }
+            if !newValue {
+                clearSearchSuggestions()
+            }
+        }
+        .onChange(of: tabManager.activeTabID) {
+            clearSearchSuggestions()
         }
         .onChange(of: addressBarText) { _, newValue in
-            guard !newValue.isEmpty else {
-                searchSuggestions = []
-                return
-            }
-            self.searchSuggestions = self.searching(newValue)
+            updateSearchSuggestions(for: newValue)
         }
     }
 
@@ -200,14 +213,14 @@ struct TopBar: View {
 
         isAddressBarFocused = false
         addressBarText = ""
-        searchSuggestions = []
+        clearSearchSuggestions()
     }
 
     private var xmark: some View {
         Button {
             withAnimation(.bouncy(duration: 0.4, extraBounce: 0.15)) {
                 isAddressBarFocused = false
-                searchSuggestions = []
+                clearSearchSuggestions()
                 addressBarText = ""
             }
         } label: {

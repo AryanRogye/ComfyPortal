@@ -10,6 +10,7 @@ import SwiftUI
 struct PeekOverlay: View {
 
     @Bindable var tabManager: TabManager
+    @Bindable var comfyPortalVM: ComfyPortalViewModel
     @Bindable var passwordManager: PasswordManager
     @Bindable var webDownloadManager: WebDownloadManager
     @Bindable var blockStatsStore: BlockStatsStore
@@ -36,6 +37,7 @@ struct PeekOverlay: View {
         tab: WebViewModel,
         browserContentRect: CGRect,
         tabManager: TabManager,
+        comfyPortalVM: ComfyPortalViewModel,
         passwordManager: PasswordManager,
         webDownloadManager: WebDownloadManager,
         blockStatsStore: BlockStatsStore,
@@ -59,6 +61,7 @@ struct PeekOverlay: View {
         self._blockStatsStore = .init(blockStatsStore)
         self.faviconService = faviconService
         self._whatsNewManager = .init(whatsNewManager)
+        self._comfyPortalVM = .init(comfyPortalVM)
 
         _xOffset = .init(initialValue: shiftClickedRect.minX)
         _yOffset = .init(initialValue: shiftClickedRect.minY)
@@ -136,6 +139,7 @@ struct PeekOverlay: View {
 
             BrowserContentView(
                 tabManager: tabManager,
+                comfyPortalVM: comfyPortalVM,
                 passwordManager: passwordManager,
                 webDownloadManager: webDownloadManager,
                 blockStatsStore: blockStatsStore,

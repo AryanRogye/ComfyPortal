@@ -1,6 +1,7 @@
 #import <AppKit/AppKit.h>
 #import <WebKit/WebKit.h>
 #import <libproc.h>
+#import "../../ComfyPortalMacOS/Features/PasskeyAuthorization.h"
 
 // This wrapper exists only in ComfyPortal's custom WebKit build.
 @interface WKPreferences (ComfyPortalRuntimeCheck)
@@ -69,7 +70,16 @@ int main(int argc, char **argv) {
         check.window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 400, 300) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
         check.window.contentView = check.webView;
         NSURL *url = [NSURL URLWithString:[NSString stringWithUTF8String:argv[1]]];
-        [check.webView loadRequest:[NSURLRequest requestWithURL:url]];
+        // Exercise opening passkey settings before the first page load.
+        WKWebView *bootstrap = [[WKWebView alloc] initWithFrame:NSZeroRect configuration:configuration];
+        [bootstrap evaluateJavaScript:@"1" completionHandler:^(id result, NSError *error) {
+            if (error)
+                [check fail:error.description];
+            if (!loadPortalPasskeyManager())
+                [check fail:@"Cannot load the passkey manager"];
+            [check.webView loadRequest:[NSURLRequest requestWithURL:url]];
+            [bootstrap stopLoading];
+        }];
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 45 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
             [check fail:@"Timed out waiting for WebContent navigation"];
         });

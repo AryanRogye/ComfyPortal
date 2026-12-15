@@ -489,6 +489,12 @@ private struct DetailedExtensionView: View {
                 }
             }
 
+            if isInstalled && safariExtension.bundleIdentifier == BitwardenPasskeyHelp.bundleIdentifier {
+                Section("Passkeys") {
+                    BitwardenPasskeyHelp()
+                }
+            }
+
             Section("Details") {
                 LabeledContent("Bundle Identifier") {
                     Text(safariExtension.bundleIdentifier)

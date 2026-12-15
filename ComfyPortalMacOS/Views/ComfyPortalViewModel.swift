@@ -15,6 +15,8 @@ final class ComfyPortalViewModel {
     var isRequestingQuit: Bool = false
     var onTriggeredFeedbackInApp: Bool = false
 
+    var copiedResult: (id: UUID, value: String)?
+
     var onQuitApp: (() -> Void)?
     var onCancelQuit: (() -> Void)?
 

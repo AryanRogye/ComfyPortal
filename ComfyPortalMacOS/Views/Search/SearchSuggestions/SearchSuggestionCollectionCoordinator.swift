@@ -7,6 +7,7 @@
 
 import AppKit
 import SwiftUI
+import SearchAutoComplete
 
 // MARK: - SearchSuggestionCollectionCoordinator
 /// Coordinates the AppKit collection view used by the omnibar suggestions.

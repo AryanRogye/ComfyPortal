@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+import SearchAutoComplete
+import UIKit
 
 struct ComfyPortalTabBar: View {
 
@@ -102,18 +104,24 @@ struct ComfyPortalTabBar: View {
     }
 
     private func searchSuggestion(_ suggestion: SearchSuggestion) {
-        if let url = suggestion.url {
-            // This search flow was ported from macOS, where open-tab suggestions
-            // switch to the existing tab. On iOS, selecting a suggestion should
-            // continue navigation in the current/new tab, so we intentionally
-            // load the URL instead of calling tabManager.switchTo(_:).
-            tabManager.addTab(url: url.absoluteString)
-            searchSuggestions.removeAll()
-            withAnimation(.bouncy(duration: 0.4, extraBounce: 0.15)) {
-                isSearchFocused = false
-                sizing.collapseTabView()
-                search = ""
-            }
+        let isPrivate = target?.isPrivate ?? false
+        switch suggestion.kind {
+        case .history, .openTab:
+            // iOS opens the suggested URL in a new tab.
+            guard let url = suggestion.url else { return }
+            tabManager.addTab(isPrivate: isPrivate, url: url.absoluteString)
+        case .search:
+            tabManager.addTab(isPrivate: isPrivate, url: suggestion.query ?? suggestion.url?.absoluteString ?? suggestion.title)
+        case .calculator, .timeZone:
+            UIPasteboard.general.string = suggestion.title
+        }
+
+        tabManager.services.searchCoordinator.autoCompleteManager.cancel()
+        searchSuggestions.removeAll()
+        withAnimation(.bouncy(duration: 0.4, extraBounce: 0.15)) {
+            isSearchFocused = false
+            sizing.collapseTabView()
+            search = ""
         }
     }
 }
