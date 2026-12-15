@@ -135,6 +135,7 @@ struct NewTabQueryField: View {
                 for: newValue,
                 with: tab.searchEngine,
                 tabs: tabManager.tabs,
+                isPrivate: tab.isPrivate,
                 completion: { suggestions in
                     self.searchSuggestions = suggestions
                 }

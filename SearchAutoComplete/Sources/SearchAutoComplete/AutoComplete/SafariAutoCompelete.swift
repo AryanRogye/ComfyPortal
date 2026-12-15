@@ -12,14 +12,9 @@ public final class SafariAutoCompelete: AutoCompleteProvider {
     private let urlString = "https://clients1.google.com/complete/search"
     private let session: URLSession
 
-    public override init() {
-        session = .shared
-        super.init()
-    }
-
-    init(session: URLSession) {
+    public init(session: URLSession = .shared) {
         self.session = session
-        super.init()
+        super.init(name: .safari)
     }
 
     struct Response: Decodable {

@@ -12,6 +12,7 @@ struct CalculatorSuggestionsTests {
         let results = await manager.suggestions(
             for: "Two Plus Two",
             tabs: [],
+            isPrivate: false,
             searchEngine: "google"
         )
 
@@ -47,6 +48,7 @@ struct CalculatorSuggestionsTests {
         let results = await AutoCompleteManager(folderName: "ComfyPortal", providers: [CalculatorAutoComplete()]).suggestions(
             for: input,
             tabs: [],
+            isPrivate: false,
             searchEngine: "google"
         )
         #expect(results.map(\.title).contains(where: { $0 == expected }))
@@ -61,6 +63,7 @@ struct CalculatorSuggestionsTests {
         let results = await AutoCompleteManager(folderName: "ComfyPortal", providers: [CalculatorAutoComplete()]).suggestions(
             for: input,
             tabs: [],
+            isPrivate: false,
             searchEngine: "google"
         )
         #expect(!results.contains(where: { $0.kind == .calculator }))

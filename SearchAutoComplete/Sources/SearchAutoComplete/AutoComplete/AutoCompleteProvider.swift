@@ -5,9 +5,21 @@
 //  Created by Aryan Rogye on 12/14/26.
 //
 
+public enum AutoCompleteProviderName: String {
+    case calculator = "Calculator"
+    case timeZone = "TimeZone"
+    case history = "History"
+    case tab = "Tab"
+    case safari = "Safari"
+}
+
 public class AutoCompleteProvider {
 
-    public init() {}
+    let name: AutoCompleteProviderName
+
+    public init(name: AutoCompleteProviderName) {
+        self.name = name
+    }
 
     public func resolve(
         _ input: String,

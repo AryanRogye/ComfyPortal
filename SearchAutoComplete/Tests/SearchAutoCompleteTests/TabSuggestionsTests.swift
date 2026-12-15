@@ -15,7 +15,7 @@ struct TabSuggestionsTests {
         let results = await suggestions(for: "sWiFt", tabs: [exact, prefix, substring, unrelated])
 
         #expect(results.map(\.title) == ["Swift", "Swift Documentation", "Learn Swift"])
-        #expect(results.map(\.score) == [1_100, 1_075, 1_050])
+        #expect(results.map(\.score) == [950, 925, 900])
         let first = try #require(results.first)
         #expect(first.id == "open-tab-\(exact.id.uuidString)")
         #expect(first.kind == .openTab)
@@ -30,7 +30,7 @@ struct TabSuggestionsTests {
         let results = await suggestions(for: url.absoluteString, tabs: [tab])
 
         #expect(results.map(\.title) == ["Programming Guide"])
-        #expect(results.map(\.score) == [1_100])
+        #expect(results.map(\.score) == [950])
     }
 
     @Test func emptyQueryReturnsTabsWithURLsAndUsesFallbackTitles() async throws {
@@ -42,13 +42,14 @@ struct TabSuggestionsTests {
         let results = await suggestions(for: "", tabs: [hostOnly, urlOnly, missingURL])
 
         #expect(results.map(\.title) == ["example.com", url.absoluteString])
-        #expect(results.map(\.score) == [1_000, 1_000])
+        #expect(results.map(\.score) == [850, 850])
     }
 
     private func suggestions(for input: String, tabs: [SearchTab]) async -> [SearchSuggestion] {
         await AutoCompleteManager(folderName: "ComfyPortal", providers: [TabAutoComplete()]).suggestions(
             for: input,
             tabs: tabs,
+            isPrivate: false,
             searchEngine: "google"
         )
     }

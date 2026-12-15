@@ -9,6 +9,10 @@ import Foundation
 
 public final class CalculatorAutoComplete: AutoCompleteProvider {
 
+    public init() {
+        super.init(name: .calculator)
+    }
+
     public override func resolve(
         _ input: String,
         tabs: [SearchTab],

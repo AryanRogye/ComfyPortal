@@ -27,6 +27,10 @@ public final class TimeZoneAutoComplete: AutoCompleteProvider {
         return map.countries
     }()
 
+    public init() {
+        super.init(name: .timeZone)
+    }
+
     public override func resolve(
         _ input: String,
         tabs: [SearchTab],

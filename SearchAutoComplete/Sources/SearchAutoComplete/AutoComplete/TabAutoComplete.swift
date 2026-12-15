@@ -8,6 +8,11 @@
 import Foundation
 
 public final class TabAutoComplete: AutoCompleteProvider {
+
+    public init() {
+        super.init(name: .tab)
+    }
+
     public override func resolve(
         _ input: String,
         tabs: [SearchTab],
@@ -29,7 +34,7 @@ public final class TabAutoComplete: AutoCompleteProvider {
                 baseScore: AutoCompleteScore.tab.rawValue
             )
 
-            guard input.isEmpty || score > 1_000 else {
+            guard input.isEmpty || score > AutoCompleteScore.tab.rawValue else {
                 return nil
             }
 

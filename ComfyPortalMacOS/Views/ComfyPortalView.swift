@@ -273,6 +273,7 @@ struct ComfyPortalView: View {
                     for: value,
                     with: target.searchEngine,
                     tabs: tabManager.tabs,
+                    isPrivate: target.isPrivate,
                     completion: { suggestions in
                         self.searchSuggestions = suggestions
                     }

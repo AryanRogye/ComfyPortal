@@ -48,10 +48,16 @@ public final class AutoCompleteManager {
     public func suggestions(
         for input: String,
         tabs: [SearchTab],
+        isPrivate: Bool,
         searchEngine: String
     ) async -> [SearchSuggestion] {
-        let streams = providers.map {
-            $0.resolve(input, tabs: tabs, searchEngine: searchEngine, history: historyStore)
+        let streams = providers.compactMap { provider -> AsyncStream<[SearchSuggestion]>? in
+            if isPrivate {
+                if provider.name == .safari {
+                    return nil
+                }
+            }
+            return provider.resolve(input, tabs: tabs, searchEngine: searchEngine, history: historyStore)
         }
         return await withTaskGroup(of: [SearchSuggestion].self) { group in
             for stream in streams {
@@ -81,12 +87,18 @@ public final class AutoCompleteManager {
         for input: String,
         tabs: [SearchTab],
         searchEngine: String,
+        isPrivate: Bool,
         completion: @MainActor @Sendable @escaping ([SearchSuggestion]) -> Void
     ) {
+        if input.isEmpty {
+            suggestionTask?.cancel()
+            completion([])
+            return
+        }
         suggestionTask?.cancel()
         suggestionTask = Task { [weak self] in
             guard !Task.isCancelled, let self else { return }
-            let results = await suggestions(for: input, tabs: tabs, searchEngine: searchEngine)
+            let results = await suggestions(for: input, tabs: tabs, isPrivate: isPrivate, searchEngine: searchEngine)
             guard !Task.isCancelled else { return }
             completion(results.sorted { lhs, rhs in
                 if lhs.score == rhs.score {

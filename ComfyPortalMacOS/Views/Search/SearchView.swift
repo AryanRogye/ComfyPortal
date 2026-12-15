@@ -57,6 +57,7 @@ struct SearchView: View {
                             guard !str.isEmpty else {
                                 searchSuggestions = []
                                 highlightedSuggestionID = nil
+                                self.onSearching(str)
                                 return
                             }
                             self.onSearching(str)

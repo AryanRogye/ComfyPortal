@@ -552,6 +552,7 @@
 		9BB1711A30BD12CE001CF4ED /* NewTabQueryField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB1711930BD12CE001CF4ED /* NewTabQueryField.swift */; };
 		9BB38B8830D0A6F5000E1F9D /* SearchAutoComplete in Frameworks */ = {isa = PBXBuildFile; productRef = 9BB38B8730D0A6F5000E1F9D /* SearchAutoComplete */; };
 		9BB38B8A30D0A708000E1F9D /* SearchAutoComplete in Frameworks */ = {isa = PBXBuildFile; productRef = 9BB38B8930D0A708000E1F9D /* SearchAutoComplete */; };
+		9BB38B8C30D0A708000E1F9D /* SearchAutoComplete in Frameworks */ = {isa = PBXBuildFile; productRef = 9BB38B8B30D0A708000E1F9D /* SearchAutoComplete */; };
 		9BB38B8C30D0E917000E1F9D /* CopyToClipboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB38B8B30D0E914000E1F9D /* CopyToClipboardView.swift */; };
 		9BB38B8D30D0E917000E1F9D /* CopyToClipboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB38B8B30D0E914000E1F9D /* CopyToClipboardView.swift */; };
 		9BB9F02330A3B5D1005C7C35 /* strip-gradient.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */; };
@@ -1047,6 +1048,7 @@
 			files = (
 				9B6F8681304B3C4F00F6148E /* Defaults in Frameworks */,
 				9BE88E9130B78F50003F4E32 /* FaviconFinder in Frameworks */,
+				9BB38B8C30D0A708000E1F9D /* SearchAutoComplete in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2487,6 +2489,7 @@
 			packageProductDependencies = (
 				9B6F8680304B3C4F00F6148E /* Defaults */,
 				9BE88E9230B78F50003F4E32 /* FaviconFinder */,
+				9BB38B8B30D0A708000E1F9D /* SearchAutoComplete */,
 			);
 			productName = ComfyPortal;
 			productReference = 9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */;
@@ -4004,6 +4007,11 @@
 			package = 9BB38B8630D0A6F5000E1F9D /* XCLocalSwiftPackageReference "SearchAutoComplete" */;
 			productName = SearchAutoComplete;
 		};
+	9BB38B8B30D0A708000E1F9D /* SearchAutoComplete */ = {
+		isa = XCSwiftPackageProductDependency;
+		package = 9BB38B8630D0A6F5000E1F9D /* XCLocalSwiftPackageReference "SearchAutoComplete" */;
+		productName = SearchAutoComplete;
+	};
 		9BB9F02A30A3BDFA005C7C35 /* ComfyMarkdownCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ComfyMarkdownCore;

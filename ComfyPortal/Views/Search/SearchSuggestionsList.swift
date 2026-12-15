@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SearchAutoComplete
 
 struct SearchSuggestionsList: View {
 
@@ -82,10 +83,12 @@ struct SearchSuggestionRow: View {
             return "macwindow"
         case .history:
             return "clock.arrow.circlepath"
-        case .url:
-            return "globe"
         case .search:
             return "magnifyingglass"
+        case .calculator:
+            return "calculator"
+        case .timeZone:
+            return "clock"
         }
     }
 }

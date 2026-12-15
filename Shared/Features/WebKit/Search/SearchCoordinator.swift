@@ -29,7 +29,15 @@ final class SearchCoordinator {
 
     init() {
         let historyStore = HistoryStore(folderName: "ComfyPortal")
+        #if os(iOS)
+        // Keep iOS autocomplete local, as it was before the package migration.
+        self.autoCompleteManager = .init(
+            historyStore: historyStore,
+            providers: [CalculatorAutoComplete(), TimeZoneAutoComplete(), TabAutoComplete(), HistoryAutoComplete()]
+        )
+        #else
         self.autoCompleteManager = .init(historyStore: historyStore)
+        #endif
         self.historyStore = historyStore
 
         loadSearchHistory()
@@ -51,8 +59,14 @@ extension SearchCoordinator {
         for query: String,
         with searchEngine: SearchEngine,
         tabs: [any Tab],
+        isPrivate: Bool,
         completion: @MainActor @Sendable @escaping ([SearchSuggestion]) -> Void
     ) {
+        if query.isEmpty {
+            autoCompleteManager.cancel()
+            completion([])
+            return
+        }
         autoCompleteManager.suggestions(
             for: query,
             tabs: tabs.map {
@@ -64,6 +78,7 @@ extension SearchCoordinator {
                 )
             },
             searchEngine: searchEngine.rawValue,
+            isPrivate: isPrivate,
             completion: { suggestions in
 //                print("Query: \(query)")
 //                for suggestion in suggestions {

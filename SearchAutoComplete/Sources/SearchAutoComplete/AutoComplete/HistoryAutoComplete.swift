@@ -10,6 +10,11 @@ import Foundation
 public final class HistoryAutoComplete: AutoCompleteProvider {
     private let maxSuggestions = 8
 
+    public init() {
+        super.init(name: .history)
+    }
+
+
     public override func resolve(
         _ input: String,
         tabs: [SearchTab],
