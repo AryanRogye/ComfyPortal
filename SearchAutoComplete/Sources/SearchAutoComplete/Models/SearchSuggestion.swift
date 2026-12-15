@@ -7,11 +7,12 @@
 
 import Foundation
 
-public enum SearchSuggestionKind: Sendable {
-    case search
-    case calculator
-    case openTab
-    case history
+public enum SearchSuggestionKind: String, Sendable {
+    case search = "Search"
+    case calculator = "Calculator"
+    case timeZone = "Local Time"
+    case openTab = "Open Tab"
+    case history = "History"
 }
 
 /// A single row shown in the omnibar suggestion popup.

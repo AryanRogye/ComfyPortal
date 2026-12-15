@@ -70,7 +70,7 @@ struct SearchSuggestionRow: View {
         } else {
             Image(systemName: systemImage)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(secondaryStyle)
         }
     }
     
@@ -83,7 +83,9 @@ struct SearchSuggestionRow: View {
         case .search:
             return "magnifyingglass"
         case .calculator:
-            return "number"
+            return "plus.forwardslash.minus"
+        case .timeZone:
+            return "clock"
         }
     }
 }

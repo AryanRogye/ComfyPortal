@@ -21,6 +21,9 @@ let package = Package(
         // Targets can depend on other targets in this package and products from dependencies.
         .target(
             name: "SearchAutoComplete",
+            resources: [
+                .copy("Resources/TimeZoneRegions.json"),
+            ],
             swiftSettings: [
                 .enableUpcomingFeature("ApproachableConcurrency"),
             ],

@@ -22,7 +22,6 @@ import SearchAutoComplete
 final class SearchCoordinator {
     
     private(set) var historyStore: HistoryStore
-    let suggestionIndex = SuggestionIndex()
     let autoCompleteManager: AutoCompleteManager
     private var didLoadHistory = false
     private var pendingVisits: [(url: URL, title: String?)] = []
@@ -65,7 +64,13 @@ extension SearchCoordinator {
                 )
             },
             searchEngine: searchEngine.rawValue,
-            completion: completion
+            completion: { suggestions in
+//                print("Query: \(query)")
+//                for suggestion in suggestions {
+//                    print("\(suggestion.kind.rawValue)-\(suggestion.title)-\(suggestion.url)")
+//                }
+                completion(suggestions)
+            }
         )
     }
 
@@ -87,11 +92,10 @@ extension SearchCoordinator {
 extension SearchCoordinator {
     internal func loadSearchHistory() {
         Task { @MainActor in
+            await historyStore.load()
             let recent = await historyStore.recent(limit: 2000)
             history = Array(recent.prefix(15))
 
-            suggestionIndex.warm(with: recent)
-            
             didLoadHistory = true
             
             let pending = pendingVisits
@@ -120,12 +124,11 @@ extension SearchCoordinator {
         }
         
         Task { @MainActor in
-            guard let record = await historyStore.recordVisit(
+            await historyStore.recordVisit(
                 url: url,
                 title: title
-            ) else { return }
+            )
             
-            suggestionIndex.update(with: record)
             history = await historyStore.recent(limit: 15)
         }
     }

@@ -36,7 +36,7 @@ public final class HistoryAutoComplete: AutoCompleteProvider {
                         kind: .history,
                         subtitle: record.displayURL,
                         url: record.url,
-                        score: 500 - index
+                        score: AutoCompleteScore.history.rawValue - (index * 100)
                     )
                 }
                 continuation.yield(suggestions)

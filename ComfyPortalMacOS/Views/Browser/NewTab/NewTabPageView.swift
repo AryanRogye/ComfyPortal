@@ -20,6 +20,7 @@ struct NewTabPageView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Bindable var tabManager: TabManager
+    @Bindable var comfyPortalVM: ComfyPortalViewModel
     @Bindable var tab: WebViewModel
     let faviconService: FaviconService
 
@@ -49,6 +50,7 @@ struct NewTabPageView: View {
 
             NewTabQueryField(
                 tabManager: tabManager,
+                comfyPortalVM: comfyPortalVM,
                 tab: tab,
                 faviconService: faviconService,
                 isQueryFieldFocused: $isQueryFieldFocused,

@@ -11,6 +11,7 @@ public final class AutoCompleteManager {
         folderName: String,
         providers: [AutoCompleteProvider] = [
             CalculatorAutoComplete(),
+            TimeZoneAutoComplete(),
             SafariAutoCompelete(),
             TabAutoComplete(),
             HistoryAutoComplete()
@@ -23,6 +24,7 @@ public final class AutoCompleteManager {
         historyStore: HistoryStore,
         providers: [AutoCompleteProvider] = [
             CalculatorAutoComplete(),
+            TimeZoneAutoComplete(),
             SafariAutoCompelete(),
             TabAutoComplete(),
             HistoryAutoComplete()

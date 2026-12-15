@@ -26,7 +26,7 @@ public final class TabAutoComplete: AutoCompleteProvider {
                 query: input,
                 title: title,
                 subtitle: subtitle,
-                baseScore: 1_000
+                baseScore: AutoCompleteScore.tab.rawValue
             )
 
             guard input.isEmpty || score > 1_000 else {

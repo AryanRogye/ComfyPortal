@@ -36,6 +36,7 @@ struct NewTabQueryField: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Bindable var tabManager: TabManager
+    @Bindable var comfyPortalVM: ComfyPortalViewModel
     @Bindable var tab: WebViewModel
     let faviconService: FaviconService
     var isQueryFieldFocused: FocusState<Bool>.Binding
@@ -185,9 +186,24 @@ struct NewTabQueryField: View {
     }
 
     private func selectSuggestion(_ suggestion: SearchSuggestion) {
-        guard let url = suggestion.url else { return }
-        clearSearchSuggestions()
-        tab.loadURL(url)
+        switch suggestion.kind {
+        case .search:
+            tab.isSearchFocused = false
+            tab.loadURL(suggestion.title)
+        case .calculator, .timeZone:
+            NSPasteboard.general.clearContents()
+            guard NSPasteboard.general.setString(suggestion.title, forType: .string) else { return }
+            withAnimation(.spring(duration: 0.48, bounce: 0.22)) {
+                comfyPortalVM.copiedResult = (UUID(), suggestion.title)
+            }
+            return
+        case .history, .openTab:
+            guard let url = suggestion.url else { return }
+            tab.isSearchFocused = false
+            tab.loadURL(url)
+            return
+        }
+
     }
 
     private func clearSearchSuggestions() {

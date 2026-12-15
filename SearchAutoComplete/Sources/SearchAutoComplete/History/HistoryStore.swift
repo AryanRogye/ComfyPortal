@@ -13,7 +13,8 @@ import Foundation
 /// source of truth on disk; the index is only a bounded in-memory cache.
 ///
 /// Example:
-///     let historyStore = await HistoryStore.make()
+///     let historyStore = HistoryStore(folderName: "ComfyPortal")
+///     await historyStore.load()
 ///     await historyStore.recordVisit(url: url, title: title)
 public actor HistoryStore {
 
@@ -25,8 +26,7 @@ public actor HistoryStore {
 
     /// Creates an in-memory history store.
     ///
-    /// This initializer does not load from disk. Use `HistoryStore.make()`
-    /// when the app wants persisted browser history.
+    /// Call `load()` before recording visits when using persisted history.
     ///
     /// Example:
     ///     let emptyStore = HistoryStore(records: previewRecords)
@@ -129,8 +129,7 @@ extension HistoryStore {
     
     /// Applies persisted history from disk to the actor's in-memory dictionary.
     ///
-    /// This runs through `HistoryStore.make()`. The JSON file stores an array
-    /// because arrays are easier to inspect by hand, but the actor keeps
+    /// The JSON file stores an array for easy inspection, while the actor keeps
     /// records in a dictionary so visits can be updated by normalized URL. The
     /// actual file read happens in `loadRecords(from:)`.
     ///
@@ -145,7 +144,7 @@ extension HistoryStore {
     ///
     /// If the file is missing, the store starts empty. If decoding fails, the
     /// store also starts empty instead of crashing the browser on launch.
-    private func load() async {
+    public func load() async {
         let records = await Self.loadRecords(from: fileURL)
         recordsByURL = Dictionary(
             uniqueKeysWithValues: records.map { ($0.normalizedURL, $0) }
@@ -153,10 +152,6 @@ extension HistoryStore {
     }
     
     /// Reads persisted history from disk outside the actor executor.
-    ///
-    /// Example:
-    ///     `HistoryStore.make()` awaits this helper, then applies the loaded
-    ///     records back to actor state.
     private nonisolated static func loadRecords(
         from fileURL: URL
     ) async -> [HistoryRecord] {

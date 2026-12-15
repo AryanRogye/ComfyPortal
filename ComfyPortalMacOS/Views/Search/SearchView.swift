@@ -51,7 +51,7 @@ struct SearchView: View {
                         tabManager: tabManager,
                         target: target,
                         highlightedSuggestionID: $highlightedSuggestionID,
-                        searchSuggestions: searchSuggestions,
+                        searchSuggestions: $searchSuggestions,
                         height: height,
                         onSearching: { str in
                             guard !str.isEmpty else {
@@ -100,7 +100,7 @@ struct SearchView: View {
                         SearchSuggestionsList(
                             faviconService: faviconService,
                             suggestions: searchSuggestions,
-                            highlightedID: highlightedSuggestionID
+                            highlightedID: highlightedSuggestionID,
                         ) { suggestion in
                             searchSuggestions = []
                             highlightedSuggestionID = nil

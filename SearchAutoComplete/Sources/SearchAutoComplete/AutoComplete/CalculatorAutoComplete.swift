@@ -16,20 +16,21 @@ public final class CalculatorAutoComplete: AutoCompleteProvider {
         history: HistoryStore,
     ) -> AsyncStream<[SearchSuggestion]> {
 
-        guard let result = Calc.evaluate(input) else {
+        let isEquation = input.contains("=")
+        let result = isEquation ? Calc.solveLinearEquation(input) : Calc.evaluate(input).map(Calc.format)
+        guard let result else {
             return AsyncStream { continuation in
                 continuation.yield([])
                 continuation.finish()
             }
         }
-        let title = String(result == 0 ? 0 : result)
 
         let suggestion = SearchSuggestion(
             id: UUID().uuidString,
-            title: title.hasSuffix(".0") ? String(title.dropLast(2)) : title,
+            title: result,
             kind: .calculator,
             subtitle: "Calculator Result",
-            score: 1000
+            score: AutoCompleteScore.calculator.rawValue
         )
 
         return AsyncStream { continuation in
@@ -57,6 +58,82 @@ private struct Calc {
     private let chars: [Character]
     private var i = 0
 
+    /// Solves equations with signed decimal constants and x terms on either side.
+    /// For example, `2x + 5 = x + 10` gives 5.
+    static func solveLinearEquation(_ input: String) -> String? {
+        let sides = input.lowercased().split(separator: "=", omittingEmptySubsequences: false)
+        guard sides.count == 2,
+              let left = linearTerms(sides[0]),
+              let right = linearTerms(sides[1]) else { return nil }
+        let coefficient = left.coefficient - right.coefficient
+        let constant = right.constant - left.constant
+        guard coefficient.isFinite, constant.isFinite else { return nil }
+        if coefficient == 0 {
+            return constant == 0 ? "Infinitely many solutions" : "No solution"
+        }
+        let solution = constant / coefficient
+        return solution.isFinite ? "x = \(format(solution))" : nil
+    }
+
+    static func format(_ value: Double) -> String {
+        let text = String(value == 0 ? 0 : value)
+        return text.hasSuffix(".0") ? String(text.dropLast(2)) : text
+    }
+
+    private static func linearTerms(_ side: Substring) -> (coefficient: Double, constant: Double)? {
+        var remaining = side
+        guard let terms = readLinearTerms(&remaining), remaining.isEmpty else { return nil }
+        return terms
+    }
+
+    private static func readLinearTerms(_ remaining: inout Substring) -> (coefficient: Double, constant: Double)? {
+        var coefficient = 0.0
+        var constant = 0.0
+        var isFirstTerm = true
+        while true {
+            if let group = remaining.prefixMatch(of: /^\s*([+-]?)\s*([0-9]+(?:\.[0-9]*)?|\.[0-9]+)?\s*\(/) {
+                let (_, sign, number) = group.output
+                guard isFirstTerm || !sign.isEmpty else { return nil }
+                let magnitude = number.flatMap { Double($0) } ?? 1
+                guard magnitude.isFinite else { return nil }
+                remaining = remaining[group.range.upperBound...]
+                guard let terms = readLinearTerms(&remaining),
+                      let closing = remaining.prefixMatch(of: /^\s*\)\s*/) else { return nil }
+                remaining = remaining[closing.range.upperBound...]
+                guard let divisor = readDivisor(&remaining) else { return nil }
+                let multiplier = (sign == "-" ? -magnitude : magnitude) / divisor
+                coefficient += multiplier * terms.coefficient
+                constant += multiplier * terms.constant
+                isFirstTerm = false
+                continue
+            }
+
+            guard let match = remaining.prefixMatch(of: /^\s*([+-]?)\s*(?:([0-9]+(?:\.[0-9]*)?|\.[0-9]+)\s*(x?)|(x))\s*/) else { break }
+            let (_, sign, number, variable, bareVariable) = match.output
+            guard isFirstTerm || !sign.isEmpty else { return nil }
+            let magnitude = number.flatMap { Double($0) } ?? 1
+            guard magnitude.isFinite else { return nil }
+            remaining = remaining[match.range.upperBound...]
+            guard let divisor = readDivisor(&remaining) else { return nil }
+            let value = (sign == "-" ? -magnitude : magnitude) / divisor
+            if variable == "x" || bareVariable != nil {
+                coefficient += value
+            } else {
+                constant += value
+            }
+            isFirstTerm = false
+        }
+        guard !isFirstTerm, coefficient.isFinite, constant.isFinite else { return nil }
+        return (coefficient, constant)
+    }
+
+    private static func readDivisor(_ remaining: inout Substring) -> Double? {
+        guard let match = remaining.prefixMatch(of: /^\/\s*([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))\s*/) else { return 1 }
+        guard let divisor = Double(match.output.1), divisor.isFinite, divisor != 0 else { return nil }
+        remaining = remaining[match.range.upperBound...]
+        return divisor
+    }
+
     static func evaluate(_ input: String) -> Double? {
         let input = input.lowercased()
         var normalized = ""
@@ -71,7 +148,7 @@ private struct Calc {
         }
         normalized += input[start...]
 
-        guard normalized.contains(where: { "+-*/".contains($0) }) else { return nil }
+        guard normalized.contains(where: { "+-*/^".contains($0) }) else { return nil }
         var p = Calc(chars: Array(normalized))
         guard let v = p.expr(), p.i == p.chars.count, v.isFinite else { return nil }
         return v
@@ -110,6 +187,19 @@ private struct Calc {
     private mutating func factor() -> Double? {
         if eat("+") { return factor() }
         if eat("-") { return factor().map { -$0 } }
+        return power()
+    }
+
+    /// Powers group from the right, so `2^3^2` evaluates as `2^(3^2)`.
+    private mutating func power() -> Double? {
+        guard let base = primary() else { return nil }
+        guard eat("^") else { return base }
+        guard let exponent = factor() else { return nil }
+        let result = pow(base, exponent)
+        return result.isFinite ? result : nil
+    }
+
+    private mutating func primary() -> Double? {
         if eat("(") {
             guard let v = expr(), eat(")") else { return nil }
             return v

@@ -78,7 +78,7 @@ public final class SafariAutoCompelete: AutoCompleteProvider {
 
                     var suggestions: [SearchSuggestion] = []
                     for (index, result) in response.results.enumerated() {
-                        let relevance = 800 - (index * 10)
+                        let relevance = AutoCompleteScore.safari.rawValue - (index * 10)
                         suggestions.append(.init(
                             id: "google:\(result)",
                             title: result,
