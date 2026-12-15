@@ -66,11 +66,11 @@ extension Defaults.Keys {
         default: nil
     )
 
-    #if os(macOS)
     static let searchSuggestionsUseGoogle = Key<Bool>(
         "searchSuggestionsUseGoogle",
         default: false
     )
+    #if os(macOS)
     static let seenOnboarding = Key<Bool>(
         "seenOnboarding",
         default: false

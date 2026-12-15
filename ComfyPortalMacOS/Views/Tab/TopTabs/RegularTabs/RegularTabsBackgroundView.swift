@@ -144,18 +144,21 @@ extension RegularTabsBackgroundView {
                             lineWidth: 0.5
                         )
                 }
-                .shadow(
-                    color: .black.opacity(0.2),
-                    radius: 6,
-                    x: -3,
-                    y: 3
-                )
-                .shadow(
-                    color: .black.opacity(0.2),
-                    radius: 6,
-                    x: 3,
-                    y: 3
-                )
+            /// One tight shadow that just separates the tab's edge from its neighbors.
+            /// Kept small on purpose: the tab merges into the bar below, so a big
+            /// soft shadow makes it look like a floating card and bleeds downward.
+            /// At radius 2 the bottom leak is only ~2pt and blends into the bar.
+                .shadow(color: .black.opacity(0.25), radius: 2, x: 0, y: 0)
+            /// Cut off the ~2pt of shadow below the tab's bottom edge. Normally it
+            /// blends into the bar, but in split view it lands on the gap between
+            /// panes and shows up as a line.
+            /// Wide on the sides and top so the outline shadow there is untouched
+            /// (the flared feet sit 17pt outside the frame).
+                .mask {
+                    Rectangle()
+                        .padding(.horizontal, -40)
+                        .padding(.top, -20)
+                }
                 .ignoresSafeArea()
         }
     }
