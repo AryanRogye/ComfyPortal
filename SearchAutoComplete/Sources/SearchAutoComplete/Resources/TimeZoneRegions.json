@@ -1,0 +1,2192 @@
+{
+  "timeZoneDataVersion": "2026f",
+  "countries": {
+    "AD": {
+      "name": "Andorra",
+      "timeZoneIdentifiers": [
+        "Europe/Andorra"
+      ]
+    },
+    "AE": {
+      "name": "United Arab Emirates",
+      "timeZoneIdentifiers": [
+        "Asia/Dubai"
+      ]
+    },
+    "AF": {
+      "name": "Afghanistan",
+      "timeZoneIdentifiers": [
+        "Asia/Kabul"
+      ]
+    },
+    "AG": {
+      "name": "Antigua & Barbuda",
+      "timeZoneIdentifiers": [
+        "America/Antigua"
+      ]
+    },
+    "AI": {
+      "name": "Anguilla",
+      "timeZoneIdentifiers": [
+        "America/Anguilla"
+      ]
+    },
+    "AL": {
+      "name": "Albania",
+      "timeZoneIdentifiers": [
+        "Europe/Tirane"
+      ]
+    },
+    "AM": {
+      "name": "Armenia",
+      "timeZoneIdentifiers": [
+        "Asia/Yerevan"
+      ]
+    },
+    "AO": {
+      "name": "Angola",
+      "timeZoneIdentifiers": [
+        "Africa/Luanda"
+      ]
+    },
+    "AQ": {
+      "name": "Antarctica",
+      "timeZoneIdentifiers": [
+        "Antarctica/Casey",
+        "Antarctica/Davis",
+        "Antarctica/DumontDUrville",
+        "Antarctica/Mawson",
+        "Antarctica/McMurdo",
+        "Antarctica/Palmer",
+        "Antarctica/Rothera",
+        "Antarctica/South_Pole",
+        "Antarctica/Syowa",
+        "Antarctica/Troll",
+        "Antarctica/Vostok"
+      ]
+    },
+    "AR": {
+      "name": "Argentina",
+      "timeZoneIdentifiers": [
+        "America/Argentina/Buenos_Aires",
+        "America/Argentina/Catamarca",
+        "America/Argentina/Cordoba",
+        "America/Argentina/Jujuy",
+        "America/Argentina/La_Rioja",
+        "America/Argentina/Mendoza",
+        "America/Argentina/Rio_Gallegos",
+        "America/Argentina/Salta",
+        "America/Argentina/San_Juan",
+        "America/Argentina/San_Luis",
+        "America/Argentina/Tucuman",
+        "America/Argentina/Ushuaia"
+      ]
+    },
+    "AS": {
+      "name": "Samoa (American)",
+      "timeZoneIdentifiers": [
+        "Pacific/Pago_Pago"
+      ]
+    },
+    "AT": {
+      "name": "Austria",
+      "timeZoneIdentifiers": [
+        "Europe/Vienna"
+      ]
+    },
+    "AU": {
+      "name": "Australia",
+      "timeZoneIdentifiers": [
+        "Antarctica/Macquarie",
+        "Australia/Adelaide",
+        "Australia/Brisbane",
+        "Australia/Broken_Hill",
+        "Australia/Currie",
+        "Australia/Darwin",
+        "Australia/Eucla",
+        "Australia/Hobart",
+        "Australia/Lindeman",
+        "Australia/Lord_Howe",
+        "Australia/Melbourne",
+        "Australia/Perth",
+        "Australia/Sydney"
+      ],
+      "subdivisions": {
+        "AU-ACT": {
+          "name": "Australian Capital Territory",
+          "timeZoneIdentifiers": [
+            "Australia/Sydney"
+          ]
+        },
+        "AU-NSW": {
+          "name": "New South Wales",
+          "timeZoneIdentifiers": [
+            "Australia/Sydney",
+            "Australia/Broken_Hill",
+            "Australia/Lord_Howe"
+          ]
+        },
+        "AU-NT": {
+          "name": "Northern Territory",
+          "timeZoneIdentifiers": [
+            "Australia/Darwin"
+          ]
+        },
+        "AU-QLD": {
+          "name": "Queensland",
+          "timeZoneIdentifiers": [
+            "Australia/Brisbane",
+            "Australia/Lindeman"
+          ]
+        },
+        "AU-SA": {
+          "name": "South Australia",
+          "timeZoneIdentifiers": [
+            "Australia/Adelaide"
+          ]
+        },
+        "AU-TAS": {
+          "name": "Tasmania",
+          "timeZoneIdentifiers": [
+            "Australia/Hobart",
+            "Australia/Currie",
+            "Antarctica/Macquarie"
+          ]
+        },
+        "AU-VIC": {
+          "name": "Victoria",
+          "timeZoneIdentifiers": [
+            "Australia/Melbourne"
+          ]
+        },
+        "AU-WA": {
+          "name": "Western Australia",
+          "timeZoneIdentifiers": [
+            "Australia/Perth",
+            "Australia/Eucla"
+          ]
+        }
+      }
+    },
+    "AW": {
+      "name": "Aruba",
+      "timeZoneIdentifiers": [
+        "America/Aruba"
+      ]
+    },
+    "AX": {
+      "name": "Åland Islands",
+      "timeZoneIdentifiers": [
+        "Europe/Mariehamn"
+      ]
+    },
+    "AZ": {
+      "name": "Azerbaijan",
+      "timeZoneIdentifiers": [
+        "Asia/Baku"
+      ]
+    },
+    "BA": {
+      "name": "Bosnia & Herzegovina",
+      "timeZoneIdentifiers": [
+        "Europe/Sarajevo"
+      ]
+    },
+    "BB": {
+      "name": "Barbados",
+      "timeZoneIdentifiers": [
+        "America/Barbados"
+      ]
+    },
+    "BD": {
+      "name": "Bangladesh",
+      "timeZoneIdentifiers": [
+        "Asia/Dhaka"
+      ]
+    },
+    "BE": {
+      "name": "Belgium",
+      "timeZoneIdentifiers": [
+        "Europe/Brussels"
+      ]
+    },
+    "BF": {
+      "name": "Burkina Faso",
+      "timeZoneIdentifiers": [
+        "Africa/Ouagadougou"
+      ]
+    },
+    "BG": {
+      "name": "Bulgaria",
+      "timeZoneIdentifiers": [
+        "Europe/Sofia"
+      ]
+    },
+    "BH": {
+      "name": "Bahrain",
+      "timeZoneIdentifiers": [
+        "Asia/Bahrain"
+      ]
+    },
+    "BI": {
+      "name": "Burundi",
+      "timeZoneIdentifiers": [
+        "Africa/Bujumbura"
+      ]
+    },
+    "BJ": {
+      "name": "Benin",
+      "timeZoneIdentifiers": [
+        "Africa/Porto-Novo"
+      ]
+    },
+    "BL": {
+      "name": "St Barthelemy",
+      "timeZoneIdentifiers": [
+        "America/St_Barthelemy"
+      ]
+    },
+    "BM": {
+      "name": "Bermuda",
+      "timeZoneIdentifiers": [
+        "Atlantic/Bermuda"
+      ]
+    },
+    "BN": {
+      "name": "Brunei",
+      "timeZoneIdentifiers": [
+        "Asia/Brunei"
+      ]
+    },
+    "BO": {
+      "name": "Bolivia",
+      "timeZoneIdentifiers": [
+        "America/La_Paz"
+      ]
+    },
+    "BQ": {
+      "name": "Caribbean NL",
+      "timeZoneIdentifiers": [
+        "America/Kralendijk"
+      ]
+    },
+    "BR": {
+      "name": "Brazil",
+      "timeZoneIdentifiers": [
+        "America/Araguaina",
+        "America/Bahia",
+        "America/Belem",
+        "America/Boa_Vista",
+        "America/Campo_Grande",
+        "America/Cuiaba",
+        "America/Eirunepe",
+        "America/Fortaleza",
+        "America/Maceio",
+        "America/Manaus",
+        "America/Noronha",
+        "America/Porto_Velho",
+        "America/Recife",
+        "America/Rio_Branco",
+        "America/Santarem",
+        "America/Sao_Paulo"
+      ]
+    },
+    "BS": {
+      "name": "Bahamas",
+      "timeZoneIdentifiers": [
+        "America/Nassau"
+      ]
+    },
+    "BT": {
+      "name": "Bhutan",
+      "timeZoneIdentifiers": [
+        "Asia/Thimphu"
+      ]
+    },
+    "BV": {
+      "name": "Bouvet Island",
+      "timeZoneIdentifiers": []
+    },
+    "BW": {
+      "name": "Botswana",
+      "timeZoneIdentifiers": [
+        "Africa/Gaborone"
+      ]
+    },
+    "BY": {
+      "name": "Belarus",
+      "timeZoneIdentifiers": [
+        "Europe/Minsk"
+      ]
+    },
+    "BZ": {
+      "name": "Belize",
+      "timeZoneIdentifiers": [
+        "America/Belize"
+      ]
+    },
+    "CA": {
+      "name": "Canada",
+      "timeZoneIdentifiers": [
+        "America/Atikokan",
+        "America/Blanc-Sablon",
+        "America/Cambridge_Bay",
+        "America/Creston",
+        "America/Dawson",
+        "America/Dawson_Creek",
+        "America/Edmonton",
+        "America/Fort_Nelson",
+        "America/Glace_Bay",
+        "America/Goose_Bay",
+        "America/Halifax",
+        "America/Inuvik",
+        "America/Iqaluit",
+        "America/Moncton",
+        "America/Montreal",
+        "America/Nipigon",
+        "America/Pangnirtung",
+        "America/Rainy_River",
+        "America/Rankin_Inlet",
+        "America/Regina",
+        "America/Resolute",
+        "America/St_Johns",
+        "America/Swift_Current",
+        "America/Thunder_Bay",
+        "America/Toronto",
+        "America/Vancouver",
+        "America/Whitehorse",
+        "America/Winnipeg",
+        "America/Yellowknife"
+      ],
+      "subdivisions": {
+        "CA-AB": {
+          "name": "Alberta",
+          "timeZoneIdentifiers": [
+            "America/Edmonton"
+          ]
+        },
+        "CA-BC": {
+          "name": "British Columbia",
+          "timeZoneIdentifiers": [
+            "America/Vancouver",
+            "America/Creston",
+            "America/Dawson_Creek",
+            "America/Fort_Nelson",
+            "America/Edmonton"
+          ]
+        },
+        "CA-MB": {
+          "name": "Manitoba",
+          "timeZoneIdentifiers": [
+            "America/Winnipeg"
+          ]
+        },
+        "CA-NB": {
+          "name": "New Brunswick",
+          "timeZoneIdentifiers": [
+            "America/Moncton"
+          ]
+        },
+        "CA-NL": {
+          "name": "Newfoundland and Labrador",
+          "timeZoneIdentifiers": [
+            "America/St_Johns",
+            "America/Goose_Bay"
+          ]
+        },
+        "CA-NS": {
+          "name": "Nova Scotia",
+          "timeZoneIdentifiers": [
+            "America/Halifax",
+            "America/Glace_Bay"
+          ]
+        },
+        "CA-NT": {
+          "name": "Northwest Territories",
+          "timeZoneIdentifiers": [
+            "America/Edmonton",
+            "America/Inuvik",
+            "America/Yellowknife"
+          ]
+        },
+        "CA-NU": {
+          "name": "Nunavut",
+          "timeZoneIdentifiers": [
+            "America/Iqaluit",
+            "America/Pangnirtung",
+            "America/Atikokan",
+            "America/Resolute",
+            "America/Rankin_Inlet",
+            "America/Cambridge_Bay"
+          ]
+        },
+        "CA-ON": {
+          "name": "Ontario",
+          "timeZoneIdentifiers": [
+            "America/Toronto",
+            "America/Nipigon",
+            "America/Thunder_Bay",
+            "America/Atikokan",
+            "America/Winnipeg",
+            "America/Rainy_River"
+          ]
+        },
+        "CA-PE": {
+          "name": "Prince Edward Island",
+          "timeZoneIdentifiers": [
+            "America/Halifax"
+          ]
+        },
+        "CA-QC": {
+          "name": "Quebec",
+          "timeZoneIdentifiers": [
+            "America/Toronto",
+            "America/Montreal",
+            "America/Blanc-Sablon"
+          ]
+        },
+        "CA-SK": {
+          "name": "Saskatchewan",
+          "timeZoneIdentifiers": [
+            "America/Regina",
+            "America/Swift_Current",
+            "America/Edmonton"
+          ]
+        },
+        "CA-YT": {
+          "name": "Yukon",
+          "timeZoneIdentifiers": [
+            "America/Whitehorse",
+            "America/Dawson"
+          ]
+        }
+      }
+    },
+    "CC": {
+      "name": "Cocos (Keeling) Islands",
+      "timeZoneIdentifiers": [
+        "Indian/Cocos"
+      ]
+    },
+    "CD": {
+      "name": "Congo (Dem. Rep.)",
+      "timeZoneIdentifiers": [
+        "Africa/Kinshasa",
+        "Africa/Lubumbashi"
+      ]
+    },
+    "CF": {
+      "name": "Central African Rep.",
+      "timeZoneIdentifiers": [
+        "Africa/Bangui"
+      ]
+    },
+    "CG": {
+      "name": "Congo (Rep.)",
+      "timeZoneIdentifiers": [
+        "Africa/Brazzaville"
+      ]
+    },
+    "CH": {
+      "name": "Switzerland",
+      "timeZoneIdentifiers": [
+        "Europe/Zurich"
+      ]
+    },
+    "CI": {
+      "name": "Côte d’Ivoire",
+      "timeZoneIdentifiers": [
+        "Africa/Abidjan"
+      ]
+    },
+    "CK": {
+      "name": "Cook Islands",
+      "timeZoneIdentifiers": [
+        "Pacific/Rarotonga"
+      ]
+    },
+    "CL": {
+      "name": "Chile",
+      "timeZoneIdentifiers": [
+        "America/Coyhaique",
+        "America/Punta_Arenas",
+        "America/Santiago",
+        "Pacific/Easter"
+      ]
+    },
+    "CM": {
+      "name": "Cameroon",
+      "timeZoneIdentifiers": [
+        "Africa/Douala"
+      ]
+    },
+    "CN": {
+      "name": "China",
+      "timeZoneIdentifiers": [
+        "Asia/Chongqing",
+        "Asia/Harbin",
+        "Asia/Kashgar",
+        "Asia/Shanghai",
+        "Asia/Urumqi"
+      ]
+    },
+    "CO": {
+      "name": "Colombia",
+      "timeZoneIdentifiers": [
+        "America/Bogota"
+      ]
+    },
+    "CR": {
+      "name": "Costa Rica",
+      "timeZoneIdentifiers": [
+        "America/Costa_Rica"
+      ]
+    },
+    "CU": {
+      "name": "Cuba",
+      "timeZoneIdentifiers": [
+        "America/Havana"
+      ]
+    },
+    "CV": {
+      "name": "Cape Verde",
+      "timeZoneIdentifiers": [
+        "Atlantic/Cape_Verde"
+      ]
+    },
+    "CW": {
+      "name": "Curaçao",
+      "timeZoneIdentifiers": [
+        "America/Curacao"
+      ]
+    },
+    "CX": {
+      "name": "Christmas Island",
+      "timeZoneIdentifiers": [
+        "Indian/Christmas"
+      ]
+    },
+    "CY": {
+      "name": "Cyprus",
+      "timeZoneIdentifiers": [
+        "Asia/Famagusta",
+        "Asia/Nicosia"
+      ]
+    },
+    "CZ": {
+      "name": "Czech Republic",
+      "timeZoneIdentifiers": [
+        "Europe/Prague"
+      ]
+    },
+    "DE": {
+      "name": "Germany",
+      "timeZoneIdentifiers": [
+        "Europe/Berlin",
+        "Europe/Busingen"
+      ]
+    },
+    "DJ": {
+      "name": "Djibouti",
+      "timeZoneIdentifiers": [
+        "Africa/Djibouti"
+      ]
+    },
+    "DK": {
+      "name": "Denmark",
+      "timeZoneIdentifiers": [
+        "Europe/Copenhagen"
+      ]
+    },
+    "DM": {
+      "name": "Dominica",
+      "timeZoneIdentifiers": [
+        "America/Dominica"
+      ]
+    },
+    "DO": {
+      "name": "Dominican Republic",
+      "timeZoneIdentifiers": [
+        "America/Santo_Domingo"
+      ]
+    },
+    "DZ": {
+      "name": "Algeria",
+      "timeZoneIdentifiers": [
+        "Africa/Algiers"
+      ]
+    },
+    "EC": {
+      "name": "Ecuador",
+      "timeZoneIdentifiers": [
+        "America/Guayaquil",
+        "Pacific/Galapagos"
+      ]
+    },
+    "EE": {
+      "name": "Estonia",
+      "timeZoneIdentifiers": [
+        "Europe/Tallinn"
+      ]
+    },
+    "EG": {
+      "name": "Egypt",
+      "timeZoneIdentifiers": [
+        "Africa/Cairo"
+      ]
+    },
+    "EH": {
+      "name": "Western Sahara",
+      "timeZoneIdentifiers": [
+        "Africa/El_Aaiun"
+      ]
+    },
+    "ER": {
+      "name": "Eritrea",
+      "timeZoneIdentifiers": [
+        "Africa/Asmara"
+      ]
+    },
+    "ES": {
+      "name": "Spain",
+      "timeZoneIdentifiers": [
+        "Africa/Ceuta",
+        "Atlantic/Canary",
+        "Europe/Madrid"
+      ]
+    },
+    "ET": {
+      "name": "Ethiopia",
+      "timeZoneIdentifiers": [
+        "Africa/Addis_Ababa"
+      ]
+    },
+    "FI": {
+      "name": "Finland",
+      "timeZoneIdentifiers": [
+        "Europe/Helsinki"
+      ]
+    },
+    "FJ": {
+      "name": "Fiji",
+      "timeZoneIdentifiers": [
+        "Pacific/Fiji"
+      ]
+    },
+    "FK": {
+      "name": "Falkland Islands",
+      "timeZoneIdentifiers": [
+        "Atlantic/Stanley"
+      ]
+    },
+    "FM": {
+      "name": "Micronesia",
+      "timeZoneIdentifiers": [
+        "Pacific/Chuuk",
+        "Pacific/Kosrae",
+        "Pacific/Pohnpei",
+        "Pacific/Ponape",
+        "Pacific/Truk"
+      ]
+    },
+    "FO": {
+      "name": "Faroe Islands",
+      "timeZoneIdentifiers": [
+        "Atlantic/Faroe"
+      ]
+    },
+    "FR": {
+      "name": "France",
+      "timeZoneIdentifiers": [
+        "Europe/Paris"
+      ]
+    },
+    "GA": {
+      "name": "Gabon",
+      "timeZoneIdentifiers": [
+        "Africa/Libreville"
+      ]
+    },
+    "GB": {
+      "name": "Britain (UK)",
+      "timeZoneIdentifiers": [
+        "Europe/London"
+      ]
+    },
+    "GD": {
+      "name": "Grenada",
+      "timeZoneIdentifiers": [
+        "America/Grenada"
+      ]
+    },
+    "GE": {
+      "name": "Georgia",
+      "timeZoneIdentifiers": [
+        "Asia/Tbilisi"
+      ]
+    },
+    "GF": {
+      "name": "French Guiana",
+      "timeZoneIdentifiers": [
+        "America/Cayenne"
+      ]
+    },
+    "GG": {
+      "name": "Guernsey",
+      "timeZoneIdentifiers": [
+        "Europe/Guernsey"
+      ]
+    },
+    "GH": {
+      "name": "Ghana",
+      "timeZoneIdentifiers": [
+        "Africa/Accra"
+      ]
+    },
+    "GI": {
+      "name": "Gibraltar",
+      "timeZoneIdentifiers": [
+        "Europe/Gibraltar"
+      ]
+    },
+    "GL": {
+      "name": "Greenland",
+      "timeZoneIdentifiers": [
+        "America/Danmarkshavn",
+        "America/Godthab",
+        "America/Nuuk",
+        "America/Scoresbysund",
+        "America/Thule"
+      ]
+    },
+    "GM": {
+      "name": "Gambia",
+      "timeZoneIdentifiers": [
+        "Africa/Banjul"
+      ]
+    },
+    "GN": {
+      "name": "Guinea",
+      "timeZoneIdentifiers": [
+        "Africa/Conakry"
+      ]
+    },
+    "GP": {
+      "name": "Guadeloupe",
+      "timeZoneIdentifiers": [
+        "America/Guadeloupe"
+      ]
+    },
+    "GQ": {
+      "name": "Equatorial Guinea",
+      "timeZoneIdentifiers": [
+        "Africa/Malabo"
+      ]
+    },
+    "GR": {
+      "name": "Greece",
+      "timeZoneIdentifiers": [
+        "Europe/Athens"
+      ]
+    },
+    "GS": {
+      "name": "South Georgia & the South Sandwich Islands",
+      "timeZoneIdentifiers": [
+        "Atlantic/South_Georgia"
+      ]
+    },
+    "GT": {
+      "name": "Guatemala",
+      "timeZoneIdentifiers": [
+        "America/Guatemala"
+      ]
+    },
+    "GU": {
+      "name": "Guam",
+      "timeZoneIdentifiers": [
+        "Pacific/Guam"
+      ]
+    },
+    "GW": {
+      "name": "Guinea-Bissau",
+      "timeZoneIdentifiers": [
+        "Africa/Bissau"
+      ]
+    },
+    "GY": {
+      "name": "Guyana",
+      "timeZoneIdentifiers": [
+        "America/Guyana"
+      ]
+    },
+    "HK": {
+      "name": "Hong Kong",
+      "timeZoneIdentifiers": [
+        "Asia/Hong_Kong"
+      ]
+    },
+    "HM": {
+      "name": "Heard Island & McDonald Islands",
+      "timeZoneIdentifiers": []
+    },
+    "HN": {
+      "name": "Honduras",
+      "timeZoneIdentifiers": [
+        "America/Tegucigalpa"
+      ]
+    },
+    "HR": {
+      "name": "Croatia",
+      "timeZoneIdentifiers": [
+        "Europe/Zagreb"
+      ]
+    },
+    "HT": {
+      "name": "Haiti",
+      "timeZoneIdentifiers": [
+        "America/Port-au-Prince"
+      ]
+    },
+    "HU": {
+      "name": "Hungary",
+      "timeZoneIdentifiers": [
+        "Europe/Budapest"
+      ]
+    },
+    "ID": {
+      "name": "Indonesia",
+      "timeZoneIdentifiers": [
+        "Asia/Jakarta",
+        "Asia/Jayapura",
+        "Asia/Makassar",
+        "Asia/Pontianak"
+      ]
+    },
+    "IE": {
+      "name": "Ireland",
+      "timeZoneIdentifiers": [
+        "Europe/Dublin"
+      ]
+    },
+    "IL": {
+      "name": "Israel",
+      "timeZoneIdentifiers": [
+        "Asia/Jerusalem"
+      ]
+    },
+    "IM": {
+      "name": "Isle of Man",
+      "timeZoneIdentifiers": [
+        "Europe/Isle_of_Man"
+      ]
+    },
+    "IN": {
+      "name": "India",
+      "timeZoneIdentifiers": [
+        "Asia/Calcutta"
+      ]
+    },
+    "IO": {
+      "name": "British Indian Ocean Territory",
+      "timeZoneIdentifiers": [
+        "Indian/Chagos"
+      ]
+    },
+    "IQ": {
+      "name": "Iraq",
+      "timeZoneIdentifiers": [
+        "Asia/Baghdad"
+      ]
+    },
+    "IR": {
+      "name": "Iran",
+      "timeZoneIdentifiers": [
+        "Asia/Tehran"
+      ]
+    },
+    "IS": {
+      "name": "Iceland",
+      "timeZoneIdentifiers": [
+        "Atlantic/Reykjavik"
+      ]
+    },
+    "IT": {
+      "name": "Italy",
+      "timeZoneIdentifiers": [
+        "Europe/Rome"
+      ]
+    },
+    "JE": {
+      "name": "Jersey",
+      "timeZoneIdentifiers": [
+        "Europe/Jersey"
+      ]
+    },
+    "JM": {
+      "name": "Jamaica",
+      "timeZoneIdentifiers": [
+        "America/Jamaica"
+      ]
+    },
+    "JO": {
+      "name": "Jordan",
+      "timeZoneIdentifiers": [
+        "Asia/Amman"
+      ]
+    },
+    "JP": {
+      "name": "Japan",
+      "timeZoneIdentifiers": [
+        "Asia/Tokyo"
+      ]
+    },
+    "KE": {
+      "name": "Kenya",
+      "timeZoneIdentifiers": [
+        "Africa/Nairobi"
+      ]
+    },
+    "KG": {
+      "name": "Kyrgyzstan",
+      "timeZoneIdentifiers": [
+        "Asia/Bishkek"
+      ]
+    },
+    "KH": {
+      "name": "Cambodia",
+      "timeZoneIdentifiers": [
+        "Asia/Phnom_Penh"
+      ]
+    },
+    "KI": {
+      "name": "Kiribati",
+      "timeZoneIdentifiers": [
+        "Pacific/Enderbury",
+        "Pacific/Kanton",
+        "Pacific/Kiritimati",
+        "Pacific/Tarawa"
+      ]
+    },
+    "KM": {
+      "name": "Comoros",
+      "timeZoneIdentifiers": [
+        "Indian/Comoro"
+      ]
+    },
+    "KN": {
+      "name": "St Kitts & Nevis",
+      "timeZoneIdentifiers": [
+        "America/St_Kitts"
+      ]
+    },
+    "KP": {
+      "name": "Korea (North)",
+      "timeZoneIdentifiers": [
+        "Asia/Pyongyang"
+      ]
+    },
+    "KR": {
+      "name": "Korea (South)",
+      "timeZoneIdentifiers": [
+        "Asia/Seoul"
+      ]
+    },
+    "KW": {
+      "name": "Kuwait",
+      "timeZoneIdentifiers": [
+        "Asia/Kuwait"
+      ]
+    },
+    "KY": {
+      "name": "Cayman Islands",
+      "timeZoneIdentifiers": [
+        "America/Cayman"
+      ]
+    },
+    "KZ": {
+      "name": "Kazakhstan",
+      "timeZoneIdentifiers": [
+        "Asia/Almaty",
+        "Asia/Aqtau",
+        "Asia/Aqtobe",
+        "Asia/Atyrau",
+        "Asia/Oral",
+        "Asia/Qostanay",
+        "Asia/Qyzylorda"
+      ]
+    },
+    "LA": {
+      "name": "Laos",
+      "timeZoneIdentifiers": [
+        "Asia/Vientiane"
+      ]
+    },
+    "LB": {
+      "name": "Lebanon",
+      "timeZoneIdentifiers": [
+        "Asia/Beirut"
+      ]
+    },
+    "LC": {
+      "name": "St Lucia",
+      "timeZoneIdentifiers": [
+        "America/St_Lucia"
+      ]
+    },
+    "LI": {
+      "name": "Liechtenstein",
+      "timeZoneIdentifiers": [
+        "Europe/Vaduz"
+      ]
+    },
+    "LK": {
+      "name": "Sri Lanka",
+      "timeZoneIdentifiers": [
+        "Asia/Colombo"
+      ]
+    },
+    "LR": {
+      "name": "Liberia",
+      "timeZoneIdentifiers": [
+        "Africa/Monrovia"
+      ]
+    },
+    "LS": {
+      "name": "Lesotho",
+      "timeZoneIdentifiers": [
+        "Africa/Maseru"
+      ]
+    },
+    "LT": {
+      "name": "Lithuania",
+      "timeZoneIdentifiers": [
+        "Europe/Vilnius"
+      ]
+    },
+    "LU": {
+      "name": "Luxembourg",
+      "timeZoneIdentifiers": [
+        "Europe/Luxembourg"
+      ]
+    },
+    "LV": {
+      "name": "Latvia",
+      "timeZoneIdentifiers": [
+        "Europe/Riga"
+      ]
+    },
+    "LY": {
+      "name": "Libya",
+      "timeZoneIdentifiers": [
+        "Africa/Tripoli"
+      ]
+    },
+    "MA": {
+      "name": "Morocco",
+      "timeZoneIdentifiers": [
+        "Africa/Casablanca"
+      ]
+    },
+    "MC": {
+      "name": "Monaco",
+      "timeZoneIdentifiers": [
+        "Europe/Monaco"
+      ]
+    },
+    "MD": {
+      "name": "Moldova",
+      "timeZoneIdentifiers": [
+        "Europe/Chisinau"
+      ]
+    },
+    "ME": {
+      "name": "Montenegro",
+      "timeZoneIdentifiers": [
+        "Europe/Podgorica"
+      ]
+    },
+    "MF": {
+      "name": "St Martin (French)",
+      "timeZoneIdentifiers": [
+        "America/Marigot"
+      ]
+    },
+    "MG": {
+      "name": "Madagascar",
+      "timeZoneIdentifiers": [
+        "Indian/Antananarivo"
+      ]
+    },
+    "MH": {
+      "name": "Marshall Islands",
+      "timeZoneIdentifiers": [
+        "Pacific/Kwajalein",
+        "Pacific/Majuro"
+      ]
+    },
+    "MK": {
+      "name": "North Macedonia",
+      "timeZoneIdentifiers": [
+        "Europe/Skopje"
+      ]
+    },
+    "ML": {
+      "name": "Mali",
+      "timeZoneIdentifiers": [
+        "Africa/Bamako"
+      ]
+    },
+    "MM": {
+      "name": "Myanmar (Burma)",
+      "timeZoneIdentifiers": [
+        "Asia/Rangoon",
+        "Asia/Yangon"
+      ]
+    },
+    "MN": {
+      "name": "Mongolia",
+      "timeZoneIdentifiers": [
+        "Asia/Choibalsan",
+        "Asia/Hovd",
+        "Asia/Ulaanbaatar"
+      ]
+    },
+    "MO": {
+      "name": "Macau",
+      "timeZoneIdentifiers": [
+        "Asia/Macau"
+      ]
+    },
+    "MP": {
+      "name": "Northern Mariana Islands",
+      "timeZoneIdentifiers": [
+        "Pacific/Saipan"
+      ]
+    },
+    "MQ": {
+      "name": "Martinique",
+      "timeZoneIdentifiers": [
+        "America/Martinique"
+      ]
+    },
+    "MR": {
+      "name": "Mauritania",
+      "timeZoneIdentifiers": [
+        "Africa/Nouakchott"
+      ]
+    },
+    "MS": {
+      "name": "Montserrat",
+      "timeZoneIdentifiers": [
+        "America/Montserrat"
+      ]
+    },
+    "MT": {
+      "name": "Malta",
+      "timeZoneIdentifiers": [
+        "Europe/Malta"
+      ]
+    },
+    "MU": {
+      "name": "Mauritius",
+      "timeZoneIdentifiers": [
+        "Indian/Mauritius"
+      ]
+    },
+    "MV": {
+      "name": "Maldives",
+      "timeZoneIdentifiers": [
+        "Indian/Maldives"
+      ]
+    },
+    "MW": {
+      "name": "Malawi",
+      "timeZoneIdentifiers": [
+        "Africa/Blantyre"
+      ]
+    },
+    "MX": {
+      "name": "Mexico",
+      "timeZoneIdentifiers": [
+        "America/Bahia_Banderas",
+        "America/Cancun",
+        "America/Chihuahua",
+        "America/Ciudad_Juarez",
+        "America/Hermosillo",
+        "America/Matamoros",
+        "America/Mazatlan",
+        "America/Merida",
+        "America/Mexico_City",
+        "America/Monterrey",
+        "America/Ojinaga",
+        "America/Santa_Isabel",
+        "America/Tijuana"
+      ]
+    },
+    "MY": {
+      "name": "Malaysia",
+      "timeZoneIdentifiers": [
+        "Asia/Kuala_Lumpur",
+        "Asia/Kuching"
+      ]
+    },
+    "MZ": {
+      "name": "Mozambique",
+      "timeZoneIdentifiers": [
+        "Africa/Maputo"
+      ]
+    },
+    "NA": {
+      "name": "Namibia",
+      "timeZoneIdentifiers": [
+        "Africa/Windhoek"
+      ]
+    },
+    "NC": {
+      "name": "New Caledonia",
+      "timeZoneIdentifiers": [
+        "Pacific/Noumea"
+      ]
+    },
+    "NE": {
+      "name": "Niger",
+      "timeZoneIdentifiers": [
+        "Africa/Niamey"
+      ]
+    },
+    "NF": {
+      "name": "Norfolk Island",
+      "timeZoneIdentifiers": [
+        "Pacific/Norfolk"
+      ]
+    },
+    "NG": {
+      "name": "Nigeria",
+      "timeZoneIdentifiers": [
+        "Africa/Lagos"
+      ]
+    },
+    "NI": {
+      "name": "Nicaragua",
+      "timeZoneIdentifiers": [
+        "America/Managua"
+      ]
+    },
+    "NL": {
+      "name": "Netherlands",
+      "timeZoneIdentifiers": [
+        "Europe/Amsterdam"
+      ]
+    },
+    "NO": {
+      "name": "Norway",
+      "timeZoneIdentifiers": [
+        "Europe/Oslo"
+      ]
+    },
+    "NP": {
+      "name": "Nepal",
+      "timeZoneIdentifiers": [
+        "Asia/Kathmandu",
+        "Asia/Katmandu"
+      ]
+    },
+    "NR": {
+      "name": "Nauru",
+      "timeZoneIdentifiers": [
+        "Pacific/Nauru"
+      ]
+    },
+    "NU": {
+      "name": "Niue",
+      "timeZoneIdentifiers": [
+        "Pacific/Niue"
+      ]
+    },
+    "NZ": {
+      "name": "New Zealand",
+      "timeZoneIdentifiers": [
+        "Pacific/Auckland",
+        "Pacific/Chatham"
+      ]
+    },
+    "OM": {
+      "name": "Oman",
+      "timeZoneIdentifiers": [
+        "Asia/Muscat"
+      ]
+    },
+    "PA": {
+      "name": "Panama",
+      "timeZoneIdentifiers": [
+        "America/Panama"
+      ]
+    },
+    "PE": {
+      "name": "Peru",
+      "timeZoneIdentifiers": [
+        "America/Lima"
+      ]
+    },
+    "PF": {
+      "name": "French Polynesia",
+      "timeZoneIdentifiers": [
+        "Pacific/Gambier",
+        "Pacific/Marquesas",
+        "Pacific/Tahiti"
+      ]
+    },
+    "PG": {
+      "name": "Papua New Guinea",
+      "timeZoneIdentifiers": [
+        "Pacific/Bougainville",
+        "Pacific/Port_Moresby"
+      ]
+    },
+    "PH": {
+      "name": "Philippines",
+      "timeZoneIdentifiers": [
+        "Asia/Manila"
+      ]
+    },
+    "PK": {
+      "name": "Pakistan",
+      "timeZoneIdentifiers": [
+        "Asia/Karachi"
+      ]
+    },
+    "PL": {
+      "name": "Poland",
+      "timeZoneIdentifiers": [
+        "Europe/Warsaw"
+      ]
+    },
+    "PM": {
+      "name": "St Pierre & Miquelon",
+      "timeZoneIdentifiers": [
+        "America/Miquelon"
+      ]
+    },
+    "PN": {
+      "name": "Pitcairn",
+      "timeZoneIdentifiers": [
+        "Pacific/Pitcairn"
+      ]
+    },
+    "PR": {
+      "name": "Puerto Rico",
+      "timeZoneIdentifiers": [
+        "America/Puerto_Rico"
+      ]
+    },
+    "PS": {
+      "name": "Palestine",
+      "timeZoneIdentifiers": [
+        "Asia/Gaza",
+        "Asia/Hebron"
+      ]
+    },
+    "PT": {
+      "name": "Portugal",
+      "timeZoneIdentifiers": [
+        "Atlantic/Azores",
+        "Atlantic/Madeira",
+        "Europe/Lisbon"
+      ]
+    },
+    "PW": {
+      "name": "Palau",
+      "timeZoneIdentifiers": [
+        "Pacific/Palau"
+      ]
+    },
+    "PY": {
+      "name": "Paraguay",
+      "timeZoneIdentifiers": [
+        "America/Asuncion"
+      ]
+    },
+    "QA": {
+      "name": "Qatar",
+      "timeZoneIdentifiers": [
+        "Asia/Qatar"
+      ]
+    },
+    "RE": {
+      "name": "Réunion",
+      "timeZoneIdentifiers": [
+        "Indian/Reunion"
+      ]
+    },
+    "RO": {
+      "name": "Romania",
+      "timeZoneIdentifiers": [
+        "Europe/Bucharest"
+      ]
+    },
+    "RS": {
+      "name": "Serbia",
+      "timeZoneIdentifiers": [
+        "Europe/Belgrade"
+      ]
+    },
+    "RU": {
+      "name": "Russia",
+      "timeZoneIdentifiers": [
+        "Asia/Anadyr",
+        "Asia/Barnaul",
+        "Asia/Chita",
+        "Asia/Irkutsk",
+        "Asia/Kamchatka",
+        "Asia/Khandyga",
+        "Asia/Krasnoyarsk",
+        "Asia/Magadan",
+        "Asia/Novokuznetsk",
+        "Asia/Novosibirsk",
+        "Asia/Omsk",
+        "Asia/Sakhalin",
+        "Asia/Srednekolymsk",
+        "Asia/Tomsk",
+        "Asia/Ust-Nera",
+        "Asia/Vladivostok",
+        "Asia/Yakutsk",
+        "Asia/Yekaterinburg",
+        "Europe/Astrakhan",
+        "Europe/Kaliningrad",
+        "Europe/Kirov",
+        "Europe/Moscow",
+        "Europe/Samara",
+        "Europe/Saratov",
+        "Europe/Ulyanovsk",
+        "Europe/Volgograd"
+      ]
+    },
+    "RW": {
+      "name": "Rwanda",
+      "timeZoneIdentifiers": [
+        "Africa/Kigali"
+      ]
+    },
+    "SA": {
+      "name": "Saudi Arabia",
+      "timeZoneIdentifiers": [
+        "Asia/Riyadh"
+      ]
+    },
+    "SB": {
+      "name": "Solomon Islands",
+      "timeZoneIdentifiers": [
+        "Pacific/Guadalcanal"
+      ]
+    },
+    "SC": {
+      "name": "Seychelles",
+      "timeZoneIdentifiers": [
+        "Indian/Mahe"
+      ]
+    },
+    "SD": {
+      "name": "Sudan",
+      "timeZoneIdentifiers": [
+        "Africa/Khartoum"
+      ]
+    },
+    "SE": {
+      "name": "Sweden",
+      "timeZoneIdentifiers": [
+        "Europe/Stockholm"
+      ]
+    },
+    "SG": {
+      "name": "Singapore",
+      "timeZoneIdentifiers": [
+        "Asia/Singapore"
+      ]
+    },
+    "SH": {
+      "name": "St Helena",
+      "timeZoneIdentifiers": [
+        "Atlantic/St_Helena"
+      ]
+    },
+    "SI": {
+      "name": "Slovenia",
+      "timeZoneIdentifiers": [
+        "Europe/Ljubljana"
+      ]
+    },
+    "SJ": {
+      "name": "Svalbard & Jan Mayen",
+      "timeZoneIdentifiers": [
+        "Arctic/Longyearbyen"
+      ]
+    },
+    "SK": {
+      "name": "Slovakia",
+      "timeZoneIdentifiers": [
+        "Europe/Bratislava"
+      ]
+    },
+    "SL": {
+      "name": "Sierra Leone",
+      "timeZoneIdentifiers": [
+        "Africa/Freetown"
+      ]
+    },
+    "SM": {
+      "name": "San Marino",
+      "timeZoneIdentifiers": [
+        "Europe/San_Marino"
+      ]
+    },
+    "SN": {
+      "name": "Senegal",
+      "timeZoneIdentifiers": [
+        "Africa/Dakar"
+      ]
+    },
+    "SO": {
+      "name": "Somalia",
+      "timeZoneIdentifiers": [
+        "Africa/Mogadishu"
+      ]
+    },
+    "SR": {
+      "name": "Suriname",
+      "timeZoneIdentifiers": [
+        "America/Paramaribo"
+      ]
+    },
+    "SS": {
+      "name": "South Sudan",
+      "timeZoneIdentifiers": [
+        "Africa/Juba"
+      ]
+    },
+    "ST": {
+      "name": "Sao Tome & Principe",
+      "timeZoneIdentifiers": [
+        "Africa/Sao_Tome"
+      ]
+    },
+    "SV": {
+      "name": "El Salvador",
+      "timeZoneIdentifiers": [
+        "America/El_Salvador"
+      ]
+    },
+    "SX": {
+      "name": "St Maarten (Dutch)",
+      "timeZoneIdentifiers": [
+        "America/Lower_Princes"
+      ]
+    },
+    "SY": {
+      "name": "Syria",
+      "timeZoneIdentifiers": [
+        "Asia/Damascus"
+      ]
+    },
+    "SZ": {
+      "name": "Eswatini (Swaziland)",
+      "timeZoneIdentifiers": [
+        "Africa/Mbabane"
+      ]
+    },
+    "TC": {
+      "name": "Turks & Caicos Is",
+      "timeZoneIdentifiers": [
+        "America/Grand_Turk"
+      ]
+    },
+    "TD": {
+      "name": "Chad",
+      "timeZoneIdentifiers": [
+        "Africa/Ndjamena"
+      ]
+    },
+    "TF": {
+      "name": "French S. Terr.",
+      "timeZoneIdentifiers": [
+        "Indian/Kerguelen"
+      ]
+    },
+    "TG": {
+      "name": "Togo",
+      "timeZoneIdentifiers": [
+        "Africa/Lome"
+      ]
+    },
+    "TH": {
+      "name": "Thailand",
+      "timeZoneIdentifiers": [
+        "Asia/Bangkok"
+      ]
+    },
+    "TJ": {
+      "name": "Tajikistan",
+      "timeZoneIdentifiers": [
+        "Asia/Dushanbe"
+      ]
+    },
+    "TK": {
+      "name": "Tokelau",
+      "timeZoneIdentifiers": [
+        "Pacific/Fakaofo"
+      ]
+    },
+    "TL": {
+      "name": "East Timor",
+      "timeZoneIdentifiers": [
+        "Asia/Dili"
+      ]
+    },
+    "TM": {
+      "name": "Turkmenistan",
+      "timeZoneIdentifiers": [
+        "Asia/Ashgabat"
+      ]
+    },
+    "TN": {
+      "name": "Tunisia",
+      "timeZoneIdentifiers": [
+        "Africa/Tunis"
+      ]
+    },
+    "TO": {
+      "name": "Tonga",
+      "timeZoneIdentifiers": [
+        "Pacific/Tongatapu"
+      ]
+    },
+    "TR": {
+      "name": "Turkey",
+      "timeZoneIdentifiers": [
+        "Europe/Istanbul"
+      ]
+    },
+    "TT": {
+      "name": "Trinidad & Tobago",
+      "timeZoneIdentifiers": [
+        "America/Port_of_Spain"
+      ]
+    },
+    "TV": {
+      "name": "Tuvalu",
+      "timeZoneIdentifiers": [
+        "Pacific/Funafuti"
+      ]
+    },
+    "TW": {
+      "name": "Taiwan",
+      "timeZoneIdentifiers": [
+        "Asia/Taipei"
+      ]
+    },
+    "TZ": {
+      "name": "Tanzania",
+      "timeZoneIdentifiers": [
+        "Africa/Dar_es_Salaam"
+      ]
+    },
+    "UA": {
+      "name": "Ukraine",
+      "timeZoneIdentifiers": [
+        "Europe/Kiev",
+        "Europe/Kyiv",
+        "Europe/Simferopol",
+        "Europe/Uzhgorod",
+        "Europe/Zaporozhye"
+      ]
+    },
+    "UG": {
+      "name": "Uganda",
+      "timeZoneIdentifiers": [
+        "Africa/Kampala"
+      ]
+    },
+    "UM": {
+      "name": "US minor outlying islands",
+      "timeZoneIdentifiers": [
+        "Pacific/Johnston",
+        "Pacific/Midway",
+        "Pacific/Wake"
+      ]
+    },
+    "US": {
+      "name": "United States",
+      "timeZoneIdentifiers": [
+        "America/Adak",
+        "America/Anchorage",
+        "America/Boise",
+        "America/Chicago",
+        "America/Denver",
+        "America/Detroit",
+        "America/Indiana/Indianapolis",
+        "America/Indiana/Knox",
+        "America/Indiana/Marengo",
+        "America/Indiana/Petersburg",
+        "America/Indiana/Tell_City",
+        "America/Indiana/Vevay",
+        "America/Indiana/Vincennes",
+        "America/Indiana/Winamac",
+        "America/Juneau",
+        "America/Kentucky/Louisville",
+        "America/Kentucky/Monticello",
+        "America/Los_Angeles",
+        "America/Menominee",
+        "America/Metlakatla",
+        "America/New_York",
+        "America/Nome",
+        "America/North_Dakota/Beulah",
+        "America/North_Dakota/Center",
+        "America/North_Dakota/New_Salem",
+        "America/Phoenix",
+        "America/Shiprock",
+        "America/Sitka",
+        "America/Yakutat",
+        "Pacific/Honolulu"
+      ],
+      "subdivisions": {
+        "US-AK": {
+          "name": "Alaska",
+          "timeZoneIdentifiers": [
+            "America/Anchorage",
+            "America/Juneau",
+            "America/Sitka",
+            "America/Metlakatla",
+            "America/Yakutat",
+            "America/Nome",
+            "America/Adak"
+          ]
+        },
+        "US-AL": {
+          "name": "Alabama",
+          "timeZoneIdentifiers": [
+            "America/Chicago"
+          ]
+        },
+        "US-AR": {
+          "name": "Arkansas",
+          "timeZoneIdentifiers": [
+            "America/Chicago"
+          ]
+        },
+        "US-AZ": {
+          "name": "Arizona",
+          "timeZoneIdentifiers": [
+            "America/Phoenix",
+            "America/Denver"
+          ]
+        },
+        "US-CA": {
+          "name": "California",
+          "timeZoneIdentifiers": [
+            "America/Los_Angeles"
+          ]
+        },
+        "US-CO": {
+          "name": "Colorado",
+          "timeZoneIdentifiers": [
+            "America/Denver"
+          ]
+        },
+        "US-CT": {
+          "name": "Connecticut",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-DC": {
+          "name": "District of Columbia",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-DE": {
+          "name": "Delaware",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-FL": {
+          "name": "Florida",
+          "timeZoneIdentifiers": [
+            "America/New_York",
+            "America/Chicago"
+          ]
+        },
+        "US-GA": {
+          "name": "Georgia",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-HI": {
+          "name": "Hawaii",
+          "timeZoneIdentifiers": [
+            "Pacific/Honolulu"
+          ]
+        },
+        "US-IA": {
+          "name": "Iowa",
+          "timeZoneIdentifiers": [
+            "America/Chicago"
+          ]
+        },
+        "US-ID": {
+          "name": "Idaho",
+          "timeZoneIdentifiers": [
+            "America/Boise",
+            "America/Los_Angeles"
+          ]
+        },
+        "US-IL": {
+          "name": "Illinois",
+          "timeZoneIdentifiers": [
+            "America/Chicago"
+          ]
+        },
+        "US-IN": {
+          "name": "Indiana",
+          "timeZoneIdentifiers": [
+            "America/Indiana/Indianapolis",
+            "America/Indiana/Vincennes",
+            "America/Indiana/Winamac",
+            "America/Indiana/Marengo",
+            "America/Indiana/Petersburg",
+            "America/Indiana/Vevay",
+            "America/Indiana/Tell_City",
+            "America/Indiana/Knox",
+            "America/Chicago"
+          ]
+        },
+        "US-KS": {
+          "name": "Kansas",
+          "timeZoneIdentifiers": [
+            "America/Chicago",
+            "America/Denver"
+          ]
+        },
+        "US-KY": {
+          "name": "Kentucky",
+          "timeZoneIdentifiers": [
+            "America/Kentucky/Louisville",
+            "America/Kentucky/Monticello",
+            "America/Chicago"
+          ]
+        },
+        "US-LA": {
+          "name": "Louisiana",
+          "timeZoneIdentifiers": [
+            "America/Chicago"
+          ]
+        },
+        "US-MA": {
+          "name": "Massachusetts",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-MD": {
+          "name": "Maryland",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-ME": {
+          "name": "Maine",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-MI": {
+          "name": "Michigan",
+          "timeZoneIdentifiers": [
+            "America/Detroit",
+            "America/Menominee"
+          ]
+        },
+        "US-MN": {
+          "name": "Minnesota",
+          "timeZoneIdentifiers": [
+            "America/Chicago"
+          ]
+        },
+        "US-MO": {
+          "name": "Missouri",
+          "timeZoneIdentifiers": [
+            "America/Chicago"
+          ]
+        },
+        "US-MS": {
+          "name": "Mississippi",
+          "timeZoneIdentifiers": [
+            "America/Chicago"
+          ]
+        },
+        "US-MT": {
+          "name": "Montana",
+          "timeZoneIdentifiers": [
+            "America/Denver"
+          ]
+        },
+        "US-NC": {
+          "name": "North Carolina",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-ND": {
+          "name": "North Dakota",
+          "timeZoneIdentifiers": [
+            "America/Chicago",
+            "America/North_Dakota/Center",
+            "America/North_Dakota/New_Salem",
+            "America/North_Dakota/Beulah",
+            "America/Denver"
+          ]
+        },
+        "US-NE": {
+          "name": "Nebraska",
+          "timeZoneIdentifiers": [
+            "America/Chicago",
+            "America/Denver"
+          ]
+        },
+        "US-NH": {
+          "name": "New Hampshire",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-NJ": {
+          "name": "New Jersey",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-NM": {
+          "name": "New Mexico",
+          "timeZoneIdentifiers": [
+            "America/Denver",
+            "America/Shiprock"
+          ]
+        },
+        "US-NV": {
+          "name": "Nevada",
+          "timeZoneIdentifiers": [
+            "America/Los_Angeles",
+            "America/Denver"
+          ]
+        },
+        "US-NY": {
+          "name": "New York",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-OH": {
+          "name": "Ohio",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-OK": {
+          "name": "Oklahoma",
+          "timeZoneIdentifiers": [
+            "America/Chicago"
+          ]
+        },
+        "US-OR": {
+          "name": "Oregon",
+          "timeZoneIdentifiers": [
+            "America/Los_Angeles",
+            "America/Boise"
+          ]
+        },
+        "US-PA": {
+          "name": "Pennsylvania",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-RI": {
+          "name": "Rhode Island",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-SC": {
+          "name": "South Carolina",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-SD": {
+          "name": "South Dakota",
+          "timeZoneIdentifiers": [
+            "America/Chicago",
+            "America/Denver"
+          ]
+        },
+        "US-TN": {
+          "name": "Tennessee",
+          "timeZoneIdentifiers": [
+            "America/Chicago",
+            "America/New_York"
+          ]
+        },
+        "US-TX": {
+          "name": "Texas",
+          "timeZoneIdentifiers": [
+            "America/Chicago",
+            "America/Denver"
+          ]
+        },
+        "US-UT": {
+          "name": "Utah",
+          "timeZoneIdentifiers": [
+            "America/Denver"
+          ]
+        },
+        "US-VA": {
+          "name": "Virginia",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-VT": {
+          "name": "Vermont",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-WA": {
+          "name": "Washington",
+          "timeZoneIdentifiers": [
+            "America/Los_Angeles"
+          ]
+        },
+        "US-WI": {
+          "name": "Wisconsin",
+          "timeZoneIdentifiers": [
+            "America/Chicago"
+          ]
+        },
+        "US-WV": {
+          "name": "West Virginia",
+          "timeZoneIdentifiers": [
+            "America/New_York"
+          ]
+        },
+        "US-WY": {
+          "name": "Wyoming",
+          "timeZoneIdentifiers": [
+            "America/Denver"
+          ]
+        }
+      }
+    },
+    "UY": {
+      "name": "Uruguay",
+      "timeZoneIdentifiers": [
+        "America/Montevideo"
+      ]
+    },
+    "UZ": {
+      "name": "Uzbekistan",
+      "timeZoneIdentifiers": [
+        "Asia/Samarkand",
+        "Asia/Tashkent"
+      ]
+    },
+    "VA": {
+      "name": "Vatican City",
+      "timeZoneIdentifiers": [
+        "Europe/Vatican"
+      ]
+    },
+    "VC": {
+      "name": "St Vincent",
+      "timeZoneIdentifiers": [
+        "America/St_Vincent"
+      ]
+    },
+    "VE": {
+      "name": "Venezuela",
+      "timeZoneIdentifiers": [
+        "America/Caracas"
+      ]
+    },
+    "VG": {
+      "name": "Virgin Islands (UK)",
+      "timeZoneIdentifiers": [
+        "America/Tortola"
+      ]
+    },
+    "VI": {
+      "name": "Virgin Islands (US)",
+      "timeZoneIdentifiers": [
+        "America/St_Thomas"
+      ]
+    },
+    "VN": {
+      "name": "Vietnam",
+      "timeZoneIdentifiers": [
+        "Asia/Ho_Chi_Minh"
+      ]
+    },
+    "VU": {
+      "name": "Vanuatu",
+      "timeZoneIdentifiers": [
+        "Pacific/Efate"
+      ]
+    },
+    "WF": {
+      "name": "Wallis & Futuna",
+      "timeZoneIdentifiers": [
+        "Pacific/Wallis"
+      ]
+    },
+    "WS": {
+      "name": "Samoa (western)",
+      "timeZoneIdentifiers": [
+        "Pacific/Apia"
+      ]
+    },
+    "YE": {
+      "name": "Yemen",
+      "timeZoneIdentifiers": [
+        "Asia/Aden"
+      ]
+    },
+    "YT": {
+      "name": "Mayotte",
+      "timeZoneIdentifiers": [
+        "Indian/Mayotte"
+      ]
+    },
+    "ZA": {
+      "name": "South Africa",
+      "timeZoneIdentifiers": [
+        "Africa/Johannesburg"
+      ]
+    },
+    "ZM": {
+      "name": "Zambia",
+      "timeZoneIdentifiers": [
+        "Africa/Lusaka"
+      ]
+    },
+    "ZW": {
+      "name": "Zimbabwe",
+      "timeZoneIdentifiers": [
+        "Africa/Harare"
+      ]
+    }
+  },
+  "unassignedTimeZoneIdentifiers": [
+    "GMT"
+  ]
+}

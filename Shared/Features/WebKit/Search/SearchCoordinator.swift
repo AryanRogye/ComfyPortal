@@ -6,6 +6,8 @@
 //
 
 import Foundation
+import SearchAutoComplete
+import Defaults
 
 /// `SuggestionIndex`
 /// stores history in RAM so lookup is fast
@@ -20,14 +22,31 @@ import Foundation
 @MainActor
 final class SearchCoordinator {
     
-    private(set) var historyStore = HistoryStore()
-    let suggestionIndex = SuggestionIndex()
-    let suggestionProvider = SearchSuggestionProvider()
+    private(set) var historyStore: HistoryStore
+    let autoCompleteManager: AutoCompleteManager
     private var didLoadHistory = false
     private var pendingVisits: [(url: URL, title: String?)] = []
     private(set) var history: [HistoryRecord] = []
 
+    var searchSuggestionsUseGoogle: Bool = Defaults[.searchSuggestionsUseGoogle] {
+        didSet {
+            Defaults[.searchSuggestionsUseGoogle] = searchSuggestionsUseGoogle
+        }
+    }
+
     init() {
+        let historyStore = HistoryStore(folderName: "ComfyPortal")
+        #if os(iOS)
+        // Keep iOS autocomplete local, as it was before the package migration.
+        self.autoCompleteManager = .init(
+            historyStore: historyStore,
+            providers: [CalculatorAutoComplete(), TimeZoneAutoComplete(), TabAutoComplete(), HistoryAutoComplete()]
+        )
+        #else
+        self.autoCompleteManager = .init(historyStore: historyStore)
+        #endif
+        self.historyStore = historyStore
+
         loadSearchHistory()
     }
 }
@@ -42,32 +61,60 @@ extension SearchCoordinator {
             searchEngine: searchEngine
         )
     }
-    
+
     public func suggestions(
         for query: String,
         with searchEngine: SearchEngine,
         tabs: [any Tab],
-    ) -> [SearchSuggestion] {
-        suggestionProvider.suggestions(
+        isPrivate: Bool,
+        completion: @MainActor @Sendable @escaping ([SearchSuggestion]) -> Void
+    ) {
+        if query.isEmpty {
+            autoCompleteManager.cancel()
+            completion([])
+            return
+        }
+        autoCompleteManager.suggestions(
             for: query,
-            tabs: tabs,
-            index: suggestionIndex,
-            searchEngine: searchEngine
+            tabs: tabs.map {
+                SearchTab(
+                    id: $0.id,
+                    title: $0.webViewModel.pageTitle,
+                    urlHost: $0.webViewModel.currentURL?.host(),
+                    url: $0.webViewModel.currentURL
+                )
+            },
+            searchEngine: searchEngine.rawValue,
+            isPrivate: isPrivate,
+            searchSuggestionsUseGoogle: searchSuggestionsUseGoogle,
+            completion: { suggestions in
+                completion(suggestions)
+            }
         )
     }
+
+
+//    public func suggestions(
+//        for query: String,
+//        with searchEngine: SearchEngine,
+//        tabs: [any Tab],
+//    ) -> [SearchSuggestion] {
+//        suggestionProvider.suggestions(
+//            for: query,
+//            tabs: tabs,
+//            index: suggestionIndex,
+//            searchEngine: searchEngine
+//        )
+//    }
 }
 
 extension SearchCoordinator {
     internal func loadSearchHistory() {
         Task { @MainActor in
-            let store = await HistoryStore.make()
-            let recent = await store.recent(limit: 2000)
-            
-            historyStore = store
+            await historyStore.load()
+            let recent = await historyStore.recent(limit: 2000)
             history = Array(recent.prefix(15))
 
-            suggestionIndex.warm(with: recent)
-            
             didLoadHistory = true
             
             let pending = pendingVisits
@@ -96,12 +143,11 @@ extension SearchCoordinator {
         }
         
         Task { @MainActor in
-            guard let record = await historyStore.recordVisit(
+            await historyStore.recordVisit(
                 url: url,
                 title: title
-            ) else { return }
+            )
             
-            suggestionIndex.update(with: record)
             history = await historyStore.recent(limit: 15)
         }
     }

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Defaults
+import SearchAutoComplete
 
 struct SearchTextField: View {
 
@@ -14,7 +15,7 @@ struct SearchTextField: View {
     @Bindable var tabManager: TabManager
     @Bindable var target: WebViewModel
     @Binding var highlightedSuggestionID: SearchSuggestion.ID?
-    let searchSuggestions: [SearchSuggestion]
+    @Binding var searchSuggestions: [SearchSuggestion]
     let height: CGFloat
 
     let onSearching: (String) -> Void

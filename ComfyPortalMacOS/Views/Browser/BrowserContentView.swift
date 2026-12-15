@@ -9,6 +9,7 @@ import SwiftUI
 
 struct BrowserContentView: View {
     @Bindable var tabManager: TabManager
+    @Bindable var comfyPortalVM: ComfyPortalViewModel
     @Bindable var passwordManager: PasswordManager
     @Bindable var webDownloadManager: WebDownloadManager
     @Bindable var blockStatsStore: BlockStatsStore
@@ -23,6 +24,7 @@ struct BrowserContentView: View {
             if tab.isShowingNewTabPage {
                 NewTabPageView(
                     tabManager: tabManager,
+                    comfyPortalVM: comfyPortalVM,
                     tab: tab,
                     faviconService: faviconService
                 )

@@ -8,6 +8,7 @@
 import SwiftUI
 import Defaults
 import WebKit
+import SearchAutoComplete
 
 struct HoverTabInfo {
     let tab: any Tab
@@ -70,6 +71,10 @@ struct ComfyPortalView: View {
     /// Same rect whether or not the active tab is split.
     /// e.g. window 1200x800 with the tab bar showing -> (0, 45, 1200, 755)
     @State private var browserContentRect: CGRect = .zero
+
+    @State private var searchSuggestions: [SearchSuggestion] = []
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -195,6 +200,7 @@ struct ComfyPortalView: View {
                     tab: peekTab,
                     browserContentRect: peekExpandedRect,
                     tabManager: tabManager,
+                    comfyPortalVM: comfyPortalVM,
                     passwordManager: passwordManager,
                     webDownloadManager: webDownloadManager,
                     blockStatsStore: blockStatsStore,
@@ -210,6 +216,20 @@ struct ComfyPortalView: View {
                     self.peekTab = nil
                     self.peekConfig = nil
                 }
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if let copiedResult = comfyPortalVM.copiedResult {
+                CopyToClipboardView(result: copiedResult.value)
+                    .id(copiedResult.id)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    .task(id: copiedResult.id) {
+                        try? await Task.sleep(for: .seconds(5))
+                        guard !Task.isCancelled else { return }
+                        withAnimation(.easeIn(duration: 0.28)) {
+                            self.comfyPortalVM.copiedResult = nil
+                        }
+                    }
             }
         }
         .coordinateSpace(name: "browser")
@@ -247,11 +267,16 @@ struct ComfyPortalView: View {
             onSelectSuggestion: { suggestion in
                 selectSuggestion(suggestion, from: target)
             },
+            searchSuggestions: $searchSuggestions,
             onSearching: { value in
                 tabManager.services.searchCoordinator.suggestions(
                     for: value,
                     with: target.searchEngine,
-                    tabs: tabManager.tabs
+                    tabs: tabManager.tabs,
+                    isPrivate: target.isPrivate,
+                    completion: { suggestions in
+                        self.searchSuggestions = suggestions
+                    }
                 )
             }
         )
@@ -261,6 +286,7 @@ struct ComfyPortalView: View {
     private func browserView(activeTab: WebViewModel) -> some View {
         BrowserContentView(
             tabManager: tabManager,
+            comfyPortalVM: comfyPortalVM,
             passwordManager: passwordManager,
             webDownloadManager: webDownloadManager,
             blockStatsStore: blockStatsStore,
@@ -446,8 +472,22 @@ struct ComfyPortalView: View {
     }
 
     private func selectSuggestion(_ suggestion: SearchSuggestion, from target: WebViewModel) {
-        guard let url = suggestion.url else { return }
-        target.isSearchFocused = false
-        target.loadURL(url)
+        switch suggestion.kind {
+        case .search:
+            target.isSearchFocused = false
+            target.loadURL(suggestion.title)
+        case .calculator, .timeZone:
+            NSPasteboard.general.clearContents()
+            guard NSPasteboard.general.setString(suggestion.title, forType: .string) else { return }
+            withAnimation(.spring(duration: 0.48, bounce: 0.22)) {
+                comfyPortalVM.copiedResult = (UUID(), suggestion.title)
+            }
+            return
+        case .history, .openTab:
+            guard let url = suggestion.url else { return }
+            target.isSearchFocused = false
+            target.loadURL(url)
+            return
+        }
     }
 }

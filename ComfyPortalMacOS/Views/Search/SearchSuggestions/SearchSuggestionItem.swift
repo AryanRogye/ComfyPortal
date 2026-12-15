@@ -7,6 +7,7 @@
 
 import AppKit
 import SwiftUI
+import SearchAutoComplete
 
 // MARK: - SearchSuggestionItem
 /// Reusable AppKit collection item that hosts one SwiftUI suggestion row.

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Defaults
+import SearchAutoComplete
 
 struct ComfyPortalTabView: View {
 
@@ -22,16 +23,27 @@ struct ComfyPortalTabView: View {
     @Default(.searchEngine)
     private var searchEngine: SearchEngine
 
-    /// While Searching we can call this to get a list
-    /// of searchSuggestions (uses users history)
-    public func searching(
-        _ value: String
-    ) -> [SearchSuggestion] {
-        return tabManager.services.searchCoordinator.suggestions(
+    /// Updates the rows while the same tab and query are still active.
+    private func updateSearchSuggestions(for value: String) {
+        guard sizing.showExpandedTabView, !value.isEmpty else {
+            clearSearchSuggestions()
+            return
+        }
+        let tabID = target?.id
+        tabManager.services.searchCoordinator.suggestions(
             for: value,
             with: searchEngine,
-            tabs: tabManager.rawTabs
-        )
+            tabs: tabManager.rawTabs,
+            isPrivate: target?.isPrivate ?? false
+        ) { suggestions in
+            guard tabManager.activeTabID == tabID, sizing.showExpandedTabView, search == value else { return }
+            searchSuggestions = suggestions
+        }
+    }
+
+    private func clearSearchSuggestions() {
+        tabManager.services.searchCoordinator.autoCompleteManager.cancel()
+        searchSuggestions = []
     }
 
     var body: some View {
@@ -47,11 +59,7 @@ struct ComfyPortalTabView: View {
                             searchText()
                         }
                         .onChange(of: search) { _, newValue in
-                            guard !newValue.isEmpty else {
-                                searchSuggestions = []
-                                return
-                            }
-                            self.searchSuggestions = self.searching(newValue)
+                            updateSearchSuggestions(for: newValue)
                         }
 
                 } else {
@@ -113,15 +121,23 @@ struct ComfyPortalTabView: View {
         /// When TextField is shown focus it
         .onChange(of: sizing.showExpandedTabView) { _, newValue in
             isSearchFocused = newValue
+            if newValue {
+                updateSearchSuggestions(for: search)
+            } else {
+                clearSearchSuggestions()
+            }
+        }
+        .onChange(of: tabManager.activeTabID) {
+            clearSearchSuggestions()
         }
     }
 
     private func searchText() {
-        tabManager.addTab(url: search)
+        tabManager.addTab(isPrivate: target?.isPrivate ?? false, url: search)
 
         isSearchFocused = false
         search = ""
-        searchSuggestions = []
+        clearSearchSuggestions()
         sizing.collapseTabView()
         isShowingAllTabs = false
     }

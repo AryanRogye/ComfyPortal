@@ -20,6 +20,7 @@ struct NewTabPageView: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Bindable var tabManager: TabManager
+    @Bindable var comfyPortalVM: ComfyPortalViewModel
     @Bindable var tab: WebViewModel
     let faviconService: FaviconService
 
@@ -38,9 +39,6 @@ struct NewTabPageView: View {
     var body: some View {
         newTabBackground
         VStack(spacing: 12) {
-            Spacer(minLength: 0)
-                .frame(maxHeight: 145)
-
             NewTabHeaderView(
                 tab: tab,
                 isQueryFieldFocused: $isQueryFieldFocused
@@ -49,6 +47,7 @@ struct NewTabPageView: View {
 
             NewTabQueryField(
                 tabManager: tabManager,
+                comfyPortalVM: comfyPortalVM,
                 tab: tab,
                 faviconService: faviconService,
                 isQueryFieldFocused: $isQueryFieldFocused,
@@ -61,6 +60,8 @@ struct NewTabPageView: View {
         .frame(maxWidth: 620)
         .padding(.horizontal, 32)
         .padding(.vertical, 16)
+        // Keep the search field anchored while the suggestions grow below it.
+        .padding(.top, 157)
         .frame(
             maxWidth: .infinity,
             maxHeight: .infinity,
