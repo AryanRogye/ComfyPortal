@@ -49,10 +49,11 @@ public final class AutoCompleteManager {
         for input: String,
         tabs: [SearchTab],
         isPrivate: Bool,
+        searchSuggestionsUseGoogle: Bool,
         searchEngine: String
     ) async -> [SearchSuggestion] {
         let streams = providers.compactMap { provider -> AsyncStream<[SearchSuggestion]>? in
-            if isPrivate {
+            if isPrivate || !searchSuggestionsUseGoogle {
                 if provider.name == .safari {
                     return nil
                 }
@@ -88,6 +89,7 @@ public final class AutoCompleteManager {
         tabs: [SearchTab],
         searchEngine: String,
         isPrivate: Bool,
+        searchSuggestionsUseGoogle: Bool,
         completion: @MainActor @Sendable @escaping ([SearchSuggestion]) -> Void
     ) {
         if input.isEmpty {
@@ -98,7 +100,13 @@ public final class AutoCompleteManager {
         suggestionTask?.cancel()
         suggestionTask = Task { [weak self] in
             guard !Task.isCancelled, let self else { return }
-            let results = await suggestions(for: input, tabs: tabs, isPrivate: isPrivate, searchEngine: searchEngine)
+            let results = await suggestions(
+                for: input,
+                tabs: tabs,
+                isPrivate: isPrivate,
+                searchSuggestionsUseGoogle: searchSuggestionsUseGoogle,
+                searchEngine: searchEngine
+            )
             guard !Task.isCancelled else { return }
             completion(results.sorted { lhs, rhs in
                 if lhs.score == rhs.score {

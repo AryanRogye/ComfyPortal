@@ -14,7 +14,7 @@ struct AutoCompleteManagerTests {
         )
         var snapshots: [[SearchSuggestion]] = []
 
-        manager.suggestions(for: "2+2", tabs: [tab], searchEngine: "google", isPrivate: false) {
+        manager.suggestions(for: "2+2", tabs: [tab], searchEngine: "google", isPrivate: false, searchSuggestionsUseGoogle: true) {
             snapshots.append($0)
         }
         await manager.waitForCompletion()
@@ -29,10 +29,10 @@ struct AutoCompleteManagerTests {
         )
         var snapshots: [[String]] = []
 
-        manager.suggestions(for: "1+1", tabs: [], searchEngine: "google", isPrivate: false) {
+        manager.suggestions(for: "1+1", tabs: [], searchEngine: "google", isPrivate: false, searchSuggestionsUseGoogle: true) {
             snapshots.append($0.map(\.title))
         }
-        manager.suggestions(for: "2+2", tabs: [], searchEngine: "google", isPrivate: false) {
+        manager.suggestions(for: "2+2", tabs: [], searchEngine: "google", isPrivate: false, searchSuggestionsUseGoogle: true) {
             snapshots.append($0.map(\.title))
         }
         await manager.waitForCompletion()
@@ -49,7 +49,7 @@ struct AutoCompleteManagerTests {
         google.reply.continuation.finish()
         var snapshots: [[String]] = []
 
-        manager.suggestions(for: "2+2", tabs: [], searchEngine: "google", isPrivate: true) {
+        manager.suggestions(for: "2+2", tabs: [], searchEngine: "google", isPrivate: true, searchSuggestionsUseGoogle: true) {
             snapshots.append($0.map(\.title))
         }
         await manager.waitForCompletion()
@@ -57,10 +57,37 @@ struct AutoCompleteManagerTests {
         #expect(snapshots == [["4"]])
         #expect(google.inputs.isEmpty)
 
-        manager.suggestions(for: "regular search", tabs: [], searchEngine: "google", isPrivate: false) { _ in }
+        manager.suggestions(for: "regular search", tabs: [], searchEngine: "google", isPrivate: false, searchSuggestionsUseGoogle: true) { _ in }
         await manager.waitForCompletion()
 
         #expect(google.inputs == ["regular search"])
+    }
+
+    @Test func disablingGoogleSuggestionsSkipsSafariProviderOutsidePrivateBrowsing() async {
+        let google = ControlledSuggestionsProvider()
+        google.reply.continuation.yield([
+            SearchSuggestion(id: "google", title: "Google result", kind: .search, score: 100)
+        ])
+        google.reply.continuation.finish()
+        let manager = AutoCompleteManager(
+            folderName: "SearchAutoCompleteTests",
+            providers: [google, CalculatorAutoComplete()]
+        )
+        var snapshots: [[String]] = []
+
+        manager.suggestions(
+            for: "2+2",
+            tabs: [],
+            searchEngine: "google",
+            isPrivate: false,
+            searchSuggestionsUseGoogle: false
+        ) {
+            snapshots.append($0.map(\.title))
+        }
+        await manager.waitForCompletion()
+
+        #expect(google.inputs.isEmpty)
+        #expect(snapshots == [["4"]])
     }
 
     @Test func clearingQuerySuppressesAReplyFromAnInFlightProvider() async {
@@ -71,12 +98,12 @@ struct AutoCompleteManagerTests {
         )
         var snapshots: [[String]] = []
 
-        manager.suggestions(for: "swift", tabs: [], searchEngine: "google", isPrivate: false) {
+        manager.suggestions(for: "swift", tabs: [], searchEngine: "google", isPrivate: false, searchSuggestionsUseGoogle: true) {
             snapshots.append($0.map(\.title))
         }
         for await _ in google.started.stream {}
 
-        manager.suggestions(for: "", tabs: [], searchEngine: "google", isPrivate: false) {
+        manager.suggestions(for: "", tabs: [], searchEngine: "google", isPrivate: false, searchSuggestionsUseGoogle: true) {
             snapshots.append($0.map(\.title))
         }
         google.reply.continuation.yield([

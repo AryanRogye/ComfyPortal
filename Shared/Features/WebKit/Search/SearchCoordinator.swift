@@ -7,6 +7,7 @@
 
 import Foundation
 import SearchAutoComplete
+import Defaults
 
 /// `SuggestionIndex`
 /// stores history in RAM so lookup is fast
@@ -26,6 +27,12 @@ final class SearchCoordinator {
     private var didLoadHistory = false
     private var pendingVisits: [(url: URL, title: String?)] = []
     private(set) var history: [HistoryRecord] = []
+
+    var searchSuggestionsUseGoogle: Bool = Defaults[.searchSuggestionsUseGoogle] {
+        didSet {
+            Defaults[.searchSuggestionsUseGoogle] = searchSuggestionsUseGoogle
+        }
+    }
 
     init() {
         let historyStore = HistoryStore(folderName: "ComfyPortal")
@@ -79,6 +86,7 @@ extension SearchCoordinator {
             },
             searchEngine: searchEngine.rawValue,
             isPrivate: isPrivate,
+            searchSuggestionsUseGoogle: searchSuggestionsUseGoogle,
             completion: { suggestions in
 //                print("Query: \(query)")
 //                for suggestion in suggestions {

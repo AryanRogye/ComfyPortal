@@ -16,7 +16,7 @@ struct HistorySuggestionsTests {
         let store = HistoryStore(folderName: "SearchAutoCompleteTests", records: [docs, tutorial, unrelated])
         let manager = AutoCompleteManager(historyStore: store, providers: [HistoryAutoComplete()])
 
-        let results = await manager.suggestions(for: "  sWiFt ", tabs: [], isPrivate: false, searchEngine: "google")
+        let results = await manager.suggestions(for: "  sWiFt ", tabs: [], isPrivate: false, searchSuggestionsUseGoogle: false, searchEngine: "google")
 
         #expect(results.map(\.title) == ["Swift Docs", "Tutorial"])
         #expect(results.map(\.kind) == [.history, .history])
@@ -37,7 +37,7 @@ struct HistorySuggestionsTests {
         let store = HistoryStore(folderName: "SearchAutoCompleteTests", records: records)
         let manager = AutoCompleteManager(historyStore: store, providers: [HistoryAutoComplete()])
 
-        let results = await manager.suggestions(for: " ", tabs: [openTab], isPrivate: false, searchEngine: "google")
+        let results = await manager.suggestions(for: " ", tabs: [openTab], isPrivate: false, searchSuggestionsUseGoogle: false, searchEngine: "google")
 
         #expect(results.map(\.url) == records[1...8].reversed().map(\.url))
         #expect(results.allSatisfy { $0.title == "example.com" })

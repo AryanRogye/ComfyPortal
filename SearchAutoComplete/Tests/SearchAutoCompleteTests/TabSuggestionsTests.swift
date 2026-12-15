@@ -50,6 +50,7 @@ struct TabSuggestionsTests {
             for: input,
             tabs: tabs,
             isPrivate: false,
+            searchSuggestionsUseGoogle: false,
             searchEngine: "google"
         )
     }

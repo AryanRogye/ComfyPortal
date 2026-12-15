@@ -12,6 +12,7 @@ import Defaults
 struct PrivacySecuritySettingsView: View {
 
     @Environment(AnalyticsManager.self) private var analyticsManager
+    @Environment(TabManager.self) private var tabManager
 
     @Default(.enablePopupBlocking)
     private var enablePopupBlocking
@@ -21,12 +22,27 @@ struct PrivacySecuritySettingsView: View {
 
     var body: some View {
         @Bindable var analyticsManager = analyticsManager
+        @Bindable var searchCoordinator = tabManager.services.searchCoordinator
         Form {
             Section {
                 Toggle("Block Popups", isOn: $enablePopupBlocking)
                     .toggleStyle(.switch)
                 Toggle("Enable Network Blocking", isOn: $enableNetworkBlocking)
                     .toggleStyle(.switch)
+            }
+            Section {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text("Allow Search Suggestions To Use Google")
+                        Spacer()
+                        Toggle("", isOn: $searchCoordinator.searchSuggestionsUseGoogle)
+                    }
+                    Text("""
+                    Private browsing will never use google to provide search suggestions
+                    """)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
             }
             Section {
                 VStack(alignment: .leading, spacing: 16) {
