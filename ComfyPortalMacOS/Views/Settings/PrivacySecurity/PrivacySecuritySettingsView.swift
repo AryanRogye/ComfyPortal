@@ -8,6 +8,7 @@
 import SwiftUI
 import LocalAuthentication
 import Defaults
+import AuthenticationServices
 
 struct PrivacySecuritySettingsView: View {
 
@@ -20,6 +21,11 @@ struct PrivacySecuritySettingsView: View {
     @Default(.enableNetworkBlocking)
     private var enableNetworkBlocking
 
+    @State private var manager = ASAuthorizationWebBrowserPublicKeyCredentialManager()
+    @State private var authorization: ASAuthorizationWebBrowserPublicKeyCredentialManager.AuthorizationState = .notDetermined
+    @State private var isBitwardenInstalled = false
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
         @Bindable var analyticsManager = analyticsManager
         @Bindable var searchCoordinator = tabManager.services.searchCoordinator
@@ -29,6 +35,34 @@ struct PrivacySecuritySettingsView: View {
                     .toggleStyle(.switch)
                 Toggle("Enable Network Blocking", isOn: $enableNetworkBlocking)
                     .toggleStyle(.switch)
+            }
+            Section("Passkeys") {
+                LabeledContent {
+                    if authorization == .authorized {
+                        Label("Enabled", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    } else if authorization == .denied {
+                        Text("Access Denied")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Button("Enable Passkeys") {
+                            manager.requestAuthorizationForPublicKeyCredentials { state in
+                                Task { @MainActor in authorization = state }
+                            }
+                        }
+                    }
+                } label: {
+                    Text("Use macOS Passkeys")
+                    Text("Sign in to websites with Touch ID or your Mac password.")
+                }
+                if isBitwardenInstalled {
+                    BitwardenPasskeyHelp()
+                }
+            }
+            .task(id: scenePhase) {
+                authorization = manager.authorizationStateForPlatformCredentials
+                let installed = await WebExtensionDiscovery.installedExtensions()
+                isBitwardenInstalled = installed.contains { $0.bundleIdentifier == BitwardenPasskeyHelp.bundleIdentifier }
             }
             Section {
                 VStack(alignment: .leading, spacing: 12) {
@@ -152,6 +186,53 @@ struct PrivacySecuritySettingsView: View {
         return string
     }
 
+}
+
+struct BitwardenPasskeyHelp: View {
+    static let bundleIdentifier = "com.bitwarden.desktop.safari"
+    @State private var showingInstructions = false
+
+    var body: some View {
+        LabeledContent {
+            Button("Show Instructions...") {
+                showingInstructions = true
+            }
+        } label: {
+            Text("Using Bitwarden?")
+            Text("Bitwarden can handle passkey requests before the macOS prompt appears.")
+        }
+        .sheet(isPresented: $showingInstructions) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Use macOS Passkeys with Bitwarden")
+                    .font(.title2.bold())
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("1. Open the Bitwarden extension and go to **Settings** > **Notifications**.")
+                        Image("BitwardenNotification")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: 320)
+                            .clipShape(.rect(cornerRadius: 8))
+                            .accessibilityHidden(true)
+                        Text("2. Turn off **Ask to save and use passkeys**.")
+                        Image("AskToSaveAndUsePasskeys")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: 320)
+                            .clipShape(.rect(cornerRadius: 8))
+                            .accessibilityHidden(true)
+                        Text("3. Reload the website and sign in with your passkey.")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Button("Done") { showingInstructions = false }
+                    .keyboardShortcut(.defaultAction)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .padding(20)
+            .frame(width: 460, height: 570)
+        }
+    }
 }
 
 #Preview {
