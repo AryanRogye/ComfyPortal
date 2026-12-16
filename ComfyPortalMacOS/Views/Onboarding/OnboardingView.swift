@@ -40,12 +40,12 @@ struct OnboardingView: View {
         case .welcome: WelcomePage()
         case .appearance: AppearancePage()
         case .search: SearchPage()
+        case .privacy: PrivacyPage()
 #if canImport(MCPKit)
         case .mcp: MCPPage()
 #endif
         case .extras: ExtrasPage()
         case .finish: FinishPage()
-//        case .usageCounts: UsageCountsPage()
         }
     }
 

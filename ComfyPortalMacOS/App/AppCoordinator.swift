@@ -48,6 +48,7 @@ class AppCoordinator {
         blockedStatsStore: BlockStatsStore,
         webDownloadManager: WebDownloadManager,
         mcpManager: MCPManager,
+        analyticsManager: AnalyticsManager,
         whatsNewManager: WhatsNewManager,
         updateController: UpdateController,
         defaultsManager: DefaultsManager,
@@ -79,6 +80,8 @@ class AppCoordinator {
                 })
                 .environment(defaultsManager)
                 .environment(mcpManager)
+                .environment(analyticsManager)
+                .environment(tabManager.services.searchCoordinator)
             )
         } else {
             startApp()
@@ -95,6 +98,7 @@ class AppCoordinator {
         blockedStatsStore: BlockStatsStore,
         webDownloadManager: WebDownloadManager,
         mcpManager: MCPManager,
+        analyticsManager: AnalyticsManager,
         whatsNewManager: WhatsNewManager,
         updateController: UpdateController,
         defaultsManager: DefaultsManager
@@ -124,6 +128,8 @@ class AppCoordinator {
                 })
                 .environment(defaultsManager)
                 .environment(mcpManager)
+                .environment(analyticsManager)
+                .environment(tabManager.services.searchCoordinator)
             )
         } else {
             startApp()

@@ -26,6 +26,15 @@ final class AnalyticsManager {
     struct AnalyticsPayload: Encodable {
         let token: String
         let week: String
+
+        /// Encodes sample values using the same fields as a real check-in.
+        static var exampleJSON: String? {
+            let example = Self(token: "7b58d0c8-2eaf-4c20-93da-785efb1c942d", week: "2026-W50")
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            guard let data = try? encoder.encode(example) else { return nil }
+            return String(decoding: data, as: UTF8.self)
+        }
     }
 
     private let dateStore = AnalyticsDateStore()

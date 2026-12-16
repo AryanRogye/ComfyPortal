@@ -13,13 +13,13 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
     case welcome
     case appearance
     case search
+    case privacy
 #if canImport(MCPKit)
     case mcp
 #endif
     case extras
 //    case tabs
 //    case privateBrowsing
-//    case usageCounts
     case finish
 
     var id: Int { rawValue }
@@ -30,7 +30,7 @@ enum OnboardingStep: Int, CaseIterable, Identifiable {
     /// so the orb morphs into its spinning form there.
     var orbState: OrbState {
         switch self {
-        case .welcome, .appearance, .finish:
+        case .welcome, .appearance, .privacy, .finish:
                 .logo
         case .search:
                 .thinking

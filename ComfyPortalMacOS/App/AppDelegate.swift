@@ -106,6 +106,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             blockedStatsStore: blockedStatsStore,
             webDownloadManager: webDownloadManager,
             mcpManager: mcpManager,
+            analyticsManager: analyticsManager,
             whatsNewManager: whatsNewManager,
             updateController: updateController,
             defaultsManager: defaultsManager
@@ -131,6 +132,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 blockedStatsStore: blockedStatsStore,
                 webDownloadManager: webDownloadManager,
                 mcpManager: mcpManager,
+                analyticsManager: analyticsManager,
                 whatsNewManager: whatsNewManager,
                 updateController: updateController,
                 defaultsManager: defaultsManager
@@ -160,6 +162,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 blockedStatsStore: blockedStatsStore,
                 webDownloadManager: webDownloadManager,
                 mcpManager: mcpManager,
+                analyticsManager: analyticsManager,
                 whatsNewManager: whatsNewManager,
                 updateController: updateController,
                 defaultsManager: defaultsManager,
@@ -190,6 +193,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     blockedStatsStore: blockedStatsStore,
                     webDownloadManager: webDownloadManager,
                     mcpManager: mcpManager,
+                    analyticsManager: analyticsManager,
                     whatsNewManager: whatsNewManager,
                     updateController: updateController,
                     defaultsManager: defaultsManager,
