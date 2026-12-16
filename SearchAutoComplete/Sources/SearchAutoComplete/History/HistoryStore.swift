@@ -18,7 +18,7 @@ import Foundation
 ///     await historyStore.recordVisit(url: url, title: title)
 public actor HistoryStore {
 
-    private var recordsByURL: [String: HistoryRecord] = [:]
+    public private(set) var recordsByURL: [String: HistoryRecord] = [:]
     private let fileURL: URL
     private let persistenceWriter = HistoryPersistenceWriter()
     private var pendingPersistTask: Task<Void, Never>?
@@ -114,6 +114,12 @@ public actor HistoryStore {
         )
     }
     
+    /// Deletes a history entry by its stable ID and schedules a disk write.
+    public func deleteRecord(_ record: HistoryRecord) {
+        guard recordsByURL.removeValue(forKey: record.id) != nil else { return }
+        schedulePersist()
+    }
+
     /// Deletes all persisted history.
     ///
     /// This is not wired to settings yet, but exists so the future privacy UI
@@ -159,7 +165,7 @@ extension HistoryStore {
             guard FileManager.default.fileExists(atPath: fileURL.path) else {
                 return []
             }
-            
+
             do {
                 let data = try Data(contentsOf: fileURL)
                 return try JSONDecoder().decode([HistoryRecord].self, from: data)

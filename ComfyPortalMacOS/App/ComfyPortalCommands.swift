@@ -32,6 +32,7 @@ struct ComfyPortalCommands: Commands {
             ListAllocations()
         }
         CommandMenu("History") {
+            ShowAllHistorySection()
             RecentlyVisitedSection(appDelegate: appDelegate)
             RecentlyClosedSection(appDelegate: appDelegate)
         }
@@ -202,6 +203,19 @@ struct ComfyPortalCommands: Commands {
     }
 
     /// History/ Menu Bar Items
+
+    /// History/
+    ///    Show All History
+    private struct ShowAllHistorySection: View {
+        @Environment(\.openWindow) private var openWindow
+
+        var body: some View {
+            Button("Show All History") {
+                openWindow(id: "all-history")
+            }
+            .keyboardShortcut("y", modifiers: .command)
+        }
+    }
 
     // MARK: - History
     /// History/

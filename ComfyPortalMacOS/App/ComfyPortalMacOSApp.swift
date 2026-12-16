@@ -21,6 +21,8 @@ struct ComfyPortalMacOSApp: App {
 
         blockedRequestsScene
 
+        historyScene
+
         appLogsScene
     }
 
@@ -66,6 +68,20 @@ struct ComfyPortalMacOSApp: App {
                 .environment(appDelegate.faviconService)
                 .handlesExternalEvents(preferring: [], allowing: [])
         }
+        .handlesExternalEvents(matching: [])
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+        .commandsRemoved()
+    }
+
+    // MARK: - History Scene
+    private var historyScene: some Scene {
+        Window("History", id: "all-history") {
+            HistoryView()
+                .environment(appDelegate.tabManager.services.searchCoordinator)
+                .environment(appDelegate.faviconService)
+        }
+        .defaultSize(width: 920, height: 560)
         .handlesExternalEvents(matching: [])
         .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
