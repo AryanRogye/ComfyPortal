@@ -79,6 +79,7 @@ struct ComfyPortalMacOSApp: App {
         Window("History", id: "all-history") {
             HistoryView()
                 .environment(appDelegate.tabManager.services.searchCoordinator)
+                .environment(appDelegate.faviconService)
         }
         .defaultSize(width: 920, height: 560)
         .handlesExternalEvents(matching: [])

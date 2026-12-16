@@ -210,8 +210,10 @@ struct ComfyPortalCommands: Commands {
         @Environment(\.openWindow) private var openWindow
 
         var body: some View {
-            Button("Show All History") {}
-                .keyboardShortcut("y", modifiers: .command)
+            Button("Show All History") {
+                openWindow(id: "all-history")
+            }
+            .keyboardShortcut("y", modifiers: .command)
         }
     }
 

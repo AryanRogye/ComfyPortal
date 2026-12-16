@@ -5,6 +5,22 @@ import Testing
 @MainActor
 @Suite
 struct HistorySuggestionsTests {
+    @Test func deletingARecordLeavesOtherHistoryIntact() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        let deleted = HistoryRecord(url: try #require(URL(string: "https://example.com/deleted")))
+        let retained = HistoryRecord(url: try #require(URL(string: "https://example.com/retained")))
+        let store = HistoryStore(
+            fileURL: directory.appending(path: "SearchHistory.json"),
+            folderName: "SearchAutoCompleteTests",
+            records: [deleted, retained]
+        )
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        await store.deleteRecord(deleted)
+
+        #expect(await store.recent(limit: 10) == [retained])
+    }
+
     @Test(arguments: [
         ("https://gmail.com", SearchSuggestionKind.openTab),
         ("https://mail.google.com/mail/u/0/", SearchSuggestionKind.history)
