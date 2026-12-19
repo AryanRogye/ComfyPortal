@@ -125,12 +125,25 @@ enum RegularTabLayoutMath {
     ) -> [CGFloat] {
         guard tabCount > 0 else { return [] }
 
+        /// max possible width for a tab
         let full = maxWidth + padding
+        /// all tabs width total
         let requiredWidth = CGFloat(tabCount) * full
 
         /// everything fits at full size
         if requiredWidth <= availableWidth {
             return Array(repeating: full, count: tabCount)
+        }
+
+        /// Leave room for a 15pt favicon and 6pt padding on each side before shrinking the active tab.
+        if let activeIndex, (0..<tabCount).contains(activeIndex) {
+            let compactWidth: CGFloat = 27
+            let equalWidth = max(0, availableWidth / CGFloat(tabCount))
+            let activeWidth = min(full, max(equalWidth, availableWidth - CGFloat(tabCount - 1) * compactWidth))
+            if activeWidth < full {
+                let inactiveWidth = min(compactWidth, equalWidth)
+                return (0..<tabCount).map { $0 == activeIndex ? activeWidth : inactiveWidth }
+            }
         }
 
         /// best min width for inactive tabs while the active one keeps full width

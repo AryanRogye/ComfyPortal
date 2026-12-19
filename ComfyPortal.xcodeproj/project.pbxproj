@@ -190,7 +190,6 @@
 		9B33847030CF5D3600AEF7BF /* SavedTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2907306C854D00190F1C /* SavedTab.swift */; };
 		9B33847130CF5D3600AEF7BF /* TabRestoration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E2905306C853E00190F1C /* TabRestoration.swift */; };
 		9B33847230CF5D3600AEF7BF /* ExtrasPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DABF30C8BBA7001C5A66 /* ExtrasPage.swift */; };
-		9BCE51A130D0000000000001 /* PrivacyPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCE51A130D0000000000000 /* PrivacyPage.swift */; };
 		9B33847330CF5D3600AEF7BF /* WebNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840825309BB51D0082ED9D /* WebNotificationService.swift */; };
 		9B33847430CF5D3600AEF7BF /* View+windowTitlebarArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8E28A3306C6E6300190F1C /* View+windowTitlebarArea.swift */; };
 		9B33847530CF5D3600AEF7BF /* View+windowSharingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A7B10130A0000000000002 /* View+windowSharingIndicator.swift */; };
@@ -372,7 +371,6 @@
 		9B4EFAFB308BE9A00059D101 /* ComfyPortalTabTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFAF6308BE9A00059D101 /* ComfyPortalTabTest.swift */; };
 		9B4EFAFC308BE9A00059D101 /* ComfyPortalUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFAF7308BE9A00059D101 /* ComfyPortalUITestCase.swift */; };
 		9B4EFAFD308BE9A00059D101 /* ComfyPortalWindowViewerTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFAF8308BE9A00059D101 /* ComfyPortalWindowViewerTest.swift */; };
-		9BCE51A130D0000000000004 /* ComfyPortalOnboardingTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCE51A130D0000000000003 /* ComfyPortalOnboardingTest.swift */; };
 		9B4EFB00308BED020059D101 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 9B4EFAFF308BED020059D101 /* README.md */; };
 		9B4EFB02308BEF2A0059D101 /* TabSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFB01308BEF260059D101 /* TabSwitcher.swift */; };
 		9B4EFC74308C078D0059D101 /* ComfyPortal_Debug.icon in Resources */ = {isa = PBXBuildFile; fileRef = 9B4EFC73308C078D0059D101 /* ComfyPortal_Debug.icon */; };
@@ -440,7 +438,6 @@
 		9B58DAAC30C8B6EA001C5A66 /* FinishPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DAAB30C8B6EA001C5A66 /* FinishPage.swift */; };
 		9B58DABE30C8B862001C5A66 /* SearchPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DABD30C8B862001C5A66 /* SearchPage.swift */; };
 		9B58DAC030C8BBA7001C5A66 /* ExtrasPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DABF30C8BBA7001C5A66 /* ExtrasPage.swift */; };
-		9BCE51A130D0000000000002 /* PrivacyPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCE51A130D0000000000000 /* PrivacyPage.swift */; };
 		9B58DAC230C8BEC0001C5A66 /* MCPPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DAC130C8BEBF001C5A66 /* MCPPage.swift */; };
 		9B58DAC730C8F482001C5A66 /* AnalyticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DAC630C8F47E001C5A66 /* AnalyticsManager.swift */; };
 		9B58DAC930C8F638001C5A66 /* AnalyticsDateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DAC830C8F60C001C5A66 /* AnalyticsDateStore.swift */; };
@@ -585,6 +582,9 @@
 		9BC79FE73097DA7A00BE9EC7 /* elementsOnPage.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */; };
 		9BC79FE83097DA7A00BE9EC7 /* elementsOnPage.js in Resources */ = {isa = PBXBuildFile; fileRef = 9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */; };
 		9BC79FED30981FD400BE9EC7 /* JavascriptRunnerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */; };
+		9BCE51A130D0000000000001 /* PrivacyPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCE51A130D0000000000000 /* PrivacyPage.swift */; };
+		9BCE51A130D0000000000002 /* PrivacyPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCE51A130D0000000000000 /* PrivacyPage.swift */; };
+		9BCE51A130D0000000000004 /* ComfyPortalOnboardingTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCE51A130D0000000000003 /* ComfyPortalOnboardingTest.swift */; };
 		9BCFA54C30CA199800E0A425 /* MCPToolKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCFA54B30CA199500E0A425 /* MCPToolKeys.swift */; };
 		9BCFA59D30CA357D00E0A425 /* MCPKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9BCFA59C30CA357D00E0A425 /* MCPKit */; };
 		9BD1C5BC30A9252B001DDF77 /* SearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */; };
@@ -748,7 +748,6 @@
 		9B4EFAF6308BE9A00059D101 /* ComfyPortalTabTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalTabTest.swift; sourceTree = "<group>"; };
 		9B4EFAF7308BE9A00059D101 /* ComfyPortalUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalUITestCase.swift; sourceTree = "<group>"; };
 		9B4EFAF8308BE9A00059D101 /* ComfyPortalWindowViewerTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalWindowViewerTest.swift; sourceTree = "<group>"; };
-		9BCE51A130D0000000000003 /* ComfyPortalOnboardingTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalOnboardingTest.swift; sourceTree = "<group>"; };
 		9B4EFAFF308BED020059D101 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		9B4EFB01308BEF260059D101 /* TabSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSwitcher.swift; sourceTree = "<group>"; };
 		9B4EFB03308C01B10059D101 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
@@ -824,7 +823,6 @@
 		9B58DAAB30C8B6EA001C5A66 /* FinishPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinishPage.swift; sourceTree = "<group>"; };
 		9B58DABD30C8B862001C5A66 /* SearchPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchPage.swift; sourceTree = "<group>"; };
 		9B58DABF30C8BBA7001C5A66 /* ExtrasPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtrasPage.swift; sourceTree = "<group>"; };
-		9BCE51A130D0000000000000 /* PrivacyPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPage.swift; sourceTree = "<group>"; };
 		9B58DAC130C8BEBF001C5A66 /* MCPPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPPage.swift; sourceTree = "<group>"; };
 		9B58DAC630C8F47E001C5A66 /* AnalyticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsManager.swift; sourceTree = "<group>"; };
 		9B58DAC830C8F60C001C5A66 /* AnalyticsDateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsDateStore.swift; sourceTree = "<group>"; };
@@ -948,6 +946,8 @@
 		9BC79FEC30981FD400BE9EC7 /* JavascriptRunnerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JavascriptRunnerView.swift; sourceTree = "<group>"; };
 		9BC8E5B32F5E2B58004C4DCD /* ComfyPortal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9BCC342D308423170043FCE2 /* ComfyPortalTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ComfyPortalTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9BCE51A130D0000000000000 /* PrivacyPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPage.swift; sourceTree = "<group>"; };
+		9BCE51A130D0000000000003 /* ComfyPortalOnboardingTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyPortalOnboardingTest.swift; sourceTree = "<group>"; };
 		9BCFA54B30CA199500E0A425 /* MCPToolKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPToolKeys.swift; sourceTree = "<group>"; };
 		9BD1C5BB30A9252B001DDF77 /* SearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchTextField.swift; sourceTree = "<group>"; };
 		9BD2455830CD24A900794CD7 /* UIColor.isDark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIColor.isDark.swift; sourceTree = "<group>"; };

@@ -44,17 +44,26 @@ struct NSTabRow: View {
                     if geometry.size.width >= 15 {
                         TabIcon(
                             tab: tab.webViewModel,
+                            width: 15,
                             faviconService: faviconService,
                             backgroundColor: iconSurfaceColor,
                             useColorOnTabIcon: useColorOnTabIcon
                         )
-                    } else {
+                    } else if geometry.size.width == 0 {
                         Circle()
                             .fill(.secondary)
                             .frame(width: 4, height: 4)
+                    } else {
+                        TabIcon(
+                            tab: tab.webViewModel,
+                            width: geometry.size.width,
+                            faviconService: faviconService,
+                            backgroundColor: iconSurfaceColor,
+                            useColorOnTabIcon: useColorOnTabIcon
+                        )
                     }
                 } else {
-                    expandedTab(tab)
+                    expandedTab(tab, width: 15)
                         .padding(.horizontal, horizontalPadding)
                 }
             }
@@ -67,10 +76,11 @@ struct NSTabRow: View {
         .padding(.horizontal, 6)
     }
 
-    private func expandedTab(_ tab: any Tab) -> some View {
+    private func expandedTab(_ tab: any Tab, width: CGFloat) -> some View {
         HStack(alignment: .center) {
             TabIcon(
                 tab: tab.webViewModel,
+                width: width,
                 faviconService: faviconService,
                 backgroundColor: iconSurfaceColor,
                 useColorOnTabIcon: useColorOnTabIcon
@@ -103,6 +113,7 @@ struct NSTabRow: View {
 private struct TabIcon: View {
 
     let tab: WebViewModel
+    let width: CGFloat
     @Bindable var faviconService: FaviconService
     var backgroundColor: Color? = nil
     var useColorOnTabIcon: Bool = false
@@ -111,7 +122,10 @@ private struct TabIcon: View {
         if tab.isShowingNewTabPage || tab.isShowingWhatsNewPage {
             Image("ComfyPortalIcon")
                 .resizable()
-                .frame(width: 15, height: 15)
+                .frame(width: width, height: width)
+                .task {
+                    print("WIDTH: \(width)")
+                }
         } else if !tab.isPrivate, let favicon = faviconService.favicon(
             for: tab.currentURL,
             declaredAt: tab.faviconURL,
