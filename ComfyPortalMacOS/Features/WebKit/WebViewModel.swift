@@ -283,12 +283,6 @@ final class WebViewModel: Identifiable {
     private(set) var isHibernated = false
     private(set) var snapshot: NSImage?
 
-    /// this is set internally by `WKWebView` imo this crashes in release in /Applications
-    /// but works in release in xcode and debug
-    public static func setTrackingPreventionEnabled(_ value: Bool) {
-        WKWebsiteDataStore.setTrackingPreventionEnabled(value)
-    }
-
     @DeinitAttach
     init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices) {
         self.id = id
