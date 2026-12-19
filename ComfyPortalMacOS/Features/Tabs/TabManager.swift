@@ -15,6 +15,8 @@ import Deinit
 @MainActor
 final class TabManager {
 
+    let profileName: String
+
     private(set) var closedUrls: [ClosedTab] = []
     private let maxClosedUrls = 50
 
@@ -55,7 +57,8 @@ final class TabManager {
         searchCoordinator: SearchCoordinator()
     )
 
-    init() {
+    init(profileName: String = "Default") {
+        self.profileName = profileName
         /// `TabManager` is created while `AppDelegate` initializes, before the run
         /// loop starts, so anything autoreleased here lands in the app's outermost
         /// pool, which never drains. WebKit/AppKit autorelease each new `WKWebView`,

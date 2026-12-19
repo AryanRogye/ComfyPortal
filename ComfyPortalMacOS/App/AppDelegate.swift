@@ -17,7 +17,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     var appCoordinator: AppCoordinator?
     public let shortcuts = Shortcuts()
-    public let tabManager = TabManager()
+    public let profileManager = ProfileManager()
+
+    public var tabManager: TabManager {
+        profileManager.activeTabManager
+    }
+
     public let faviconService = FaviconService()
     public let comfyPortalVM = ComfyPortalViewModel()
     public let passwordManager = PasswordManager()
