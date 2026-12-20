@@ -105,6 +105,69 @@ struct WebExtensionHostTests {
         #expect(remaining.map(\.bundleIdentifier) == [identifiers[1]])
     }
 
+    @Test func `Installed extension discovery uses the selected profile directory`() async throws {
+        let firstName = UUID().uuidString
+        let secondName = UUID().uuidString
+        let firstDirectory = WebExtensionDiscovery.installationDirectory(for: firstName)
+        let secondDirectory = WebExtensionDiscovery.installationDirectory(for: secondName)
+        defer {
+            try? FileManager.default.removeItem(at: firstDirectory.deletingLastPathComponent())
+            try? FileManager.default.removeItem(at: secondDirectory.deletingLastPathComponent())
+        }
+
+        let firstExtension = firstDirectory.appendingPathComponent("com.example.first-Extension")
+        let secondExtension = secondDirectory.appendingPathComponent("com.example.second-Extension")
+        for (directory, identifier) in [(firstExtension, "com.example.first"), (secondExtension, "com.example.second")] {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let info = WebExtensionInstaller.InstalledExtensionInfo(
+                appName: "Example", bundleIdentifier: identifier, imageFileName: "icon.png"
+            )
+            try JSONEncoder().encode(info).write(to: directory.appendingPathComponent("info.json"))
+        }
+
+        let first = await WebExtensionDiscovery.installedExtensions(for: firstName)
+        let second = await WebExtensionDiscovery.installedExtensions(for: secondName)
+        #expect(first.map(\.bundleIdentifier) == ["com.example.first"])
+        #expect(second.map(\.bundleIdentifier) == ["com.example.second"])
+        #expect(WebExtensionDiscovery.installationDirectory(for: "Default") == WebExtensionDiscovery.installationDirectory)
+    }
+
+    @Test func `Installing and uninstalling the same extension is independent across profiles`() async throws {
+        let firstProfile = BrowserProfile(id: UUID(), name: UUID().uuidString, isDefault: false)
+        let secondProfile = BrowserProfile(id: UUID(), name: UUID().uuidString, isDefault: false)
+        let firstDirectory = WebExtensionDiscovery.installationDirectory(for: firstProfile.name)
+        let secondDirectory = WebExtensionDiscovery.installationDirectory(for: secondProfile.name)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            try? FileManager.default.removeItem(at: firstDirectory.deletingLastPathComponent())
+            try? FileManager.default.removeItem(at: secondDirectory.deletingLastPathComponent())
+        }
+
+        let appex = root.appendingPathComponent("Example.appex")
+        let resources = appex.appendingPathComponent("Contents/Resources")
+        try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+        let safariExtension = SafariExtension(
+            appName: "Example", bundleIdentifier: "com.example.profile-test", url: appex,
+            image: NSImage(size: NSSize(width: 16, height: 16))
+        )
+
+        try #require(WebExtensionInstaller.installWebExtension(safariExtension, for: firstProfile))
+        try #require(WebExtensionInstaller.installWebExtension(safariExtension, for: secondProfile))
+
+        let first = try #require(await WebExtensionDiscovery.installedExtensions(for: firstProfile.name).first)
+        let second = try #require(await WebExtensionDiscovery.installedExtensions(for: secondProfile.name).first)
+        #expect(first.bundleIdentifier == second.bundleIdentifier)
+        #expect(first.url != second.url)
+        #expect(!WebExtensionInstaller.uninstallWebExtension(first, for: secondProfile))
+        #expect(WebExtensionInstaller.uninstallWebExtension(first, for: firstProfile))
+
+        let remainingFirst = await WebExtensionDiscovery.installedExtensions(for: firstProfile.name)
+        let remainingSecond = await WebExtensionDiscovery.installedExtensions(for: secondProfile.name)
+        #expect(remainingFirst.isEmpty)
+        #expect(remainingSecond.map(\.bundleIdentifier) == [safariExtension.bundleIdentifier])
+    }
+
     @Test func `Native message retry loop backs off up to ten seconds`() {
         var backoff = NativeMessageBackoff()
         var now = ContinuousClock.now

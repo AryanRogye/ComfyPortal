@@ -13,7 +13,7 @@ final class ProfileManager {
 
     private var profiles: [UUID: TabManager] = [:]
 
-    private var selectedProfile: BrowserProfile
+    private(set) var selectedProfile: BrowserProfile
 
     var activeTabManager: TabManager {
         if let manager = profiles[selectedProfile.id] {

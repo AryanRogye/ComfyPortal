@@ -214,7 +214,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         _ sender: NSApplication
     ) -> NSApplication.TerminateReply {
 
-        print("applicationShouldTerminate CALLED")
         AppLogging[.startup].log("[AppDelegate]: applicationShouldTerminate")
 
         appCoordinator?.reopenMainWindow()

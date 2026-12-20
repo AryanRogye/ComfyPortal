@@ -69,6 +69,9 @@ struct PrivacySecuritySettingsView: View {
                 isBitwardenInstalled = installed.contains { $0.bundleIdentifier == BitwardenPasskeyHelp.bundleIdentifier }
             }
             Section {
+
+                /// This is a global config, even though tabManager's searchCoordinator rotates
+                /// its main config for searchSuggestions is global
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Text("Allow Search Suggestions To Use Google")

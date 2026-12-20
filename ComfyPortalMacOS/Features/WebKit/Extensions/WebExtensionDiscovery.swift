@@ -14,6 +14,24 @@ nonisolated enum WebExtensionDiscovery: Sendable {
     static let installationDirectory = URL.applicationSupportDirectory
         .appendingPathComponent("ComfyPortal", isDirectory: true)
 
+    /// Existing extension installs belong to the Default profile.
+    static func installationDirectory(for profileName: String) -> URL {
+        guard profileName != "Default" else { return installationDirectory }
+
+        let folderName = profileName.replacingOccurrences(of: "%", with: "%25")
+            .replacingOccurrences(of: "/", with: "%2F")
+
+        return installationDirectory
+            .appendingPathComponent("Profiles", isDirectory: true)
+            .appendingPathComponent("\(folderName)-Profile", isDirectory: true)
+            .appendingPathComponent("Extensions", isDirectory: true)
+    }
+
+    @concurrent
+    static func installedExtensions(for profileName: String) async -> sending [SafariExtension] {
+        return findAllExtensionsInApplicationsSupport(in: installationDirectory(for: profileName))
+    }
+
     @concurrent
     static func installedExtensions(in directory: URL = installationDirectory) async -> sending [SafariExtension] {
         return findAllExtensionsInApplicationsSupport(in: directory)
