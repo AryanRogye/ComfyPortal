@@ -100,7 +100,8 @@ struct AIChatMessageView: View {
             networkFilteringService: NetworkFilteringService(),
             popupFilteringService: PopupFilteringService(),
             searchCoordinator: SearchCoordinator()
-        )
+        ),
+        websiteDataStore: .default()
     )
 
     AIChatView(

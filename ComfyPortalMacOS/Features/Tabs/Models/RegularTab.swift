@@ -84,7 +84,8 @@ public struct RegularTab: Tab {
             vm: WebViewModel(
                 pageTitle: self.webViewModel.pageTitle,
                 isPrivate: self.webViewModel.isPrivate,
-                services: self.webViewModel.services
+                services: self.webViewModel.services,
+                websiteDataStore: self.webViewModel.dataStoreCreatedWith
             )
         )
 

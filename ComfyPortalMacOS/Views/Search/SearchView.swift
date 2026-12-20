@@ -198,11 +198,14 @@ private struct SearchViewButton: View {
 #Preview {
     SearchView(
         tabManager: .init(),
-        target: .init(services: WebViewModelServices(
-            networkFilteringService: NetworkFilteringService(),
-            popupFilteringService: PopupFilteringService(),
-            searchCoordinator: SearchCoordinator()
-        )),
+        target: .init(
+            services: WebViewModelServices(
+                networkFilteringService: NetworkFilteringService(),
+                popupFilteringService: PopupFilteringService(),
+                searchCoordinator: SearchCoordinator()
+            ),
+            websiteDataStore: .default()
+        ),
         height: 50,
         faviconService: FaviconService(),
         onSelectSuggestion: { _ in },

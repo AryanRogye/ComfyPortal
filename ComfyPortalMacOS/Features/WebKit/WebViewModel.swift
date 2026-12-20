@@ -255,6 +255,9 @@ final class WebViewModel: Identifiable {
     /// Cookie handling for private tabs
     private static let privateDataStore = WKWebsiteDataStore.nonPersistent()
 
+    /// The cookie storage that the `WebViewModel` was created with
+    public let dataStoreCreatedWith: WKWebsiteDataStore
+
     /// Performance Task, loads in a interval
     private var perfMonitor: Task<Void, Never>?
 
@@ -284,11 +287,12 @@ final class WebViewModel: Identifiable {
     private(set) var snapshot: NSImage?
 
     @DeinitAttach
-    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices) {
+    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices, websiteDataStore: WKWebsiteDataStore) {
         self.id = id
         self.isPrivate = isPrivate
         self.pageTitle = pageTitle ?? Defaults[.searchEngine].rawValue
         self.services = services
+        self.dataStoreCreatedWith = websiteDataStore
 
         let config = WKWebViewConfiguration()
         WebExtensionHost.shared.configure(config)
@@ -301,7 +305,7 @@ final class WebViewModel: Identifiable {
         config.allowsAirPlayForMediaPlayback = true
         config.preferences.inactiveSchedulingPolicy = .none
 
-        config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
+        config.websiteDataStore = isPrivate ? Self.privateDataStore : websiteDataStore
 
         Self.applyProxySettings(to: config.websiteDataStore)
         if !ProcessInfo.isSwiftUIPreview {
@@ -734,7 +738,7 @@ extension WebViewModel {
 
         config.websiteDataStore = isPrivate
         ? Self.privateDataStore
-        : WKWebsiteDataStore.default()
+        : dataStoreCreatedWith
 
         Self.applyProxySettings(to: config.websiteDataStore)
 

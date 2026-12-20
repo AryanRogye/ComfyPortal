@@ -114,11 +114,14 @@ struct BrowserPanel: View {
     BrowserPanel(
         webDownloadManager: WebDownloadManager(),
         downloadsPanelButton: .constant(.zero),
-        target: .init(services: WebViewModelServices(
-            networkFilteringService: NetworkFilteringService(),
-            popupFilteringService: PopupFilteringService(),
-            searchCoordinator: SearchCoordinator()
-        )),
+        target: .init(
+            services: WebViewModelServices(
+                networkFilteringService: NetworkFilteringService(),
+                popupFilteringService: PopupFilteringService(),
+                searchCoordinator: SearchCoordinator()
+            ),
+            websiteDataStore: .default()
+        ),
         width: 50
     ) { option in
     }

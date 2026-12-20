@@ -14,11 +14,13 @@ final class TabRestoration {
     private let pinnedTabsKey: String
     private let tabsKey: String
     private let activeTabIDKey: String
+    private let profile: BrowserProfile
 
-    init(profileName: String) {
-        self.pinnedTabsKey = "\(profileName).pinnedTabs"
-        self.tabsKey = "\(profileName).savedTabs"
-        self.activeTabIDKey = "\(profileName).activeTabID"
+    init(profile: BrowserProfile) {
+        self.profile = profile
+        self.pinnedTabsKey = "\(profile.name).pinnedTabs"
+        self.tabsKey = "\(profile.name).savedTabs"
+        self.activeTabIDKey = "\(profile.name).activeTabID"
     }
 
     func saveTabs(
@@ -93,7 +95,8 @@ extension TabRestoration {
             let vm = WebViewModel(
                 id: pinned.id,
                 pageTitle: pinned.title,
-                services: services
+                services: services,
+                websiteDataStore: profile.websiteDataStore()
             )
             vm.loadURL(pinned.intialUrl.absoluteString)
             return PinnedTab(vm: vm)
@@ -110,7 +113,12 @@ extension TabRestoration {
         }
 
         return savedTabs.map { saved in
-            let vm = WebViewModel(id: saved.id, pageTitle: saved.title, services: services)
+            let vm = WebViewModel(
+                id: saved.id,
+                pageTitle: saved.title,
+                services: services,
+                websiteDataStore: profile.websiteDataStore()
+            )
             if let url = saved.url {
                 vm.loadURL(url.absoluteString)
             } else {

@@ -40,7 +40,8 @@ struct PinnedTab: Tab {
         let vm = WebViewModel(
             pageTitle: webViewModel.pageTitle,
             isPrivate: webViewModel.isPrivate,
-            services: webViewModel.services
+            services: webViewModel.services,
+            websiteDataStore: webViewModel.dataStoreCreatedWith
         )
 
         vm.loadURL(url.absoluteString)
@@ -57,7 +58,8 @@ struct PinnedTab: Tab {
         let vm = WebViewModel(
             pageTitle: self.initialPageTitle,
             isPrivate: self.webViewModel.isPrivate,
-            services: webViewModel.services
+            services: webViewModel.services,
+            websiteDataStore: webViewModel.dataStoreCreatedWith
         )
         vm.loadURL(initialUrl.absoluteString)
 

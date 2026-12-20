@@ -20,7 +20,7 @@ final class ProfileManager {
             return manager
         }
 
-        let manager = TabManager(profileName: selectedProfile.name)
+        let manager = TabManager(profile: selectedProfile)
         profiles[selectedProfile.id] = manager
         return manager
     }
@@ -32,6 +32,6 @@ final class ProfileManager {
         ?? BrowserProfile(id: UUID(), name: "Default", isDefault: true)
 
         self.selectedProfile = profile
-        self.profiles[profile.id] = TabManager(profileName: profile.name)
+        self.profiles[profile.id] = TabManager(profile: profile)
     }
 }
