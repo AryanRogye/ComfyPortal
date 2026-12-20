@@ -56,9 +56,9 @@ struct TabExpirationTests {
             popupFilteringService: PopupFilteringService(),
             searchCoordinator: SearchCoordinator()
         )
-        let overdue = RegularTab(vm: WebViewModel(isPrivate: false, services: services))
-        let recent = RegularTab(vm: WebViewModel(isPrivate: false, services: services))
-        let active = RegularTab(vm: WebViewModel(isPrivate: false, services: services))
+        let overdue = RegularTab(vm: WebViewModel(isPrivate: false, services: services, websiteDataStore: .default()))
+        let recent = RegularTab(vm: WebViewModel(isPrivate: false, services: services, websiteDataStore: .default()))
+        let active = RegularTab(vm: WebViewModel(isPrivate: false, services: services, websiteDataStore: .default()))
         overdue.webViewModel.lastActiveAt = Date().addingTimeInterval(-3_601)
         recent.webViewModel.lastActiveAt = .now
         var closed: [WebViewModel.ID] = []

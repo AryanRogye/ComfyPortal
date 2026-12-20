@@ -513,12 +513,12 @@ final class WebViewModel: Identifiable {
         requestedURL = url
         isShowingNewTabPage = false
         isShowingWhatsNewPage = false
-        if isPrivate || MicrosoftSessionStore.shared.isReady {
+        guard !isPrivate, let sessionStore = MicrosoftSessionStore.store(for: dataStoreCreatedWith), !sessionStore.isReady else {
             webView?.load(URLRequest(url: url))
             return
         }
         pendingLoadTask = Task { [weak self] in
-            await MicrosoftSessionStore.shared.prepareForNavigation()
+            await sessionStore.prepareForNavigation()
             guard !Task.isCancelled, let self else { return }
             self.webView?.load(URLRequest(url: url))
             self.pendingLoadTask = nil
