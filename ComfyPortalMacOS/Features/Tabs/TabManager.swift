@@ -51,15 +51,16 @@ final class TabManager {
 
     let tabSwitcher = TabSwitcher()
 
-    let services = WebViewModelServices(
-        networkFilteringService: NetworkFilteringService(),
-        popupFilteringService: PopupFilteringService(),
-        searchCoordinator: SearchCoordinator()
-    )
+    let services: WebViewModelServices
 
     init(profileName: String = "Default") {
         self.tabRestoration = .init(profileName: profileName)
         self.profileName = profileName
+        self.services = WebViewModelServices(
+            networkFilteringService: NetworkFilteringService(),
+            popupFilteringService: PopupFilteringService(),
+            searchCoordinator: SearchCoordinator(profileName: profileName)
+        )
         /// `TabManager` is created while `AppDelegate` initializes, before the run
         /// loop starts, so anything autoreleased here lands in the app's outermost
         /// pool, which never drains. WebKit/AppKit autorelease each new `WKWebView`,

@@ -34,8 +34,16 @@ final class SearchCoordinator {
         }
     }
 
-    init() {
-        let historyStore = HistoryStore(folderName: "ComfyPortal")
+    init(profileName: String? = nil) {
+        let fileURL = profileName.map { name in
+            let fileName = name.replacingOccurrences(of: "%", with: "%25")
+                .replacingOccurrences(of: "/", with: "%2F")
+
+            return URL.applicationSupportDirectory
+                .appending(path: "ComfyPortal", directoryHint: .isDirectory)
+                .appending(path: "\(fileName).SearchHistory.json", directoryHint: .notDirectory)
+        }
+        let historyStore = HistoryStore(fileURL: fileURL, folderName: "ComfyPortal")
         #if os(iOS)
         // Keep iOS autocomplete local, as it was before the package migration.
         self.autoCompleteManager = .init(
