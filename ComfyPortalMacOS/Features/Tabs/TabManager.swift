@@ -42,7 +42,7 @@ final class TabManager {
         return allTabs.first { $0.id == activeTabID }
     }
 
-    private let tabRestoration = TabRestoration()
+    private let tabRestoration: TabRestoration
     public let tabExpiration = TabExpirationManager()
 
     var allTabs: [WebViewModel] {
@@ -58,6 +58,7 @@ final class TabManager {
     )
 
     init(profileName: String = "Default") {
+        self.tabRestoration = .init(profileName: profileName)
         self.profileName = profileName
         /// `TabManager` is created while `AppDelegate` initializes, before the run
         /// loop starts, so anything autoreleased here lands in the app's outermost

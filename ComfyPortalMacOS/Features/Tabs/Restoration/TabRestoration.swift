@@ -11,10 +11,15 @@ import WebKit
 @MainActor
 final class TabRestoration {
 
-    private let tabGroupsKey = "tabGroups"
-    private let pinnedTabsKey = "pinnedTabs"
-    private let tabsKey = "savedTabs"
-    private let activeTabIDKey = "activeTabID"
+    private let pinnedTabsKey: String
+    private let tabsKey: String
+    private let activeTabIDKey: String
+
+    init(profileName: String) {
+        self.pinnedTabsKey = "\(profileName).pinnedTabs"
+        self.tabsKey = "\(profileName).savedTabs"
+        self.activeTabIDKey = "\(profileName).activeTabID"
+    }
 
     func saveTabs(
         tabs: [RegularTab],
