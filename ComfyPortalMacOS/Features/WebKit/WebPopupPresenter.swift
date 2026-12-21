@@ -21,21 +21,41 @@ final class WebPopupPresenter: NSObject, WKUIDelegate, WKNavigationDelegate, NSW
     /// Shared by the tab's navigation policy and the UI delegate's window request handler.
     /// A nil target frame means WebKit is asking for a new browsing context. Login
     /// buttons can open `about:blank` from an iframe and set its location later.
-    /// The browser's WebKit configuration controls whether scripts can open windows automatically.
+    /// WebKit already enforces user interaction for opening windows. Allow any navigation
+    /// type that requests a supported new browsing context.
     static func canOpen(_ action: WKNavigationAction) -> Bool {
-        guard action.targetFrame == nil,
-                action.navigationType == .linkActivated ||
-                action.navigationType == .other,
-                let url = action.request.url else { return false }
+        guard action.targetFrame == nil else {
+            return false
+        }
 
+        guard let url = action.request.url else {
+            AppLogging[.navigation].log("[canOpen] Rejected: missing URL")
+            return false
+        }
 
-        return ["https", "http"].contains(url.scheme?.lowercased() ?? "")
-            || url.absoluteString == "about:blank"
+        let containsHttpsOrHttp = ["https", "http"]
+            .contains(url.scheme?.lowercased() ?? "")
+
+        let urlContainsAboutBlank = url.absoluteString == "about:blank"
+        let canOpen = containsHttpsOrHttp || urlContainsAboutBlank
+
+        AppLogging[.navigation].log(
+            """
+            [canOpen] \
+            host=\(url.host ?? "Unknown") \
+            scheme=\(url.scheme ?? "Unknown") \
+            blank=\(urlContainsAboutBlank) \
+            allowed=\(canOpen)
+            """
+        )
+
+        return canOpen
     }
 
     /// Routes requests from both the browser tab's UI delegate and existing popups.
     /// Link clicks load in the originating view. Scripted requests with window features
     /// or an initial blank page keep a separate window for sign-in flows.
+    /// Form submissions use WebKit's new view to preserve their original request body.
     func handleNewWindow(
         from webView: WKWebView,
         configuration: WKWebViewConfiguration,
@@ -46,25 +66,53 @@ final class WebPopupPresenter: NSObject, WKUIDelegate, WKNavigationDelegate, NSW
             return .rejected
         }
 
-        if navigationAction.navigationType == .linkActivated {
+        if navigationAction.navigationType == .linkActivated,
+           navigationAction.request.httpMethod == "GET" {
             webView.load(navigationAction.request)
             // Returning handled declines WebKit's request for a separate web view.
             return .handled
         }
 
-        // Some sign-in scripts open a blank window and set its location afterward.
-        let isPopup = url.absoluteString == "about:blank"
-            || windowFeatures.width != nil
-            || windowFeatures.height != nil
-            || windowFeatures.x != nil
-            || windowFeatures.y != nil
-            || windowFeatures.allowsResizing?.boolValue == false
+        let urlIsAboutBlank = url.absoluteString == "about:blank"
+        let windowWidthIsNotNil = !windowFeatures.widthIsNil
+        let windowHeightIsNotNil = !windowFeatures.heightIsNil
+        let windowXIsNotNil = !windowFeatures.xIsNil
+        let windowYIsNotNil = !windowFeatures.yIsNil
+        let doesntAllowResizing = windowFeatures.allowsResizingValue == false
+
+        // Keep form submissions and other non-link requests in WebKit. Only simple
+        // scripted GET requests can use the URL-based tab-opening callback.
+        let isPopup =
+        urlIsAboutBlank
+        || windowWidthIsNotNil
+        || windowHeightIsNotNil
+        || windowXIsNotNil
+        || windowYIsNotNil
+        || doesntAllowResizing
+
+        AppLogging[.navigation].log(
+            """
+            [handleNewWindow] \
+            host=\(url.host ?? "Unknown") \
+            type=\(navigationAction.navigationType.rawValue) \
+            method=\(navigationAction.request.httpMethod ?? "Unknown") \
+            isPopup=\(isPopup) \
+            blank=\(urlIsAboutBlank) \
+            width=\(windowWidthIsNotNil) \
+            height=\(windowHeightIsNotNil) \
+            x=\(windowXIsNotNil) \
+            y=\(windowYIsNotNil) \
+            noResize=\(doesntAllowResizing)
+            """
+        )
 
         if isPopup {
             return .popup(openPopupWindow(from: webView, configuration: configuration, windowFeatures: windowFeatures))
         }
+
         return .openInTab(url)
     }
+
 
     /// Closes every popup when its owning tab is torn down.
     func closeAll() {

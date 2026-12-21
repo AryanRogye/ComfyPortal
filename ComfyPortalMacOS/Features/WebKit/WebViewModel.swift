@@ -576,7 +576,7 @@ final class WebViewModel: Identifiable {
     /// Records reload diagnostics using tab and process identifiers without page data.
     func logNavigation(_ event: @autoclosure () -> String, isError: Bool = false) {
         guard Defaults[.enableAppLogging], !isPrivate else { return }
-        let livePID = webView.flatMap { WebKitProcessLocator.webProcessIdentifier(for: $0) }
+        let livePID = webView?._webProcessIdentifier
         let message =
             "\(event()) tab=\(id) pid=\(livePID ?? 0) lastKnownPID=\(pid ?? 0) focused=\(isWebViewFocused) attached=\(webView?.window != nil)"
         if isError {
@@ -1520,7 +1520,7 @@ extension WebViewModel {
     public func loadPID() {
         guard let webView else { return }
         guard self.pid == nil else { return }
-        self.pid = WebKitProcessLocator.webProcessIdentifier(for: webView)
+        self.pid = webView._webProcessIdentifier
 
         let host = webView.url?.host ?? "Unknown"
         let pidString = pid.map(String.init) ?? "NIL"

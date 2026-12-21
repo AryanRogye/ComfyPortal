@@ -57,6 +57,7 @@ struct TabManagerTests {
             onFinishDownload: { _, _ in },
             onOpenUrl: { _ in },
             didJustNavigateTo: { _, _ in },
+            didJustShiftClickOver: { _ in },
             passwordManager: PasswordManager(),
             webDownloadManager: WebDownloadManager(),
             blockStatsStore: BlockStatsStore(),

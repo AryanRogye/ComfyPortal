@@ -270,6 +270,9 @@ final class TabManager {
             DeinitRegistry.shouldDeinit(webView)
             DeinitRegistry.shouldDeinit(tab)
         }
+
+        /// Clear the DOM selection & active focus to dismiss any active Writing Tools session
+        tab.webView?.evaluateJavaScript("window.getSelection()?.removeAllRanges(); document.activeElement?.blur();", completionHandler: nil)
         tab.webView?.onFocus = nil
         tab.webView?.pendingClick = nil
         tab.webView?.stopLoading()

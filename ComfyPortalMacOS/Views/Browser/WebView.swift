@@ -216,7 +216,11 @@ extension WebView.Coordinator {
         // checks user interaction for window.open() because this web view
         // has javaScriptCanOpenWindowsAutomatically disabled.
         if navigationAction.targetFrame == nil {
-            decisionHandler(WebPopupPresenter.canOpen(navigationAction) ? .allow : .cancel)
+            let canOpen = WebPopupPresenter.canOpen(navigationAction)
+            viewModel.logNavigation(
+                "New window requested type=\(navigationAction.navigationType.rawValue) method=\(navigationAction.request.httpMethod ?? "unknown") scheme=\(navigationAction.request.url?.scheme ?? "unknown") allowed=\(canOpen)"
+            )
+            decisionHandler(canOpen ? .allow : .cancel)
             return
         }
 
