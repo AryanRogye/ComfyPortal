@@ -105,6 +105,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         appCoordinator = AppCoordinator(
             shortcuts: shortcuts,
             tabManager: tabManager,
+            profileManager: profileManager,
             faviconService: faviconService,
             comfyPortalVM: comfyPortalVM,
             passwordManager: passwordManager,
@@ -131,6 +132,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             appCoordinator = AppCoordinator(
                 shortcuts: shortcuts,
                 tabManager: tabManager,
+                profileManager: profileManager,
                 faviconService: faviconService,
                 comfyPortalVM: comfyPortalVM,
                 passwordManager: passwordManager,
@@ -161,6 +163,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             appCoordinator = AppCoordinator(
                 shortcuts: shortcuts,
                 tabManager: tabManager,
+                profileManager: profileManager,
                 faviconService: faviconService,
                 comfyPortalVM: comfyPortalVM,
                 passwordManager: passwordManager,
@@ -192,6 +195,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 appCoordinator = .init(
                     shortcuts: shortcuts,
                     tabManager: tabManager,
+                    profileManager: profileManager,
                     faviconService: faviconService,
                     comfyPortalVM: comfyPortalVM,
                     passwordManager: passwordManager,

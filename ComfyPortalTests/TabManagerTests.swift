@@ -195,7 +195,7 @@ struct TabManagerTests {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let originalID = try #require(manager.activeTabID)
-        let foreign = RegularTab(vm: WebViewModel(isPrivate: false, services: manager.services, websiteDataStore: manager.profile.websiteDataStore()))
+        let foreign = RegularTab(vm: WebViewModel(isPrivate: false, services: manager.services, profile: manager.profile))
 
         manager.switchTo(tab: foreign)
         manager.closeTab(tab: foreign)
@@ -375,7 +375,7 @@ struct TabManagerTests {
         let primary = tab.webViewModel
         manager.splitTab(tab)
         let split = try #require(manager.tabs.first { $0.id == tab.id }?.split?.webViewModel)
-        let foreign = WebViewModel(isPrivate: false, services: manager.services, websiteDataStore: manager.profile.websiteDataStore())
+        let foreign = WebViewModel(isPrivate: false, services: manager.services, profile: manager.profile)
 
         manager.closePane(foreign, in: tab.id)
         manager.closePane(split, in: UUID())

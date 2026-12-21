@@ -85,7 +85,7 @@ public struct RegularTab: Tab {
                 pageTitle: self.webViewModel.pageTitle,
                 isPrivate: self.webViewModel.isPrivate,
                 services: self.webViewModel.services,
-                websiteDataStore: self.webViewModel.dataStoreCreatedWith
+                profile: self.webViewModel.profile
             )
         )
 

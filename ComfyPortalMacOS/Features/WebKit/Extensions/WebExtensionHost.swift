@@ -2,6 +2,97 @@ import Foundation
 import WebKit
 import LoggingCore
 
+struct WebExtensionContext {
+    let bundleIdentifier: String
+    let context: WKWebExtensionContext
+}
+
+@MainActor
+final class WebExtensionHostStore {
+
+    static let shared = WebExtensionHostStore()
+
+    /// Task to load extensions
+    private var loadExtensionTask: Task<Void, Never>?
+
+    /// Profiles
+    private var profiles: [BrowserProfile] = []
+
+    /// Extensions per profile
+    private(set) var contexts: [UUID: [WebExtensionContext]] = [:]
+
+    private init() {}
+
+    /// Function to load up profile extensions
+    public func warm(for profiles: [BrowserProfile]) {
+        self.profiles = profiles
+        loadExtensionSync()
+    }
+
+    public func reload() {
+        loadExtensionSync()
+    }
+
+    /// non async loadExtension
+    private func loadExtensionSync() {
+        guard loadExtensionTask == nil else { return }
+        loadExtensionTask = Task {
+            for profile in profiles {
+                await loadExtension(for: profile)
+            }
+        }
+    }
+
+    /// store installed extensions for profile
+    private func loadExtension(for profile: BrowserProfile) async {
+        let installed = await WebExtensionDiscovery.installedExtensions(for: profile.name)
+
+        let isFirstFill = contexts[profile.id] == nil
+
+        for install in installed {
+            do {
+                /// Create a extension
+                let webExtension = try await WKWebExtension(resourceBaseURL: install.url)
+                /// Create a context
+                let context = Self.makeContext(for: webExtension, bundleIdentifier: install.bundleIdentifier)
+
+                /// Set Flags
+
+                let expiration = Date.distantFuture
+                context.grantedPermissions = Dictionary(
+                    uniqueKeysWithValues: webExtension.requestedPermissions.map { ($0, expiration) }
+                )
+                context.grantedPermissionMatchPatterns = Dictionary(
+                    uniqueKeysWithValues: webExtension.requestedPermissionMatchPatterns.map { ($0, expiration) }
+                )
+                try controller.load(context)
+                contexts[install.bundleIdentifier] = context
+
+                LoggingCore.shared.log("\(install.appName) loaded: \(webExtension.displayName ?? "unknown")", category: "\(install.appName)-Extension")
+                for error in webExtension.errors + context.errors {
+                    LoggingCore.shared.log("\(install.appName) warning: \(error.localizedDescription)", category: "\(install.appName)-Extension")
+                }
+
+            } catch {
+                print("Failed To Load Extension \(install.appName): \(error.localizedDescription)")
+            }
+        }
+    }
+
+    /// Gives Bitwarden the Safari extension origin its inline autofill menu accepts.
+    static func makeContext(for webExtension: WKWebExtension, bundleIdentifier: String) -> WKWebExtensionContext {
+        let context = WKWebExtensionContext(for: webExtension)
+        context.uniqueIdentifier = bundleIdentifier
+
+        if let host = context.baseURL.host,
+           let safariBaseURL = URL(string: "\(safariExtensionScheme)://\(host)/") {
+            context.baseURL = safariBaseURL
+        }
+
+        return context
+    }
+}
+
 @MainActor
 final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebExtensionWindow {
     static let shared = WebExtensionHost()

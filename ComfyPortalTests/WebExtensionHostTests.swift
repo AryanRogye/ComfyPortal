@@ -130,6 +130,8 @@ struct WebExtensionHostTests {
         #expect(first.map(\.bundleIdentifier) == ["com.example.first"])
         #expect(second.map(\.bundleIdentifier) == ["com.example.second"])
         #expect(WebExtensionDiscovery.installationDirectory(for: "Default") == WebExtensionDiscovery.installationDirectory)
+        #expect(WebExtensionDiscovery.installationDirectory == URL.applicationSupportDirectory
+            .appendingPathComponent("ComfyPortal/Profiles/Default-Profile/Extensions", isDirectory: true))
     }
 
     @Test func `Installing and uninstalling the same extension is independent across profiles`() async throws {

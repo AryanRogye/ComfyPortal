@@ -278,6 +278,9 @@ final class WebViewModel: Identifiable {
     /// True when a agent is working in the tab
     var isWorkingInBackground = false
 
+    /// Profile for the `WebViewModel`
+    var profile: BrowserProfile
+
     /// Performance Variables
     private(set) var memory: Double?
     private(set) var threadCount: Int?
@@ -287,12 +290,13 @@ final class WebViewModel: Identifiable {
     private(set) var snapshot: NSImage?
 
     @DeinitAttach
-    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices, websiteDataStore: WKWebsiteDataStore) {
+    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices, profile: BrowserProfile) {
         self.id = id
         self.isPrivate = isPrivate
         self.pageTitle = pageTitle ?? Defaults[.searchEngine].rawValue
         self.services = services
-        self.dataStoreCreatedWith = websiteDataStore
+        self.dataStoreCreatedWith = profile.websiteDataStore()
+        self.profile = profile
 
         let config = WKWebViewConfiguration()
         WebExtensionHost.shared.configure(config)
@@ -305,7 +309,7 @@ final class WebViewModel: Identifiable {
         config.allowsAirPlayForMediaPlayback = true
         config.preferences.inactiveSchedulingPolicy = .none
 
-        config.websiteDataStore = isPrivate ? Self.privateDataStore : websiteDataStore
+        config.websiteDataStore = isPrivate ? Self.privateDataStore : profile.websiteDataStore()
 
         Self.applyProxySettings(to: config.websiteDataStore)
         if !ProcessInfo.isSwiftUIPreview {

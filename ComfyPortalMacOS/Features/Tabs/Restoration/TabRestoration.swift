@@ -96,7 +96,7 @@ extension TabRestoration {
                 id: pinned.id,
                 pageTitle: pinned.title,
                 services: services,
-                websiteDataStore: profile.websiteDataStore()
+                profile: profile
             )
             vm.loadURL(pinned.intialUrl.absoluteString)
             return PinnedTab(vm: vm)
@@ -117,7 +117,7 @@ extension TabRestoration {
                 id: saved.id,
                 pageTitle: saved.title,
                 services: services,
-                websiteDataStore: profile.websiteDataStore()
+                profile: profile
             )
             if let url = saved.url {
                 vm.loadURL(url.absoluteString)

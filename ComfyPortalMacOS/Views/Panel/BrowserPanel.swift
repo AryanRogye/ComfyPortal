@@ -120,7 +120,7 @@ struct BrowserPanel: View {
                 popupFilteringService: PopupFilteringService(),
                 searchCoordinator: SearchCoordinator()
             ),
-            websiteDataStore: .default()
+            profile: .init(id: UUID(), name: "Default", isDefault: true)
         ),
         width: 50
     ) { option in

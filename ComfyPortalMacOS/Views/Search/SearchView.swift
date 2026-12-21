@@ -204,7 +204,7 @@ private struct SearchViewButton: View {
                 popupFilteringService: PopupFilteringService(),
                 searchCoordinator: SearchCoordinator()
             ),
-            websiteDataStore: .default()
+            profile: .init(id: UUID(), name: "Default", isDefault: true)
         ),
         height: 50,
         faviconService: FaviconService(),

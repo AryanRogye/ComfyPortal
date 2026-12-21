@@ -300,7 +300,7 @@ struct ComfyPortalView: View {
             didJustShiftClickOver: { config in
                 /// if any is set then we dont trigger UI
                 guard peekConfig == nil else { return }
-                self.peekTab = WebViewModel(services: tabManager.services, websiteDataStore: tabManager.profile.websiteDataStore())
+                self.peekTab = WebViewModel(services: tabManager.services, profile: tabManager.profile)
                 self.peekConfig = config
             }
         )

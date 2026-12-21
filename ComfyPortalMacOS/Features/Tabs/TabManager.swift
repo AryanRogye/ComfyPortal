@@ -304,7 +304,7 @@ final class TabManager {
 
     /// Function is called when the browser is opened with a `URL`
     func loadUrlOnLaunch(_ url: URL) {
-        let vm = WebViewModel(isPrivate: false, services: services, websiteDataStore: profile.websiteDataStore())
+        let vm = WebViewModel(isPrivate: false, services: services, profile: profile)
         vm.loadURL(url)
 
         let tab = RegularTab(vm: vm)
@@ -338,7 +338,7 @@ final class TabManager {
             }
         }
 
-        let vm = WebViewModel(isPrivate: isPrivate, services: services, websiteDataStore: profile.websiteDataStore())
+        let vm = WebViewModel(isPrivate: isPrivate, services: services, profile: profile)
 
         let tab = RegularTab(vm: vm)
         tabs.append(tab)
@@ -534,7 +534,7 @@ extension TabManager {
             /// Grab the index so we can update it
             guard let index = tabs.firstIndex(where: { $0.id == regularTab.id }) else { return }
 
-            let split = WebViewModel(isPrivate: regularTab.isPrivate, services: services, websiteDataStore: profile.websiteDataStore())
+            let split = WebViewModel(isPrivate: regularTab.isPrivate, services: services, profile: profile)
 
             /// Called Split On Itself we create a new split
             if tab.id == regularTab.id {
@@ -562,7 +562,7 @@ extension TabManager {
             guard let vm = addTab(switchTo: true, ignoreLastAddedTab: true, loadingUrl: url) else { return }
             guard let index = tabs.firstIndex(where: { $0.id == vm.id }) else { return }
 
-            let split = WebViewModel(services: services, websiteDataStore: profile.websiteDataStore())
+            let split = WebViewModel(services: services, profile: profile)
             /// 3 Cases
             ///
             /// Split on Itself
@@ -631,7 +631,7 @@ extension TabManager {
             /// Grab the index so we can update it
             guard let index = tabs.firstIndex(where: { $0.id == regularTab.id }) else { return }
 
-            let split = WebViewModel(isPrivate: regularTab.isPrivate, services: services, websiteDataStore: profile.websiteDataStore())
+            let split = WebViewModel(isPrivate: regularTab.isPrivate, services: services, profile: profile)
 
             split.loadURL(url)
             tabs[index].split = SplitTabState(webViewModel: split)
@@ -648,7 +648,7 @@ extension TabManager {
 
             guard let index = tabs.firstIndex(where: { $0.id == vm.id }) else { return }
 
-            let split = WebViewModel(services: services, websiteDataStore: profile.websiteDataStore())
+            let split = WebViewModel(services: services, profile: profile)
             split.loadURL(url)
 
             tabs[index].split = SplitTabState(webViewModel: split)
@@ -713,7 +713,7 @@ extension TabManager {
 
         /// see if this index is still available in the regular tabs
 
-        let tab = RegularTab(vm: .init(services: services, websiteDataStore: profile.websiteDataStore()))
+        let tab = RegularTab(vm: .init(services: services, profile: profile))
         tab.webViewModel.loadURL(last.url)
         tab.webViewModel.lastActiveAt = .now
 
@@ -766,7 +766,7 @@ extension TabManager {
             let split = WebViewModel(
                 isPrivate: regularTab.isPrivate,
                 services: services,
-                websiteDataStore: profile.websiteDataStore()
+                profile: profile
             )
             split.loadURL(splitUrl)
 

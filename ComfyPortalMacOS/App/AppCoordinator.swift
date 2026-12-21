@@ -23,6 +23,7 @@ class AppCoordinator {
 
     private let shortcuts : Shortcuts
     private let tabManager : TabManager
+    private let profileManager : ProfileManager
     private let faviconService : FaviconService
     private let comfyPortalVM : ComfyPortalViewModel
     private let passwordManager : PasswordManager
@@ -42,6 +43,7 @@ class AppCoordinator {
     init(
         shortcuts : Shortcuts,
         tabManager : TabManager,
+        profileManager : ProfileManager,
         faviconService : FaviconService,
         comfyPortalVM : ComfyPortalViewModel,
         passwordManager : PasswordManager,
@@ -56,6 +58,7 @@ class AppCoordinator {
     ) {
         self.shortcuts = shortcuts
         self.tabManager = tabManager
+        self.profileManager = profileManager
         self.faviconService = faviconService
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
@@ -92,6 +95,7 @@ class AppCoordinator {
     init(
         shortcuts : Shortcuts,
         tabManager : TabManager,
+        profileManager : ProfileManager,
         faviconService : FaviconService,
         comfyPortalVM : ComfyPortalViewModel,
         passwordManager : PasswordManager,
@@ -105,6 +109,7 @@ class AppCoordinator {
     ) {
         self.shortcuts = shortcuts
         self.tabManager = tabManager
+        self.profileManager = profileManager
         self.faviconService = faviconService
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
@@ -139,6 +144,7 @@ class AppCoordinator {
     private func startApp() {
         openMainApp()
         openWhatsNewIfNeeded()
+        assignWebExtensionsPerProfile()
         assignWebExtensionClosures()
         assignMCPClosures()
 #if canImport(MCPKit)
@@ -279,6 +285,10 @@ extension AppCoordinator {
         if whatsNewManager.shouldShowWhatsNew {
             tabManager.addTab(switchTo: true, loadingWhatsNew: true)
         }
+    }
+
+    private func assignWebExtensionsPerProfile() {
+        WebExtensionHostStore.shared.warm(for: profileManager.browserProfiles)
     }
 
     private func assignWebExtensionClosures() {

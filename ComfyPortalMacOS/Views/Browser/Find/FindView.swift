@@ -185,7 +185,7 @@ struct EnhancedFindButtonStyle: ButtonStyle {
             popupFilteringService: PopupFilteringService(),
             searchCoordinator: SearchCoordinator()
         ),
-        websiteDataStore: .default()
+        profile: .init(id: UUID(), name: "Default", isDefault: true)
     )
 
     ZStack {

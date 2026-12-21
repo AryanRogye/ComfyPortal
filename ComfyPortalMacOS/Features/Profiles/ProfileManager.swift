@@ -11,9 +11,9 @@ import Foundation
 @MainActor
 final class ProfileManager {
 
-    private var profiles: [UUID: TabManager] = [:]
-
+    private(set) var profiles: [UUID: TabManager] = [:]
     private(set) var selectedProfile: BrowserProfile
+    private(set) var browserProfiles: [BrowserProfile] = []
 
     var activeTabManager: TabManager {
         if let manager = profiles[selectedProfile.id] {
@@ -30,6 +30,8 @@ final class ProfileManager {
     init() {
         let profile = profileStore.profiles.first
         ?? BrowserProfile(id: UUID(), name: "Default", isDefault: true)
+
+        self.browserProfiles = profileStore.profiles
 
         self.selectedProfile = profile
         self.profiles[profile.id] = TabManager(profile: profile)
