@@ -355,7 +355,7 @@ struct ComfyPortalView: View {
                     case .llm:
                         LLMView()
                     case .taskManager:
-                        TaskManagerView(tabManager: tabManager)
+                        TaskManagerView(tabManager: tabManager, faviconService: faviconService)
                     case .javascriptRunner:
                         JavascriptRunnerView(tabManager: tabManager)
                     case .downloads:
