@@ -1,5 +1,5 @@
 //
-//  AllExtensionsView.swift
+//  AllExtensionsPopover.swift
 //  ComfyPortal
 //
 //  Created by Aryan Rogye on 12/22/26.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct AllExtensionsView: View {
+struct AllExtensionsPopover: View {
 
     let height: CGFloat
 

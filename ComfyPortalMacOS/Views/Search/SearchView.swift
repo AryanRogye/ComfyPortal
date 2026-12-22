@@ -9,19 +9,19 @@ import SwiftUI
 import Defaults
 import SearchAutoComplete
 
-struct SearchView: View {
+struct SearchView<ExtraContent: View>: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Bindable var tabManager: TabManager
     let target: WebViewModel?
     let height: CGFloat
     let faviconService: FaviconService
-    var onSelectSuggestion: (SearchSuggestion) -> Void
+    let onSelectSuggestion: (SearchSuggestion) -> Void
     @Binding var searchSuggestions: [SearchSuggestion]
-    var onSearching: (String) -> Void
+    let onSearching: (String) -> Void
+    @ViewBuilder var extraContent: ExtraContent
 
     @State private var highlightedSuggestionID: SearchSuggestion.ID?
-    @State private var isShowingExtensions: Bool = false
 
     private var backgroundColor: Color {
         if let target, target.isShowingNewTabPage {
@@ -72,19 +72,13 @@ struct SearchView: View {
                     )
                     .id(target.id)
 
-
-                    SearchViewButton("puzzlepiece.extension", color: target.iconColor, size: height) {
-                        isShowingExtensions.toggle()
-                    }
-                    .popover(isPresented: $isShowingExtensions, arrowEdge: .bottom) {
-                        AllExtensionsView(height: height)
-                    }
-
-                    SearchViewButton("ellipsis", color: target.iconColor, size: height, rotation: 90) {
-                    }
-
+                    extraContent
                 } else {
                     Spacer()
+
+                    if target != nil {
+                        extraContent
+                    }
                 }
             }
             .padding(.leading, 8)
@@ -147,7 +141,7 @@ struct SearchView: View {
 
 // MARK: - Search View Button
 /// This is what we wrap each button around
-private struct SearchViewButton: View {
+struct SearchViewButton: View {
     let systemName: String
     let color: Color
     let size: CGFloat
@@ -194,6 +188,7 @@ private struct SearchViewButton: View {
         faviconService: FaviconService(),
         onSelectSuggestion: { _ in },
         searchSuggestions: .constant([]),
-        onSearching: { _ in [] }
+        onSearching: { _ in [] },
+        extraContent:  {}
     )
 }

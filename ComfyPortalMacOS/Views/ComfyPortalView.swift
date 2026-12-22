@@ -46,14 +46,13 @@ struct ComfyPortalView: View {
 
     @State private var downloadStartPosition: CGPoint? = nil
     @State private var downloadURL: URL? = nil
-    @State private var downloadsPanelButton: CGPoint = .zero
+    @State private var extraFeaturesButton: CGPoint = .zero
 
     @State private var hoverTabInfo: HoverTabInfo? = nil
     @State private var currentOptionSelected: PanelOptions?
 
     let topTabBarHeight: CGFloat = 45
     let searchBarHeight: CGFloat = 40
-    let browserPanelWidth: CGFloat = 35
 
     @State private var sidebarWidth: CGFloat = 500
     @GestureState private var dragOffset: CGFloat = 0
@@ -141,10 +140,6 @@ struct ComfyPortalView: View {
                             }
 
                             sidebarPanelContentView
-
-                            Rectangle()
-                                .fill(.clear)
-                                .frame(width: browserPanelWidth)
                         }
                         .padding(4)
                     } else if let activeTab = tabManager.activeTab {
@@ -153,10 +148,6 @@ struct ComfyPortalView: View {
                             browserView(activeTab: activeTab)
 
                             sidebarPanelContentView
-
-                            Rectangle()
-                                .fill(.clear)
-                                .frame(width: browserPanelWidth)
                         }
                         .animation(.smooth(duration: 0.3), value: currentOptionSelected)
                     }
@@ -168,12 +159,10 @@ struct ComfyPortalView: View {
                 }
             }
 
-            browserPanel
-
             if let downloadStartPosition, let downloadURL {
                 DownloadAnimationView(
                     downloadLocationStart: downloadStartPosition,
-                    downloadLocationEnd: downloadsPanelButton,
+                    downloadLocationEnd: extraFeaturesButton,
                     downloadLocationURL: downloadURL,
                     onFinish: {
                         self.downloadStartPosition = nil
@@ -278,6 +267,14 @@ struct ComfyPortalView: View {
                         self.searchSuggestions = suggestions
                     }
                 )
+            },
+            extraContent: {
+                ExtraContentView(
+                    target: target,
+                    height: searchBarHeight,
+                    extraFeaturesButton: $extraFeaturesButton,
+                    onClickOption: panelOptionSelected
+                )
             }
         )
     }
@@ -312,43 +309,6 @@ struct ComfyPortalView: View {
                 }
                 /// Password Prompt View
                 PasswordPromptView(passwordManager: passwordManager)
-            }
-        }
-    }
-
-    // MARK: - Browser Panel
-    @ViewBuilder
-    private var browserPanel: some View {
-        if let tabID = tabManager.activeTabID,
-           let primary = tabManager.tabs.first(where: { $0.id == tabID }),
-           primary.split != nil {
-            /// TODO CHANGE THIS TO BE SPECIFIC PANEL
-            VStack(spacing: 0) {
-                topSpacerNoSpaceBarHeight
-                HStack(spacing: 0) {
-                    Spacer()
-                    BrowserPanel(
-                        webDownloadManager: webDownloadManager,
-                        downloadsPanelButton: $downloadsPanelButton,
-                        target: primary.webViewModel,
-                        width: browserPanelWidth,
-                        onClickOption: panelOptionSelected
-                    )
-                }
-            }
-        } else if let activeTab = tabManager.activeTab {
-            VStack(spacing: 0) {
-                topSpacer
-                HStack(spacing: 0) {
-                    Spacer()
-                    BrowserPanel(
-                        webDownloadManager: webDownloadManager,
-                        downloadsPanelButton: $downloadsPanelButton,
-                        target: activeTab,
-                        width: browserPanelWidth,
-                        onClickOption: panelOptionSelected
-                    )
-                }
             }
         }
     }
