@@ -148,10 +148,12 @@ struct LocalHostTabTests {
 
     @Test
     func submittingFormToNewWindowPreservesPostBody() async throws {
-        try await withNavigationPage { webView, _, _ in
+        try await withNavigationPage { webView, manager, _ in
+            let tabCount = manager.tabs.count
             try await click("post", in: webView)
-            let popup = try await waitForPopup(at: resultURL())
-            let body = try await pageText(in: popup)
+            let newTab = try await waitForNewTab(in: manager, after: tabCount, besides: webView)
+            try await waitForPage(newTab, at: resultURL())
+            let body = try await pageText(in: newTab)
             #expect(body == "token=test-token")
             #expect(webView.url == navigationURL)
         }
@@ -159,10 +161,12 @@ struct LocalHostTabTests {
 
     @Test
     func submittingGETFormToNewWindowPreservesQuery() async throws {
-        try await withNavigationPage { webView, _, _ in
+        try await withNavigationPage { webView, manager, _ in
+            let tabCount = manager.tabs.count
             try await click("get", in: webView)
-            let popup = try await waitForPopup(at: resultURL(token: "get-token"))
-            let body = try await pageText(in: popup)
+            let newTab = try await waitForNewTab(in: manager, after: tabCount, besides: webView)
+            try await waitForPage(newTab, at: resultURL(token: "get-token"))
+            let body = try await pageText(in: newTab)
             #expect(body == "token=get-token")
             #expect(webView.url == navigationURL)
         }
@@ -170,10 +174,12 @@ struct LocalHostTabTests {
 
     @Test
     func redirectingPOSTFormToNewWindowPreservesPostBody() async throws {
-        try await withNavigationPage { webView, _, _ in
+        try await withNavigationPage { webView, manager, _ in
+            let tabCount = manager.tabs.count
             try await click("post-redirect", in: webView)
-            let popup = try await waitForPopup(at: resultURL())
-            let body = try await pageText(in: popup)
+            let newTab = try await waitForNewTab(in: manager, after: tabCount, besides: webView)
+            try await waitForPage(newTab, at: resultURL())
+            let body = try await pageText(in: newTab)
             #expect(body == "token=redirect-token")
             #expect(webView.url == navigationURL)
         }
@@ -196,12 +202,7 @@ struct LocalHostTabTests {
         try await withNavigationPage { webView, manager, _ in
             let tabCount = manager.tabs.count
             try await click("scripted", in: webView)
-            let newWebView: WKWebView = try await waitForValue {
-                guard manager.tabs.count == tabCount + 1,
-                      let active = manager.activeTab?.webView,
-                      active !== webView else { return nil }
-                return active
-            }
+            let newWebView = try await waitForNewTab(in: manager, after: tabCount, besides: webView)
             try await waitForPage(newWebView, at: resultURL(token: "scripted"))
             let body = try await pageText(in: newWebView)
             #expect(body == "token=scripted")
@@ -209,9 +210,7 @@ struct LocalHostTabTests {
 
             let returnedWindow = try await webView.evaluateJavaScript("!!window.scriptedWindow") as? Bool
             let hasOpener = try await newWebView.evaluateJavaScript("window.opener !== null") as? Bool
-            withKnownIssue("URL-based tab creation still needs to preserve the WebKit opener relationship") {
-                #expect(returnedWindow == true && hasOpener == true)
-            }
+            #expect(returnedWindow == true && hasOpener == true)
         }
     }
 
@@ -296,8 +295,8 @@ struct LocalHostTabTests {
             onOpenLinkInNewTab: { _ in Issue.record("Unexpected tab navigation") },
             onOpenLinkInSplitView: { _ in Issue.record("Unexpected split navigation") },
             onFinishDownload: { _, _ in },
-            onOpenUrl: { url in
-                manager.addTab(isPrivate: vm.isPrivate, ignoreLastAddedTab: true, loadingUrl: url)
+            onOpenUrl: { config in
+                return manager.addTab(isPrivate: vm.isPrivate, ignoreLastAddedTab: true, withConfiguration: config)?.webView
             },
             didJustNavigateTo: { _, _ in },
             didJustShiftClickOver: { _ in },
@@ -330,10 +329,14 @@ struct LocalHostTabTests {
         }
     }
 
-    private func waitForPopup(at url: URL) async throws -> WKWebView {
+    /// Waits for the tab a click opened to become the active tab.
+    /// New-window requests without popup window features open as tabs.
+    private func waitForNewTab(in manager: TabManager, after tabCount: Int, besides webView: WKWebView) async throws -> WKWebView {
         try await waitForValue {
-            NSApplication.shared.windows.compactMap { $0.contentView as? WKWebView }
-                .first { $0.url == url && !$0.isLoading }
+            guard manager.tabs.count == tabCount + 1,
+                  let active = manager.activeTab?.webView,
+                  active !== webView else { return nil }
+            return active
         }
     }
 
@@ -342,8 +345,15 @@ struct LocalHostTabTests {
         return try #require(body).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private func waitForValue<Value>(_ value: () async throws -> Value?) async throws -> Value {
-        for _ in 0..<100 {
+    /// Polls until `value` returns non-nil, for up to 30 seconds of wall-clock time.
+    /// Runs under Xcode's debugger are several times slower than `xcodebuild`, so a
+    /// short limit fails on slow machines. A passing check still returns right away.
+    private func waitForValue<Value>(
+        timeout: Duration = .seconds(30),
+        _ value: () async throws -> Value?
+    ) async throws -> Value {
+        let deadline = ContinuousClock.now + timeout
+        while ContinuousClock.now < deadline {
             if let result = try await value() { return result }
             try await Task.sleep(for: .milliseconds(100))
         }

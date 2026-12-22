@@ -46,8 +46,8 @@ struct BrowserContentView: View {
                     onFinishDownload: { point, url in
                         onFinishDownload(point, url)
                     },
-                    onOpenUrl: { url in
-                        tabManager.addTab(isPrivate: tab.isPrivate, switchTo: true, loadingUrl: url)
+                    onOpenUrl: { configuration in
+                        return tabManager.addTab(isPrivate: tab.isPrivate, switchTo: true, withConfiguration: configuration)?.webView
                     },
                     didJustNavigateTo: { url, title in
                         tabManager.services.searchCoordinator.recordHistoryVisit(

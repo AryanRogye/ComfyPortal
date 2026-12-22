@@ -4,7 +4,7 @@ import WebKit
 enum WindowRequestResult {
     case rejected
     case handled
-    case openInTab(URL)
+    case openInTab
     case popup(WKWebView)
 }
 
@@ -110,7 +110,7 @@ final class WebPopupPresenter: NSObject, WKUIDelegate, WKNavigationDelegate, NSW
             return .popup(openPopupWindow(from: webView, configuration: configuration, windowFeatures: windowFeatures))
         }
 
-        return .openInTab(url)
+        return .openInTab
     }
 
 

@@ -19,7 +19,7 @@ struct WebView: NSViewRepresentable {
     let viewModel: WebViewModel
     let onFocus: (Bool) -> Void
     let onFinishDownload: (CGPoint, URL) -> Void
-    let onOpenUrl: (URL) -> Void
+    let onOpenUrl: (WKWebViewConfiguration) -> WKWebView?
     let didJustNavigateTo: (URL, String?) -> Void
     let didJustShiftClickOver: (PeekConfig) -> Void
 
@@ -87,7 +87,7 @@ extension WebView {
         let onOpenLinkInNewTab: (URL) -> Void
         let onOpenLinkInSplitView: (URL) -> Void
         let onFinishDownload: (CGPoint, URL) -> Void
-        let onOpenUrl: (URL) -> Void
+        let onOpenUrl: (WKWebViewConfiguration) -> WKWebView?
         let didJustNavigateTo: (URL, String?) -> Void
         let didJustShiftClickOver: (PeekConfig) -> Void
         let passwordManager: PasswordManager
@@ -104,7 +104,7 @@ extension WebView {
             onOpenLinkInNewTab: @escaping (URL) -> Void,
             onOpenLinkInSplitView: @escaping (URL) -> Void,
             onFinishDownload: @escaping (CGPoint, URL) -> Void,
-            onOpenUrl: @escaping (URL) -> Void,
+            onOpenUrl: @escaping (WKWebViewConfiguration) -> WKWebView?,
             didJustNavigateTo: @escaping (URL, String?) -> Void,
             didJustShiftClickOver: @escaping (PeekConfig) -> Void,
             passwordManager: PasswordManager,
@@ -269,9 +269,8 @@ extension WebView.Coordinator {
         switch result {
         case .rejected, .handled:
             return nil
-        case .openInTab(let url):
-            onOpenUrl(url)
-            return nil
+        case .openInTab:
+            return onOpenUrl(configuration)
         case .popup(let webView):
             return webView
         }

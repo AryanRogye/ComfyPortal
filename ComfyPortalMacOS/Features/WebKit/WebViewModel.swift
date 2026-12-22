@@ -290,24 +290,35 @@ final class WebViewModel: Identifiable {
     }
 
     @DeinitAttach
-    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices) {
+    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices, withConfiguration configuration: WKWebViewConfiguration? = nil) {
         self.id = id
         self.isPrivate = isPrivate
         self.pageTitle = pageTitle ?? Defaults[.searchEngine].rawValue
         self.services = services
 
-        let config = WKWebViewConfiguration()
-        WebExtensionHost.shared.configure(config)
-        config.preferences.javaScriptCanOpenWindowsAutomatically = false
-        config.preferences.isElementFullscreenEnabled = true
-        config.preferences.setAllowsPictureInPictureMediaPlayback(true)
-        // Required for `_inspector.show()`; `isInspectable` only covers remote Safari inspection.
-        config.preferences._developerExtrasEnabled = true
-        config.mediaTypesRequiringUserActionForPlayback = []
-        config.allowsAirPlayForMediaPlayback = true
-        config.preferences.inactiveSchedulingPolicy = .none
 
-        config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
+        let config: WKWebViewConfiguration
+
+        if let configuration {
+            /// WebKit's copy of the opener's configuration still shares the opener's
+            /// user content controller. Give this tab its own so scripts are not added
+            /// twice and closing either tab does not remove the other tab's message handlers.
+            configuration.userContentController = WKUserContentController()
+            config = configuration
+        } else {
+            config = WKWebViewConfiguration()
+            WebExtensionHost.shared.configure(config)
+            config.preferences.javaScriptCanOpenWindowsAutomatically = false
+            config.preferences.isElementFullscreenEnabled = true
+            config.preferences.setAllowsPictureInPictureMediaPlayback(true)
+            // Required for `_inspector.show()`; `isInspectable` only covers remote Safari inspection.
+            config.preferences._developerExtrasEnabled = true
+            config.mediaTypesRequiringUserActionForPlayback = []
+            config.allowsAirPlayForMediaPlayback = true
+            config.preferences.inactiveSchedulingPolicy = .none
+
+            config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
+        }
 
         Self.applyProxySettings(to: config.websiteDataStore)
         if !ProcessInfo.isSwiftUIPreview {
@@ -503,6 +514,25 @@ final class WebViewModel: Identifiable {
         retryCount = 0
         showError = false
         load(url)
+    }
+
+    /// Copies another tab's back/forward history into this tab, landing on `url`.
+    /// Setting `interactionState` skips `load(_:)`, so the URLs are recorded here.
+    /// Without `requestedURL`, waking this tab from hibernation would load home.
+    ///
+    /// Example: splitting onto a tab at `https://example.com/other` gives the split
+    /// the same history, with `requestedURL == https://example.com/other`.
+    func restoreHistory(_ interactionState: Any, showing url: URL) {
+        retryTask?.cancel(); retryTask = nil
+        pendingLoadTask?.cancel()
+        pendingLoadTask = nil
+        retryCount = 0
+        showError = false
+        requestedURL = url
+        currentURL = url
+        isShowingNewTabPage = false
+        isShowingWhatsNewPage = false
+        webView?.interactionState = interactionState
     }
 
     /// this is required because apple requires openUrl to work

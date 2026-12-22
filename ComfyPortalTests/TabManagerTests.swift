@@ -55,7 +55,7 @@ struct TabManagerTests {
             onOpenLinkInNewTab: { _ in },
             onOpenLinkInSplitView: { _ in },
             onFinishDownload: { _, _ in },
-            onOpenUrl: { _ in },
+            onOpenUrl: { _ in return nil },
             didJustNavigateTo: { _, _ in },
             didJustShiftClickOver: { _ in },
             passwordManager: PasswordManager(),
@@ -469,7 +469,7 @@ struct TabManagerTests {
         #expect(manager.tabs.count == 1)
     }
 
-    @Test func `Active regular tab split on another regular tab loads that tab's URL`() throws {
+    @Test func `Active regular tab split on another regular tab loads that tab's URL`() async throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let active = try #require(manager.tabs.first)
@@ -477,6 +477,7 @@ struct TabManagerTests {
         let other = try addRegularTabWithCurrentURL(url, to: manager)
 
         manager.splitTab(other)
+        try await Task.sleep(for: .milliseconds(500))
 
         let host = try #require(manager.tabs.first { $0.id == active.id })
         let split = try #require(host.split?.webViewModel)
@@ -491,7 +492,7 @@ struct TabManagerTests {
         #expect(manager.tabs.count == 2)
     }
 
-    @Test func `Active regular tab split on a pinned tab loads the pinned tab's URL`() throws {
+    @Test func `Active regular tab split on a pinned tab loads the pinned tab's URL`() async throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let active = try #require(manager.tabs.first)
@@ -500,6 +501,7 @@ struct TabManagerTests {
         #expect(manager.activeTabID == active.id)
 
         manager.splitTab(pinned)
+        try await Task.sleep(for: .milliseconds(150))
 
         let host = try #require(manager.tabs.first { $0.id == active.id })
         let split = try #require(host.split?.webViewModel)
@@ -534,7 +536,7 @@ struct TabManagerTests {
         #expect(manager.pinnedTabs.first?.webViewModel === pinned.webViewModel)
     }
 
-    @Test func `Active pinned tab split on a regular tab opens a new regular tab with that tab's URL`() throws {
+    @Test func `Active pinned tab split on a regular tab opens a new regular tab with that tab's URL`() async throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let pinnedURL = try #require(URL(string: "https://example.com/pinned"))
@@ -545,6 +547,7 @@ struct TabManagerTests {
         let regularIDsBefore = Set(manager.tabs.map(\.id))
 
         manager.splitTab(regular)
+        try await Task.sleep(for: .milliseconds(150))
 
         let host = try #require(manager.tabs.first { !regularIDsBefore.contains($0.id) })
         #expect(manager.activeTabID == host.id)
@@ -560,7 +563,7 @@ struct TabManagerTests {
         #expect(manager.pinnedTabs.first?.webViewModel === pinned.webViewModel)
     }
 
-    @Test func `Active pinned tab split on another pinned tab opens a new regular tab with that tab's URL`() throws {
+    @Test func `Active pinned tab split on another pinned tab opens a new regular tab with that tab's URL`() async throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let activeURL = try #require(URL(string: "https://example.com/active"))
@@ -571,6 +574,7 @@ struct TabManagerTests {
         let regularIDsBefore = Set(manager.tabs.map(\.id))
 
         manager.splitTab(otherPinned)
+        try await Task.sleep(for: .milliseconds(150))
 
         let host = try #require(manager.tabs.first { !regularIDsBefore.contains($0.id) })
         #expect(manager.activeTabID == host.id)
@@ -618,7 +622,7 @@ struct TabManagerTests {
         #expect(!publicSplitURLs.contains(privateURL))
     }
 
-    @Test func `Split on a tab without a current URL falls back to home`() throws {
+    @Test func `Split on a tab without a current URL falls back to home`() async throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let active = try #require(manager.tabs.first)
@@ -628,6 +632,7 @@ struct TabManagerTests {
         #expect(blank.webViewModel.currentURL == nil)
 
         manager.splitTab(blank)
+        try await Task.sleep(for: .milliseconds(150))
 
         let split = try #require(manager.tabs.first { $0.id == active.id }?.split?.webViewModel)
         #expect(split.requestedURL == split.searchEngine.homeURL)

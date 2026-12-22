@@ -322,6 +322,7 @@ final class TabManager {
         switchTo: Bool = true,
         ignoreLastAddedTab: Bool = false,
         loadingUrl: URL? = nil,
+        withConfiguration configuration: WKWebViewConfiguration? = nil,
         loadingWhatsNew: Bool = false,
         loadingSearch: String? = nil,
         onTabCreated: ((any Tab?) -> Void) = { _ in }
@@ -336,7 +337,7 @@ final class TabManager {
             }
         }
 
-        let vm = WebViewModel(isPrivate: isPrivate, services: services)
+        let vm = WebViewModel(isPrivate: isPrivate, services: services, withConfiguration: configuration)
 
         let tab = RegularTab(vm: vm)
         tabs.append(tab)
@@ -351,16 +352,18 @@ final class TabManager {
             vm.lastActiveAt = .now
         }
 
-        if loadingWhatsNew {
-            vm.showWhatsNewPage()
-        } else {
-            if let loadingSearch {
-                vm.loadURL(loadingSearch)
+        if configuration == nil {
+            if loadingWhatsNew {
+                vm.showWhatsNewPage()
             } else {
-                if let loadingUrl {
-                    vm.loadURL(loadingUrl)
+                if let loadingSearch {
+                    vm.loadURL(loadingSearch)
                 } else {
-                    vm.showNewTabPage()
+                    if let loadingUrl {
+                        vm.loadURL(loadingUrl)
+                    } else {
+                        vm.showNewTabPage()
+                    }
                 }
             }
         }
@@ -538,13 +541,14 @@ extension TabManager {
             if tab.id == regularTab.id {
                 split.loadHome()
             }
-            /// Called Split on another tab and it has a currentUrl
-            /// if this is pinned tab we want to do it on that current
-            else if let interactionState = tab.webViewModel.webView?.interactionState {
-                split.webView?.interactionState = interactionState
-            }
+            /// Called Split on another tab, pinned or regular, that has a page open.
+            /// Copy its history when the web view is awake, otherwise just load its URL.
             else if let url = tab.webViewModel.currentURL {
-                split.loadURL(url)
+                if let interactionState = tab.webViewModel.webView?.interactionState {
+                    split.restoreHistory(interactionState, showing: url)
+                } else {
+                    split.loadURL(url)
+                }
             }
             else {
                 split.loadHome()
@@ -567,12 +571,13 @@ extension TabManager {
             if tab.id == pinnedTab.id {
                 split.loadHome()
             }
-            /// Split on other tab
-            else if let interactionState = tab.webViewModel.webView?.interactionState {
-                split.webView?.interactionState = interactionState
-            }
+            /// Split on other tab, copying its history when the web view is awake
             else if let url = tab.webViewModel.currentURL {
-                split.loadURL(url)
+                if let interactionState = tab.webViewModel.webView?.interactionState {
+                    split.restoreHistory(interactionState, showing: url)
+                } else {
+                    split.loadURL(url)
+                }
             }
             else {
                 split.loadHome()
