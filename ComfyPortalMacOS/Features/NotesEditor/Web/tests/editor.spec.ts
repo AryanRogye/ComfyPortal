@@ -400,9 +400,10 @@ test('slash bold and italic commands work in lists, in Vim insert mode, and can 
 test('light and dark appearance update live in the editor, slash menu, and preview', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' })
     await open(page, '**Hello**')
-    await expect(page.locator('.cm-editor')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await expect(page.locator('.cm-editor')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(page.locator('.cm-content')).toHaveCSS('color', 'rgb(36, 36, 36)')
     await page.emulateMedia({ colorScheme: 'dark' })
-    await expect(page.locator('.cm-editor')).toHaveCSS('background-color', 'rgb(27, 28, 31)')
+    await expect(page.locator('.cm-editor')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(page.locator('.cm-content')).toHaveCSS('color', 'rgb(229, 229, 231)')
     await page.getByRole('button', { name: 'Preview', exact: true }).click()
     await expect(page.getByRole('article')).toHaveCSS('color', 'rgb(229, 229, 231)')
@@ -415,7 +416,7 @@ test('light and dark appearance update live in the editor, slash menu, and previ
     await expect(page.locator('.cm-tooltip-autocomplete')).toHaveCSS('background-color', 'rgb(27, 28, 31)')
     await page.screenshot({ path: `test-results/slash-dark-${test.info().project.name}.png` })
     await page.emulateMedia({ colorScheme: 'light' })
-    await expect(page.locator('.cm-editor')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await expect(page.locator('.cm-content')).toHaveCSS('color', 'rgb(36, 36, 36)')
 })
 
 test('Command B and I apply slash-command formatting with selected text and Vim insert mode', async ({ page }) => {

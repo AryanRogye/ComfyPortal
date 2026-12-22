@@ -11,8 +11,10 @@
   --toggle-bg: #f0f0f0;
   --selected: #edf3fb;
   --link: #3269a9;
+  --dot: #00000024;
   color: var(--text);
-  background: var(--bg);
+  /* The native blur behind the web view is the page's background. */
+  background: transparent;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -32,5 +34,6 @@ html, body, #root { margin: 0; width: 100%; height: 100%; }
     --toggle-bg: #2b2c32;
     --selected: #30425e;
     --link: #91b9ef;
+    --dot: #ffffff14;
   }
 }

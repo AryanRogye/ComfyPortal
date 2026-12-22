@@ -57,8 +57,10 @@ struct ComfyPortalView: View {
     @State private var sidebarWidth: CGFloat = 500
     @GestureState private var dragOffset: CGFloat = 0
 
+    /// Rounded to whole points. Dragging gives widths like 412.37, which end the web page
+    /// partway through a pixel and leave a thin dark line along its edge.
     private var effectiveSidebarWidth: CGFloat {
-        min(900, max(350, sidebarWidth - dragOffset))
+        min(900, max(350, sidebarWidth - dragOffset)).rounded()
     }
 
     @State private var peekConfig: PeekConfig?
@@ -73,6 +75,7 @@ struct ComfyPortalView: View {
 
     @State private var searchSuggestions: [SearchSuggestion] = []
 
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -342,47 +345,57 @@ struct ComfyPortalView: View {
     @ViewBuilder
     private var sidebarPanelContentView: some View {
         if let currentOptionSelected {
+            let isShowingNewTabPage = target?.webViewModel.isShowingNewTabPage == true
 
-            divider
+            HStack(spacing: 0) {
+                divider
 
-            switch currentOptionSelected {
-            case .llm:
-                LLMView()
-                    .frame(width: effectiveSidebarWidth)
-                    .transition(.move(edge: .trailing))
-            case .taskManager:
-                TaskManagerView(
-                    tabManager: tabManager
-                )
+                Group {
+                    switch currentOptionSelected {
+                    case .llm:
+                        LLMView()
+                    case .taskManager:
+                        TaskManagerView(tabManager: tabManager)
+                    case .javascriptRunner:
+                        JavascriptRunnerView(tabManager: tabManager)
+                    case .downloads:
+                        DownloadsView(webDownloadManager: webDownloadManager)
+                    case .notes:
+                        NotesView(
+                            notesManager: notesManager,
+                            vm: notesViewModel,
+                            isPrivate: target?.isPrivate == true
+                        )
+                    }
+                }
                 .frame(width: effectiveSidebarWidth)
-                .transition(.move(edge: .trailing))
-            case .javascriptRunner:
-                JavascriptRunnerView(
-                    tabManager: tabManager
-                )
-                .frame(width: effectiveSidebarWidth)
-                .transition(.move(edge: .trailing))
-            case .downloads:
-                DownloadsView(
-                    webDownloadManager: webDownloadManager
-                )
-                .frame(width: effectiveSidebarWidth)
-                .transition(.move(edge: .trailing))
-            case .notes:
-                NotesView(
-                    notesManager: notesManager,
-                    vm: notesViewModel
-                )
-                .frame(width: effectiveSidebarWidth)
-                .transition(.move(edge: .trailing))
+                .clipShape(.rect(cornerRadius: 12))
+                .overlay {
+                    /// The new tab page is as dark as the panel, so outline the card there.
+                    if isShowingNewTabPage {
+                        RoundedRectangle(cornerRadius: 12)
+                            .strokeBorder(.primary.opacity(0.1))
+                    }
+                }
+                .padding(4)
             }
+            .background {
+                /// The new tab page only tints its own side. Tint the gap around the panel
+                /// too, otherwise this whole column shows up as a lighter square.
+                if isShowingNewTabPage {
+                    target?.isPrivate == true
+                    ? Constants.Theme(colorScheme).newTabPrivateBackground
+                    : Constants.Theme(colorScheme).newTabBackground
+                }
+            }
+            .transition(.move(edge: .trailing))
         }
     }
 
     // MARK: - Dividier
     private var divider: some View {
         Rectangle()
-            .fill(.gray.opacity(0.3))
+            .fill(.clear)
             .frame(width: 1)
             .frame(maxHeight: .infinity)
             .overlay {
