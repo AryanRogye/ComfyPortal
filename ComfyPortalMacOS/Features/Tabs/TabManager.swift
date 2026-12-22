@@ -195,6 +195,34 @@ final class TabManager {
         }
     }
 
+    /// Handles closing a tab when it contains two split panes.
+    ///
+    /// Only the currently focused pane is closed:
+    /// - If the right (split) pane is focused, remove the split
+    ///   and keep the original tab.
+    /// - If the left (regular) pane is focused, clean up its web view
+    ///   and promote the split pane to become the regular tab.
+    ///
+    /// - Parameter index: The index of the tab being closed.
+    /// - Returns: `true` if a split existed and the close was handled,
+    ///   or `false` if the tab should follow the normal close behavior.
+    private func determineCloseForRegularTabIfSplitExists(index: Int) -> Bool {
+        if let split = tabs[index].split {
+            if tabs[index].isSplitFocused {
+                unsplitTab(tabs[index])
+            } else {
+                /// this means that the regular tab needs to become the split
+                let vm = split.webViewModel
+                cleanUpWebView(tabs[index].webViewModel)
+                tabs[index].webViewModel = vm
+                tabs[index].split = nil
+                self.activeTabID = vm.id
+            }
+            return true
+        }
+        return false
+    }
+
     /// Function is called by `Command W` to close the tab
     func closeActiveTab() {
         guard let activeTabID else { return }
@@ -206,8 +234,17 @@ final class TabManager {
             hibernate(pinned)
             return
         }
-        if tabs.count == 1 { return }
+
         guard let tab = tabs.first(where: { $0.id == activeTabID }) else { return }
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else {
+            return
+        }
+
+        if determineCloseForRegularTabIfSplitExists(index: index) {
+            return
+        }
+
+        if tabs.count == 1 { return }
         closeTab(tab: tab)
     }
 
@@ -226,8 +263,8 @@ final class TabManager {
             return
         }
 
-        /// Only if the selected tab is getting closed do we move
-        if let activeTab {
+        /// Only if the selected tab is getting closed and it doesnt have a split do we move
+        if let activeTab, tabs[index].split == nil {
             if activeTab.id == tabs[index].webViewModel.id {
                 if tabs.indices.contains(index - 1) {
                     switchTo(tab: tabs[index - 1])
@@ -235,6 +272,11 @@ final class TabManager {
                     switchTo(tab: tabs[index + 1])
                 }
             }
+        }
+
+
+        if determineCloseForRegularTabIfSplitExists(index: index) {
+            return
         }
 
         let vm = tabs[index].webViewModel
@@ -660,7 +702,7 @@ extension TabManager {
     }
 
     func unsplitTab(_ tab: any Tab) {
-        /// make sure tab is a regular tab + a split tab doesnt already exist
+        /// make sure tab is a regular tab + a split tab already exists
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }), tabs[index].split != nil else { return }
         /// remove the split
         guard let split = tabs[index].split else { return }

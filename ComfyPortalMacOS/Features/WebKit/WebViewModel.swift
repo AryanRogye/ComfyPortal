@@ -1550,7 +1550,10 @@ extension WebViewModel {
     public func loadPID() {
         guard let webView else { return }
         guard self.pid == nil else { return }
-        self.pid = webView._webProcessIdentifier
+        /// `_webProcessIdentifier` is 0 until WebKit launches the page's process.
+        /// Keep `pid` nil until then so a later call can record the real one.
+        let livePID = webView._webProcessIdentifier
+        self.pid = livePID > 0 ? livePID : nil
 
         let host = webView.url?.host ?? "Unknown"
         let pidString = pid.map(String.init) ?? "NIL"
