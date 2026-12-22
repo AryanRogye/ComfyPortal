@@ -77,6 +77,8 @@ struct ComfyPortalView: View {
 
     var body: some View {
         ZStack {
+
+            /// Background Of the Content
             if let target, !target.webViewModel.isShowingNewTabPage {
                 if let nsColor = target.webViewModel.dominantColorInPage {
                     if let t = target as? RegularTab {
@@ -107,12 +109,17 @@ struct ComfyPortalView: View {
                     if let tabID = tabManager.activeTabID,
                        let primary = tabManager.tabs.first(where: { $0.id == tabID }),
                        let split = primary.split {
+
+                        /// `ExtraContentView` uses target for its color, we use the primary because
+                        /// for the actual tab it stays the primary's color. for now.
+                        splitExtraContent(target: primary.webViewModel)
+
                         HStack(spacing: 0) {
                             HStack(spacing: 12) {
 
                                 /// Regular Browser
                                 VStack(spacing: 0) {
-                                    searchView(target: primary.webViewModel)
+                                    searchView(target: primary.webViewModel, isSplit: true)
                                     browserView(activeTab: primary.webViewModel)
                                         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12))
                                 }
@@ -127,7 +134,7 @@ struct ComfyPortalView: View {
 
                                 /// Split Browser
                                 VStack(spacing: 0) {
-                                    searchView(target: split.webViewModel)
+                                    searchView(target: split.webViewModel, isSplit: true)
                                     browserView(activeTab: split.webViewModel)
                                         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12))
                                 }
@@ -143,7 +150,7 @@ struct ComfyPortalView: View {
                         }
                         .padding(4)
                     } else if let activeTab = tabManager.activeTab {
-                        searchView(target: activeTab)
+                        searchView(target: activeTab, isSplit: false)
                         HStack(spacing: 0) {
                             browserView(activeTab: activeTab)
 
@@ -246,8 +253,24 @@ struct ComfyPortalView: View {
         )
     }
 
+    // MARK: - Split Extra Content
+    private func splitExtraContent(target: WebViewModel) -> some View {
+        HStack {
+            Spacer()
+            ExtraContentView(
+                target: target,
+                height: searchBarHeight,
+                extraFeaturesButton: $extraFeaturesButton,
+                onClickOption: panelOptionSelected
+            )
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: searchBarHeight)
+        .padding(.horizontal)
+    }
+
     // MARK: - Search View
-    private func searchView(target: WebViewModel) -> some View {
+    private func searchView(target: WebViewModel, isSplit: Bool) -> some View {
         SearchView(
             tabManager: tabManager,
             target: target,
@@ -269,12 +292,14 @@ struct ComfyPortalView: View {
                 )
             },
             extraContent: {
-                ExtraContentView(
-                    target: target,
-                    height: searchBarHeight,
-                    extraFeaturesButton: $extraFeaturesButton,
-                    onClickOption: panelOptionSelected
-                )
+                if !isSplit {
+                    ExtraContentView(
+                        target: target,
+                        height: searchBarHeight,
+                        extraFeaturesButton: $extraFeaturesButton,
+                        onClickOption: panelOptionSelected
+                    )
+                }
             }
         )
     }
