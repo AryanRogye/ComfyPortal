@@ -279,6 +279,7 @@
 		9B3384D230CF5D3600AEF7BF /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 9B3383C930CF5D3600AEF7BF /* Defaults */; };
 		9B3384D330CF5D3600AEF7BF /* ComfyMarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = 9B3383D530CF5D3600AEF7BF /* ComfyMarkdownUI */; };
 		9B3384D530CF5D3600AEF7BF /* notificationInterceptor.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B840821309BB0530082ED9D /* notificationInterceptor.js */; };
+		DB2F29A0387B4010BFF3E8CB /* passkeyRequestGuard.js in Resources */ = {isa = PBXBuildFile; fileRef = 01B48FDBE6E743CA91E4186B /* passkeyRequestGuard.js */; };
 		9B3384D630CF5D3600AEF7BF /* 1.9.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B54929C30BD220300E0FEED /* 1.9.json */; };
 		9B3384D730CF5D3600AEF7BF /* 1.13.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492A030BD220300E0FEED /* 1.13.json */; };
 		9B3384D830CF5D3600AEF7BF /* 1.14.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492A930BD220300E0FEED /* 1.14.json */; };
@@ -472,6 +473,7 @@
 		9B6F8B3E304E983100F6148E /* DefaultsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B3D304E982D00F6148E /* DefaultsManager.swift */; };
 		9B6F8B41304E98DE00F6148E /* DebugSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B6F8B40304E98D700F6148E /* DebugSettingsView.swift */; };
 		9B840824309BB4370082ED9D /* notificationInterceptor.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B840821309BB0530082ED9D /* notificationInterceptor.js */; };
+		22830B1646C6442E9FC69A96 /* passkeyRequestGuard.js in Resources */ = {isa = PBXBuildFile; fileRef = 01B48FDBE6E743CA91E4186B /* passkeyRequestGuard.js */; };
 		9B840826309BB5250082ED9D /* WebNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840825309BB51D0082ED9D /* WebNotificationService.swift */; };
 		9B840828309BBB590082ED9D /* NSImage+base64.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B840827309BBB550082ED9D /* NSImage+base64.swift */; };
 		9B84082A309BBEF60082ED9D /* scrollTab.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B840829309BBEF60082ED9D /* scrollTab.js */; };
@@ -861,6 +863,7 @@
 		9B6F8B3D304E982D00F6148E /* DefaultsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultsManager.swift; sourceTree = "<group>"; };
 		9B6F8B40304E98D700F6148E /* DebugSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugSettingsView.swift; sourceTree = "<group>"; };
 		9B840821309BB0530082ED9D /* notificationInterceptor.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = notificationInterceptor.js; sourceTree = "<group>"; };
+		01B48FDBE6E743CA91E4186B /* passkeyRequestGuard.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = passkeyRequestGuard.js; sourceTree = "<group>"; };
 		9B840825309BB51D0082ED9D /* WebNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebNotificationService.swift; sourceTree = "<group>"; };
 		9B840827309BBB550082ED9D /* NSImage+base64.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSImage+base64.swift"; sourceTree = "<group>"; };
 		9B840829309BBEF60082ED9D /* scrollTab.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = scrollTab.js; sourceTree = "<group>"; };
@@ -1772,6 +1775,7 @@
 				9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */,
 				9B840829309BBEF60082ED9D /* scrollTab.js */,
 				9B840821309BB0530082ED9D /* notificationInterceptor.js */,
+				01B48FDBE6E743CA91E4186B /* passkeyRequestGuard.js */,
 				90AE271710104DB2AE4F1A7D /* colorExtractor.js */,
 				9BC79FE63097DA7400BE9EC7 /* elementsOnPage.js */,
 				9B3E8579308823B600CF5125 /* pictureInPicture.js */,
@@ -2604,6 +2608,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B3384D530CF5D3600AEF7BF /* notificationInterceptor.js in Resources */,
+				DB2F29A0387B4010BFF3E8CB /* passkeyRequestGuard.js in Resources */,
 				9B3384D630CF5D3600AEF7BF /* 1.9.json in Resources */,
 				9B3384D730CF5D3600AEF7BF /* 1.13.json in Resources */,
 				9B3384D830CF5D3600AEF7BF /* 1.14.json in Resources */,
@@ -2649,6 +2654,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9B840824309BB4370082ED9D /* notificationInterceptor.js in Resources */,
+				22830B1646C6442E9FC69A96 /* passkeyRequestGuard.js in Resources */,
 				9B5492A230BD238F00E0FEED /* 1.9.json in Resources */,
 				9B5492A330BD238F00E0FEED /* 1.13.json in Resources */,
 				9B5492A830BD238F00E0FEED /* 1.14.json in Resources */,

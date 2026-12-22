@@ -483,6 +483,11 @@ extension WebView.Coordinator: WKScriptMessageHandler {
             return
         }
 
+        if message.name == "passkeyRequestGuard" {
+            logPasskeyRequest(message)
+            return
+        }
+
         guard message.name == "comfyPasswordManager",
               message.frameInfo.isMainFrame,
               message.frameInfo.securityOrigin.protocol == "https",
@@ -517,6 +522,61 @@ extension WebView.Coordinator: WKScriptMessageHandler {
     private func attachUserScripts(to webView: WKWebView) {
         attachPasswordManagerScript(to: webView)
         attachNotificationInterceptor(to: webView)
+        attachPasskeyRequestGuard(to: webView)
+    }
+
+    /// Logs what `passkeyRequestGuard.js` reports, for example:
+    /// `blocked host=github.com frame=main`
+    private func logPasskeyRequest(_ message: WKScriptMessage) {
+        guard !viewModel.isPrivate,
+              let body = message.body as? [String: Any],
+              let event = body["event"] as? String,
+              ["installed", "started", "succeeded", "failed", "blocked", "heldAutofill"].contains(event)
+        else { return }
+
+        /// The page controls this text, so keep it short and on one line.
+        let detail = (body["detail"] as? String ?? "")
+            .prefix(200)
+            .components(separatedBy: .newlines)
+            .joined(separator: " ")
+        let host = message.frameInfo.securityOrigin.host
+        let frame = message.frameInfo.isMainFrame ? "main" : "iframe"
+
+        AppLogging[.passkeys].log(
+            "\(event) host=\(host) frame=\(frame)" + (detail.isEmpty ? "" : " detail=\(detail)")
+        )
+    }
+
+    private func attachPasskeyRequestGuard(to webView: WKWebView) {
+        guard let text = getScript(
+            forResource: "passkeyRequestGuard",
+            withExtension: "js"
+        ) else {
+            return
+        }
+
+        let controller = webView.configuration.userContentController
+
+        addUserScriptIfNeeded(
+            WKUserScript(
+                source: text,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: false,
+                in: .page
+            ),
+            to: controller
+        )
+
+        controller.removeScriptMessageHandler(
+            forName: "passkeyRequestGuard",
+            contentWorld: .page
+        )
+
+        controller.add(
+            self,
+            contentWorld: .page,
+            name: "passkeyRequestGuard"
+        )
     }
 
     private func attachNotificationInterceptor(to webView: WKWebView) {
