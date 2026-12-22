@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Compartment, EditorState, Prec } from '@codemirror/state'
-import { EditorView, keymap, drawSelection } from '@codemirror/view'
+import { EditorView, keymap, drawSelection, placeholder } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { markdown } from '@codemirror/lang-markdown'
 import { HighlightStyle, syntaxHighlighting, indentUnit } from '@codemirror/language'
@@ -70,7 +70,7 @@ function App() {
                 if (update.docChanged) setContent(update.state.doc.toString())
             }),
             indentUnit.of('    '), EditorState.tabSize.of(4),
-            history(), drawSelection(), EditorView.lineWrapping,
+            history(), drawSelection(), EditorView.lineWrapping, placeholder('Start writing…'),
             markdown({ extensions: [{ remove: ['IndentedCode'] }] }), syntaxHighlighting(highlighting), spelling(), listWrapping, slashCommands,
             keymap.of([...defaultKeymap, ...historyKeymap, ...lintKeymap]),
             EditorView.contentAttributes.of({ 'aria-label': 'Note content', spellcheck: 'false' }),
