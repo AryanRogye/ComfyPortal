@@ -150,17 +150,20 @@ private struct DebugLogsOnWindow: View {
     @Bindable private var loggingCore = LoggingCore.shared
     @Bindable var defaultsManager: DefaultsManager
 
+    let count: Int = 20
+
     var body: some View {
         #if DEBUG
         if defaultsManager.showLogsOnWindow {
             /// Last few entries from today's log, newest at the bottom.
             let todayLogs = loggingCore.userLogs.first { Calendar.current.isDateInToday($0.key) }?.value ?? []
             VStack(alignment: .leading, spacing: 2) {
-                ForEach(todayLogs.suffix(5)) { entry in
+                ForEach(todayLogs.suffix(count)) { entry in
                     Text("[\(entry.category)] \(entry.message)")
                         .lineLimit(1)
                         .font(.system(size: 10, design: .monospaced))
                         .foregroundStyle(.white)
+                        .textSelection(.enabled)
                 }
             }
             .padding(6)
@@ -172,6 +175,13 @@ private struct DebugLogsOnWindow: View {
             .allowsHitTesting(false)
             .opacity(todayLogs.isEmpty ? 0 : 1)
             .onAppear { loggingCore.loadLogs() }
+            .overlay(alignment: .bottomLeading) {
+                Button("Copy") {
+                    let together = todayLogs.suffix(count).map { "\($0.category): \($0.message)" }.joined(separator: "\n")
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(together, forType: .string)
+                }
+            }
         } else {
             EmptyView()
         }

@@ -200,6 +200,34 @@ final class TabManager {
         }
     }
 
+    /// Handles closing a tab when it contains two split panes.
+    ///
+    /// Only the currently focused pane is closed:
+    /// - If the right (split) pane is focused, remove the split
+    ///   and keep the original tab.
+    /// - If the left (regular) pane is focused, clean up its web view
+    ///   and promote the split pane to become the regular tab.
+    ///
+    /// - Parameter index: The index of the tab being closed.
+    /// - Returns: `true` if a split existed and the close was handled,
+    ///   or `false` if the tab should follow the normal close behavior.
+    private func determineCloseForRegularTabIfSplitExists(index: Int) -> Bool {
+        if let split = tabs[index].split {
+            if tabs[index].isSplitFocused {
+                unsplitTab(tabs[index])
+            } else {
+                /// this means that the regular tab needs to become the split
+                let vm = split.webViewModel
+                cleanUpWebView(tabs[index].webViewModel)
+                tabs[index].webViewModel = vm
+                tabs[index].split = nil
+                self.activeTabID = vm.id
+            }
+            return true
+        }
+        return false
+    }
+
     /// Function is called by `Command W` to close the tab
     func closeActiveTab() {
         guard let activeTabID else { return }
@@ -211,8 +239,17 @@ final class TabManager {
             hibernate(pinned)
             return
         }
-        if tabs.count == 1 { return }
+
         guard let tab = tabs.first(where: { $0.id == activeTabID }) else { return }
+        guard let index = tabs.firstIndex(where: { $0.id == tab.id }) else {
+            return
+        }
+
+        if determineCloseForRegularTabIfSplitExists(index: index) {
+            return
+        }
+
+        if tabs.count == 1 { return }
         closeTab(tab: tab)
     }
 
@@ -231,8 +268,8 @@ final class TabManager {
             return
         }
 
-        /// Only if the selected tab is getting closed do we move
-        if let activeTab {
+        /// Only if the selected tab is getting closed and it doesnt have a split do we move
+        if let activeTab, tabs[index].split == nil {
             if activeTab.id == tabs[index].webViewModel.id {
                 if tabs.indices.contains(index - 1) {
                     switchTo(tab: tabs[index - 1])
@@ -240,6 +277,11 @@ final class TabManager {
                     switchTo(tab: tabs[index + 1])
                 }
             }
+        }
+
+
+        if determineCloseForRegularTabIfSplitExists(index: index) {
+            return
         }
 
         let vm = tabs[index].webViewModel
@@ -275,6 +317,9 @@ final class TabManager {
             DeinitRegistry.shouldDeinit(webView)
             DeinitRegistry.shouldDeinit(tab)
         }
+
+        /// Clear the DOM selection & active focus to dismiss any active Writing Tools session
+        tab.webView?.evaluateJavaScript("window.getSelection()?.removeAllRanges(); document.activeElement?.blur();", completionHandler: nil)
         tab.webView?.onFocus = nil
         tab.webView?.pendingClick = nil
         tab.webView?.stopLoading()
@@ -324,6 +369,7 @@ final class TabManager {
         switchTo: Bool = true,
         ignoreLastAddedTab: Bool = false,
         loadingUrl: URL? = nil,
+        withConfiguration configuration: WKWebViewConfiguration? = nil,
         loadingWhatsNew: Bool = false,
         loadingSearch: String? = nil,
         onTabCreated: ((any Tab?) -> Void) = { _ in }
@@ -338,7 +384,7 @@ final class TabManager {
             }
         }
 
-        let vm = WebViewModel(isPrivate: isPrivate, services: services, profile: profile)
+        let vm = WebViewModel(isPrivate: isPrivate, services: services, profile: profile, withConfiguration: configuration)
 
         let tab = RegularTab(vm: vm)
         tabs.append(tab)
@@ -353,16 +399,18 @@ final class TabManager {
             vm.lastActiveAt = .now
         }
 
-        if loadingWhatsNew {
-            vm.showWhatsNewPage()
-        } else {
-            if let loadingSearch {
-                vm.loadURL(loadingSearch)
+        if configuration == nil {
+            if loadingWhatsNew {
+                vm.showWhatsNewPage()
             } else {
-                if let loadingUrl {
-                    vm.loadURL(loadingUrl)
+                if let loadingSearch {
+                    vm.loadURL(loadingSearch)
                 } else {
-                    vm.showNewTabPage()
+                    if let loadingUrl {
+                        vm.loadURL(loadingUrl)
+                    } else {
+                        vm.showNewTabPage()
+                    }
                 }
             }
         }
@@ -540,13 +588,14 @@ extension TabManager {
             if tab.id == regularTab.id {
                 split.loadHome()
             }
-            /// Called Split on another tab and it has a currentUrl
-            /// if this is pinned tab we want to do it on that current
-            else if let interactionState = tab.webViewModel.webView?.interactionState {
-                split.webView?.interactionState = interactionState
-            }
+            /// Called Split on another tab, pinned or regular, that has a page open.
+            /// Copy its history when the web view is awake, otherwise just load its URL.
             else if let url = tab.webViewModel.currentURL {
-                split.loadURL(url)
+                if let interactionState = tab.webViewModel.webView?.interactionState {
+                    split.restoreHistory(interactionState, showing: url)
+                } else {
+                    split.loadURL(url)
+                }
             }
             else {
                 split.loadHome()
@@ -569,12 +618,13 @@ extension TabManager {
             if tab.id == pinnedTab.id {
                 split.loadHome()
             }
-            /// Split on other tab
-            else if let interactionState = tab.webViewModel.webView?.interactionState {
-                split.webView?.interactionState = interactionState
-            }
+            /// Split on other tab, copying its history when the web view is awake
             else if let url = tab.webViewModel.currentURL {
-                split.loadURL(url)
+                if let interactionState = tab.webViewModel.webView?.interactionState {
+                    split.restoreHistory(interactionState, showing: url)
+                } else {
+                    split.loadURL(url)
+                }
             }
             else {
                 split.loadHome()
@@ -657,7 +707,7 @@ extension TabManager {
     }
 
     func unsplitTab(_ tab: any Tab) {
-        /// make sure tab is a regular tab + a split tab doesnt already exist
+        /// make sure tab is a regular tab + a split tab already exists
         guard let index = tabs.firstIndex(where: { $0.id == tab.id }), tabs[index].split != nil else { return }
         /// remove the split
         guard let split = tabs[index].split else { return }

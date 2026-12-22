@@ -290,7 +290,7 @@ final class WebViewModel: Identifiable {
     private(set) var snapshot: NSImage?
 
     @DeinitAttach
-    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices, profile: BrowserProfile) {
+    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices, profile: BrowserProfile, withConfiguration configuration: WKWebViewConfiguration? = nil) {
         self.id = id
         self.isPrivate = isPrivate
         self.pageTitle = pageTitle ?? Defaults[.searchEngine].rawValue
@@ -298,18 +298,29 @@ final class WebViewModel: Identifiable {
         self.dataStoreCreatedWith = profile.websiteDataStore()
         self.profile = profile
 
-        let config = WKWebViewConfiguration()
-        WebExtensionHost.shared.configure(config)
-        config.preferences.javaScriptCanOpenWindowsAutomatically = false
-        config.preferences.isElementFullscreenEnabled = true
-        config.preferences.setAllowsPictureInPictureMediaPlayback(true)
-        // Required for `_inspector.show()`; `isInspectable` only covers remote Safari inspection.
-        config.preferences._developerExtrasEnabled = true
-        config.mediaTypesRequiringUserActionForPlayback = []
-        config.allowsAirPlayForMediaPlayback = true
-        config.preferences.inactiveSchedulingPolicy = .none
 
-        config.websiteDataStore = isPrivate ? Self.privateDataStore : profile.websiteDataStore()
+        let config: WKWebViewConfiguration
+
+        if let configuration {
+            /// WebKit's copy of the opener's configuration still shares the opener's
+            /// user content controller. Give this tab its own so scripts are not added
+            /// twice and closing either tab does not remove the other tab's message handlers.
+            configuration.userContentController = WKUserContentController()
+            config = configuration
+            config.websiteDataStore = isPrivate ? Self.privateDataStore : profile.websiteDataStore()
+        } else {
+            config = WKWebViewConfiguration()
+            WebExtensionHost.shared.configure(config)
+            config.preferences.javaScriptCanOpenWindowsAutomatically = false
+            config.preferences.isElementFullscreenEnabled = true
+            config.preferences.setAllowsPictureInPictureMediaPlayback(true)
+            // Required for `_inspector.show()`; `isInspectable` only covers remote Safari inspection.
+            config.preferences._developerExtrasEnabled = true
+            config.mediaTypesRequiringUserActionForPlayback = []
+            config.allowsAirPlayForMediaPlayback = true
+            config.preferences.inactiveSchedulingPolicy = .none
+            config.websiteDataStore = isPrivate ? Self.privateDataStore : profile.websiteDataStore()
+        }
 
         Self.applyProxySettings(to: config.websiteDataStore)
         if !ProcessInfo.isSwiftUIPreview {
@@ -507,6 +518,25 @@ final class WebViewModel: Identifiable {
         load(url)
     }
 
+    /// Copies another tab's back/forward history into this tab, landing on `url`.
+    /// Setting `interactionState` skips `load(_:)`, so the URLs are recorded here.
+    /// Without `requestedURL`, waking this tab from hibernation would load home.
+    ///
+    /// Example: splitting onto a tab at `https://example.com/other` gives the split
+    /// the same history, with `requestedURL == https://example.com/other`.
+    func restoreHistory(_ interactionState: Any, showing url: URL) {
+        retryTask?.cancel(); retryTask = nil
+        pendingLoadTask?.cancel()
+        pendingLoadTask = nil
+        retryCount = 0
+        showError = false
+        requestedURL = url
+        currentURL = url
+        isShowingNewTabPage = false
+        isShowingWhatsNewPage = false
+        webView?.interactionState = interactionState
+    }
+
     /// this is required because apple requires openUrl to work
     private func load(_ url: URL) {
         logNavigation("App requested navigation autoRetryPending=\(retryTask != nil)")
@@ -578,7 +608,7 @@ final class WebViewModel: Identifiable {
     /// Records reload diagnostics using tab and process identifiers without page data.
     func logNavigation(_ event: @autoclosure () -> String, isError: Bool = false) {
         guard Defaults[.enableAppLogging], !isPrivate else { return }
-        let livePID = webView.flatMap { WebKitProcessLocator.webProcessIdentifier(for: $0) }
+        let livePID = webView?._webProcessIdentifier
         let message =
             "\(event()) tab=\(id) pid=\(livePID ?? 0) lastKnownPID=\(pid ?? 0) focused=\(isWebViewFocused) attached=\(webView?.window != nil)"
         if isError {
@@ -1522,7 +1552,10 @@ extension WebViewModel {
     public func loadPID() {
         guard let webView else { return }
         guard self.pid == nil else { return }
-        self.pid = WebKitProcessLocator.webProcessIdentifier(for: webView)
+        /// `_webProcessIdentifier` is 0 until WebKit launches the page's process.
+        /// Keep `pid` nil until then so a later call can record the real one.
+        let livePID = webView._webProcessIdentifier
+        self.pid = livePID > 0 ? livePID : nil
 
         let host = webView.url?.host ?? "Unknown"
         let pidString = pid.map(String.init) ?? "NIL"
