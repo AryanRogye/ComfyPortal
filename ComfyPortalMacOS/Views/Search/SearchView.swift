@@ -21,7 +21,7 @@ struct SearchView: View {
     var onSearching: (String) -> Void
 
     @State private var highlightedSuggestionID: SearchSuggestion.ID?
-    @Bindable private var extensionStore = WebExtensionStore.shared
+    @State private var isShowingExtensions: Bool = false
 
     private var backgroundColor: Color {
         if let target, target.isShowingNewTabPage {
@@ -72,15 +72,17 @@ struct SearchView: View {
                     )
                     .id(target.id)
 
-                    ForEach(extensionStore.extensions, id: \.id) { safariExtension in
-                        SearchImageViewButton(
-                            nsImage: safariExtension.image,
-                            size: height,
-                            action: {
-                                WebExtensionHost.shared.performAction(for: safariExtension.bundleIdentifier)
-                            }
-                        )
+
+                    SearchViewButton("puzzlepiece.extension", color: target.iconColor, size: height) {
+                        isShowingExtensions.toggle()
                     }
+                    .popover(isPresented: $isShowingExtensions, arrowEdge: .bottom) {
+                        AllExtensionsView(height: height)
+                    }
+
+                    SearchViewButton("ellipsis", color: target.iconColor, size: height, rotation: 90) {
+                    }
+
                 } else {
                     Spacer()
                 }
@@ -143,33 +145,16 @@ struct SearchView: View {
     }
 }
 
-private struct SearchImageViewButton: View {
-    let nsImage: NSImage
-    let size: CGFloat
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HoverBackground(innerColor: .black.opacity(0.1)) {
-                Image(nsImage: nsImage)
-                    .resizable()
-                    .frame(width: size - 10, height: size - 10)
-                    .contentShape(Rectangle())
-            }
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 // MARK: - Search View Button
 /// This is what we wrap each button around
 private struct SearchViewButton: View {
     let systemName: String
     let color: Color
     let size: CGFloat
+    var rotation: Double
     let action: () -> Void
 
-    init(_ systemName: String, color: Color?, size: CGFloat, action: @escaping () -> Void) {
+    init(_ systemName: String, color: Color?, size: CGFloat, rotation: Double = 0, action: @escaping () -> Void) {
         self.systemName = systemName
 
         if let color {
@@ -179,12 +164,14 @@ private struct SearchViewButton: View {
         }
         self.action = action
         self.size = size
+        self.rotation = rotation
     }
 
     var body: some View {
         Button(action: action) {
             HoverBackground(innerColor: .black.opacity(0.1)) {
                 Image(systemName: systemName)
+                    .rotationEffect(.degrees(rotation))
                     .font(.system(size: size * 0.31, weight: .medium))
                     .foregroundStyle(color)
                     .frame(width: size - 10, height: size - 10)
