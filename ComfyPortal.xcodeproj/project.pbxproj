@@ -56,6 +56,8 @@
 		9B00878230DA6DB6008B465D /* IconTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B00878030DA6DB6008B465D /* IconTile.swift */; };
 		9B00878630DA729B008B465D /* ExtraContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B00878530DA7299008B465D /* ExtraContentView.swift */; };
 		9B00878730DA729B008B465D /* ExtraContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B00878530DA7299008B465D /* ExtraContentView.swift */; };
+		9B0087B430DA82E9008B465D /* 1.19.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B0087B330DA82E9008B465D /* 1.19.json */; };
+		9B0087B530DA82E9008B465D /* 1.19.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B0087B330DA82E9008B465D /* 1.19.json */; };
 		9B06F89330828457007663F1 /* BrowserPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F89230828457007663F1 /* BrowserPanel.swift */; };
 		9B06F8953082A1A4007663F1 /* Color+lighten_darken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F8943082A1A0007663F1 /* Color+lighten_darken.swift */; };
 		9B06F8973082A3EE007663F1 /* BrowserPanelButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F8963082A3EE007663F1 /* BrowserPanelButtonStyle.swift */; };
@@ -693,6 +695,8 @@
 		9B00877D30DA6D73008B465D /* StickerStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerStyle.swift; sourceTree = "<group>"; };
 		9B00878030DA6DB6008B465D /* IconTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconTile.swift; sourceTree = "<group>"; };
 		9B00878530DA7299008B465D /* ExtraContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtraContentView.swift; sourceTree = "<group>"; };
+		9B0087B230DA82DC008B465D /* 1.19.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.19.md; sourceTree = "<group>"; };
+		9B0087B330DA82E9008B465D /* 1.19.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.19.json; sourceTree = "<group>"; };
 		9B06F89230828457007663F1 /* BrowserPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserPanel.swift; sourceTree = "<group>"; };
 		9B06F8943082A1A0007663F1 /* Color+lighten_darken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+lighten_darken.swift"; sourceTree = "<group>"; };
 		9B06F8963082A3EE007663F1 /* BrowserPanelButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserPanelButtonStyle.swift; sourceTree = "<group>"; };
@@ -1589,6 +1593,7 @@
 				9B9CF9B130C3898B0009907D /* 1.15.md */,
 				9B58D9EC30C774D9001C5A66 /* 1.16.md */,
 				9BB871ED30D1E0CD00F3DA98 /* 1.18.md */,
+				9B0087B230DA82DC008B465D /* 1.19.md */,
 				9B5492A130BD220300E0FEED /* ReleaseNotes */,
 			);
 			path = WhatsNew;
@@ -1641,6 +1646,7 @@
 				9B5492AA30BD220300E0FEED /* 1.15.json */,
 				9B58D9ED30C774E5001C5A66 /* 1.16.json */,
 				9BB871EE30D1E0DB00F3DA98 /* 1.18.json */,
+				9B0087B330DA82E9008B465D /* 1.19.json */,
 			);
 			path = ReleaseNotes;
 			sourceTree = "<group>";
@@ -2704,6 +2710,7 @@
 				DB2F29A0387B4010BFF3E8CB /* passkeyRequestGuard.js in Resources */,
 				9B3384D630CF5D3600AEF7BF /* 1.9.json in Resources */,
 				9B3384D730CF5D3600AEF7BF /* 1.13.json in Resources */,
+				9B0087B530DA82E9008B465D /* 1.19.json in Resources */,
 				9B3384D830CF5D3600AEF7BF /* 1.14.json in Resources */,
 				9B3384D930CF5D3600AEF7BF /* 1.15.json in Resources */,
 				9B3384DA30CF5D3600AEF7BF /* 1.10.json in Resources */,
@@ -2751,6 +2758,7 @@
 				22830B1646C6442E9FC69A96 /* passkeyRequestGuard.js in Resources */,
 				9B5492A230BD238F00E0FEED /* 1.9.json in Resources */,
 				9B5492A330BD238F00E0FEED /* 1.13.json in Resources */,
+				9B0087B430DA82E9008B465D /* 1.19.json in Resources */,
 				9B5492A830BD238F00E0FEED /* 1.14.json in Resources */,
 				9B5492AB30BD238F00E0FEED /* 1.15.json in Resources */,
 				9B5492A430BD238F00E0FEED /* 1.10.json in Resources */,
@@ -3395,7 +3403,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -3412,7 +3420,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.18;
+				MARKETING_VERSION = 1.19;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3440,7 +3448,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -3463,7 +3471,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.18;
+				MARKETING_VERSION = 1.19;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3541,7 +3549,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -3558,7 +3566,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.18;
+				MARKETING_VERSION = 1.19;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
@@ -3585,7 +3593,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -3608,7 +3616,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.18;
+				MARKETING_VERSION = 1.19;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;

@@ -1,0 +1,174 @@
+{
+  "title": "ComfyPortal 1.19 — The Wham! Update",
+  "sections": [
+    {
+      "heading": "Tools and Notes",
+      "entries": [
+        {
+          "title": "More room for the page",
+          "description": [
+            {
+              "text": "Notes, AI Chat, JS Runner, Profiler, and Downloads have moved from the side strip into the ",
+              "bold": false
+            },
+            {
+              "text": "⋮",
+              "bold": true
+            },
+            {
+              "text": " menu beside the address bar, with new animated icons. AI Chat appears once you've set up a provider.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Tidier extensions",
+          "description": [
+            {
+              "text": "Click the puzzle piece beside the address bar to see all your extensions in one list. In Split View, both panes share one set of buttons.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "A calmer place to write",
+          "description": [
+            {
+              "text": "Notes now has a dotted page that lets the blurred window background show through.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "An easier-to-read Profiler",
+          "description": [
+            {
+              "text": "Running tabs come first with their CPU and memory use, and sleeping tabs sit below. This also fixes memory amounts that were labeled MB when they were really GB.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Readable JS Runner",
+          "description": [
+            {
+              "text": "Fixed text that could disappear in light mode when you had a dark website open.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "History",
+      "entries": [
+        {
+          "title": "See all your history",
+          "description": [
+            {
+              "text": "Press ",
+              "bold": false
+            },
+            {
+              "text": "⌘Y",
+              "bold": true
+            },
+            {
+              "text": " or choose ",
+              "bold": false
+            },
+            {
+              "text": "History → Show All History",
+              "bold": true
+            },
+            {
+              "text": " to browse the pages you've visited, grouped by day. Use the calendar button to jump to a date.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Clear what you don't want",
+          "description": [
+            {
+              "text": "Select entries and click the trash button to delete them, or choose ",
+              "bold": false
+            },
+            {
+              "text": "Clear All History",
+              "bold": true
+            },
+            {
+              "text": " to start fresh.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Tabs and Browsing",
+      "entries": [
+        {
+          "title": "Links and forms that open",
+          "description": [
+            {
+              "text": "Fixed some links, forms, and sign-in windows that did nothing or lost what you'd entered when a site opened them in a new tab or window.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Close one side of Split View",
+          "description": [
+            {
+              "text": "Press ",
+              "bold": false
+            },
+            {
+              "text": "⌘W",
+              "bold": true
+            },
+            {
+              "text": " to close the pane you're using and keep the other one open.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Easier-to-spot tabs",
+          "description": [
+            {
+              "text": "When space gets tight, your current tab keeps more room and the others keep their icons.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "More reliable passkeys",
+          "description": [
+            {
+              "text": "Fixed an issue where one unfinished passkey request could stop later sign-ins from working.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Setup",
+      "entries": [
+        {
+          "title": "Privacy choices up front",
+          "description": [
+            {
+              "text": "First-time setup now lets you choose whether to share weekly usage counts and use Google search suggestions.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "intro": "Last Christmas, your tools lived in a strip. This year, we gave them somewhere special."
+}

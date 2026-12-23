@@ -145,6 +145,10 @@ struct NewTabQueryField: View {
         .onSubmit {
             submit()
         }
+        .onKeyPress(.rightArrow) {
+            acceptSelectionIfPossible()
+            return .handled
+        }
         .onKeyPress(.downArrow) {
             moveSuggestionHighlight(by: 1)
             return .handled
@@ -210,6 +214,29 @@ struct NewTabQueryField: View {
     private func clearSearchSuggestions() {
         searchSuggestions = []
         highlightedSuggestionID = nil
+    }
+
+    private func acceptSelectionIfPossible() {
+        guard !searchSuggestions.isEmpty else { return }
+
+        guard let currentIndex = searchSuggestions.firstIndex(
+            where: { $0.id == highlightedSuggestionID}
+        ) else {
+            return
+        }
+
+        switch searchSuggestions[currentIndex].kind {
+        case .calculator:
+            self.query = searchSuggestions[currentIndex].title
+        case .history:
+            self.query = searchSuggestions[currentIndex].url?.absoluteString ?? self.query
+        case .openTab:
+            self.query = searchSuggestions[currentIndex].url?.absoluteString ?? self.query
+        case .search:
+            self.query = searchSuggestions[currentIndex].title
+        case .timeZone:
+            return
+        }
     }
 
     /// Moves the highlighted suggestion and wraps at both ends,

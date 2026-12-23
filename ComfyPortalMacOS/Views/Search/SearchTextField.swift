@@ -147,6 +147,10 @@ struct SearchTextField: View {
             .onSubmit {
                 submit()
             }
+            .onKeyPress(.rightArrow) {
+                acceptSelectionIfPossible()
+                return .handled
+            }
             .onKeyPress(.downArrow) {
                 moveSelection(1)
                 return .handled
@@ -214,6 +218,29 @@ struct SearchTextField: View {
             target.loadURL(target.search)
         }
         target.isSearchFocused = false
+    }
+
+    private func acceptSelectionIfPossible() {
+        guard !searchSuggestions.isEmpty else { return }
+
+        guard let currentIndex = searchSuggestions.firstIndex(
+            where: { $0.id == highlightedSuggestionID}
+        ) else {
+            return
+        }
+
+        switch searchSuggestions[currentIndex].kind {
+        case .calculator:
+            self.target.search = searchSuggestions[currentIndex].title
+        case .history:
+            self.target.search = searchSuggestions[currentIndex].url?.absoluteString ?? self.target.search
+        case .openTab:
+            self.target.search = searchSuggestions[currentIndex].url?.absoluteString ?? self.target.search
+        case .search:
+            self.target.search = searchSuggestions[currentIndex].title
+        case .timeZone:
+            return
+        }
     }
 
     private func moveSelection(_ direction: Int) {
