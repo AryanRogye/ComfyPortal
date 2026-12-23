@@ -24,13 +24,13 @@ struct NSTabRow: View {
     /// Surface the favicon is actually drawn on. Only the active tab sits on
     /// `backgroundColor` (the page color); inactive tabs sit on the bar, so
     /// they follow the app appearance. This picks GitHub's dark icon in dark mode.
-    var iconSurfaceColor: Color? {
+    private var iconSurfaceColor: Color? {
         guard backgroundColor != nil else { return nil }
         if isActive { return backgroundColor }
         return colorScheme == .dark ? .black : .white
     }
 
-    var iconColor: Color {
+    private var iconColor: Color {
         if !isActive {
             return .primary
         }
