@@ -17,7 +17,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     var appCoordinator: AppCoordinator?
     public let shortcuts = Shortcuts()
-    public let tabManager = TabManager()
+    public let profileManager = ProfileManager()
+
+    public var tabManager: TabManager {
+        profileManager.activeTabManager
+    }
+
     public let faviconService = FaviconService()
     public let comfyPortalVM = ComfyPortalViewModel()
     public let passwordManager = PasswordManager()
@@ -100,6 +105,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         appCoordinator = AppCoordinator(
             shortcuts: shortcuts,
             tabManager: tabManager,
+            profileManager: profileManager,
             faviconService: faviconService,
             comfyPortalVM: comfyPortalVM,
             passwordManager: passwordManager,
@@ -126,6 +132,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             appCoordinator = AppCoordinator(
                 shortcuts: shortcuts,
                 tabManager: tabManager,
+                profileManager: profileManager,
                 faviconService: faviconService,
                 comfyPortalVM: comfyPortalVM,
                 passwordManager: passwordManager,
@@ -156,6 +163,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             appCoordinator = AppCoordinator(
                 shortcuts: shortcuts,
                 tabManager: tabManager,
+                profileManager: profileManager,
                 faviconService: faviconService,
                 comfyPortalVM: comfyPortalVM,
                 passwordManager: passwordManager,
@@ -187,6 +195,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 appCoordinator = .init(
                     shortcuts: shortcuts,
                     tabManager: tabManager,
+                    profileManager: profileManager,
                     faviconService: faviconService,
                     comfyPortalVM: comfyPortalVM,
                     passwordManager: passwordManager,
@@ -209,7 +218,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         _ sender: NSApplication
     ) -> NSApplication.TerminateReply {
 
-        print("applicationShouldTerminate CALLED")
         AppLogging[.startup].log("[AppDelegate]: applicationShouldTerminate")
 
         appCoordinator?.reopenMainWindow()

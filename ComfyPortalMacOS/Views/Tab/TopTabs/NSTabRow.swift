@@ -123,9 +123,6 @@ private struct TabIcon: View {
             Image("ComfyPortalIcon")
                 .resizable()
                 .frame(width: width, height: width)
-                .task {
-                    print("WIDTH: \(width)")
-                }
         } else if !tab.isPrivate, let favicon = faviconService.favicon(
             for: tab.currentURL,
             declaredAt: tab.faviconURL,

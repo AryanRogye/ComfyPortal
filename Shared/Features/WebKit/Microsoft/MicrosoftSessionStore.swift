@@ -2,11 +2,26 @@ import Foundation
 import OSLog
 import WebKit
 
-/// A single restorer for the shared, non-private browser store. Restoring on
+/// A single restorer for each persistent browser store. Restoring on
 /// every tab creation would resurrect cookies deleted by a later sign-out.
 @MainActor
 final class MicrosoftSessionStore: NSObject {
     static let shared = MicrosoftSessionStore(dataStore: .default())
+    private static var profileStores: [UUID: MicrosoftSessionStore] = [:]
+
+    /// Reuse the same restorer for every tab belonging to a persistent data store.
+    static func store(for dataStore: WKWebsiteDataStore) -> MicrosoftSessionStore? {
+        guard dataStore.isPersistent else { return nil }
+        guard let identifier = dataStore.identifier else { return shared }
+
+        if let store = profileStores[identifier] {
+            return store
+        }
+
+        let store = MicrosoftSessionStore(dataStore: dataStore)
+        profileStores[identifier] = store
+        return store
+    }
 
     private let dataStore: WKWebsiteDataStore
     private let readArchive: () throws -> Data?
@@ -23,12 +38,13 @@ final class MicrosoftSessionStore: NSObject {
 
     init(
         dataStore: WKWebsiteDataStore,
-        readArchive: @escaping @MainActor () throws -> Data? = MicrosoftSessionKeychain.read,
-        writeArchive: @escaping @MainActor (Data?) throws -> Void = MicrosoftSessionKeychain.write
+        readArchive: (@MainActor () throws -> Data?)? = nil,
+        writeArchive: (@MainActor (Data?) throws -> Void)? = nil
     ) {
         self.dataStore = dataStore
-        self.readArchive = readArchive
-        self.writeArchive = writeArchive
+        let profileID = dataStore.identifier
+        self.readArchive = readArchive ?? { try MicrosoftSessionKeychain.read(profileID: profileID) }
+        self.writeArchive = writeArchive ?? { try MicrosoftSessionKeychain.write($0, profileID: profileID) }
         super.init()
     }
 

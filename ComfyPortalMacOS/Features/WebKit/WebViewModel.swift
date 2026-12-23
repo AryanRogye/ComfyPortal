@@ -255,6 +255,9 @@ final class WebViewModel: Identifiable {
     /// Cookie handling for private tabs
     private static let privateDataStore = WKWebsiteDataStore.nonPersistent()
 
+    /// The cookie storage that the `WebViewModel` was created with
+    public let dataStoreCreatedWith: WKWebsiteDataStore
+
     /// Performance Task, loads in a interval
     private var perfMonitor: Task<Void, Never>?
 
@@ -275,6 +278,9 @@ final class WebViewModel: Identifiable {
     /// True when a agent is working in the tab
     var isWorkingInBackground = false
 
+    /// Profile for the `WebViewModel`
+    var profile: BrowserProfile
+
     /// Performance Variables
     private(set) var memory: Double?
     private(set) var threadCount: Int?
@@ -283,18 +289,14 @@ final class WebViewModel: Identifiable {
     private(set) var isHibernated = false
     private(set) var snapshot: NSImage?
 
-    /// this is set internally by `WKWebView` imo this crashes in release in /Applications
-    /// but works in release in xcode and debug
-    public static func setTrackingPreventionEnabled(_ value: Bool) {
-        WKWebsiteDataStore.setTrackingPreventionEnabled(value)
-    }
-
     @DeinitAttach
-    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices, withConfiguration configuration: WKWebViewConfiguration? = nil) {
+    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices, profile: BrowserProfile, withConfiguration configuration: WKWebViewConfiguration? = nil) {
         self.id = id
         self.isPrivate = isPrivate
         self.pageTitle = pageTitle ?? Defaults[.searchEngine].rawValue
         self.services = services
+        self.dataStoreCreatedWith = profile.websiteDataStore()
+        self.profile = profile
 
 
         let config: WKWebViewConfiguration
@@ -305,6 +307,7 @@ final class WebViewModel: Identifiable {
             /// twice and closing either tab does not remove the other tab's message handlers.
             configuration.userContentController = WKUserContentController()
             config = configuration
+            config.websiteDataStore = isPrivate ? Self.privateDataStore : profile.websiteDataStore()
         } else {
             config = WKWebViewConfiguration()
             WebExtensionHost.shared.configure(config)
@@ -316,8 +319,7 @@ final class WebViewModel: Identifiable {
             config.mediaTypesRequiringUserActionForPlayback = []
             config.allowsAirPlayForMediaPlayback = true
             config.preferences.inactiveSchedulingPolicy = .none
-
-            config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
+            config.websiteDataStore = isPrivate ? Self.privateDataStore : profile.websiteDataStore()
         }
 
         Self.applyProxySettings(to: config.websiteDataStore)
@@ -545,12 +547,12 @@ final class WebViewModel: Identifiable {
         requestedURL = url
         isShowingNewTabPage = false
         isShowingWhatsNewPage = false
-        if isPrivate || MicrosoftSessionStore.shared.isReady {
+        guard !isPrivate, let sessionStore = MicrosoftSessionStore.store(for: dataStoreCreatedWith), !sessionStore.isReady else {
             webView?.load(URLRequest(url: url))
             return
         }
         pendingLoadTask = Task { [weak self] in
-            await MicrosoftSessionStore.shared.prepareForNavigation()
+            await sessionStore.prepareForNavigation()
             guard !Task.isCancelled, let self else { return }
             self.webView?.load(URLRequest(url: url))
             self.pendingLoadTask = nil
@@ -770,7 +772,7 @@ extension WebViewModel {
 
         config.websiteDataStore = isPrivate
         ? Self.privateDataStore
-        : WKWebsiteDataStore.default()
+        : dataStoreCreatedWith
 
         Self.applyProxySettings(to: config.websiteDataStore)
 

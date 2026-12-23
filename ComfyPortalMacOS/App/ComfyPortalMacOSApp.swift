@@ -47,6 +47,7 @@ struct ComfyPortalMacOSApp: App {
     private var settingsScene: some Scene {
         Settings {
             SettingsView()
+                .environment(appDelegate.profileManager)
                 .environment(appDelegate.tabManager)
                 .environment(appDelegate.tabManager.tabExpiration)
                 .environment(appDelegate.mcpManager)

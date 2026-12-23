@@ -388,6 +388,12 @@
 		9B42C41E30BE1D1000B88CC9 /* AgentIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B42C41D30BE1D1000B88CC9 /* AgentIndicator.swift */; };
 		9B42C42030BE34DB00B88CC9 /* StackedAgentWebViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B42C41F30BE34DB00B88CC9 /* StackedAgentWebViews.swift */; };
 		9B42C42230BE360800B88CC9 /* AgentTabCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B42C42130BE360800B88CC9 /* AgentTabCard.swift */; };
+		9B48E98F30D6733900D29C87 /* BrowserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B48E98E30D6732E00D29C87 /* BrowserProfile.swift */; };
+		9B48E99030D6733900D29C87 /* BrowserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B48E98E30D6732E00D29C87 /* BrowserProfile.swift */; };
+		9B48E99230D6776E00D29C87 /* ProfileManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B48E99130D6776C00D29C87 /* ProfileManager.swift */; };
+		9B48E99330D6776E00D29C87 /* ProfileManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B48E99130D6776C00D29C87 /* ProfileManager.swift */; };
+		9B48E99530D677D200D29C87 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B48E99430D677D200D29C87 /* ProfileStore.swift */; };
+		9B48E99630D677D200D29C87 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B48E99430D677D200D29C87 /* ProfileStore.swift */; };
 		9B4EFACD308A80830059D101 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFACC308A80810059D101 /* Constants.swift */; };
 		9B4EFADB308AABC10059D101 /* TabSwitcherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFADA308AABC10059D101 /* TabSwitcherView.swift */; };
 		9B4EFAFA308BE9A00059D101 /* CGEventHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4EFAF5308BE9A00059D101 /* CGEventHelpers.swift */; };
@@ -781,6 +787,9 @@
 		9B42C41D30BE1D1000B88CC9 /* AgentIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentIndicator.swift; sourceTree = "<group>"; };
 		9B42C41F30BE34DB00B88CC9 /* StackedAgentWebViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StackedAgentWebViews.swift; sourceTree = "<group>"; };
 		9B42C42130BE360800B88CC9 /* AgentTabCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentTabCard.swift; sourceTree = "<group>"; };
+		9B48E98E30D6732E00D29C87 /* BrowserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserProfile.swift; sourceTree = "<group>"; };
+		9B48E99130D6776C00D29C87 /* ProfileManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileManager.swift; sourceTree = "<group>"; };
+		9B48E99430D677D200D29C87 /* ProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
 		9B4EFACC308A80810059D101 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		9B4EFADA308AABC10059D101 /* TabSwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabSwitcherView.swift; sourceTree = "<group>"; };
 		9B4EFAF5308BE9A00059D101 /* CGEventHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGEventHelpers.swift; sourceTree = "<group>"; };
@@ -1513,6 +1522,16 @@
 			path = Components;
 			sourceTree = "<group>";
 		};
+		9B48E98D30D6732900D29C87 /* Profiles */ = {
+			isa = PBXGroup;
+			children = (
+				9B48E99430D677D200D29C87 /* ProfileStore.swift */,
+				9B48E99130D6776C00D29C87 /* ProfileManager.swift */,
+				9B48E98E30D6732E00D29C87 /* BrowserProfile.swift */,
+			);
+			path = Profiles;
+			sourceTree = "<group>";
+		};
 		9B4EFAF9308BE9A00059D101 /* ComfyPortalMacOSUITests */ = {
 			isa = PBXGroup;
 			children = (
@@ -2086,6 +2105,7 @@
 		9B8E2869306C6CD900190F1C /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				9B48E98D30D6732900D29C87 /* Profiles */,
 				9B58DAC530C8F474001C5A66 /* Analytics */,
 				9B54928830BD183E00E0FEED /* WhatsNew */,
 				9BE765CF30BB91D700C33464 /* Haptic */,
@@ -2972,6 +2992,7 @@
 				9B33846730CF5D3600AEF7BF /* WebViewColorExtractor.swift in Sources */,
 				9B33846930CF5D3600AEF7BF /* PeekConfig.swift in Sources */,
 				9B33846A30CF5D3600AEF7BF /* WindowCard.swift in Sources */,
+				9B48E99530D677D200D29C87 /* ProfileStore.swift in Sources */,
 				9B33846B30CF5D3600AEF7BF /* MicrosoftSessionSnapshot.swift in Sources */,
 				9B33846C30CF5D3600AEF7BF /* TabExpirationProviding.swift in Sources */,
 				9B33846D30CF5D3600AEF7BF /* UpdateController.swift in Sources */,
@@ -2986,6 +3007,7 @@
 				9B33847530CF5D3600AEF7BF /* View+windowSharingIndicator.swift in Sources */,
 				9B33847630CF5D3600AEF7BF /* UserSearchResolver.swift in Sources */,
 				9B33847730CF5D3600AEF7BF /* TabExpirationTime.swift in Sources */,
+				9B48E99230D6776E00D29C87 /* ProfileManager.swift in Sources */,
 				9B33847930CF5D3600AEF7BF /* FindCloseButton.swift in Sources */,
 				9B33847A30CF5D3600AEF7BF /* SearchSuggestionsList.swift in Sources */,
 				9B33847B30CF5D3600AEF7BF /* OnboardingFooter.swift in Sources */,
@@ -3031,6 +3053,7 @@
 				9B3384A530CF5D3600AEF7BF /* OnboardingBackground.swift in Sources */,
 				9B3384A630CF5D3600AEF7BF /* DesktopModeGeneralSettings.swift in Sources */,
 				9B3384A730CF5D3600AEF7BF /* UserAgentGeneralSettings.swift in Sources */,
+				9B48E98F30D6733900D29C87 /* BrowserProfile.swift in Sources */,
 				9B3384A830CF5D3600AEF7BF /* OrbRenderer.swift in Sources */,
 				9B3384A930CF5D3600AEF7BF /* OrbShaders.metal in Sources */,
 				9B3384AA30CF5D3600AEF7BF /* OrbView.swift in Sources */,
@@ -3223,6 +3246,7 @@
 				9BA3D275307426D7006CCCC0 /* WebViewColorExtractor.swift in Sources */,
 				9BBA8EC730CBEC1800EC0446 /* PeekConfig.swift in Sources */,
 				9B4EFC7B308C0CD80059D101 /* WindowCard.swift in Sources */,
+				9B48E99630D677D200D29C87 /* ProfileStore.swift in Sources */,
 				9B8E285F306C6C2300190F1C /* MicrosoftSessionSnapshot.swift in Sources */,
 				9BB9F1D030A58610005C7C35 /* TabExpirationProviding.swift in Sources */,
 				9B4EFC95308D30930059D101 /* UpdateController.swift in Sources */,
@@ -3237,6 +3261,7 @@
 				F0A7B10130A0000000000001 /* View+windowSharingIndicator.swift in Sources */,
 				9B8E2861306C6C2300190F1C /* UserSearchResolver.swift in Sources */,
 				9BB9F1CE30A585FA005C7C35 /* TabExpirationTime.swift in Sources */,
+				9B48E99330D6776E00D29C87 /* ProfileManager.swift in Sources */,
 				9B54B4183080809200C78191 /* FindCloseButton.swift in Sources */,
 				9B36390A307C15A30066AB62 /* SearchSuggestionsList.swift in Sources */,
 				9B58DA6430C897CE001C5A66 /* OnboardingFooter.swift in Sources */,
@@ -3282,6 +3307,7 @@
 				9B58DA4130C7CB1B001C5A66 /* OnboardingBackground.swift in Sources */,
 				C3F185D5A0EA3C6067C1B63D /* DesktopModeGeneralSettings.swift in Sources */,
 				FE7A0E694CFD3C593D99002A /* UserAgentGeneralSettings.swift in Sources */,
+				9B48E99030D6733900D29C87 /* BrowserProfile.swift in Sources */,
 				9B54936C30BD5E5E00E0FEED /* OrbRenderer.swift in Sources */,
 				9B54936D30BD5E5E00E0FEED /* OrbShaders.metal in Sources */,
 				9B54936E30BD5E5E00E0FEED /* OrbView.swift in Sources */,
