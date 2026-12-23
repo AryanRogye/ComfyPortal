@@ -9,19 +9,19 @@ import SwiftUI
 import Defaults
 import SearchAutoComplete
 
-struct SearchView: View {
+struct SearchView<ExtraContent: View>: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @Bindable var tabManager: TabManager
     let target: WebViewModel?
     let height: CGFloat
     let faviconService: FaviconService
-    var onSelectSuggestion: (SearchSuggestion) -> Void
+    let onSelectSuggestion: (SearchSuggestion) -> Void
     @Binding var searchSuggestions: [SearchSuggestion]
-    var onSearching: (String) -> Void
+    let onSearching: (String) -> Void
+    @ViewBuilder var extraContent: ExtraContent
 
     @State private var highlightedSuggestionID: SearchSuggestion.ID?
-    @Bindable private var extensionStore = WebExtensionStore.shared
 
     private var backgroundColor: Color {
         if let target, target.isShowingNewTabPage {
@@ -72,17 +72,13 @@ struct SearchView: View {
                     )
                     .id(target.id)
 
-                    ForEach(extensionStore.extensions, id: \.id) { safariExtension in
-                        SearchImageViewButton(
-                            nsImage: safariExtension.image,
-                            size: height,
-                            action: {
-                                WebExtensionHost.shared.performAction(for: safariExtension.bundleIdentifier)
-                            }
-                        )
-                    }
+                    extraContent
                 } else {
                     Spacer()
+
+                    if target != nil {
+                        extraContent
+                    }
                 }
             }
             .padding(.leading, 8)
@@ -143,33 +139,16 @@ struct SearchView: View {
     }
 }
 
-private struct SearchImageViewButton: View {
-    let nsImage: NSImage
-    let size: CGFloat
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HoverBackground(innerColor: .black.opacity(0.1)) {
-                Image(nsImage: nsImage)
-                    .resizable()
-                    .frame(width: size - 10, height: size - 10)
-                    .contentShape(Rectangle())
-            }
-        }
-        .buttonStyle(.plain)
-    }
-}
-
 // MARK: - Search View Button
 /// This is what we wrap each button around
-private struct SearchViewButton: View {
+struct SearchViewButton: View {
     let systemName: String
     let color: Color
     let size: CGFloat
+    var rotation: Double
     let action: () -> Void
 
-    init(_ systemName: String, color: Color?, size: CGFloat, action: @escaping () -> Void) {
+    init(_ systemName: String, color: Color?, size: CGFloat, rotation: Double = 0, action: @escaping () -> Void) {
         self.systemName = systemName
 
         if let color {
@@ -179,12 +158,14 @@ private struct SearchViewButton: View {
         }
         self.action = action
         self.size = size
+        self.rotation = rotation
     }
 
     var body: some View {
         Button(action: action) {
             HoverBackground(innerColor: .black.opacity(0.1)) {
                 Image(systemName: systemName)
+                    .rotationEffect(.degrees(rotation))
                     .font(.system(size: size * 0.31, weight: .medium))
                     .foregroundStyle(color)
                     .frame(width: size - 10, height: size - 10)
@@ -210,6 +191,7 @@ private struct SearchViewButton: View {
         faviconService: FaviconService(),
         onSelectSuggestion: { _ in },
         searchSuggestions: .constant([]),
-        onSearching: { _ in [] }
+        onSearching: { _ in [] },
+        extraContent:  {}
     )
 }

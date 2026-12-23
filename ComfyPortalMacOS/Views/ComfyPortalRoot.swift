@@ -11,15 +11,6 @@ import LoggingCore
 
 struct ComfyPortalRoot: View {
 
-    @Environment(\.colorScheme) private var colorScheme
-
-    private var windowBackground: Color {
-        if let currentTab = tabManager.activeRawTab, currentTab.isPrivate {
-            return Constants.Theme(colorScheme).privateWindowBackground
-        }
-        return Constants.Theme(colorScheme).windowBackground
-    }
-
     @Bindable var tabManager: TabManager
     @Bindable var comfyPortalVM: ComfyPortalViewModel
     @Bindable var passwordManager: PasswordManager
@@ -31,28 +22,9 @@ struct ComfyPortalRoot: View {
     @Bindable var whatsNewManager: WhatsNewManager
     @State private var notesManager = NotesManager()
 
-    private var selectedMaterial: NSVisualEffectView.Material {
-        if colorScheme == .dark {
-            .dark
-        } else {
-            .light
-        }
-    }
-    private var opacity: CGFloat {
-        if colorScheme == .dark {
-            0.80
-        } else {
-            0.5
-        }
-    }
-
     var body: some View {
         ZStack {
-            VisualEffectView(material: selectedMaterial, blendingMode: .behindWindow)
-                .ignoresSafeArea()
-
-            windowBackground
-                .opacity(opacity)
+            WindowBackgroundView(isPrivate: tabManager.activeRawTab?.isPrivate == true)
                 .ignoresSafeArea()
 
             ComfyPortalView(
@@ -117,6 +89,28 @@ struct ComfyPortalRoot: View {
             moveRight: 11,
             moveDown: 15
         )
+    }
+}
+
+// MARK: - Window Background
+/// The app's blurred background: whatever is behind the window, with a tint on top.
+/// Shared by the window itself and the notes panel so they always match.
+struct WindowBackgroundView: View {
+
+    @Environment(\.colorScheme) private var colorScheme
+    let isPrivate: Bool
+
+    var body: some View {
+        let theme = Constants.Theme(colorScheme)
+
+        ZStack {
+            VisualEffectView(
+                material: colorScheme == .dark ? .dark : .light,
+                blendingMode: .behindWindow
+            )
+            (isPrivate ? theme.privateWindowBackground : theme.windowBackground)
+                .opacity(colorScheme == .dark ? 0.80 : 0.5)
+        }
     }
 }
 

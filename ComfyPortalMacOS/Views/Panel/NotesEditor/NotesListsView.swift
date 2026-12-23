@@ -133,7 +133,6 @@ private struct NotesPickerPane: View {
                 }
             }
         }
-        .background(Color(nsColor: .controlBackgroundColor))
     }
 }
 

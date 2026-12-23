@@ -46,20 +46,21 @@ struct ComfyPortalView: View {
 
     @State private var downloadStartPosition: CGPoint? = nil
     @State private var downloadURL: URL? = nil
-    @State private var downloadsPanelButton: CGPoint = .zero
+    @State private var extraFeaturesButton: CGPoint = .zero
 
     @State private var hoverTabInfo: HoverTabInfo? = nil
     @State private var currentOptionSelected: PanelOptions?
 
     let topTabBarHeight: CGFloat = 45
     let searchBarHeight: CGFloat = 40
-    let browserPanelWidth: CGFloat = 35
 
     @State private var sidebarWidth: CGFloat = 500
     @GestureState private var dragOffset: CGFloat = 0
 
+    /// Rounded to whole points. Dragging gives widths like 412.37, which end the web page
+    /// partway through a pixel and leave a thin dark line along its edge.
     private var effectiveSidebarWidth: CGFloat {
-        min(900, max(350, sidebarWidth - dragOffset))
+        min(900, max(350, sidebarWidth - dragOffset)).rounded()
     }
 
     @State private var peekConfig: PeekConfig?
@@ -74,10 +75,13 @@ struct ComfyPortalView: View {
 
     @State private var searchSuggestions: [SearchSuggestion] = []
 
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
+
+            /// Background Of the Content
             if let target, !target.webViewModel.isShowingNewTabPage {
                 if let nsColor = target.webViewModel.dominantColorInPage {
                     if let t = target as? RegularTab {
@@ -108,12 +112,17 @@ struct ComfyPortalView: View {
                     if let tabID = tabManager.activeTabID,
                        let primary = tabManager.tabs.first(where: { $0.id == tabID }),
                        let split = primary.split {
+
+                        /// `ExtraContentView` uses target for its color, we use the primary because
+                        /// for the actual tab it stays the primary's color. for now.
+                        splitExtraContent(target: primary.webViewModel)
+
                         HStack(spacing: 0) {
                             HStack(spacing: 12) {
 
                                 /// Regular Browser
                                 VStack(spacing: 0) {
-                                    searchView(target: primary.webViewModel)
+                                    searchView(target: primary.webViewModel, isSplit: true)
                                     browserView(activeTab: primary.webViewModel)
                                         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12))
                                 }
@@ -128,7 +137,7 @@ struct ComfyPortalView: View {
 
                                 /// Split Browser
                                 VStack(spacing: 0) {
-                                    searchView(target: split.webViewModel)
+                                    searchView(target: split.webViewModel, isSplit: true)
                                     browserView(activeTab: split.webViewModel)
                                         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 12, bottomTrailingRadius: 12))
                                 }
@@ -141,22 +150,14 @@ struct ComfyPortalView: View {
                             }
 
                             sidebarPanelContentView
-
-                            Rectangle()
-                                .fill(.clear)
-                                .frame(width: browserPanelWidth)
                         }
                         .padding(4)
                     } else if let activeTab = tabManager.activeTab {
-                        searchView(target: activeTab)
+                        searchView(target: activeTab, isSplit: false)
                         HStack(spacing: 0) {
                             browserView(activeTab: activeTab)
 
                             sidebarPanelContentView
-
-                            Rectangle()
-                                .fill(.clear)
-                                .frame(width: browserPanelWidth)
                         }
                         .animation(.smooth(duration: 0.3), value: currentOptionSelected)
                     }
@@ -168,12 +169,10 @@ struct ComfyPortalView: View {
                 }
             }
 
-            browserPanel
-
             if let downloadStartPosition, let downloadURL {
                 DownloadAnimationView(
                     downloadLocationStart: downloadStartPosition,
-                    downloadLocationEnd: downloadsPanelButton,
+                    downloadLocationEnd: extraFeaturesButton,
                     downloadLocationURL: downloadURL,
                     onFinish: {
                         self.downloadStartPosition = nil
@@ -257,8 +256,24 @@ struct ComfyPortalView: View {
         )
     }
 
+    // MARK: - Split Extra Content
+    private func splitExtraContent(target: WebViewModel) -> some View {
+        HStack {
+            Spacer()
+            ExtraContentView(
+                target: target,
+                height: searchBarHeight,
+                extraFeaturesButton: $extraFeaturesButton,
+                onClickOption: panelOptionSelected
+            )
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: searchBarHeight)
+        .padding(.horizontal)
+    }
+
     // MARK: - Search View
-    private func searchView(target: WebViewModel) -> some View {
+    private func searchView(target: WebViewModel, isSplit: Bool) -> some View {
         SearchView(
             tabManager: tabManager,
             target: target,
@@ -278,6 +293,16 @@ struct ComfyPortalView: View {
                         self.searchSuggestions = suggestions
                     }
                 )
+            },
+            extraContent: {
+                if !isSplit {
+                    ExtraContentView(
+                        target: target,
+                        height: searchBarHeight,
+                        extraFeaturesButton: $extraFeaturesButton,
+                        onClickOption: panelOptionSelected
+                    )
+                }
             }
         )
     }
@@ -316,88 +341,61 @@ struct ComfyPortalView: View {
         }
     }
 
-    // MARK: - Browser Panel
-    @ViewBuilder
-    private var browserPanel: some View {
-        if let tabID = tabManager.activeTabID,
-           let primary = tabManager.tabs.first(where: { $0.id == tabID }),
-           primary.split != nil {
-            /// TODO CHANGE THIS TO BE SPECIFIC PANEL
-            VStack(spacing: 0) {
-                topSpacerNoSpaceBarHeight
-                HStack(spacing: 0) {
-                    Spacer()
-                    BrowserPanel(
-                        webDownloadManager: webDownloadManager,
-                        downloadsPanelButton: $downloadsPanelButton,
-                        target: primary.webViewModel,
-                        width: browserPanelWidth,
-                        onClickOption: panelOptionSelected
-                    )
-                }
-            }
-        } else if let activeTab = tabManager.activeTab {
-            VStack(spacing: 0) {
-                topSpacer
-                HStack(spacing: 0) {
-                    Spacer()
-                    BrowserPanel(
-                        webDownloadManager: webDownloadManager,
-                        downloadsPanelButton: $downloadsPanelButton,
-                        target: activeTab,
-                        width: browserPanelWidth,
-                        onClickOption: panelOptionSelected
-                    )
-                }
-            }
-        }
-    }
-
     // MARK: - Browser Panel View
     @ViewBuilder
     private var sidebarPanelContentView: some View {
         if let currentOptionSelected {
+            let isShowingNewTabPage = target?.webViewModel.isShowingNewTabPage == true
 
-            divider
+            HStack(spacing: 0) {
+                divider
 
-            switch currentOptionSelected {
-            case .llm:
-                LLMView()
-                    .frame(width: effectiveSidebarWidth)
-                    .transition(.move(edge: .trailing))
-            case .taskManager:
-                TaskManagerView(
-                    tabManager: tabManager
-                )
+                Group {
+                    switch currentOptionSelected {
+                    case .llm:
+                        LLMView()
+                    case .taskManager:
+                        TaskManagerView(tabManager: tabManager, faviconService: faviconService)
+                    case .javascriptRunner:
+                        JavascriptRunnerView(tabManager: tabManager)
+                    case .downloads:
+                        DownloadsView(webDownloadManager: webDownloadManager)
+                    case .notes:
+                        NotesView(
+                            notesManager: notesManager,
+                            vm: notesViewModel,
+                            isPrivate: target?.isPrivate == true
+                        )
+                    }
+                }
                 .frame(width: effectiveSidebarWidth)
-                .transition(.move(edge: .trailing))
-            case .javascriptRunner:
-                JavascriptRunnerView(
-                    tabManager: tabManager
-                )
-                .frame(width: effectiveSidebarWidth)
-                .transition(.move(edge: .trailing))
-            case .downloads:
-                DownloadsView(
-                    webDownloadManager: webDownloadManager
-                )
-                .frame(width: effectiveSidebarWidth)
-                .transition(.move(edge: .trailing))
-            case .notes:
-                NotesView(
-                    notesManager: notesManager,
-                    vm: notesViewModel
-                )
-                .frame(width: effectiveSidebarWidth)
-                .transition(.move(edge: .trailing))
+                .clipShape(.rect(cornerRadius: 12))
+                .overlay {
+                    /// The new tab page is as dark as the panel, so outline the card there.
+                    if isShowingNewTabPage {
+                        RoundedRectangle(cornerRadius: 12)
+                            .strokeBorder(.primary.opacity(0.1))
+                    }
+                }
+                .padding(4)
             }
+            .background {
+                /// The new tab page only tints its own side. Tint the gap around the panel
+                /// too, otherwise this whole column shows up as a lighter square.
+                if isShowingNewTabPage {
+                    target?.isPrivate == true
+                    ? Constants.Theme(colorScheme).newTabPrivateBackground
+                    : Constants.Theme(colorScheme).newTabBackground
+                }
+            }
+            .transition(.move(edge: .trailing))
         }
     }
 
     // MARK: - Dividier
     private var divider: some View {
         Rectangle()
-            .fill(.gray.opacity(0.3))
+            .fill(.clear)
             .frame(width: 1)
             .frame(maxHeight: .infinity)
             .overlay {

@@ -13,6 +13,7 @@ struct NotesView: View {
 
     @Bindable var notesManager: NotesManager
     @Bindable var vm = NotesViewModel()
+    var isPrivate = false
     @State private var selectedNote: UserNote?
     @State private var isCreating = false
 
@@ -32,7 +33,10 @@ struct NotesView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 18)
 
-            divider
+            /// An open note is one sheet of paper, so only the list gets a line under the header.
+            if selectedNote == nil {
+                divider
+            }
 
             if let selectedNote {
                 notesView(selectedNote: selectedNote)
@@ -76,7 +80,9 @@ struct NotesView: View {
                 }
             }
         }
-        .background(Color(nsColor: .textBackgroundColor))
+        .background {
+            WindowBackgroundView(isPrivate: isPrivate)
+        }
     }
 
     // MARK: - Dividier
@@ -228,7 +234,9 @@ private struct WebNotesView: NSViewRepresentable {
         wv.navigationDelegate = context.coordinator
         wv.allowsBackForwardNavigationGestures = false
 
-        wv.layer?.isOpaque = true
+        /// Stops WebKit from painting its own background, so the blur in `NotesView` shows through.
+        wv.setValue(false, forKey: "drawsBackground")
+        wv.layer?.isOpaque = false
         wv.layer?.drawsAsynchronously = true
         wv.layer?.shouldRasterize = false
 #if DEBUG

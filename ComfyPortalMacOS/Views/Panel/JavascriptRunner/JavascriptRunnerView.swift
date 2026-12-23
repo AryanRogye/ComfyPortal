@@ -30,6 +30,12 @@ struct JavascriptRunnerView: View {
                     .padding()
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        /// Without this the text sits on the page's own color, so light mode's dark text
+        /// disappears on a dark website.
+        .background {
+            WindowBackgroundView(isPrivate: target?.isPrivate == true)
+        }
     }
 }
 
