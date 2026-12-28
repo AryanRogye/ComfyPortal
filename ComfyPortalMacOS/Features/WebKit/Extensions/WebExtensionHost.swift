@@ -2,128 +2,44 @@ import Foundation
 import WebKit
 import LoggingCore
 
-struct WebExtensionContext {
-    let bundleIdentifier: String
-    let context: WKWebExtensionContext
-}
-
-@MainActor
-final class WebExtensionHostStore {
-
-    static let shared = WebExtensionHostStore()
-
-    /// Task to load extensions
-    private var loadExtensionTask: Task<Void, Never>?
-
-    /// Profiles
-    private var profiles: [BrowserProfile] = []
-
-    /// Extensions per profile
-    private(set) var contexts: [UUID: [WebExtensionContext]] = [:]
-
-    private init() {}
-
-    /// Function to load up profile extensions
-    public func warm(for profiles: [BrowserProfile]) {
-        self.profiles = profiles
-        loadExtensionSync()
-    }
-
-    public func reload() {
-        loadExtensionSync()
-    }
-
-    /// non async loadExtension
-    private func loadExtensionSync() {
-        guard loadExtensionTask == nil else { return }
-        loadExtensionTask = Task {
-            for profile in profiles {
-                await loadExtension(for: profile)
-            }
-        }
-    }
-
-    /// store installed extensions for profile
-    private func loadExtension(for profile: BrowserProfile) async {
-        let installed = await WebExtensionDiscovery.installedExtensions(for: profile.name)
-
-        let isFirstFill = contexts[profile.id] == nil
-
-        for install in installed {
-            do {
-                /// Create a extension
-                let webExtension = try await WKWebExtension(resourceBaseURL: install.url)
-                /// Create a context
-                let context = Self.makeContext(for: webExtension, bundleIdentifier: install.bundleIdentifier)
-
-                /// Set Flags
-
-                let expiration = Date.distantFuture
-                context.grantedPermissions = Dictionary(
-                    uniqueKeysWithValues: webExtension.requestedPermissions.map { ($0, expiration) }
-                )
-                context.grantedPermissionMatchPatterns = Dictionary(
-                    uniqueKeysWithValues: webExtension.requestedPermissionMatchPatterns.map { ($0, expiration) }
-                )
-                try controller.load(context)
-                contexts[install.bundleIdentifier] = context
-
-                LoggingCore.shared.log("\(install.appName) loaded: \(webExtension.displayName ?? "unknown")", category: "\(install.appName)-Extension")
-                for error in webExtension.errors + context.errors {
-                    LoggingCore.shared.log("\(install.appName) warning: \(error.localizedDescription)", category: "\(install.appName)-Extension")
-                }
-
-            } catch {
-                print("Failed To Load Extension \(install.appName): \(error.localizedDescription)")
-            }
-        }
-    }
-
-    /// Gives Bitwarden the Safari extension origin its inline autofill menu accepts.
-    static func makeContext(for webExtension: WKWebExtension, bundleIdentifier: String) -> WKWebExtensionContext {
-        let context = WKWebExtensionContext(for: webExtension)
-        context.uniqueIdentifier = bundleIdentifier
-
-        if let host = context.baseURL.host,
-           let safariBaseURL = URL(string: "\(safariExtensionScheme)://\(host)/") {
-            context.baseURL = safariBaseURL
-        }
-
-        return context
-    }
-}
-
 @MainActor
 final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebExtensionWindow {
-    static let shared = WebExtensionHost()
-
     private static let safariExtensionScheme: String = {
         let scheme = "safari-web-extension"
         WKWebExtension.MatchPattern.registerCustomURLScheme(scheme)
         return scheme
     }()
-
-    private let controller: WKWebExtensionController = {
-        // WebKit configures each process pool for the extension schemes registered at attachment time.
-        _ = safariExtensionScheme
-        let config = WKWebExtensionController.Configuration.default()
-        config.webViewConfiguration.applicationNameForUserAgent = "Version/18.6 Safari/605.1.15"
-        return WKWebExtensionController(configuration: config)
-    }()
-    private var contexts: [String: WKWebExtensionContext] = [:]
+    
+    var contexts: [String: WKWebExtensionContext] = [:]
     private var openTabs: [WebExtensionTab] = []
     private weak var activeWebView: WKWebView?
 
     private var loadExtensionTask: Task<Void, Never>?
     private var nativeMessageBackoff = NativeMessageBackoff()
 
-    var onOpenNewTab: ((URL, Bool) -> (WebViewModel.ID)?)?
+    public let onOpenNewTab: ((URL, Bool) -> (WebViewModel.ID)?)
 
-    private override init() {
+    private let profile: BrowserProfile
+    private let controller: WKWebExtensionController
+
+    init(profile: BrowserProfile, onOpenNewTab: @escaping ((URL, Bool) -> (WebViewModel.ID)?)) {
+        self.onOpenNewTab = onOpenNewTab
+        self.profile = profile
+        _ = Self.safariExtensionScheme
+
+        let config = WKWebExtensionController.Configuration(identifier: profile.id)
+        config.defaultWebsiteDataStore = profile.websiteDataStore()
+        config.webViewConfiguration.applicationNameForUserAgent = "Version/18.6 Safari/605.1.15"
+        self.controller = WKWebExtensionController(configuration: config)
+
         super.init()
         controller.delegate = self
         loadExtensionSync()
     }
+}
+
+// MARK: - Public API's
+extension WebExtensionHost {
 
     func performAction(for bundleIdentifier: String) {
         guard let context = contexts[bundleIdentifier] else {
@@ -137,31 +53,14 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebE
         context.performAction(for: tab)
     }
 
-    func tabs(for context: WKWebExtensionContext) -> [any WKWebExtensionTab] {
-        openTabs.filter { $0.webView != nil }
-    }
-
-    func activeTab(for context: WKWebExtensionContext) -> (any WKWebExtensionTab)? {
-        openTabs.first(where: { $0.webView === activeWebView }) ?? openTabs.first
-    }
-
     /// Function configures the `WKWebViewConfiguration` off the `WKWebView` to use the `WKWebExtensionController`
     public func configure(_ configuration: WKWebViewConfiguration) {
         configuration.webExtensionController = controller
     }
 
-    func unloadExtension(_ bundleIdentifier: String) throws {
-        guard let context = contexts[bundleIdentifier] else {
-            return
-        }
-
-        try controller.unload(context)
-        contexts.removeValue(forKey: bundleIdentifier)
-    }
-
-    func register(id: WebViewModel.ID, _ webView: WKWebView) {
+    public func register(id: WebViewModel.ID, _ webView: WKWebView) {
         guard !openTabs.contains(where: { $0.webView === webView }) else { return }
-        let tab = WebExtensionTab(id: id, webView: webView)
+        let tab = WebExtensionTab(id: id, webView: webView, profile: profile)
         /// First tab means our single window just became usable, so tell WebKit
         /// it is open and focused. This is what makes `currentWindow` queries resolve.
         if openTabs.isEmpty {
@@ -175,19 +74,42 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebE
         }
     }
 
-    func close(_ webView: WKWebView) {
+    public func close(_ webView: WKWebView) {
         guard let index = openTabs.firstIndex(where: { $0.webView === webView }) else { return }
         let tab = openTabs.remove(at: index)
         controller.didCloseTab(tab, windowIsClosing: false)
         if activeWebView === webView { activeWebView = openTabs.first?.webView }
     }
 
-    func activate(_ webView: WKWebView) {
+    public func activate(_ webView: WKWebView) {
         guard let tab = openTabs.first(where: { $0.webView === webView }) else { return }
         let previous = openTabs.first(where: { $0.webView === activeWebView })
         activeWebView = webView
         controller.didActivateTab(tab, previousActiveTab: previous)
     }
+
+    /// Unloads the extension and deletes its persistent WebKit storage
+    /// (local/session/sync storage), so a reinstall starts clean.
+    public func unloadExtensionAndRemoveItsData(_ bundleIdentifier: String) async throws {
+        if let context = contexts[bundleIdentifier] {
+            try controller.unload(context)
+            contexts.removeValue(forKey: bundleIdentifier)
+        }
+
+        /// Match records by uniqueIdentifier instead of by context, so this still works
+        /// after the context is unloaded or if it never loaded this launch.
+        let dataTypes = WKWebExtensionController.allExtensionDataTypes
+        let records = await controller.dataRecords(ofTypes: dataTypes)
+        let recordsForExtension = records.filter { $0.uniqueIdentifier == bundleIdentifier }
+        guard !recordsForExtension.isEmpty else { return }
+
+        await controller.removeData(ofTypes: dataTypes, from: recordsForExtension)
+    }
+    
+}
+
+// MARK: - Loading Extensions
+extension WebExtensionHost {
 
     /// non async loadExtension
     public func loadExtensionSync() {
@@ -228,23 +150,22 @@ final class WebExtensionHost: NSObject, WKWebExtensionControllerDelegate, WKWebE
         }
     }
 
-    /// Unloads the extension and deletes its persistent WebKit storage
-    /// (local/session/sync storage), so a reinstall starts clean.
-    func unloadExtensionAndRemoveItsData(_ bundleIdentifier: String) async throws {
-        if let context = contexts[bundleIdentifier] {
-            try controller.unload(context)
-            contexts.removeValue(forKey: bundleIdentifier)
-        }
+}
 
-        /// Match records by uniqueIdentifier instead of by context, so this still works
-        /// after the context is unloaded or if it never loaded this launch.
-        let dataTypes = WKWebExtensionController.allExtensionDataTypes
-        let records = await controller.dataRecords(ofTypes: dataTypes)
-        let recordsForExtension = records.filter { $0.uniqueIdentifier == bundleIdentifier }
-        guard !recordsForExtension.isEmpty else { return }
-
-        await controller.removeData(ofTypes: dataTypes, from: recordsForExtension)
+// MARK: - Needed For WebKit
+extension WebExtensionHost {
+    /// WebKit calls this, not us. It's how extensions find out which tabs are open.
+    /// Deleting it won't cause a build error, but extensions could stop seeing tabs.
+    func tabs(for context: WKWebExtensionContext) -> [any WKWebExtensionTab] {
+        openTabs.filter { $0.webView != nil }
     }
+
+    /// WebKit calls this, not us. It's how extensions know which tab you're on.
+    /// If we don't know the active tab yet, we use the first one.
+    func activeTab(for context: WKWebExtensionContext) -> (any WKWebExtensionTab)? {
+        openTabs.first(where: { $0.webView === activeWebView }) ?? openTabs.first
+    }
+
 }
 
 // MARK: - Helpers
@@ -264,7 +185,6 @@ extension WebExtensionHost {
 }
 
 // MARK: - Delegate Functions
-
 /// Choosing Not To Implement:
 ///
 ///  - tells our browser to open a new window
@@ -308,7 +228,6 @@ extension WebExtensionHost {
     ) async throws -> (any WKWebExtensionTab)? {
 
         /// Make sure closure and url is present
-        guard let onOpenNewTab else { return nil }
         guard let url = configuration.url else { return nil }
 
         /// Call open which returns a ID
@@ -359,12 +278,14 @@ extension WebExtensionHost {
 
 @MainActor
 private final class WebExtensionTab: NSObject, WKWebExtensionTab {
+    let profile: BrowserProfile
     let id: WebViewModel.ID
     weak var webView: WKWebView?
 
-    init(id: WebViewModel.ID, webView: WKWebView) {
+    init(id: WebViewModel.ID, webView: WKWebView, profile: BrowserProfile) {
         self.id = id
         self.webView = webView
+        self.profile = profile
     }
 
     func webView(for context: WKWebExtensionContext) -> WKWebView? { webView }
@@ -372,7 +293,7 @@ private final class WebExtensionTab: NSObject, WKWebExtensionTab {
     /// WebKit only treats a tab as `active` when it belongs to a window whose
     /// `activeTab` is this tab. Without this, `tabs.query({ active: true })` is empty.
     func window(for context: WKWebExtensionContext) -> (any WKWebExtensionWindow)? {
-        WebExtensionHost.shared
+        WebExtensionHostStore.shared.host(for: profile)
     }
 }
 

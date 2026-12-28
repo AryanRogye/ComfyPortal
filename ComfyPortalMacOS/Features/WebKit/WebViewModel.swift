@@ -310,7 +310,7 @@ final class WebViewModel: Identifiable {
             config.websiteDataStore = isPrivate ? Self.privateDataStore : profile.websiteDataStore()
         } else {
             config = WKWebViewConfiguration()
-            WebExtensionHost.shared.configure(config)
+            WebExtensionHostStore.shared.host(for: profile).configure(config)
             config.preferences.javaScriptCanOpenWindowsAutomatically = false
             config.preferences.isElementFullscreenEnabled = true
             config.preferences.setAllowsPictureInPictureMediaPlayback(true)
@@ -368,7 +368,7 @@ final class WebViewModel: Identifiable {
         self.popupBlockingState.popupBlockingError = popupBlockingError
         self.popupBlockingState.appliedPopupBlocking = appliedPopupBlocking
 
-        WebExtensionHost.shared.register(id: id, wv)
+        WebExtensionHostStore.shared.host(for: profile).register(id: id, wv)
 
         if !ProcessInfo.isSwiftUIPreview {
             attachNetworkFilters()
@@ -760,8 +760,7 @@ extension WebViewModel {
     private func createWebView() -> WebViewContainer {
         let config = WKWebViewConfiguration()
 
-
-        WebExtensionHost.shared.configure(config)
+        WebExtensionHostStore.shared.host(for: profile).configure(config)
 
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
@@ -821,7 +820,7 @@ extension WebViewModel {
 
         wv.isInspectable = true
 
-        WebExtensionHost.shared.register(id: id, wv)
+        WebExtensionHostStore.shared.host(for: profile).register(id: id, wv)
 
         return wv
     }
@@ -1226,11 +1225,11 @@ extension WebViewModel {
 extension WebViewModel {
     public func activateExtension() {
         guard let webView else { return }
-        WebExtensionHost.shared.activate(webView)
+        WebExtensionHostStore.shared.host(for: profile).activate(webView)
     }
     public func closeExtension() {
         guard let webView else { return }
-        WebExtensionHost.shared.close(webView)
+        WebExtensionHostStore.shared.host(for: profile).close(webView)
     }
 }
 

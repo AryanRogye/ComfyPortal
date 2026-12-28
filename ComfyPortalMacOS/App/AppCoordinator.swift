@@ -144,8 +144,8 @@ class AppCoordinator {
     private func startApp() {
         openMainApp()
         openWhatsNewIfNeeded()
-        assignWebExtensionsPerProfile()
         assignWebExtensionClosures()
+        assignWebExtensionsPerProfile()
         assignMCPClosures()
 #if canImport(MCPKit)
         mcpManager.startIfEnabled()
@@ -292,7 +292,7 @@ extension AppCoordinator {
     }
 
     private func assignWebExtensionClosures() {
-        WebExtensionHost.shared.onOpenNewTab = { [weak self] url, isActive in
+        WebExtensionHostStore.shared.onOpenNewTab = { [weak self] url, isActive in
             guard let self else { return nil }
             return self.tabManager.addTab(
                 switchTo: isActive,

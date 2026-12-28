@@ -455,9 +455,6 @@ extension ExtensionSettingsView {
     /// Pass the `bundleIdentifier` that was just installed to select its new installed row,
     /// or nil to go back to the Add Extensions page.
     private func reloadAfterInstallOrUninstall(thenSelect bundleIdentifier: String?) async {
-        /// Keeps the toolbar's extension buttons in sync with what is installed.
-        WebExtensionStore.shared.requestReload()
-
         await getInstalledExtensions()
 
         if let bundleIdentifier,
@@ -693,7 +690,7 @@ private struct DetailedExtensionView: View {
         /// It skips extensions that are already loaded.
         if profile.isDefault {
             Task {
-                await WebExtensionHost.shared.loadExtension()
+                await WebExtensionHostStore.shared.host(for: profile).loadExtension()
             }
         }
         didInstall()
@@ -713,7 +710,7 @@ private struct DetailedExtensionView: View {
 
         Task {
             do {
-                try await WebExtensionHost.shared.unloadExtensionAndRemoveItsData(safariExtension.bundleIdentifier)
+                try await WebExtensionHostStore.shared.host(for: profile).unloadExtensionAndRemoveItsData(safariExtension.bundleIdentifier)
                 didUninstall()
             } catch {
                 self.error = error.localizedDescription

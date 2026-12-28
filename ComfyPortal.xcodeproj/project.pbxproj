@@ -58,6 +58,8 @@
 		9B00878730DA729B008B465D /* ExtraContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B00878530DA7299008B465D /* ExtraContentView.swift */; };
 		9B0087B430DA82E9008B465D /* 1.19.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B0087B330DA82E9008B465D /* 1.19.json */; };
 		9B0087B530DA82E9008B465D /* 1.19.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B0087B330DA82E9008B465D /* 1.19.json */; };
+		9B00887F30DD1BE4008B465D /* WebExtensionHostStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B00887E30DD1BE4008B465D /* WebExtensionHostStore.swift */; };
+		9B00888030DD1BE4008B465D /* WebExtensionHostStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B00887E30DD1BE4008B465D /* WebExtensionHostStore.swift */; };
 		9B06F89330828457007663F1 /* BrowserPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F89230828457007663F1 /* BrowserPanel.swift */; };
 		9B06F8953082A1A4007663F1 /* Color+lighten_darken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F8943082A1A0007663F1 /* Color+lighten_darken.swift */; };
 		9B06F8973082A3EE007663F1 /* BrowserPanelButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F8963082A3EE007663F1 /* BrowserPanelButtonStyle.swift */; };
@@ -130,7 +132,6 @@
 		9B33841730CF5D3600AEF7BF /* PanelOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F89A3082A599007663F1 /* PanelOptions.swift */; };
 		9B33841830CF5D3600AEF7BF /* QuitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54B41D30808C4D00C78191 /* QuitView.swift */; };
 		9B33841930CF5D3600AEF7BF /* HoverTabInfoContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E84F3308572EA00CF5125 /* HoverTabInfoContainer.swift */; };
-		9B33841A30CF5D3600AEF7BF /* WebExtensionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8C30B76AA7003F4E32 /* WebExtensionStore.swift */; };
 		9B33841B30CF5D3600AEF7BF /* NotesManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B06F89C3082E9D3007663F1 /* NotesManager.swift */; };
 		9B33841C30CF5D3600AEF7BF /* StackedAgentWebViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B42C41F30BE34DB00B88CC9 /* StackedAgentWebViews.swift */; };
 		9B33841D30CF5D3600AEF7BF /* MCPToolKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCFA54B30CA199500E0A425 /* MCPToolKeys.swift */; };
@@ -627,7 +628,6 @@
 		9BE88E8530B69739003F4E32 /* WebExtensionDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8430B69734003F4E32 /* WebExtensionDiscovery.swift */; };
 		9BE88E8730B69E5F003F4E32 /* WebExtensionInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */; };
 		9BE88E8A30B6A04C003F4E32 /* SafariExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8930B6A04C003F4E32 /* SafariExtension.swift */; };
-		9BE88E8D30B76AAB003F4E32 /* WebExtensionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BE88E8C30B76AA7003F4E32 /* WebExtensionStore.swift */; };
 		9BE88E9030B78F50003F4E32 /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88E8F30B78F50003F4E32 /* FaviconFinder */; };
 		9BE88E9130B78F50003F4E32 /* FaviconFinder in Frameworks */ = {isa = PBXBuildFile; productRef = 9BE88E9230B78F50003F4E32 /* FaviconFinder */; };
 		A1B2C3D40000000000000002 /* FindSearchTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* FindSearchTextField.swift */; };
@@ -703,6 +703,7 @@
 		9B00878530DA7299008B465D /* ExtraContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtraContentView.swift; sourceTree = "<group>"; };
 		9B0087B230DA82DC008B465D /* 1.19.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.19.md; sourceTree = "<group>"; };
 		9B0087B330DA82E9008B465D /* 1.19.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.19.json; sourceTree = "<group>"; };
+		9B00887E30DD1BE4008B465D /* WebExtensionHostStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebExtensionHostStore.swift; sourceTree = "<group>"; };
 		9B06F89230828457007663F1 /* BrowserPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserPanel.swift; sourceTree = "<group>"; };
 		9B06F8943082A1A0007663F1 /* Color+lighten_darken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+lighten_darken.swift"; sourceTree = "<group>"; };
 		9B06F8963082A3EE007663F1 /* BrowserPanelButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserPanelButtonStyle.swift; sourceTree = "<group>"; };
@@ -1004,7 +1005,6 @@
 		9BE88E8430B69734003F4E32 /* WebExtensionDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebExtensionDiscovery.swift; sourceTree = "<group>"; };
 		9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebExtensionInstaller.swift; sourceTree = "<group>"; };
 		9BE88E8930B6A04C003F4E32 /* SafariExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariExtension.swift; sourceTree = "<group>"; };
-		9BE88E8C30B76AA7003F4E32 /* WebExtensionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebExtensionStore.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000001 /* FindSearchTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindSearchTextField.swift; sourceTree = "<group>"; };
 		ABCF00000000000000000002 /* PasswordFillPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordFillPicker.swift; sourceTree = "<group>"; };
 		ACF100000000000000000001 /* Config/CustomWebKit.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/CustomWebKit.xcconfig; sourceTree = SOURCE_ROOT; };
@@ -2458,7 +2458,7 @@
 				9BE88E8830B6A046003F4E32 /* Models */,
 				9BE88E8630B69E58003F4E32 /* WebExtensionInstaller.swift */,
 				9BE88E8430B69734003F4E32 /* WebExtensionDiscovery.swift */,
-				9BE88E8C30B76AA7003F4E32 /* WebExtensionStore.swift */,
+				9B00887E30DD1BE4008B465D /* WebExtensionHostStore.swift */,
 				B0A100010000000000000002 /* WebExtensionHost.swift */,
 			);
 			path = Extensions;
@@ -2666,7 +2666,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2700;
-				LastUpgradeCheck = 2700;
+				LastUpgradeCheck = 2730;
 				TargetAttributes = {
 					9B54B402308061E700C78191 = {
 						CreatedOnToolsVersion = 27.0;
@@ -2905,7 +2905,6 @@
 				9B33841730CF5D3600AEF7BF /* PanelOptions.swift in Sources */,
 				9B33841830CF5D3600AEF7BF /* QuitView.swift in Sources */,
 				9B33841930CF5D3600AEF7BF /* HoverTabInfoContainer.swift in Sources */,
-				9B33841A30CF5D3600AEF7BF /* WebExtensionStore.swift in Sources */,
 				9B33841B30CF5D3600AEF7BF /* NotesManager.swift in Sources */,
 				9B33841C30CF5D3600AEF7BF /* StackedAgentWebViews.swift in Sources */,
 				9B33841D30CF5D3600AEF7BF /* MCPToolKeys.swift in Sources */,
@@ -2959,6 +2958,7 @@
 				9B33844B30CF5D3600AEF7BF /* PinnedTabContainer.swift in Sources */,
 				9B33844C30CF5D3600AEF7BF /* FaviconService.swift in Sources */,
 				9B33844D30CF5D3600AEF7BF /* WhatsNewManager.swift in Sources */,
+				9B00887F30DD1BE4008B465D /* WebExtensionHostStore.swift in Sources */,
 				9B33845030CF5D3600AEF7BF /* UserWebsitePassword.swift in Sources */,
 				9BCDAA9830D9E83F00B794D2 /* WKWindowFeatures+windowProperties.swift in Sources */,
 				9B33845130CF5D3600AEF7BF /* PasswordPromptView.swift in Sources */,
@@ -3159,7 +3159,6 @@
 				9B06F89B3082A599007663F1 /* PanelOptions.swift in Sources */,
 				9B54B41E30808C4F00C78191 /* QuitView.swift in Sources */,
 				9B3E84F4308572EF00CF5125 /* HoverTabInfoContainer.swift in Sources */,
-				9BE88E8D30B76AAB003F4E32 /* WebExtensionStore.swift in Sources */,
 				9B06F8A33082EF5B007663F1 /* NotesManager.swift in Sources */,
 				9B42C42030BE34DB00B88CC9 /* StackedAgentWebViews.swift in Sources */,
 				9BCFA54C30CA199800E0A425 /* MCPToolKeys.swift in Sources */,
@@ -3213,6 +3212,7 @@
 				9B3E85313086C66300CF5125 /* PinnedTabContainer.swift in Sources */,
 				9B8E28B1306C72A000190F1C /* FaviconService.swift in Sources */,
 				9B54928A30BD184800E0FEED /* WhatsNewManager.swift in Sources */,
+				9B00888030DD1BE4008B465D /* WebExtensionHostStore.swift in Sources */,
 				9B3638C8307C0F4F0066AB62 /* UserWebsitePassword.swift in Sources */,
 				9BCDAA9730D9E83F00B794D2 /* WKWindowFeatures+windowProperties.swift in Sources */,
 				9B36361030782FE40066AB62 /* PasswordPromptView.swift in Sources */,
@@ -3525,6 +3525,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/UITests-Info.plist";
@@ -3548,6 +3549,7 @@
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/UITests-Info.plist";
@@ -3869,6 +3871,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
@@ -3896,6 +3899,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;

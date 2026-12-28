@@ -9,22 +9,26 @@ import SwiftUI
 
 struct AllExtensionsPopover: View {
 
+    @Environment(\.dismiss) private var dismiss
+    let target: WebViewModel
     let height: CGFloat
 
-    @Bindable private var extensionStore = WebExtensionStore.shared
-
     var totalHeight: CGFloat {
-        CGFloat(min(50 * extensionStore.extensions.count, 200))
+        CGFloat(min(max(50 * extensions.count, 1), 200))
     }
+
+    @State private var extensions: [SafariExtension] = []
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(extensionStore.extensions, id: \.id) { safariExtension in
+                ForEach(extensions, id: \.id) { safariExtension in
                     Button {
-                        WebExtensionHost.shared.performAction(
-                            for: safariExtension.bundleIdentifier
-                        )
+                        guard let webView = target.webView else { return }
+                        let host = WebExtensionHostStore.shared.host(for: target.profile)
+                        dismiss()
+                        host.activate(webView)
+                        host.performAction(for: safariExtension.bundleIdentifier)
                     } label: {
                         HoverBackground(cornerRadius: 11, innerColor: .black.opacity(0.1)) {
                             HStack {
@@ -53,6 +57,9 @@ struct AllExtensionsPopover: View {
         }
         .frame(width: 150, height: totalHeight, alignment: .top)
         .padding(8)
+        .task(id: target.profile.id) {
+            self.extensions = await WebExtensionDiscovery.installedExtensions(for: target.profile.name)
+        }
     }
 }
 
