@@ -781,10 +781,10 @@ extension WebViewModel {
         // Sends page console messages to the app. They are only saved if the user allows it in MCP settings.
         config._shouldSendConsoleLogsToUIProcessForTesting = true
         config.mediaTypesRequiringUserActionForPlayback = []
+        config.allowsAirPlayForMediaPlayback = true
+        config.preferences.inactiveSchedulingPolicy = .none
 
-        config.websiteDataStore = isPrivate
-        ? Self.privateDataStore
-        : WKWebsiteDataStore.default()
+        config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
 
         Self.applyProxySettings(to: config.websiteDataStore)
 

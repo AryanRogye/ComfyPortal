@@ -233,7 +233,9 @@ struct PeekOverlay: View {
     }
 
     private func splitTab() {
-        tabManager.splitTab(tab)
+        if !tabManager.splitTab(tab) {
+            tabManager.cleanUpWebView(tab)
+        }
         onClose()
     }
 }
