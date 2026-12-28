@@ -7,5 +7,7 @@
 #include <WebKit/_WKInspector.h>
 #include <WebKit/WKPreferencesPrivate.h>
 #include <WebKit/WKNavigationDelegatePrivate.h>
+#include <WebKit/WKWebViewConfigurationPrivate.h>
+#include <WebKit/_WKInspectorPrivateForTesting.h>
 #include <WebKit/WKUIDelegatePrivate.h>
 #include "PasskeyAuthorization.h"

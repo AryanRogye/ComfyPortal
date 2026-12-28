@@ -56,6 +56,10 @@ extension Defaults.Keys {
         "proxyConfig",
         default: nil
     )
+    static let allowMCPToReadConsole = Key<Bool>(
+        "allowMCPToReadConsole",
+        default: false
+    )
 
     static let enableLLMProvider = Key<Bool>(
         "enableLLMProvider",

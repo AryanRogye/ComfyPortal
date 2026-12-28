@@ -164,5 +164,11 @@ extension Tool.Keys {
         parameters: .init(name: "ID", type: "string", description: "ID of the tab whose agent-working indicator should be cleared"),
         required: "ID"
     )
+
+    /// 3 new MCP Tools
+    ///
+    /// 1. Is Typing Into Console Enabled
+    /// 2. Get Console Logs (Last 200)
+    /// 3. Type Into Console
 }
 #endif

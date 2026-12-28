@@ -359,6 +359,11 @@ extension WebView.Coordinator {
             height: rectInWindow.height
         )
     }
+
+    func _webView(_ webView: WKWebView!, didReceiveConsoleLogForTesting log: String!) {
+        guard let log else { return }
+        viewModel.addConsoleMessage(log)
+    }
 }
 
 // MARK: - Alerts

@@ -202,6 +202,8 @@ final class WebViewModel: Identifiable {
     public static let proxyConfigDidChange = Notification.Name("WebViewModel.proxyConfigDidChange")
     /// [appAppearanceDidChange](x-source-tag://settingsView_appAppearanceDidChange)
     public static let appAppearanceDidChange = Notification.Name("WebViewModel.appAppearanceDidChange")
+    /// [didAllowMCPToReadConsole](x-source-tag://settingsView_didAllowMCPToReadConsole)
+    public static let didAllowMCPToReadConsole = Notification.Name("WebViewModel.didAllowMCPToReadConsole")
 
     /// Observers we keep internally to view NotificationCenter changes
     private var desktopModeObserver             : NSObjectProtocol?
@@ -214,6 +216,7 @@ final class WebViewModel: Identifiable {
     private var enableProxyObserver             : NSObjectProtocol?
     private var proxyConfigObserver             : NSObjectProtocol?
     private var appAppearanceObserver           : NSObjectProtocol?
+    private var allowMCPToReadConsoleObserver   : NSObjectProtocol?
 
     /// Default Values from above
     var desktopMode: Bool           = Defaults[.desktopMode]
@@ -225,6 +228,7 @@ final class WebViewModel: Identifiable {
     var enablePopupBlocking: Bool   = Defaults[.enablePopupBlocking]
     var enableProxy: Bool           = Defaults[.enableProxy]
     var proxyConfig: ProxyConfig?   = Defaults[.proxyConfig]
+    var allowMCPToReadConsole: Bool = Defaults[.allowMCPToReadConsole]
 
     /// `WKWebView` Instance, if this is set to nil, that means we have hibernated
     private(set) var webView: WebViewContainer?
@@ -275,6 +279,10 @@ final class WebViewModel: Identifiable {
     /// True when a agent is working in the tab
     var isWorkingInBackground = false
 
+    /// The newest console messages from this tab, oldest first, so an agent can read them.
+    /// Kept in memory only. Stays empty unless the user turns on console access in settings.
+    @ObservationIgnored private(set) var consoleMessages: [String] = []
+
     /// Performance Variables
     private(set) var memory: Double?
     private(set) var threadCount: Int?
@@ -313,6 +321,8 @@ final class WebViewModel: Identifiable {
             config.preferences.setAllowsPictureInPictureMediaPlayback(true)
             // Required for `_inspector.show()`; `isInspectable` only covers remote Safari inspection.
             config.preferences._developerExtrasEnabled = true
+            // Sends page console messages to the app. They are only saved if the user allows it in MCP settings.
+            config._shouldSendConsoleLogsToUIProcessForTesting = true
             config.mediaTypesRequiringUserActionForPlayback = []
             config.allowsAirPlayForMediaPlayback = true
             config.preferences.inactiveSchedulingPolicy = .none
@@ -410,7 +420,7 @@ final class WebViewModel: Identifiable {
         if let retryDelayObserver { remove(retryDelayObserver) }
         if let searchEngineObserver { remove(searchEngineObserver) }
         if let appAppearanceObserver { remove(appAppearanceObserver) }
-
+        if let allowMCPToReadConsoleObserver { remove(allowMCPToReadConsoleObserver) }
 
         enableProxyObserver = nil
         proxyConfigObserver = nil
@@ -422,6 +432,7 @@ final class WebViewModel: Identifiable {
         retryDelayObserver = nil
         searchEngineObserver = nil
         appAppearanceObserver = nil
+        allowMCPToReadConsoleObserver = nil
     }
 
     public func clearKVOTokens() {
@@ -725,6 +736,7 @@ extension WebViewModel {
         lastActiveAt = nil
         isHibernated = true
         isWorkingInBackground = false
+        clearConsoleMessages()
     }
 
     func wake(initialUrl: URL? = nil) {
@@ -766,6 +778,8 @@ extension WebViewModel {
         config.preferences.setAllowsPictureInPictureMediaPlayback(true)
         // Required for `_inspector.show()`; `isInspectable` only covers remote Safari inspection.
         config.preferences._developerExtrasEnabled = true
+        // Sends page console messages to the app. They are only saved if the user allows it in MCP settings.
+        config._shouldSendConsoleLogsToUIProcessForTesting = true
         config.mediaTypesRequiringUserActionForPlayback = []
 
         config.websiteDataStore = isPrivate
@@ -930,6 +944,21 @@ extension WebViewModel {
         if autoRetryObserver == nil { observeAutoRetryEnabled() }
         if retryDelayObserver == nil { observeRetryDelay() }
         if searchEngineObserver == nil { observeSearchEngine() }
+        if allowMCPToReadConsoleObserver == nil { observeAllowMCPToReadConsole() }
+    }
+
+    public func observeAllowMCPToReadConsole() {
+        allowMCPToReadConsoleObserver = NotificationCenter.default.addObserver(
+            forName: Self.didAllowMCPToReadConsole,
+            object: nil,
+            queue: .main)
+        { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                self.allowMCPToReadConsole = Defaults[.allowMCPToReadConsole]
+                if !self.allowMCPToReadConsole { self.clearConsoleMessages() }
+            }
+        }
     }
 
     public func observeSearchField() {
@@ -1136,8 +1165,70 @@ extension WebViewModel {
     }
 }
 
+// MARK: - Console Messages
+extension WebViewModel {
+    /// Saves one console message with the time and site it came from.
+    /// Some sites log nonstop, so this keeps the newest 200 and shortens very long ones.
+    ///
+    /// Example: `[14:03:22 localhost] Failed to load user`
+    func addConsoleMessage(_ message: String) {
+        guard allowMCPToReadConsole else { return }
+
+        let time = Date.now.formatted(.verbatim(
+            "\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits):\(second: .twoDigits)",
+            timeZone: .current,
+            calendar: .current
+        ))
+        let site = webView?.url?.host() ?? "unknown"
+        let text = message.count > 2_000 ? message.prefix(2_000) + "... (shortened)" : message
+
+        consoleMessages.append("[\(time) \(site)] \(text)")
+        if consoleMessages.count > 200 {
+            consoleMessages.removeFirst(consoleMessages.count - 200)
+        }
+    }
+
+    func clearConsoleMessages() {
+        consoleMessages.removeAll()
+    }
+}
+
 // MARK: - Web Inspector
 extension WebViewModel {
+    /// Runs code in the Web Inspector's console, even if the inspector isn't open.
+    /// The inspector can take a moment to load, so this keeps trying for about 5 seconds.
+    public func runInInspectorConsole(_ code: String) {
+        guard allowMCPToReadConsole else { return }
+        guard let inspector = webView?._inspector else { return }
+
+        // Loads the inspector without showing it. Does nothing if it's already loaded.
+        inspector.connect()
+
+        Task { @MainActor in
+            for _ in 0..<50 {
+                let didRun = try? await inspector.inspectorWebView()?.callAsyncJavaScript(
+                """
+                if (!window.InspectorFrontendAPI?._loaded) return false;
+                if (!window.WI?.runtimeManager?.activeExecutionContext) return false;
+                WI.consoleLogViewController.consolePromptTextCommitted(null, code);
+                return true;
+                """,
+                arguments: ["code": code],
+                in: nil,
+                contentWorld: .page
+                )
+
+                if didRun as? Bool == true {
+                    closeHiddenInspector()
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+
+            closeHiddenInspector()
+            print("Inspector console never became ready")
+        }
+    }
     /// Shows or hides WebKit's native Web Inspector for this tab.
     /// Uses the `_WKInspector` SPI the custom WebKit build already exposes,
     /// so WebKit decides where the inspector goes (attached or its own window).
@@ -1163,6 +1254,14 @@ extension WebViewModel {
         guard let webView, webView._inspector.isVisible else { return }
         webView._inspectorAttachmentView = nil
         webView._inspectorAttachmentView = webView
+    }
+
+    /// Shuts down an inspector that was loaded in the background.
+    /// Leaves it alone if it's open on screen. Closing also erases its console history.
+    public func closeHiddenInspector() {
+        guard let inspector = webView?._inspector else { return }
+        guard inspector.isConnected && !inspector.isVisible else { return }
+        inspector.close()
     }
 }
 

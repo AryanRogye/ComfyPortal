@@ -28,6 +28,58 @@ struct TabManagerTests {
         #expect(manager.activeTab?.id == tab.id)
     }
 
+    @Test func `Console messages need permission and keep only the newest 200`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.activeTab)
+
+        tab.allowMCPToReadConsole = false
+        tab.addConsoleMessage("ignored")
+        #expect(tab.consoleMessages.isEmpty)
+
+        tab.allowMCPToReadConsole = true
+        for number in 1...205 { tab.addConsoleMessage("message \(number)") }
+        #expect(tab.consoleMessages.count == 200)
+        #expect(tab.consoleMessages.first?.hasSuffix("] message 6") == true)
+        #expect(tab.consoleMessages.last?.hasSuffix("] message 205") == true)
+
+        tab.clearConsoleMessages()
+        #expect(tab.consoleMessages.isEmpty)
+    }
+
+    @Test func `Console log from a page reaches the saved messages`() async throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.activeTab)
+        let webView = try #require(tab.webView)
+        let coordinator = ComfyPortal.WebView.Coordinator(
+            onOpenLinkInNewTab: { _ in },
+            onOpenLinkInSplitView: { _ in },
+            onFinishDownload: { _, _ in },
+            onOpenUrl: { _ in return nil },
+            didJustNavigateTo: { _, _ in },
+            didJustShiftClickOver: { _ in },
+            passwordManager: PasswordManager(),
+            webDownloadManager: WebDownloadManager(),
+            blockStatsStore: BlockStatsStore(),
+            viewModel: tab
+        )
+        coordinator.attach(to: webView)
+        defer {
+            webView.navigationDelegate = nil
+            webView.uiDelegate = nil
+            webView.configuration.userContentController.removeAllScriptMessageHandlers()
+        }
+
+        tab.allowMCPToReadConsole = true
+        _ = try await webView.callAsyncJavaScript("console.log('hello from page')", contentWorld: .page)
+
+        for _ in 0..<50 where !tab.consoleMessages.contains(where: { $0.hasSuffix("hello from page") }) {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(tab.consoleMessages.contains { $0.hasSuffix("hello from page") })
+    }
+
     @Test func `Background tab stays inactive until selected`() async throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
