@@ -315,8 +315,8 @@ final class TabManager {
     func cleanUpWebView(_ tab: WebViewModel) {
         if let webView = tab.webView {
             DeinitRegistry.shouldDeinit(webView)
-            DeinitRegistry.shouldDeinit(tab)
         }
+        DeinitRegistry.shouldDeinit(tab)
 
         /// Clear the DOM selection & active focus to dismiss any active Writing Tools session
         tab.webView?.evaluateJavaScript("window.getSelection()?.removeAllRanges(); document.activeElement?.blur();", completionHandler: nil)
@@ -636,23 +636,24 @@ extension TabManager {
         }
     }
 
-    func splitTab(_ vm: WebViewModel) {
-        guard let activeRawTab else { return }
+    @discardableResult
+    func splitTab(_ vm: WebViewModel) -> Bool {
+        guard let activeRawTab else { return false }
 
         if let regularTab = activeRawTab as? RegularTab {
 
             /// quit early if the tab we're flipping on already does have a split
-            guard regularTab.split == nil else { return }
+            guard regularTab.split == nil else { return false }
 
             /// Grab the index so we can update it
-            guard let index = tabs.firstIndex(where: { $0.id == regularTab.id }) else { return }
+            guard let index = tabs.firstIndex(where: { $0.id == regularTab.id }) else { return false }
 
             let split = vm
             tabs[index].split = SplitTabState(webViewModel: split)
-            return
+            return true
         }
         if let pinnedTab = activeRawTab as? PinnedTab {
-            guard let pinnedURL = pinnedTab.webViewModel.currentURL else { return }
+            guard let pinnedURL = pinnedTab.webViewModel.currentURL else { return false }
 
             /// Pinned tabs can't hold a split, so open the pinned page as a new
             /// regular tab and put the peeked page beside it.
@@ -661,13 +662,14 @@ extension TabManager {
                 switchTo: true,
                 ignoreLastAddedTab: true,
                 loadingUrl: pinnedURL
-            ) else { return }
+            ) else { return false }
 
-            guard let index = tabs.firstIndex(where: { $0.id == pinnedCopy.id }) else { return }
+            guard let index = tabs.firstIndex(where: { $0.id == pinnedCopy.id }) else { return false }
 
             tabs[index].split = SplitTabState(webViewModel: vm)
-            return
+            return true
         }
+        return false
     }
 
     func splitTab(_ url: URL) {

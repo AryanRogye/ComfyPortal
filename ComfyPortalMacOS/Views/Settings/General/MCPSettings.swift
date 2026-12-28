@@ -9,6 +9,7 @@
 
 import SwiftUI
 import MCPKit
+import Defaults
 
 struct MCPGeneralSettings: View {
     @Environment(MCPManager.self) var mcpManager
@@ -21,6 +22,9 @@ struct MCPGeneralSettings: View {
         editedIP != mcpManager.mcpIP ||
         editedPort != String(mcpManager.mcpPort)
     }
+
+    @Default(.allowMCPToReadConsole)
+    private var allowMCPToReadConsole: Bool
 
     var body: some View {
         @Bindable var mcpManager = mcpManager
@@ -51,6 +55,17 @@ struct MCPGeneralSettings: View {
                     Text(error)
                         .font(.caption)
                         .foregroundStyle(.red)
+                }
+
+                HStack {
+                    Text("Allow Agents To Read Console Logs And Type Into Web Console")
+                    Spacer()
+                    Toggle("", isOn: $allowMCPToReadConsole)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .onChange(of: allowMCPToReadConsole) {
+                            postAllowMCPToReadConsole()
+                        }
                 }
 
                 HStack {
@@ -98,6 +113,14 @@ struct MCPGeneralSettings: View {
 
         mcpManager.mcpIP = editedIP
         mcpManager.mcpPort = port
+    }
+
+    /// - Tag: settingsView_didAllowMCPToReadConsole
+    private func postAllowMCPToReadConsole() {
+        NotificationCenter.default.post(
+            name: WebViewModel.didAllowMCPToReadConsole,
+            object: self
+        )
     }
 }
 
