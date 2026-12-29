@@ -10,4 +10,6 @@
 #include <WebKit/WKWebViewConfigurationPrivate.h>
 #include <WebKit/_WKInspectorPrivateForTesting.h>
 #include <WebKit/WKUIDelegatePrivate.h>
+#include <WebKit/_WKResourceLoadDelegate.h>
+#include <WebKit/_WKResourceLoadInfo.h>
 #include "PasskeyAuthorization.h"

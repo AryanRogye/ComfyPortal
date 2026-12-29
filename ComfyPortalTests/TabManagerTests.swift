@@ -33,11 +33,11 @@ struct TabManagerTests {
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let tab = try #require(manager.activeTab)
 
-        tab.allowMCPToReadConsole = false
+        tab.allowMCPToReadConsoleAndNetwork = false
         tab.addConsoleMessage("ignored")
         #expect(tab.consoleMessages.isEmpty)
 
-        tab.allowMCPToReadConsole = true
+        tab.allowMCPToReadConsoleAndNetwork = true
         for number in 1...205 { tab.addConsoleMessage("message \(number)") }
         #expect(tab.consoleMessages.count == 200)
         #expect(tab.consoleMessages.first?.hasSuffix("] message 6") == true)
@@ -51,7 +51,7 @@ struct TabManagerTests {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
         let tab = try #require(manager.activeTab)
-        tab.allowMCPToReadConsole = true
+        tab.allowMCPToReadConsoleAndNetwork = true
 
         tab.addConsoleMessage("Blocked https://example.com/log?x=1&auth=HASH+abc_123&Token=secret&y=2 by filter")
         #expect(tab.consoleMessages.last?.hasSuffix(
@@ -86,7 +86,7 @@ struct TabManagerTests {
             webView.configuration.userContentController.removeAllScriptMessageHandlers()
         }
 
-        tab.allowMCPToReadConsole = true
+        tab.allowMCPToReadConsoleAndNetwork = true
         _ = try await webView.callAsyncJavaScript("console.log('hello from page')", contentWorld: .page)
 
         for _ in 0..<50 where !tab.consoleMessages.contains(where: { $0.hasSuffix("hello from page") }) {

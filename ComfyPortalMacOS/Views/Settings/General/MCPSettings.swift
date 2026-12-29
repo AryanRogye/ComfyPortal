@@ -23,8 +23,8 @@ struct MCPGeneralSettings: View {
         editedPort != String(mcpManager.mcpPort)
     }
 
-    @Default(.allowMCPToReadConsole)
-    private var allowMCPToReadConsole: Bool
+    @Default(.allowMCPToReadConsoleAndNetwork)
+    private var allowMCPToReadConsoleAndNetwork: Bool
 
     var body: some View {
         @Bindable var mcpManager = mcpManager
@@ -59,17 +59,17 @@ struct MCPGeneralSettings: View {
 
                 HStack {
                     VStack(alignment: .leading) {
-                        Text("Allow Agents To Read Console Logs And Type Into Web Console")
-                        Text("Console logs can contain private data, such as sign-in tokens.")
+                        Text("Let Agents Inspect Pages")
+                        Text("Agents can read console messages and network requests, and run commands in the console. These can include private info from sites you're signed in to.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Toggle("", isOn: $allowMCPToReadConsole)
+                    Toggle("", isOn: $allowMCPToReadConsoleAndNetwork)
                         .labelsHidden()
                         .toggleStyle(.switch)
-                        .onChange(of: allowMCPToReadConsole) {
-                            postAllowMCPToReadConsole()
+                        .onChange(of: allowMCPToReadConsoleAndNetwork) {
+                            postAllowMCPToReadConsoleAndNetwork()
                         }
                 }
 
@@ -120,10 +120,10 @@ struct MCPGeneralSettings: View {
         mcpManager.mcpPort = port
     }
 
-    /// - Tag: settingsView_didAllowMCPToReadConsole
-    private func postAllowMCPToReadConsole() {
+    /// - Tag: settingsView_didAllowMCPToReadConsoleAndNetwork
+    private func postAllowMCPToReadConsoleAndNetwork() {
         NotificationCenter.default.post(
-            name: WebViewModel.didAllowMCPToReadConsole,
+            name: WebViewModel.didAllowMCPToReadConsoleAndNetwork,
             object: self
         )
     }
