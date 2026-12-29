@@ -284,7 +284,7 @@ final class WebViewModel: Identifiable {
     @ObservationIgnored private(set) var consoleMessages: [String] = []
 
     /// One request a page made. `finishedAt` stays nil until it's done.
-    struct NetworkRequestEntry: Identifiable {
+    struct NetworkRequestEntry: Identifiable, Codable {
         /// ID of the request
         let id: UInt64
         /// method of the request

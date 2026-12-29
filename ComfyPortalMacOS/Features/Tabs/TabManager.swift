@@ -1139,6 +1139,30 @@ extension TabManager {
         return tab.webViewModel.consoleMessages
     }
 
+    public func getNetworkRequests(tabID: String) throws -> [WebViewModel.NetworkRequestEntry] {
+        guard let tabID = UUID(uuidString: tabID) else {
+            throw MCPPageError(message: "Cant Construct UUID")
+        }
+        guard let tab = tab(forID: tabID) else {
+            throw MCPPageError(message: "Tab For This ID Does Not Exist")
+        }
+        return tab.webViewModel.networkRequests
+    }
+
+    public func wakeTabFromHibernation(tabID: String) throws {
+        guard let tabID = UUID(uuidString: tabID) else {
+            throw MCPPageError(message: "Cant Construct UUID")
+        }
+        guard let tab = tab(forID: tabID) else {
+            throw MCPPageError(message: "Tab For This ID Does Not Exist")
+        }
+        if let pinned = tab as? PinnedTab {
+            pinned.webViewModel.wake(initialUrl: pinned.initialUrl)
+        } else {
+            tab.webViewModel.wake()
+        }
+    }
+
     public func typeIntoConsole(tabID: String, javascript: String) async throws -> Bool {
         guard let tabID = UUID(uuidString: tabID) else {
             throw MCPPageError(message: "Cant Construct UUID")
@@ -1214,7 +1238,7 @@ extension TabManager {
                 isLoadingCurrentUrl: \(tab.webViewModel.isLoading)
                 isWorkingInBackground: \(tab.webViewModel.isWorkingInBackground)
                 isPinned: False
-                isHibernated: False
+                isHibernated: \(tab.webViewModel.isHibernated ? "True" : "False")
                 """
             )
         }
