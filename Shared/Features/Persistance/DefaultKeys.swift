@@ -56,8 +56,8 @@ extension Defaults.Keys {
         "proxyConfig",
         default: nil
     )
-    static let allowMCPToReadConsole = Key<Bool>(
-        "allowMCPToReadConsole",
+    static let allowMCPToReadConsoleAndNetwork = Key<Bool>(
+        "allowMCPToReadConsoleAndNetwork",
         default: false
     )
 

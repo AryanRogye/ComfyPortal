@@ -706,13 +706,13 @@ extension AppCoordinator {
     // MARK: - Typing Into Console Enabled
     private func handleIsTypingIntoConsoleEnabled(params: CallTool.Parameters) async throws -> CallTool.Result {
         return .init(
-            content: [.text(text: "Typing Into Console Enabled: \(Defaults[.allowMCPToReadConsole])",  annotations: .none, _meta: .none)]
+            content: [.text(text: "Typing Into Console Enabled: \(Defaults[.allowMCPToReadConsoleAndNetwork])",  annotations: .none, _meta: .none)]
         )
     }
 
     private func returnErrorForTypingIntoConsole() -> CallTool.Result {
         return .init(
-            content: [.text(text: "Typing Into Console Is Not Enabled", annotations: .none, _meta: .none)],
+            content: [.text(text: "Page inspection is off. The user can turn on \"Let Agents Inspect Pages\" in ComfyPortal's MCP settings.", annotations: .none, _meta: .none)],
             isError: true
         )
     }
@@ -720,7 +720,7 @@ extension AppCoordinator {
     // MARK: - Get Console Logs
     private func handleGetConsoleLogs(params: CallTool.Parameters) async throws -> CallTool.Result {
 
-        if !Defaults[.allowMCPToReadConsole] {
+        if !Defaults[.allowMCPToReadConsoleAndNetwork] {
             return returnErrorForTypingIntoConsole()
         }
 
@@ -737,7 +737,7 @@ extension AppCoordinator {
     // MARK: - Type Into Console
     private func handleTypeIntoConsole(params: CallTool.Parameters) async throws -> CallTool.Result {
 
-        if !Defaults[.allowMCPToReadConsole] {
+        if !Defaults[.allowMCPToReadConsoleAndNetwork] {
             return returnErrorForTypingIntoConsole()
         }
 

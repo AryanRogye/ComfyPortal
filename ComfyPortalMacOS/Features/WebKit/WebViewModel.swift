@@ -202,33 +202,33 @@ final class WebViewModel: Identifiable {
     public static let proxyConfigDidChange = Notification.Name("WebViewModel.proxyConfigDidChange")
     /// [appAppearanceDidChange](x-source-tag://settingsView_appAppearanceDidChange)
     public static let appAppearanceDidChange = Notification.Name("WebViewModel.appAppearanceDidChange")
-    /// [didAllowMCPToReadConsole](x-source-tag://settingsView_didAllowMCPToReadConsole)
-    public static let didAllowMCPToReadConsole = Notification.Name("WebViewModel.didAllowMCPToReadConsole")
+    /// [didAllowMCPToReadConsoleAndNetwork](x-source-tag://settingsView_didAllowMCPToReadConsoleAndNetwork)
+    public static let didAllowMCPToReadConsoleAndNetwork = Notification.Name("WebViewModel.didAllowMCPToReadConsoleAndNetwork")
 
     /// Observers we keep internally to view NotificationCenter changes
-    private var desktopModeObserver             : NSObjectProtocol?
-    private var customUserAgentObserver         : NSObjectProtocol?
-    private var autoRetryObserver               : NSObjectProtocol?
-    private var retryDelayObserver              : NSObjectProtocol?
-    private var searchEngineObserver            : NSObjectProtocol?
-    private var enableNetworkBlockingObserver   : NSObjectProtocol?
-    private var enablePopupBlockingObserver     : NSObjectProtocol?
-    private var enableProxyObserver             : NSObjectProtocol?
-    private var proxyConfigObserver             : NSObjectProtocol?
-    private var appAppearanceObserver           : NSObjectProtocol?
-    private var allowMCPToReadConsoleObserver   : NSObjectProtocol?
+    private var desktopModeObserver                     : NSObjectProtocol?
+    private var customUserAgentObserver                 : NSObjectProtocol?
+    private var autoRetryObserver                       : NSObjectProtocol?
+    private var retryDelayObserver                      : NSObjectProtocol?
+    private var searchEngineObserver                    : NSObjectProtocol?
+    private var enableNetworkBlockingObserver           : NSObjectProtocol?
+    private var enablePopupBlockingObserver             : NSObjectProtocol?
+    private var enableProxyObserver                     : NSObjectProtocol?
+    private var proxyConfigObserver                     : NSObjectProtocol?
+    private var appAppearanceObserver                   : NSObjectProtocol?
+    private var allowMCPToReadConsoleAndNetworkObserver : NSObjectProtocol?
 
     /// Default Values from above
-    var desktopMode: Bool           = Defaults[.desktopMode]
-    var customUserAgent: String     = Defaults[.customUserAgent]
-    var autoRetryEnabled: Bool      = Defaults[.autoRetryEnabled]
-    var retryDelay: Int             = Defaults[.retryDelay]
-    var searchEngine: SearchEngine  = Defaults[.searchEngine]
-    var enableNetworkBlocking: Bool = Defaults[.enableNetworkBlocking]
-    var enablePopupBlocking: Bool   = Defaults[.enablePopupBlocking]
-    var enableProxy: Bool           = Defaults[.enableProxy]
-    var proxyConfig: ProxyConfig?   = Defaults[.proxyConfig]
-    var allowMCPToReadConsole: Bool = Defaults[.allowMCPToReadConsole]
+    var desktopMode: Bool                       = Defaults[.desktopMode]
+    var customUserAgent: String                 = Defaults[.customUserAgent]
+    var autoRetryEnabled: Bool                  = Defaults[.autoRetryEnabled]
+    var retryDelay: Int                         = Defaults[.retryDelay]
+    var searchEngine: SearchEngine              = Defaults[.searchEngine]
+    var enableNetworkBlocking: Bool             = Defaults[.enableNetworkBlocking]
+    var enablePopupBlocking: Bool               = Defaults[.enablePopupBlocking]
+    var enableProxy: Bool                       = Defaults[.enableProxy]
+    var proxyConfig: ProxyConfig?               = Defaults[.proxyConfig]
+    var allowMCPToReadConsoleAndNetwork: Bool   = Defaults[.allowMCPToReadConsoleAndNetwork]
 
     /// `WKWebView` Instance, if this is set to nil, that means we have hibernated
     private(set) var webView: WebViewContainer?
@@ -288,6 +288,27 @@ final class WebViewModel: Identifiable {
     /// The newest console messages from this tab, oldest first, so an agent can read them.
     /// Kept in memory only. Stays empty unless the user turns on console access in settings.
     @ObservationIgnored private(set) var consoleMessages: [String] = []
+
+    /// One request a page made. `finishedAt` stays nil until it's done.
+    struct NetworkRequestEntry: Identifiable {
+        /// ID of the request
+        let id: UInt64
+        /// method of the request
+        let method: String
+        /// url of the request
+        let url: URL
+        /// when the url started
+        let startedAt: Date
+        /// when the url finished
+        var finishedAt: Date?
+        /// status of the request/response
+        var status: Int?
+        /// any error
+        var error: String?
+    }
+
+    /// Network Requests
+    @ObservationIgnored private(set) var networkRequests: [NetworkRequestEntry] = []
 
     /// Performance Variables
     private(set) var memory: Double?
@@ -422,7 +443,7 @@ final class WebViewModel: Identifiable {
         if let retryDelayObserver { remove(retryDelayObserver) }
         if let searchEngineObserver { remove(searchEngineObserver) }
         if let appAppearanceObserver { remove(appAppearanceObserver) }
-        if let allowMCPToReadConsoleObserver { remove(allowMCPToReadConsoleObserver) }
+        if let allowMCPToReadConsoleAndNetworkObserver { remove(allowMCPToReadConsoleAndNetworkObserver) }
 
         enableProxyObserver = nil
         proxyConfigObserver = nil
@@ -434,7 +455,7 @@ final class WebViewModel: Identifiable {
         retryDelayObserver = nil
         searchEngineObserver = nil
         appAppearanceObserver = nil
-        allowMCPToReadConsoleObserver = nil
+        allowMCPToReadConsoleAndNetworkObserver = nil
     }
 
     public func clearKVOTokens() {
@@ -739,6 +760,7 @@ extension WebViewModel {
         isHibernated = true
         isWorkingInBackground = false
         clearConsoleMessages()
+        clearNetworkRequestMessages()
     }
 
     func wake(initialUrl: URL? = nil) {
@@ -945,19 +967,22 @@ extension WebViewModel {
         if autoRetryObserver == nil { observeAutoRetryEnabled() }
         if retryDelayObserver == nil { observeRetryDelay() }
         if searchEngineObserver == nil { observeSearchEngine() }
-        if allowMCPToReadConsoleObserver == nil { observeAllowMCPToReadConsole() }
+        if allowMCPToReadConsoleAndNetworkObserver == nil { observeAllowMCPToReadConsoleAndNetwork() }
     }
 
-    public func observeAllowMCPToReadConsole() {
-        allowMCPToReadConsoleObserver = NotificationCenter.default.addObserver(
-            forName: Self.didAllowMCPToReadConsole,
+    public func observeAllowMCPToReadConsoleAndNetwork() {
+        allowMCPToReadConsoleAndNetworkObserver = NotificationCenter.default.addObserver(
+            forName: Self.didAllowMCPToReadConsoleAndNetwork,
             object: nil,
             queue: .main)
         { [weak self] _ in
             guard let self else { return }
             Task { @MainActor in
-                self.allowMCPToReadConsole = Defaults[.allowMCPToReadConsole]
-                if !self.allowMCPToReadConsole { self.clearConsoleMessages() }
+                self.allowMCPToReadConsoleAndNetwork = Defaults[.allowMCPToReadConsoleAndNetwork]
+                if !self.allowMCPToReadConsoleAndNetwork {
+                    self.clearConsoleMessages()
+                    self.clearNetworkRequestMessages()
+                }
             }
         }
     }
@@ -1173,7 +1198,7 @@ extension WebViewModel {
     ///
     /// Example: `[14:03:22 localhost] Failed to load user`
     func addConsoleMessage(_ message: String) {
-        guard allowMCPToReadConsole else { return }
+        guard allowMCPToReadConsoleAndNetwork else { return }
 
         let time = Date.now.formatted(.verbatim(
             "\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits):\(second: .twoDigits)",
@@ -1201,12 +1226,52 @@ extension WebViewModel {
     }
 }
 
+// MARK: - Network Messages
+extension WebViewModel {
+    /// Adds a request to the list when the page asks for something.
+    func didMakeNetworkRequest(resourceLoad: _WKResourceLoadInfo, request: URLRequest) {
+        guard allowMCPToReadConsoleAndNetwork, !isPrivate, let url = request.url else { return }
+
+        // The page itself is loading, so start a fresh list for it.
+        // `parentFrame` is nil only for the main page, not for iframes.
+        if resourceLoad.resourceType == .document && resourceLoad.parentFrame == nil {
+            clearNetworkRequestMessages()
+        }
+
+        networkRequests.append(NetworkRequestEntry(
+            id: resourceLoad.resourceLoadID,
+            method: request.httpMethod ?? "GET",
+            url: url,
+            startedAt: resourceLoad.eventTimestamp
+        ))
+
+        // Keep only the newest 200.
+        if networkRequests.count > 200 {
+            networkRequests.removeFirst(networkRequests.count - 200)
+        }
+    }
+
+    /// Finds the matching request and fills in how it went.
+    func didFinishNetworkRequest(resourceLoad: _WKResourceLoadInfo, response: URLResponse?, error: (any Error)?) {
+        // No match usually means it came from cache, so there's nothing to update.
+        guard let index = networkRequests.lastIndex(where: { $0.id == resourceLoad.resourceLoadID }) else { return }
+
+        networkRequests[index].finishedAt = resourceLoad.eventTimestamp
+        networkRequests[index].status = (response as? HTTPURLResponse)?.statusCode
+        networkRequests[index].error = error?.localizedDescription
+    }
+
+    private func clearNetworkRequestMessages() {
+        self.networkRequests.removeAll()
+    }
+}
+
 // MARK: - Web Inspector
 extension WebViewModel {
     /// Runs code in the Web Inspector's console, even if the inspector isn't open.
     /// The inspector can take a moment to load, so this keeps trying for about 5 seconds.
     public func runInInspectorConsole(_ code: String) async {
-        guard allowMCPToReadConsole else { return }
+        guard allowMCPToReadConsoleAndNetwork else { return }
         guard let inspector = webView?._inspector else { return }
 
         // Loads the inspector without showing it. Does nothing if it's already loaded.

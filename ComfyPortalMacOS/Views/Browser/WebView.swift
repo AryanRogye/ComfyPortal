@@ -80,7 +80,7 @@ extension WebView {
 }
 
 extension WebView {
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKNavigationDelegatePrivate, WKUIDelegatePrivate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKNavigationDelegatePrivate, WKUIDelegatePrivate, _WKResourceLoadDelegate {
 
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
@@ -128,6 +128,7 @@ extension WebView {
         func attach(to webView: WKWebView) {
             webView.navigationDelegate = self
             webView.uiDelegate = self
+            webView._resourceLoadDelegate = self
             attachUserScripts(to: webView)
         }
 
@@ -363,6 +364,14 @@ extension WebView.Coordinator {
     func _webView(_ webView: WKWebView!, didReceiveConsoleLogForTesting log: String!) {
         guard let log else { return }
         viewModel.addConsoleMessage(log)
+    }
+
+    func webView(_ webView: WKWebView, resourceLoad: _WKResourceLoadInfo, didSend request: URLRequest) {
+        viewModel.didMakeNetworkRequest(resourceLoad: resourceLoad, request: request)
+    }
+
+    func webView(_ webView: WKWebView, resourceLoad: _WKResourceLoadInfo, didCompleteWithError error: (any Error)?, response: URLResponse?) {
+        viewModel.didFinishNetworkRequest(resourceLoad: resourceLoad, response: response, error: error)
     }
 }
 
