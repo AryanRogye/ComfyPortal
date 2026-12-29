@@ -9,6 +9,7 @@ import AppKit
 import Foundation
 import SwiftUI
 import os
+import Defaults
 #if canImport(MCPKit)
 import MCPKit
 #else
@@ -346,6 +347,18 @@ extension AppCoordinator {
             for: Tool[.endBackgroundTabWork].id,
             action: handleEndBackgroundTabWork
         )
+        mcpManager.registerAction(
+            for: Tool[.isTypingIntoConsoleEnabled].id,
+            action: handleIsTypingIntoConsoleEnabled
+        )
+        mcpManager.registerAction(
+            for: Tool[.getConsoleLogs].id,
+            action: handleGetConsoleLogs
+        )
+        mcpManager.registerAction(
+            for: Tool[.typeIntoConsole].id,
+            action: handleTypeIntoConsole
+        )
 #endif
     }
 
@@ -522,10 +535,10 @@ extension AppCoordinator {
     }
 
     // MARK: - Click Element ID On Focused Page
-    private func handleClickElementIdOnTab(params: CallTool.Parameters) async -> CallTool.Result {
+    private func handleClickElementIdOnTab(params: CallTool.Parameters) async throws -> CallTool.Result {
         if let tabID = params.arguments?["ID"]?.stringValue,
            let mcp_id = params.arguments?["mcp-id"]?.stringValue {
-            let clicked = await self.tabManager.clickElement(tabID: tabID, id: mcp_id)
+            let clicked = try await self.tabManager.clickElement(tabID: tabID, id: mcp_id)
 
             return .init(
                 content: [.text(text: "Clicking: \(clicked)", annotations: .none, _meta: .none)],
@@ -584,6 +597,7 @@ extension AppCoordinator {
         }
     }
 
+    // MARK: - Screenshot For Tab
     private func handleScreenshotForTabID(params: CallTool.Parameters) async -> CallTool.Result {
         if let id = params.arguments?["ID"]?.stringValue {
             let image = await self.tabManager.getScreenshotFor(tabID: id)
@@ -609,6 +623,7 @@ extension AppCoordinator {
         }
     }
 
+    // MARK: - Scroll Tab
     private func handleScrollTab(params: CallTool.Parameters) async throws -> CallTool.Result {
         if let direction = params.arguments?["direction"]?.stringValue,
            let tabID = params.arguments?["ID"]?.stringValue,
@@ -625,6 +640,7 @@ extension AppCoordinator {
         }
     }
 
+    // MARK: - Close Tab
     private func handleCloseTab(params: CallTool.Parameters) async throws -> CallTool.Result {
         if let tabID = params.arguments?["tabID"]?.stringValue {
             try tabManager.closeRegularTabMCP(tabID)
@@ -637,6 +653,7 @@ extension AppCoordinator {
         }
     }
 
+    // MARK: - Drop File Into Element
     private func handleDropFileIntoElement(params: CallTool.Parameters) async throws -> CallTool.Result {
         if let tabID = params.arguments?["ID"]?.stringValue,
            let mcpId = params.arguments?["mcp-id"]?.stringValue,
@@ -652,6 +669,7 @@ extension AppCoordinator {
         }
     }
 
+    // MARK: - Begin Background Tab
     private func handleBeginBackgroundTabWork(params: CallTool.Parameters) async throws -> CallTool.Result {
         if let tabID = params.arguments?["ID"]?.stringValue {
             try tabManager.beginBackgroundTabWork(tabID: tabID)
@@ -663,6 +681,7 @@ extension AppCoordinator {
         }
     }
 
+    // MARK: - End Background Tab
     private func handleEndBackgroundTabWork(params: CallTool.Parameters) async throws -> CallTool.Result {
         if let tabID = params.arguments?["ID"]?.stringValue {
             try tabManager.endBackgroundTabWork(tabID: tabID)
@@ -671,6 +690,64 @@ extension AppCoordinator {
             )
         } else {
             return paramError(params: "ID")
+        }
+    }
+
+    // MARK: - Typing Into Console Enabled
+    private func handleIsTypingIntoConsoleEnabled(params: CallTool.Parameters) async throws -> CallTool.Result {
+        return .init(
+            content: [.text(text: "Typing Into Console Enabled: \(Defaults[.allowMCPToReadConsole])",  annotations: .none, _meta: .none)]
+        )
+    }
+
+    private func returnErrorForTypingIntoConsole() -> CallTool.Result {
+        return .init(
+            content: [.text(text: "Typing Into Console Is Not Enabled", annotations: .none, _meta: .none)],
+            isError: true
+        )
+    }
+
+    // MARK: - Get Console Logs
+    private func handleGetConsoleLogs(params: CallTool.Parameters) async throws -> CallTool.Result {
+
+        if !Defaults[.allowMCPToReadConsole] {
+            return returnErrorForTypingIntoConsole()
+        }
+
+        if let tabID = params.arguments?["ID"]?.stringValue {
+            let console = try tabManager.getConsoleLogs(tabID: tabID)
+            return .init(
+                content: [.text(text: "\(console)", annotations: .none, _meta: .none)]
+            )
+        } else {
+            return paramError(params: "ID")
+        }
+    }
+
+    // MARK: - Type Into Console
+    private func handleTypeIntoConsole(params: CallTool.Parameters) async throws -> CallTool.Result {
+
+        if !Defaults[.allowMCPToReadConsole] {
+            return returnErrorForTypingIntoConsole()
+        }
+
+        if let tabID = params.arguments?["ID"]?.stringValue,
+           let javascript = params.arguments?["JavaScript"]?.stringValue {
+            let result = try await tabManager.typeIntoConsole(tabID: tabID, javascript: javascript)
+
+            if result {
+                return .init(
+                    content: [.text(text: "Typed Into Console", annotations: .none, _meta: .none)],
+                    isError: false
+                )
+            } else {
+                return .init(
+                    content: [.text(text: "Failed To Type Into Console", annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
+        } else {
+            return paramError(params: "ID, JavaScript")
         }
     }
 

@@ -47,6 +47,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             .clickElementIdOnTab, .listTabs, .createNewTab, .imageForTab,
             .scrollTab, .closeTab, .dropFileIntoElement,
             .beginBackgroundTabWork, .endBackgroundTabWork,
+            .isTypingIntoConsoleEnabled, .getConsoleLogs, .typeIntoConsole
         ]
     )
 #else

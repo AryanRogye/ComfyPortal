@@ -63,7 +63,6 @@ struct TopTabContainer: View {
             HoverBackground(
                 cornerRadius: 14,
                 innerColor: .black.opacity(0.1),
-                inactiveStrokeColor: .gray.opacity(0.2),
                 lineWidth: 1.3
             ) {
                 Image(systemName: "plus")

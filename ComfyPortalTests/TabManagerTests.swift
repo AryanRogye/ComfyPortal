@@ -47,6 +47,21 @@ struct TabManagerTests {
         #expect(tab.consoleMessages.isEmpty)
     }
 
+    @Test func `Console messages hide common secrets in URLs`() throws {
+        let (manager, restoreEnvironment) = makeManager()
+        defer { manager.tabExpiration.stop(); restoreEnvironment() }
+        let tab = try #require(manager.activeTab)
+        tab.allowMCPToReadConsole = true
+
+        tab.addConsoleMessage("Blocked https://example.com/log?x=1&auth=HASH+abc_123&Token=secret&y=2 by filter")
+        #expect(tab.consoleMessages.last?.hasSuffix(
+            "] Blocked https://example.com/log?x=1&auth=[hidden]&Token=[hidden]&y=2 by filter"
+        ) == true)
+
+        tab.addConsoleMessage("author=me https://example.com/?author=me&monkey=1")
+        #expect(tab.consoleMessages.last?.hasSuffix("] author=me https://example.com/?author=me&monkey=1") == true)
+    }
+
     @Test func `Console log from a page reaches the saved messages`() async throws {
         let (manager, restoreEnvironment) = makeManager()
         defer { manager.tabExpiration.stop(); restoreEnvironment() }
