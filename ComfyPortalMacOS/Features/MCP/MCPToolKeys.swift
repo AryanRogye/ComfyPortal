@@ -165,10 +165,34 @@ extension Tool.Keys {
         required: "ID"
     )
 
-    /// 3 new MCP Tools
-    ///
-    /// 1. Is Typing Into Console Enabled
-    /// 2. Get Console Logs (Last 200)
-    /// 3. Type Into Console
+    static let isTypingIntoConsoleEnabled = Tool.Keys.init(
+        named: "IsTypingIntoConsoleEnabled",
+        description: "Checks whether console access is enabled. Must be called before invoking GetConsoleLogs or TypeIntoConsole.",
+        icon: "terminal.fill"
+    )
+
+    static let getConsoleLogs = Tool.Keys.init(
+        named: "GetConsoleLogs",
+        description: "Retrieves JavaScript console logs from a specified tab for debugging and inspection. Call IsTypingIntoConsoleEnabled before invoking this tool.",
+        icon: "text.alignleft",
+        parameters: .init(name: "ID", type: "string", description: "The unique identifier of the tab from which to retrieve JavaScript console logs."),
+        required: "ID"
+    )
+
+    static let typeIntoConsole = Tool.Keys.init(
+        named: "TypeIntoConsole",
+        description: """
+        Runs JavaScript in the specified tab's console. Call IsTypingIntoConsoleEnabled before invoking this tool.
+        This only submits the code. It does not return the code's value or errors, and success does not mean the code ran without errors.
+        To see output, print it with console.log, wait a moment, then call GetConsoleLogs.
+        Only the first console.log argument is saved, so log one string: console.log("result: " + JSON.stringify(value)).
+        Wrap code in try/catch and log the error: try { ... } catch (e) { console.log("error: " + e) }.
+        Syntax errors are never logged. If nothing shows up, check the code's syntax.
+        """,
+        icon: "curlybraces",
+        parameters: .init(name: "ID", type: "string", description: "The unique identifier of the tab from which to type into the JavaScript console."),
+        .init(name: "JavaScript", type: "string", description: "The JavaScript source code to run. Use console.log with a single string for anything you need to read back."),
+        required: "ID", "JavaScript"
+    )
 }
 #endif

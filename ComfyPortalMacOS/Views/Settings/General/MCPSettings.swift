@@ -58,7 +58,12 @@ struct MCPGeneralSettings: View {
                 }
 
                 HStack {
-                    Text("Allow Agents To Read Console Logs And Type Into Web Console")
+                    VStack(alignment: .leading) {
+                        Text("Allow Agents To Read Console Logs And Type Into Web Console")
+                        Text("Console logs can contain private data, such as sign-in tokens.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Spacer()
                     Toggle("", isOn: $allowMCPToReadConsole)
                         .labelsHidden()

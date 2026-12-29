@@ -1135,18 +1135,39 @@ extension TabManager {
         }
     }
 
-    public func clickElement(tabID: String, id: String) async -> Bool {
+    public func getConsoleLogs(tabID: String) throws -> [String] {
+        guard let tabID = UUID(uuidString: tabID) else {
+            throw MCPPageError(message: "Cant Construct UUID")
+        }
+        guard let tab = tab(forID: tabID) else {
+            throw MCPPageError(message: "Tab For This ID Does Not Exist")
+        }
+        return tab.webViewModel.consoleMessages
+    }
+
+    public func typeIntoConsole(tabID: String, javascript: String) async throws -> Bool {
+        guard let tabID = UUID(uuidString: tabID) else {
+            throw MCPPageError(message: "Cant Construct UUID")
+        }
+        guard let tab = tab(forID: tabID) else {
+            throw MCPPageError(message: "Tab For This ID Does Not Exist")
+        }
+        await tab.webViewModel.runInInspectorConsole(javascript)
+        return true
+    }
+
+    public func clickElement(tabID: String, id: String) async throws -> Bool {
         isMCPCallActive = true
         defer { isMCPCallActive = false }
 
         guard let tabID = UUID(uuidString: tabID) else {
-            return false
+            throw MCPPageError(message: "Cant Construct UUID")
         }
         guard let tab = tab(forID: tabID) else {
-            return false
+            throw MCPPageError(message: "Tab For This ID Does Not Exist")
         }
         guard let webView = tab.webViewModel.webView else {
-            return false
+            throw MCPPageError(message: "A WebView For This Tab Does Not Exist")
         }
 
         do {

@@ -1181,7 +1181,14 @@ extension WebViewModel {
             calendar: .current
         ))
         let site = webView?.url?.host() ?? "unknown"
-        let text = message.count > 2_000 ? message.prefix(2_000) + "... (shortened)" : message
+
+        // Hides common secrets in URLs. Secrets logged any other way are still saved.
+        // Example: `/log?auth=abc123&x=1` -> `/log?auth=[hidden]&x=1`
+        let safeMessage = message.replacing(
+            #/([?&#](?:auth|token|access_token|id_token|refresh_token|api_key|key|code|sig|signature|password)=)[^&\s]+/#
+                .ignoresCase()
+        ) { "\($0.output.1)[hidden]" }
+        let text = safeMessage.count > 2_000 ? safeMessage.prefix(2_000) + "... (shortened)" : safeMessage
 
         consoleMessages.append("[\(time) \(site)] \(text)")
         if consoleMessages.count > 200 {
@@ -1198,16 +1205,15 @@ extension WebViewModel {
 extension WebViewModel {
     /// Runs code in the Web Inspector's console, even if the inspector isn't open.
     /// The inspector can take a moment to load, so this keeps trying for about 5 seconds.
-    public func runInInspectorConsole(_ code: String) {
+    public func runInInspectorConsole(_ code: String) async {
         guard allowMCPToReadConsole else { return }
         guard let inspector = webView?._inspector else { return }
 
         // Loads the inspector without showing it. Does nothing if it's already loaded.
         inspector.connect()
 
-        Task { @MainActor in
-            for _ in 0..<50 {
-                let didRun = try? await inspector.inspectorWebView()?.callAsyncJavaScript(
+        for _ in 0..<50 {
+            let didRun = try? await inspector.inspectorWebView()?.callAsyncJavaScript(
                 """
                 if (!window.InspectorFrontendAPI?._loaded) return false;
                 if (!window.WI?.runtimeManager?.activeExecutionContext) return false;
@@ -1217,18 +1223,17 @@ extension WebViewModel {
                 arguments: ["code": code],
                 in: nil,
                 contentWorld: .page
-                )
+            )
 
-                if didRun as? Bool == true {
-                    closeHiddenInspector()
-                    return
-                }
-                try? await Task.sleep(for: .milliseconds(100))
+            if didRun as? Bool == true {
+                closeHiddenInspector()
+                return
             }
-
-            closeHiddenInspector()
-            print("Inspector console never became ready")
+            try? await Task.sleep(for: .milliseconds(100))
         }
+
+        closeHiddenInspector()
+        print("Inspector console never became ready")
     }
     /// Shows or hides WebKit's native Web Inspector for this tab.
     /// Uses the `_WKInspector` SPI the custom WebKit build already exposes,
