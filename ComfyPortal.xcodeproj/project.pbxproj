@@ -273,6 +273,7 @@
 		9B3384AF30CF5D3600AEF7BF /* BackgroundAgentTabIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B42C41730BE150A00B88CC9 /* BackgroundAgentTabIndicator.swift */; };
 		9B3384B030CF5D3600AEF7BF /* GeneralSettingsOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7425FF723CA275720CADCC /* GeneralSettingsOption.swift */; };
 		9B3384B130CF5D3600AEF7BF /* GeneralSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B83D4CB04BEDA8A85D5020 /* GeneralSettingsRow.swift */; };
+		5E77E9A130F0A10000AA0001 /* SettingsStepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E77E9A130F0A10000AA0003 /* SettingsStepper.swift */; };
 		9B3384B230CF5D3600AEF7BF /* AnalyticsTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DACA30C8FE5C001C5A66 /* AnalyticsTokenStore.swift */; };
 		9B3384B330CF5D3600AEF7BF /* TabExpirationSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1C830A56F8E005C7C35 /* TabExpirationSettings.swift */; };
 		9B3384B430CF5D3600AEF7BF /* PrivacySecuritySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B7DD06088D450E93B0BCEE /* PrivacySecuritySettingsView.swift */; };
@@ -638,6 +639,7 @@
 		B0A100010000000000000001 /* WebExtensionHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000002 /* WebExtensionHost.swift */; };
 		B8B462482FBDA99BDE811FCB /* PasswordSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D870DF1E22B5543AA092183 /* PasswordSettings.swift */; };
 		BD4525FC2A5EE532B87FAB58 /* GeneralSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B83D4CB04BEDA8A85D5020 /* GeneralSettingsRow.swift */; };
+		5E77E9A130F0A10000AA0002 /* SettingsStepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E77E9A130F0A10000AA0003 /* SettingsStepper.swift */; };
 		C0FFEE57A1E1000000000001 /* WhatsNewDist in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492CE30BD24A600E0FEED /* WhatsNewDist */; };
 		C3F185D5A0EA3C6067C1B63D /* DesktopModeGeneralSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29784DFF82A34120C8523729 /* DesktopModeGeneralSettings.swift */; };
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
@@ -678,6 +680,7 @@
 		29784DFF82A34120C8523729 /* DesktopModeGeneralSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DesktopModeGeneralSettings.swift; sourceTree = "<group>"; };
 		2D870DF1E22B5543AA092183 /* PasswordSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PasswordSettings.swift; sourceTree = "<group>"; };
 		38B83D4CB04BEDA8A85D5020 /* GeneralSettingsRow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeneralSettingsRow.swift; sourceTree = "<group>"; };
+		5E77E9A130F0A10000AA0003 /* SettingsStepper.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsStepper.swift; sourceTree = "<group>"; };
 		39B7DD06088D450E93B0BCEE /* PrivacySecuritySettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrivacySecuritySettingsView.swift; sourceTree = "<group>"; };
 		44A45C9FFF3F5808424E991B /* UserAgentGeneralSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UserAgentGeneralSettings.swift; sourceTree = "<group>"; };
 		48E0C500BA71CD962D062990 /* AutoRetryGeneralSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AutoRetryGeneralSettings.swift; sourceTree = "<group>"; };
@@ -1173,6 +1176,7 @@
 			children = (
 				6A7425FF723CA275720CADCC /* GeneralSettingsOption.swift */,
 				38B83D4CB04BEDA8A85D5020 /* GeneralSettingsRow.swift */,
+				5E77E9A130F0A10000AA0003 /* SettingsStepper.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -3074,6 +3078,7 @@
 				9B3384AF30CF5D3600AEF7BF /* BackgroundAgentTabIndicator.swift in Sources */,
 				9B3384B030CF5D3600AEF7BF /* GeneralSettingsOption.swift in Sources */,
 				9B3384B130CF5D3600AEF7BF /* GeneralSettingsRow.swift in Sources */,
+				5E77E9A130F0A10000AA0001 /* SettingsStepper.swift in Sources */,
 				9B3384B230CF5D3600AEF7BF /* AnalyticsTokenStore.swift in Sources */,
 				9B3384B330CF5D3600AEF7BF /* TabExpirationSettings.swift in Sources */,
 				9B3384B430CF5D3600AEF7BF /* PrivacySecuritySettingsView.swift in Sources */,
@@ -3327,6 +3332,7 @@
 				9B42C41830BE151500B88CC9 /* BackgroundAgentTabIndicator.swift in Sources */,
 				679F85ABC0FA49FF79591AC1 /* GeneralSettingsOption.swift in Sources */,
 				BD4525FC2A5EE532B87FAB58 /* GeneralSettingsRow.swift in Sources */,
+				5E77E9A130F0A10000AA0002 /* SettingsStepper.swift in Sources */,
 				9B58DACB30C8FE62001C5A66 /* AnalyticsTokenStore.swift in Sources */,
 				9BB9F1C930A56F8F005C7C35 /* TabExpirationSettings.swift in Sources */,
 				51BEE4C7DC89CC95F832D709 /* PrivacySecuritySettingsView.swift in Sources */,

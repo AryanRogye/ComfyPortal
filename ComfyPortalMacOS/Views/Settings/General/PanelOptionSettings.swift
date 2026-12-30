@@ -17,7 +17,7 @@ struct PanelOptionSettings: View {
     private var llmProvider
 
     var body: some View {
-        GeneralSettingsOption(header: "Panel Options") {
+        GeneralSettingsOption {
             HStack {
                 Text("Enable LLM Panel")
                     .font(.system(size: 13, weight: .medium))

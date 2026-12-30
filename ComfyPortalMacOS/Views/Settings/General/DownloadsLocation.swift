@@ -17,7 +17,7 @@ struct DownloadsLocation: View {
     @State private var showError: Bool = false
 
     var body: some View {
-        GeneralSettingsOption(header: "Downloads") {
+        GeneralSettingsOption {
             if let downloadLocation = downloader.downloadURL {
                 HStack {
                     Image(systemName: "folder")

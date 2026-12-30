@@ -13,7 +13,7 @@ struct EnableReportFeedback: View {
     
     var body: some View {
         @Bindable var defaultsManager = defaultsManager
-        GeneralSettingsOption(header: "Feedback") {
+        GeneralSettingsOption {
             GeneralSettingsRow(header: "Enable Report Feedback") {
                 Toggle("Enable Report Feedback", isOn: $defaultsManager.enableFeedbackInApp)
                     .labelsHidden()

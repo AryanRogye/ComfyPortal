@@ -9,13 +9,15 @@ import SwiftUI
 
 struct GeneralSettingsOption<Content: View>: View {
 
-    let header: String
+    var header: String = ""
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(header)
-                .font(.headline)
+            if !header.isEmpty {
+                Text(header)
+                    .font(.headline)
+            }
 
             content
         }

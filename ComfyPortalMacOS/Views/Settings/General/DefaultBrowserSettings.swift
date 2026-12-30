@@ -22,6 +22,8 @@ struct DefaultBrowserSettings: View {
                 Button("Set Default...") {
                     makeDefaultBrowser()
                 }
+            } else {
+                Text("ComfyPortal Is Already Your Default Browser!!")
             }
         }
         .onAppear {
