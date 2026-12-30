@@ -87,6 +87,29 @@
         return null;
     }
 
+    // Some sites ask for the email first and the password on the next screen.
+    // Example: auth.hulu.com/web/login/enter-email
+    // Only true when the field or the page address says it is for signing in,
+    // so newsletter boxes don't get password suggestions.
+    function isUsernameStep(usernameField) {
+        if (!usernameField) return false;
+
+        const details = [
+            usernameField.name,
+            usernameField.id,
+            usernameField.placeholder,
+            usernameField.form?.id,
+            usernameField.form?.getAttribute("action")
+        ].filter(Boolean).join(" ");
+
+        if (/newsletter|subscribe/i.test(details)) return false;
+        if (/\b(username|webauthn)\b/i.test(usernameField.autocomplete || "")) return true;
+
+        return /(^|[^a-z])(log[-_]?in|sign[-_]?in|log[-_]?on|auth|sso)([^a-z]|$)/i.test(
+            location.hostname + location.pathname
+        );
+    }
+
     function relevantFields(element) {
         const scope =
         element.form ||
@@ -101,9 +124,9 @@
                                              input => input.type === "password"
                                              );
 
-        if (!passwordFields.length) return null;
-
         const usernameField = inputs.find(isUsernameField) || null;
+
+        if (!passwordFields.length && !isUsernameStep(usernameField)) return null;
 
         const createAccount = passwordFields.some(
                                                   input => input.autocomplete === "new-password"
@@ -262,6 +285,13 @@
         const group = relevantFields(element);
         if (!group) return;
 
+        // Email-only screen: remember the email for the password screen that comes next.
+        if (!group.passwordFields.length) {
+            const username = group.usernameField.value.trim();
+            if (username) send({ type: "username", username });
+            return;
+        }
+
         const passwordField = group.passwordFields.find(
                                                         input => input.value.length > 0
                                                         );
@@ -315,6 +345,7 @@
             "log in",
             "login",
             "continue",
+            "next",
             "submit",
             "register",
             "sign up"

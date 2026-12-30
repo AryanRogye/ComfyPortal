@@ -8,14 +8,17 @@ const source = fs.readFileSync(path.join(__dirname, '../../Shared/Features/WebKi
 function player(overrides = {}) {
     return Object.assign(new EventTarget(), {
         readyState: 4, videoWidth: 1920, paused: false, ended: false,
+        checkVisibility: () => true,
+        getBoundingClientRect: () => ({ left: 0, top: 0, right: 800, bottom: 450 }),
         webkitPresentationMode: 'inline'
     }, overrides);
 }
 
 function install(videos) {
     const document = { querySelectorAll: () => videos, pictureInPictureElement: null };
-    const window = {};
-    vm.runInNewContext(source, { document, window, setTimeout, clearTimeout });
+    document.addEventListener = (name, listener) => { document[name] = listener; };
+    const window = { innerWidth: 1280, innerHeight: 720 };
+    vm.runInNewContext(source, { document, window, HTMLVideoElement: EventTarget, setTimeout, clearTimeout });
     return { pip: window.__comfyPiP, document };
 }
 
@@ -63,6 +66,42 @@ test('selects loaded playing video over unloaded and paused players', async () =
     assert.equal((await pip.enter()).success, true);
     assert.equal(playing.webkitPresentationMode, 'picture-in-picture');
     assert.equal(paused.webkitPresentationMode, 'inline');
+});
+
+test('automatic PiP ignores previews even when they are the only players', async () => {
+    const previews = [
+        { muted: true }, { volume: 0 }, { audioTracks: [] }, { disablePictureInPicture: true },
+        { checkVisibility: () => false },
+        { getBoundingClientRect: () => ({ left: 0, top: 730, right: 800, bottom: 1100 }) },
+        { getBoundingClientRect: () => ({ left: 0, top: 0, right: 120, bottom: 70 }) }
+    ].map(webkitPlayer);
+    assert.equal((await install(previews).pip.enter()).reason, 'no-ready-video');
+});
+
+test('ranks by visible area instead of page order or full player size', async () => {
+    const clipped = webkitPlayer({
+        getBoundingClientRect: () => ({ left: 0, top: 600, right: 1200, bottom: 1300 })
+    });
+    const main = webkitPlayer();
+    await install([clipped, main]).pip.enter();
+    assert.equal(main.webkitPresentationMode, 'picture-in-picture');
+});
+
+test('manual toggle allows muted playback', async () => {
+    assert.equal((await install([webkitPlayer({ muted: true })]).pip.toggle()).success, true);
+});
+
+test('direct interaction takes priority until the player changes source', async () => {
+    const main = webkitPlayer();
+    const selected = webkitPlayer({ muted: true, currentSrc: 'first.mp4' });
+    const { pip, document } = install([main, selected]);
+    document.pointerdown({ target: selected, isTrusted: true });
+    await pip.enter();
+    assert.equal(selected.webkitPresentationMode, 'picture-in-picture');
+    await pip.exit();
+    selected.currentSrc = 'next.mp4';
+    await pip.enter();
+    assert.equal(main.webkitPresentationMode, 'picture-in-picture');
 });
 
 test('standard API is used when WebKit reports unsupported', async () => {

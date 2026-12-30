@@ -5,6 +5,10 @@
     <key>CFBundleName</key>
     <string>ComfyPortal</string>
 
+    <!-- Keychain group for saved passwords, set in Config/*.xcconfig -->
+    <key>KeychainAccessGroup</key>
+    <string>$(KEYCHAIN_ACCESS_GROUP)</string>
+
     <!-- Camera Usage -->
     <key>NSCameraUsageDescription</key>
     <string>ComfyPortal allows websites to access your camera with your permission.</string>

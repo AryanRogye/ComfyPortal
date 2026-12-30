@@ -740,7 +740,6 @@
 		9B251C1F3081F8C5007EA10E /* vite.config.ts */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.typescript; path = vite.config.ts; sourceTree = "<group>"; };
 		9B252BA23081FD24007EA10E /* NotesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesView.swift; sourceTree = "<group>"; };
 		9B3384F530CF5D3600AEF7BF /* ComfyPortalMacOS_NO_MCP.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ComfyPortalMacOS_NO_MCP.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		9B3384F630CF5D3600AEF7BF /* ComfyPortalMacOS copy-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "ComfyPortalMacOS copy-Info.plist"; path = "/Users/aryanrogye/Code/Projects/HuluPortal/ComfyPortalMacOS copy-Info.plist"; sourceTree = "<absolute>"; };
 		9B3635E53078205B0066AB62 /* mark.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = mark.js; sourceTree = "<group>"; };
 		9B3635EB307821220066AB62 /* passwordManager.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = passwordManager.js; sourceTree = "<group>"; };
 		9B3635F7307826520066AB62 /* fillFocusedField.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = fillFocusedField.js; sourceTree = "<group>"; };
@@ -2420,7 +2419,6 @@
 				9B8E2814306C67B100190F1C /* Frameworks */,
 				9BC8E5B42F5E2B58004C4DCD /* Products */,
 				9B65167A3075BC3B00B0DEBE /* Recovered References */,
-				9B3384F630CF5D3600AEF7BF /* ComfyPortalMacOS copy-Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
@@ -3447,7 +3445,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "ComfyPortalMacOS copy-Info.plist";
+				INFOPLIST_FILE = ComfyPortalMacOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "ComfyPortal allows websites to access your camera with your permission.";
@@ -3498,7 +3496,7 @@
 				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
 				ENABLE_RESOURCE_ACCESS_PHOTO_LIBRARY = NO;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "ComfyPortalMacOS copy-Info.plist";
+				INFOPLIST_FILE = ComfyPortalMacOS/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSCameraUsageDescription = "ComfyPortal allows websites to access your camera with your permission.";

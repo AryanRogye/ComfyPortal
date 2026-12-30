@@ -518,6 +518,9 @@ extension WebView.Coordinator: WKScriptMessageHandler {
             passwordManager.handleBlur(payload, webViewID: viewModel.id)
         case "rect":
             passwordManager.updateFieldRect(payload, webViewID: viewModel.id)
+        case "username":
+            guard let username = payload["username"] as? String else { return }
+            passwordManager.rememberUsername(username, host: host, webViewID: viewModel.id)
         case "submit":
             guard let submission = payload["submission"] as? [String: Any],
                   let password = submission["password"] as? String,

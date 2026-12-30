@@ -43,6 +43,10 @@ struct GeneralSettingsView: View {
                     AutoRetryGeneralSettings()
                         .padding(.vertical, 12)
 
+                    /// Retry Delay
+                    RetryDelayGeneralSettings()
+                        .padding(.vertical, 12)
+
 #if canImport(MCPKit)
                     /// MCP Related
                     MCPGeneralSettings()

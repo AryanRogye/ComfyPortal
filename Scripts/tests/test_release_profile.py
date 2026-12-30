@@ -6,10 +6,19 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
-from Scripts.release.package_release import PASSKEY, Runtime, developer_id_profile
+from Scripts.release.package_release import PASSKEY, Runtime, developer_id_profile, fill_keychain_group
 
 
 class ReleaseProfileTests(unittest.TestCase):
+    def test_fills_keychain_group_from_built_app(self):
+        entitlements = {"keychain-access-groups": ["$(KEYCHAIN_ACCESS_GROUP)"]}
+        fill_keychain_group(entitlements, {"KeychainAccessGroup": "TEAM.passwords"})
+        self.assertEqual(entitlements["keychain-access-groups"], ["TEAM.passwords"])
+        for info in [{}, {"KeychainAccessGroup": ".passwords"},
+                     {"KeychainAccessGroup": "$(KEYCHAIN_ACCESS_GROUP)"}]:
+            with self.subTest(info=info), self.assertRaises(RuntimeError):
+                fill_keychain_group(entitlements, info)
+
     def test_rejects_startup_link_to_system_authentication_services(self):
         with TemporaryDirectory() as folder:
             app = Path(folder) / "ComfyPortal.app"

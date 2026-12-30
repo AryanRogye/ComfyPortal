@@ -13,6 +13,11 @@ final class PasswordKeychainManager {
     private static let servicePrefix = "com.aryanrogye.ComfyPortalMacOS.website-password."
     private static let ownershipTag = Data("com.aryanrogye.ComfyPortalMacOS.website-password".utf8)
 
+    /// The keychain group our passwords are saved in.
+    /// Any ComfyPortal build in this group can read them without macOS asking each time.
+    /// Set by KEYCHAIN_ACCESS_GROUP in Config/*.xcconfig, which reaches us through Info.plist.
+    private static let accessGroup = Bundle.main.object(forInfoDictionaryKey: "KeychainAccessGroup") as? String ?? ""
+
     public func savePassword(
         _ password: inout UserWebsitePassword?
     ) -> OSStatus {
@@ -24,6 +29,8 @@ final class PasswordKeychainManager {
 
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
+            kSecUseDataProtectionKeychain as String: true,
+            kSecAttrAccessGroup as String: Self.accessGroup,
             kSecAttrService as String: Self.servicePrefix + pass.host,
             kSecAttrGeneric as String: Self.ownershipTag,
             kSecAttrAccount as String: account
@@ -66,6 +73,8 @@ final class PasswordKeychainManager {
     public func delete(host: String, account: String) -> OSStatus {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
+            kSecUseDataProtectionKeychain as String: true,
+            kSecAttrAccessGroup as String: Self.accessGroup,
             kSecAttrService as String: Self.servicePrefix + host,
             kSecAttrGeneric as String: Self.ownershipTag,
             kSecAttrAccount as String: account
@@ -74,13 +83,16 @@ final class PasswordKeychainManager {
     }
 
     public func loadCredentials(host: String?) -> [UserWebsitePassword] {
-        // Enumerate references first: password data must be read one item at a time.
+        // Gets every login and its password in one go.
+        // Only the newer keychain allows this, so keep kSecUseDataProtectionKeychain on.
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
+            kSecUseDataProtectionKeychain as String: true,
+            kSecAttrAccessGroup as String: Self.accessGroup,
             kSecAttrGeneric as String: Self.ownershipTag,
             kSecMatchLimit as String: kSecMatchLimitAll,
             kSecReturnAttributes as String: true,
-            kSecReturnPersistentRef as String: true
+            kSecReturnData as String: true
         ]
         if let host {
             query[kSecAttrService as String] = Self.servicePrefix + host
@@ -91,30 +103,16 @@ final class PasswordKeychainManager {
         guard status == errSecSuccess,
               let items = result as? [[String: Any]] else {
             if status != errSecItemNotFound {
-                print("Keychain credential enumeration failed:", status)
+                print("Keychain credential load failed:", status)
             }
             return []
         }
 
         return items.compactMap { item in
-            guard let reference = item[kSecValuePersistentRef as String] as? Data,
-                  let service = item[kSecAttrService as String] as? String,
-                  service.hasPrefix(Self.servicePrefix) else {
-                return nil
-            }
-            let passwordQuery: [String: Any] = [
-                kSecClass as String: kSecClassGenericPassword,
-                kSecAttrGeneric as String: Self.ownershipTag,
-                kSecValuePersistentRef as String: reference,
-                kSecMatchLimit as String: kSecMatchLimitOne,
-                kSecReturnData as String: true
-            ]
-            var passwordResult: CFTypeRef?
-            let passwordStatus = SecItemCopyMatching(passwordQuery as CFDictionary, &passwordResult)
-            guard passwordStatus == errSecSuccess,
-                  let data = passwordResult as? Data,
+            guard let service = item[kSecAttrService as String] as? String,
+                  service.hasPrefix(Self.servicePrefix),
+                  let data = item[kSecValueData as String] as? Data,
                   let password = String(data: data, encoding: .utf8) else {
-                print("Keychain credential read failed:", passwordStatus)
                 return nil
             }
             return UserWebsitePassword(
