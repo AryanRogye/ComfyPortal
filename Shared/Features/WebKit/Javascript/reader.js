@@ -2822,8 +2822,10 @@ if (typeof module === "object") {
 /*   { type: "heading", level, runs: [Run] }                           */
 /*   { type: "image", url }                                            */
 /*   { type: "code", text }                                            */
+/*   { type: "table", rows: [[Cell]] }                                 */
 /* ] }                                                                 */
-/* Run   = { text, bold?, italic?, code?, link? }                      */
+/* Run   = { text, bold?, italic?, code?, link?, raised?, lowered? }   */
+/* Cell  = { runs: [Run], header, span }  (span = columns it covers)   */
 /* ------------------------------------------------------------------ */
 
 var TUCK_BLOCK_TAGS = new Set([
@@ -2833,6 +2835,17 @@ var TUCK_BLOCK_TAGS = new Set([
     "TABLE", "THEAD", "TBODY", "TR", "TD", "TH", "HR", "IMG", "PICTURE",
     "DL", "DT", "DD",
 ]);
+
+var TUCK_TEXT_BLOCK_SELECTOR = Array.from(TUCK_BLOCK_TAGS)
+    .filter(function (tag) { return tag !== "IMG" && tag !== "PICTURE"; })
+    .join(",");
+
+// Is this something like <font> or <span> with whole paragraphs inside? Older sites do
+// this. It has to be read block by block, or all its paragraphs run together.
+// Links stay in one piece so they keep working as links. Images don't count.
+function tuckIsInlineWithBlocks(el) {
+    return el.tagName !== "A" && !!el.querySelector(TUCK_TEXT_BLOCK_SELECTOR);
+}
 
 function tuckReader() {
     var parsed = new Readability(document.cloneNode(true)).parse();
@@ -2847,7 +2860,8 @@ function tuckReader() {
 
     return JSON.stringify({
         title: parsed.title || document.title,
-        byline: parsed.byline || null,
+        // Bylines often come with the page's own line breaks and spacing, so flatten them.
+        byline: parsed.byline ? parsed.byline.replace(/\s+/g, " ").trim() : null,
         blocks: blocks,
     });
 }
@@ -2870,6 +2884,11 @@ function tuckWalkBlocks(el, blocks) {
     var index = 0;
 
     for (var child of el.childNodes) {
+        if (child.nodeType === Node.ELEMENT_NODE && !TUCK_BLOCK_TAGS.has(child.tagName) && tuckIsInlineWithBlocks(child)) {
+            flush();
+            tuckWalkBlocks(child, blocks);
+            continue;
+        }
         if (child.nodeType === Node.TEXT_NODE || (child.nodeType === Node.ELEMENT_NODE && !TUCK_BLOCK_TAGS.has(child.tagName))) {
             tuckInline(child, {}, pending, pendingImages);
             continue;
@@ -2936,10 +2955,89 @@ function tuckBlock(el, blocks, listMarker) {
         }
         case "HR":
             return;
+        case "TABLE":
+            if (tuckIsDataTable(el)) tuckPushTable(blocks, el);
+            else tuckWalkBlocks(el, blocks);
+            return;
         default:
             // div, section, ul, ol, figure, table... are wrappers: go deeper.
             tuckWalkBlocks(el, blocks);
     }
+}
+
+/* ---------- tables ---------- */
+
+// Some sites use tables just to position things on the page. Those have only one
+// column, tables inside tables, or a whole article in one cell, so read them as text.
+function tuckIsDataTable(table) {
+    var rows = Array.from(table.rows);
+    return rows.length > 1
+        && rows.some(function (row) { return row.cells.length > 1; })
+        && !table.querySelector("table")
+        && !rows.some(function (row) {
+            return Array.from(row.cells).some(function (cell) { return cell.textContent.trim().length > 600; });
+        });
+}
+
+function tuckPushTable(blocks, table) {
+    var tableRows = Array.from(table.rows);
+
+    // Rows with one cell are often titles that stretch across, so they don't count here.
+    var columnCount = Math.max.apply(null, tableRows.map(function (row) {
+        if (row.cells.length < 2) return 1;
+        return Array.from(row.cells).reduce(function (sum, cell) { return sum + cell.colSpan; }, 0);
+    }));
+
+    if (table.caption) {
+        var captionRuns = [];
+        tuckInline(table.caption, {}, captionRuns);
+        tuckPushText(blocks, "paragraph", captionRuns);
+    }
+
+    var rows = [];
+    // For each column, how many more rows a tall cell from above still covers.
+    var covered = new Array(columnCount).fill(0);
+
+    tableRows.forEach(function (row) {
+        // A picture alone in its row (like in Wikipedia's info box) goes above the table.
+        if (row.cells.length === 1) {
+            row.querySelectorAll("img").forEach(function (img) { tuckPushImage(blocks, img); });
+        }
+
+        var cells = [];
+        var column = 0;
+        var skipCovered = function () {
+            while (column < columnCount && covered[column] > 0) {
+                covered[column]--;
+                column++;
+                cells.push({ runs: [], header: false, span: 1 }); // blank, keeps columns lined up
+            }
+        };
+
+        Array.from(row.cells).forEach(function (cell) {
+            skipCovered();
+            if (column >= columnCount) return;
+            var span = Math.min(cell.colSpan, columnCount - column);
+            for (var i = 0; i < span; i++) covered[column + i] = cell.rowSpan - 1;
+            column += span;
+            cells.push({ runs: tuckCellRuns(cell), header: cell.tagName === "TH", span: span });
+        });
+        skipCovered();
+
+        if (cells.some(function (cell) { return cell.runs.length; })) rows.push(cells);
+    });
+
+    if (rows.length) blocks.push({ type: "table", rows: rows });
+}
+
+// A cell's text. Paragraphs and list items inside it each get their own line.
+function tuckCellRuns(cell) {
+    cell.querySelectorAll("p, div, li").forEach(function (el) {
+        if (el.nextElementSibling) el.after(el.ownerDocument.createElement("br"));
+    });
+    var runs = [];
+    tuckInline(cell, {}, runs);
+    return tuckCleanRuns(runs);
 }
 
 /* ---------- inline walker ---------- */
@@ -2959,6 +3057,8 @@ function tuckInline(node, style, runs, images) {
         case "STRONG": case "B": s.bold = true; break;
         case "EM": case "I": s.italic = true; break;
         case "CODE": case "KBD": case "SAMP": s.code = true; break;
+        case "SUP": s.raised = true; s.lowered = undefined; break;  // the 9 in 10^9
+        case "SUB": s.lowered = true; s.raised = undefined; break;  // the 2 in H2O
         case "A": if (node.href) s.link = node.href; break;
         case "BR": runs.push(Object.assign({ text: "\n" }, style)); return;
         case "IMG":
@@ -2987,7 +3087,8 @@ function tuckCleanRuns(runs) {
     var out = [];
     for (var r of runs) {
         var last = out[out.length - 1];
-        if (last && last.bold === r.bold && last.italic === r.italic && last.code === r.code && last.link === r.link) {
+        if (last && last.bold === r.bold && last.italic === r.italic && last.code === r.code && last.link === r.link
+            && last.raised === r.raised && last.lowered === r.lowered) {
             last.text += r.text;
         } else {
             out.push(Object.assign({}, r));

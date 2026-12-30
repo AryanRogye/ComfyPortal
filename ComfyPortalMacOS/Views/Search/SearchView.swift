@@ -40,11 +40,15 @@ struct SearchView<ExtraContent: View>: View {
 
     var body: some View {
             HStack {
-                backButton
+                HStack(alignment: .center) {
+                    backButton
 
-                forwardButton
+                    forwardButton
 
-                reloadButton
+                    reloadButton
+
+                    readerModeButton
+                }
 
                 if let target, !target.isShowingNewTabPage {
                     SearchTextField(
@@ -136,6 +140,57 @@ struct SearchView<ExtraContent: View>: View {
         SearchViewButton("arrow.clockwise", color: target?.iconColor, size: height) {
             target?.reload()
         }
+    }
+
+    @ViewBuilder
+    private var readerModeButton: some View {
+        if target?.isReaderAvailable == true {
+            SearchFilledButton("doc.plaintext", color: target?.iconColor, size: height, isFilled: target?.isReaderActive == true) {
+                target?.isReaderActive.toggle()
+            }
+        }
+    }
+}
+
+// MARK: - Search Filled Button
+/// Same look as `SearchViewButton`, but it can stay "on".
+/// When it's on, the icon fills in and a soft background stays behind it.
+/// The background uses the icon's color, so it shows up on both light and dark pages.
+struct SearchFilledButton: View {
+    let systemName: String
+    let color: Color
+    let size: CGFloat
+    let isFilled: Bool
+    let action: () -> Void
+
+    init(_ systemName: String, color: Color?, size: CGFloat, isFilled: Bool, action: @escaping () -> Void) {
+        self.systemName = systemName
+
+        if let color {
+            self.color = color
+        } else {
+            self.color = .primary.opacity(0.8)
+        }
+        self.action = action
+        self.size = size
+        self.isFilled = isFilled
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HoverBackground(
+                innerColor: isFilled ? color.opacity(0.25) : .black.opacity(0.1),
+                inactiveFillColor: isFilled ? color.opacity(0.15) : .clear
+            ) {
+                Image(systemName: systemName)
+                    .symbolVariant(isFilled ? .fill : .none)
+                    .font(.system(size: size * 0.31, weight: .medium))
+                    .foregroundStyle(color)
+                    .frame(width: size - 10, height: size - 10)
+                    .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(.plain)
     }
 }
 

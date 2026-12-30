@@ -165,6 +165,31 @@ final class WebViewModel: Identifiable {
     @ObservationIgnored
     var isObservingSearchField: Bool = false
 
+    /// Flag to know if reader mode is available
+    var isReaderAvailable: Bool = false
+
+    /// Queues up requests to reader availability
+    private var readerAvailabilityTaskQueue = TaskQueue()
+
+    /// Flag to know if reader mode is active or not
+    var isReaderActive: Bool = false {
+        didSet {
+            if isReaderActive {
+                enableReaderMode()
+            }
+        }
+    }
+
+    /// Queues up reader requests
+    private var readerTaskQueue = TaskQueue()
+
+    /// Reader Block that gets populated when reader is activated
+    private(set) var readerBlocks: [ArticleBlock] = []
+
+    /// Title and author shown at the top of the reader
+    private(set) var readerTitle: String?
+    private(set) var readerByline: String?
+
     /// Flag to know if the `WKWebView` is focused or not
     /// see: [browserContentViewFocused](x-source-tag://BrowserContentView_isSearchFocused)
     var isWebViewFocused: Bool = false {
@@ -912,8 +937,9 @@ extension WebViewModel {
                 guard let self else { return }
                 let val = change.newValue ?? false
                 Task { @MainActor [weak self] in
-                    self?.updateWebAppearance()
                     self?.isLoading = val
+                    self?.updateWebAppearance()
+                    self?.checkIfCanUseReader()
                 }
             }
         )
@@ -1180,6 +1206,75 @@ extension WebViewModel {
 //            case .failure(let error):
 //                print("[PiP] \(action) error:", error)
 //            }
+        }
+    }
+}
+
+// MARK: - Reader Mode
+extension WebViewModel {
+    private func checkIfCanUseReader() {
+        guard let webView else { return }
+
+        self.isReaderActive = false
+        self.readerBlocks.removeAll()
+        self.isReaderAvailable = false
+
+        readerAvailabilityTaskQueue.enqueue {
+            guard let result = try? await webView.evaluateJavaScript("window.comfyIsReaderAvailable()") else {
+                print("[checkIfCanUseReader] returned nil")
+                return
+            }
+            self.isReaderAvailable = result as? Bool ?? false
+            print("Can Use Reader: \(self.isReaderAvailable)")
+        }
+    }
+    private func enableReaderMode() {
+        guard let webView else { return }
+        guard let url = Bundle.main.url(
+            forResource: "reader",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing reader.js")
+        }
+        /// grab the js
+        guard let js = try? String(contentsOf: url, encoding: .utf8) else {
+            print("cant convert reader.js to string")
+            return
+        }
+
+        self.readerBlocks.removeAll()
+
+        readerTaskQueue.enqueue {
+            guard let json = try? await webView.evaluateJavaScript(
+            """
+            \(js)
+            tuckReader()
+            """
+            ) as? String else {
+                print("Reader didn't return any text")
+                self.isReaderActive = false
+                return
+            }
+
+            guard let page = try? JSONDecoder().decode(ReaderPage.self, from: Data(json.utf8)) else {
+                print("Cant Decode Reader Output into a Page")
+                self.isReaderActive = false
+                return
+            }
+
+            /// Reader got turned off, or the page changed, while we were waiting
+            guard self.isReaderActive else { return }
+
+            /// No blocks means there was no article to show, so turn the button back off
+            guard !page.blocks.isEmpty else {
+                print("Reader found no article")
+                self.isReaderActive = false
+                return
+            }
+
+            self.readerTitle = page.title
+            self.readerByline = page.byline
+            self.readerBlocks = page.blocks
         }
     }
 }
@@ -1499,6 +1594,25 @@ extension WebViewModel {
         Self.attachElementsOnPage(to: controller)
         Self.attachScrollTabJs(to: controller)
         Self.attachPictureInPicture(to: controller)
+        Self.attachIsReaderAvailable(to: controller)
+    }
+
+    private static func attachIsReaderAvailable(to controller: WKUserContentController) {
+        guard let url = Bundle.main.url(
+            forResource: "readerAvailability",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing readerAvailability.js")
+        }
+
+        if let js = try? String(contentsOf: url, encoding: .utf8) {
+            controller.addUserScript(WKUserScript(
+                source: js,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: .page
+            ))
+        }
     }
 
     private static func attachStripGradient(to controller: WKUserContentController) {

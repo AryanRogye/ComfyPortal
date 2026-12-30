@@ -61,6 +61,18 @@ struct BrowserContentView: View {
                 .id(tab.id)
             }
 
+            /// Has to come after the WebView so it sits on top of the page
+            if tab.isReaderActive, tab.isReaderAvailable, tab.readerBlocks.isEmpty == false {
+                ReaderView(
+                    title: tab.readerTitle,
+                    byline: tab.readerByline,
+                    blocks: tab.readerBlocks,
+                    onOpenLink: { url in
+                        tabManager.addTab(isPrivate: tab.isPrivate, switchTo: true, loadingUrl: url)
+                    }
+                )
+            }
+
             VStack(spacing: 0) {
                 loadingProgress
                 Spacer()
