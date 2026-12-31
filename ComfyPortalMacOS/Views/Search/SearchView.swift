@@ -243,7 +243,7 @@ struct SearchViewButton: View {
         faviconService: FaviconService(),
         onSelectSuggestion: { _ in },
         searchSuggestions: .constant([]),
-        onSearching: { _ in [] },
+        onSearching: { _ in },
         extraContent:  {}
     )
 }

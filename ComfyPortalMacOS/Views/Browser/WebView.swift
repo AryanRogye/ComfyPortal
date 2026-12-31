@@ -22,6 +22,7 @@ struct WebView: NSViewRepresentable {
     let onOpenUrl: (WKWebViewConfiguration) -> WKWebView?
     let didJustNavigateTo: (URL, String?) -> Void
     let didJustShiftClickOver: (PeekConfig) -> Void
+    let returnToOriginalTabFromPictureInPicture: () -> Void
 
     static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {}
 }
@@ -71,6 +72,7 @@ extension WebView {
             onOpenUrl: onOpenUrl,
             didJustNavigateTo: didJustNavigateTo,
             didJustShiftClickOver: didJustShiftClickOver,
+            returnToOriginalTabFromPictureInPicture: returnToOriginalTabFromPictureInPicture,
             passwordManager: passwordManager,
             webDownloadManager: webDownloadManager,
             blockStatsStore: blockStatsStore,
@@ -90,6 +92,7 @@ extension WebView {
         let onOpenUrl: (WKWebViewConfiguration) -> WKWebView?
         let didJustNavigateTo: (URL, String?) -> Void
         let didJustShiftClickOver: (PeekConfig) -> Void
+        let returnToOriginalTabFromPictureInPicture: () -> Void
         let passwordManager: PasswordManager
         let webDownloadManager: WebDownloadManager
         let blockStatsStore: BlockStatsStore
@@ -107,6 +110,7 @@ extension WebView {
             onOpenUrl: @escaping (WKWebViewConfiguration) -> WKWebView?,
             didJustNavigateTo: @escaping (URL, String?) -> Void,
             didJustShiftClickOver: @escaping (PeekConfig) -> Void,
+            returnToOriginalTabFromPictureInPicture: @escaping () -> Void,
             passwordManager: PasswordManager,
             webDownloadManager: WebDownloadManager,
             blockStatsStore: BlockStatsStore,
@@ -118,6 +122,7 @@ extension WebView {
             self.onOpenUrl = onOpenUrl
             self.didJustNavigateTo = didJustNavigateTo
             self.didJustShiftClickOver = didJustShiftClickOver
+            self.returnToOriginalTabFromPictureInPicture = returnToOriginalTabFromPictureInPicture
             self.passwordManager = passwordManager
             self.webDownloadManager = webDownloadManager
             self.blockStatsStore = blockStatsStore
@@ -372,6 +377,10 @@ extension WebView.Coordinator {
 
     func webView(_ webView: WKWebView, resourceLoad: _WKResourceLoadInfo, didCompleteWithError error: (any Error)?, response: URLResponse?) {
         viewModel.didFinishNetworkRequest(resourceLoad: resourceLoad, response: response, error: error)
+    }
+
+    func _webViewFullscreenMayReturn(toInline webView: WKWebView!) {
+        self.returnToOriginalTabFromPictureInPicture()
     }
 }
 

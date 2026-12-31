@@ -5,6 +5,9 @@ enum MicrosoftSessionKeychain {
     private static let service = "com.aryanrogye.ComfyPortal.microsoft-session"
     private static let installationKey = "microsoftSessionInstallationID"
 
+    /// Builds the lookup for our saved Microsoft sign-in.
+    /// kSecUseDataProtectionKeychain picks the newer keychain, which trusts the app
+    /// by its signing. The old login keychain asks for your Mac password instead.
     private static func query() throws -> [String: Any] {
         let defaults = UserDefaults.standard
         let installationID: String
@@ -14,12 +17,14 @@ enum MicrosoftSessionKeychain {
             // Keychain items can survive uninstall. Never restore a previous
             // installation's sign-in into a newly installed app.
             let status = SecItemDelete([kSecClass: kSecClassGenericPassword,
+                                       kSecUseDataProtectionKeychain: true,
                                        kSecAttrService: service] as CFDictionary)
             try check(status, allowingNotFound: true)
             installationID = UUID().uuidString
             defaults.set(installationID, forKey: installationKey)
         }
         return [kSecClass as String: kSecClassGenericPassword,
+                kSecUseDataProtectionKeychain as String: true,
                 kSecAttrService as String: service,
                 kSecAttrAccount as String: installationID]
     }

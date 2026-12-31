@@ -22,55 +22,16 @@ struct BrowserContentView: View {
     var body: some View {
         ZStack {
             if tab.isShowingNewTabPage {
-                NewTabPageView(
-                    tabManager: tabManager,
-                    comfyPortalVM: comfyPortalVM,
-                    tab: tab,
-                    faviconService: faviconService
-                )
-                .id(tab.id)
+                newTabView
             } else if tab.isShowingWhatsNewPage {
-                WhatsNewView(
-                    whatsNewManager: whatsNewManager
-                )
+                WhatsNewView(whatsNewManager: whatsNewManager)
             } else {
-                WebView(
-                    tabManager: tabManager,
-                    passwordManager: passwordManager,
-                    webDownloadManager: webDownloadManager,
-                    blockStatsStore: blockStatsStore,
-                    viewModel: tab,
-                    onFocus: { [weak tab] value in
-                        tab?.isWebViewFocused = value
-                    },
-                    onFinishDownload: { point, url in
-                        onFinishDownload(point, url)
-                    },
-                    onOpenUrl: { configuration in
-                        return tabManager.addTab(isPrivate: tab.isPrivate, switchTo: true, withConfiguration: configuration)?.webView
-                    },
-                    didJustNavigateTo: { url, title in
-                        tabManager.services.searchCoordinator.recordHistoryVisit(
-                            url: url, title: title, isPrivate: tab.isPrivate
-                        )
-                    },
-                    didJustShiftClickOver: { config in
-                        didJustShiftClickOver(config)
-                    }
-                )
-                .id(tab.id)
+                webView
             }
 
             /// Has to come after the WebView so it sits on top of the page
             if tab.isReaderActive, tab.isReaderAvailable, tab.readerBlocks.isEmpty == false {
-                ReaderView(
-                    title: tab.readerTitle,
-                    byline: tab.readerByline,
-                    blocks: tab.readerBlocks,
-                    onOpenLink: { url in
-                        tabManager.addTab(isPrivate: tab.isPrivate, switchTo: true, loadingUrl: url)
-                    }
-                )
+                readerView
             }
 
             VStack(spacing: 0) {
@@ -99,6 +60,61 @@ struct BrowserContentView: View {
         .onDisappear {
             passwordManager.dismissFillSuggestion(for: tab.id)
         }
+    }
+
+    // MARK: - New Tab View
+    private var newTabView: some View {
+        NewTabPageView(
+            tabManager: tabManager,
+            comfyPortalVM: comfyPortalVM,
+            tab: tab,
+            faviconService: faviconService
+        )
+        .id(tab.id)
+    }
+
+    // MARK: - Web View
+    private var webView: some View {
+        WebView(
+            tabManager: tabManager,
+            passwordManager: passwordManager,
+            webDownloadManager: webDownloadManager,
+            blockStatsStore: blockStatsStore,
+            viewModel: tab,
+            onFocus: { [weak tab] value in
+                tab?.isWebViewFocused = value
+            },
+            onFinishDownload: { point, url in
+                onFinishDownload(point, url)
+            },
+            onOpenUrl: { configuration in
+                return tabManager.addTab(isPrivate: tab.isPrivate, switchTo: true, withConfiguration: configuration)?.webView
+            },
+            didJustNavigateTo: { url, title in
+                tabManager.services.searchCoordinator.recordHistoryVisit(
+                    url: url, title: title, isPrivate: tab.isPrivate
+                )
+            },
+            didJustShiftClickOver: { config in
+                didJustShiftClickOver(config)
+            },
+            returnToOriginalTabFromPictureInPicture: {
+                tabManager.switchTo(vm: tab)
+            }
+        )
+        .id(tab.id)
+    }
+
+    // MARK: - Reader View
+    private var readerView: some View {
+        ReaderView(
+            title: tab.readerTitle,
+            byline: tab.readerByline,
+            blocks: tab.readerBlocks,
+            onOpenLink: { url in
+                tabManager.addTab(isPrivate: tab.isPrivate, switchTo: true, loadingUrl: url)
+            }
+        )
     }
 
     @ViewBuilder

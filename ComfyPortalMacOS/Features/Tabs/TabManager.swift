@@ -121,6 +121,19 @@ final class TabManager {
         )
     }
 
+    func switchTo(vm: WebViewModel) {
+        /// first we'll check pinned
+        if let pinned = pinnedTabs.first(where: { $0.id == vm.id }) {
+            switchTo(tab: pinned)
+        }
+        else if let regularTab = tabs.first(where: { $0.id == vm.id }) {
+            switchTo(tab: regularTab)
+        }
+        else if let split = tabs.first(where: { $0.split?.webViewModel.id == vm.id }) {
+            switchTo(tab: split)
+        }
+    }
+
     /// Function is triggered by clicking on another tab
     func switchTo(tab: any Tab) {
         guard allTabs.contains(where: { $0.id == tab.id }) else { return }
