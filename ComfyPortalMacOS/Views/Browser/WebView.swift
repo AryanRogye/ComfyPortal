@@ -62,8 +62,12 @@ extension WebView {
 extension WebView {
     func makeCoordinator() -> Coordinator {
         Coordinator(
-            onOpenLinkInNewTab: { url in
-                tabManager.addTab(isPrivate: tabManager.activeTab?.isPrivate ?? false, switchTo: true, loadingUrl: url)
+            onOpenLinkInNewTab: { url, isPrivate in
+                if isPrivate {
+                    tabManager.addTab(isPrivate: true, switchTo: true, loadingUrl: url)
+                } else {
+                    tabManager.addTab(isPrivate: tabManager.activeTab?.isPrivate ?? false, switchTo: true, loadingUrl: url)
+                }
             },
             onOpenLinkInSplitView: { url in
                 tabManager.splitTab(url)
@@ -86,7 +90,7 @@ extension WebView {
 
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
-        let onOpenLinkInNewTab: (URL) -> Void
+        let onOpenLinkInNewTab: (URL, Bool) -> Void
         let onOpenLinkInSplitView: (URL) -> Void
         let onFinishDownload: (CGPoint, URL) -> Void
         let onOpenUrl: (WKWebViewConfiguration) -> WKWebView?
@@ -104,7 +108,7 @@ extension WebView {
         private var lastHitTestElementPoint: CGRect = .zero
 
         init(
-            onOpenLinkInNewTab: @escaping (URL) -> Void,
+            onOpenLinkInNewTab: @escaping (URL, Bool) -> Void,
             onOpenLinkInSplitView: @escaping (URL) -> Void,
             onFinishDownload: @escaping (CGPoint, URL) -> Void,
             onOpenUrl: @escaping (WKWebViewConfiguration) -> WKWebView?,
@@ -479,7 +483,7 @@ extension WebView.Coordinator {
         }
 
         if let openLinkInNewWindow = menu.items.first(where: { $0.title == "Open Link in New Window"}) {
-            let index = menu.index(of: openLinkInNewWindow)
+            var index = menu.index(of: openLinkInNewWindow)
 
             let openLinkInSplitView = NSMenuItem(
                 title: "Open Link In Split View",
@@ -490,6 +494,17 @@ extension WebView.Coordinator {
             openLinkInSplitView.representedObject = element?.hitTestResult.absoluteLinkURL
 
             menu.insertItem(openLinkInSplitView, at: index + 1)
+
+            index = index + 1
+
+            let openLinkInPrivateTab = NSMenuItem(
+                title: "Open Link In Private Tab",
+                action: #selector(openLinkInPrivateTab(_:)),
+                keyEquivalent: ""
+            )
+            openLinkInPrivateTab.target = self
+            openLinkInPrivateTab.representedObject = element?.hitTestResult.absoluteLinkURL
+            menu.insertItem(openLinkInPrivateTab, at: index + 1)
         }
 
         return menu
@@ -502,7 +517,12 @@ extension WebView.Coordinator {
 
     @objc private func openLinkInNewTab(_ sender: NSMenuItem) {
         guard let url = sender.representedObject as? URL else { return }
-        onOpenLinkInNewTab(url)
+        onOpenLinkInNewTab(url, false)
+    }
+
+    @objc private func openLinkInPrivateTab(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL else { return }
+        onOpenLinkInNewTab(url, true)
     }
 }
 

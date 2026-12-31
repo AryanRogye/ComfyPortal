@@ -121,12 +121,16 @@ private struct TabIcon: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             if tab.isShowingNewTabPage || tab.isShowingWhatsNewPage {
-                Image("ComfyPortalIcon")
-                    .resizable()
-                    .frame(width: width, height: width)
-                    .task {
-                        print("WIDTH: \(width)")
+                Group {
+                    if tab.isPrivate {
+                        Image("ComfyPortalPrivateIcon")
+                            .resizable()
+                    } else {
+                        Image("ComfyPortalIcon")
+                            .resizable()
                     }
+                }
+                .frame(width: width, height: width)
             } else if !tab.isPrivate, let favicon = faviconService.favicon(
                 for: tab.currentURL,
                 declaredAt: tab.faviconURL,
@@ -140,13 +144,16 @@ private struct TabIcon: View {
                     .frame(width: 15, height: 15)
                     .clipShape(RoundedRectangle(cornerRadius: 2))
             } else {
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color.green.opacity(0.5))
-                    .frame(width: 15, height: 15)
-                    .overlay {
-                        Image(systemName: tab.isPrivate ? "eye.slash" : "questionmark")
-                            .font(.system(size: 8))
+                Group {
+                    if tab.isPrivate {
+                        Image("ComfyPortalPrivateIcon")
+                            .resizable()
+                    } else {
+                        Image("ComfyPortalIcon")
+                            .resizable()
                     }
+                }
+                .frame(width: 15, height: 15)
             }
 
             if tab.badgeCount > 0 {
