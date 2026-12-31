@@ -98,7 +98,8 @@ struct BrowserContentView: View {
             didJustShiftClickOver: { config in
                 didJustShiftClickOver(config)
             },
-            returnToOriginalTabFromPictureInPicture: {
+            returnToOriginalTabFromPictureInPicture: { [weak tab] in
+                guard let tab else { return }
                 tabManager.switchTo(vm: tab)
             }
         )

@@ -259,7 +259,6 @@ final class WebViewModel: Identifiable {
     private(set) var webView: WebViewContainer?
     var pid: pid_t?
 
-
     /// `WKWebView` observations we make
     @ObservationIgnored private var kvoTokens: [NSKeyValueObservation] = []
 
@@ -303,6 +302,14 @@ final class WebViewModel: Identifiable {
 
     /// True when a agent is working in the tab
     var isWorkingInBackground = false
+
+    /// Flag to know if the webview is in fullscreen or not
+    var isWebViewInFullscreen: Bool {
+        webView?.fullscreenState == .inFullscreen ? true : false
+    }
+
+    /// Badge count
+    var badgeCount: Int = 0
 
     /// The newest console messages from this tab, oldest first, so an agent can read them.
     /// Kept in memory only. Stays empty unless the user turns on console access in settings.
@@ -363,6 +370,8 @@ final class WebViewModel: Identifiable {
             config.preferences._developerExtrasEnabled = true
             // Sends page console messages to the app. They are only saved if the user allows it in MCP settings.
             config._shouldSendConsoleLogsToUIProcessForTesting = true
+            // allow app badges
+            config.preferences._appBadgeEnabled = true
             config.mediaTypesRequiringUserActionForPlayback = []
             config.allowsAirPlayForMediaPlayback = true
             config.preferences.inactiveSchedulingPolicy = .none
@@ -481,6 +490,7 @@ final class WebViewModel: Identifiable {
 
     func loadHome() {
         retryCount = 0
+        badgeCount = 0
         showError = false
         load(searchEngine.homeURL)
     }
@@ -506,6 +516,7 @@ final class WebViewModel: Identifiable {
         pendingLoadTask?.cancel()
         pendingLoadTask = nil
         retryCount = 0
+        badgeCount = 0
         showError = false
         requestedURL = nil
         search = ""
@@ -532,6 +543,7 @@ final class WebViewModel: Identifiable {
     /// Navigates to a URL string or performs a Google search.
     func loadURL(_ input: String) {
         retryCount = 0
+        badgeCount = 0
         showError = false
 
         switch services.searchCoordinator.resolve(
@@ -551,6 +563,7 @@ final class WebViewModel: Identifiable {
 
     public func loadURL(_ url: URL, completionHandler: @escaping () -> Void) {
         retryCount = 0
+        badgeCount = 0
         showError = false
         loadCompletion = completionHandler
         load(url)
@@ -563,6 +576,7 @@ final class WebViewModel: Identifiable {
 
     public func loadURL(_ url: URL) {
         retryCount = 0
+        badgeCount = 0
         showError = false
         load(url)
     }
@@ -578,6 +592,7 @@ final class WebViewModel: Identifiable {
         pendingLoadTask?.cancel()
         pendingLoadTask = nil
         retryCount = 0
+        badgeCount = 0
         showError = false
         requestedURL = url
         currentURL = url
@@ -630,6 +645,7 @@ final class WebViewModel: Identifiable {
         logNavigation("Reload requested source=\(source.rawValue) afterTermination=\(webContentProcessTerminated) autoRetryPending=\(retryTask != nil)")
         retryTask?.cancel(); retryTask = nil
         retryCount = 0
+        badgeCount = 0
         showError = false
         let shouldRetryInitialLoad = webContentProcessTerminated && webView?.backForwardList.currentItem == nil
         webContentProcessTerminated = false
@@ -821,6 +837,8 @@ extension WebViewModel {
         config.preferences._developerExtrasEnabled = true
         // Sends page console messages to the app. They are only saved if the user allows it in MCP settings.
         config._shouldSendConsoleLogsToUIProcessForTesting = true
+        // allow app badges
+        config.preferences._appBadgeEnabled = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.allowsAirPlayForMediaPlayback = true
         config.preferences.inactiveSchedulingPolicy = .none

@@ -44,6 +44,7 @@ struct ComfyPortalCommands: Commands {
 #if DEBUG
         CommandMenu("Debug") {
             CreateTestTabsButton(appDelegate: appDelegate)
+            BadgeCountDebugView(appDelegate: appDelegate)
         }
 #endif
         CommandMenu("Network") {
@@ -402,6 +403,46 @@ struct ComfyPortalCommands: Commands {
                         appDelegate.tabManager.addTab(switchTo: true, loadingUrl: URL(string: url)!)
                         try? await Task.sleep(for: .seconds(0.5))
                     }
+                }
+            }
+        }
+    }
+
+    private struct BadgeCountDebugView: View {
+        let appDelegate: AppDelegate
+
+        var body: some View {
+            Section("Badges") {
+                Button("Add Badge Count") {
+                    appDelegate.tabManager.activeTab?.badgeCount += 1
+                }
+                Button("Minus Badge Count") {
+                    guard let tab = appDelegate.tabManager.activeTab,
+                          tab.badgeCount > 0 else { return }
+
+                    tab.badgeCount -= 1
+                }
+                Button("Clear Badge Count") {
+                    appDelegate.tabManager.activeTab?.badgeCount = 0
+                }
+                Button("Page Add 10 Badge Count From Console") {
+                    appDelegate.tabManager.activeTab?.webView?.evaluateJavaScript(
+                        """
+                        navigator.setAppBadge(10)
+                        """
+                    )
+                }
+                Button("Page Clear Badge Count From Console") {
+                    appDelegate.tabManager.activeTab?.webView?.evaluateJavaScript(
+                        """
+                        navigator.clearAppBadge()
+                        """
+                    )
+                }
+                Button("Page Set Badge Dot") {
+                    appDelegate.tabManager.activeTab?.webView?.evaluateJavaScript(
+                        "navigator.setAppBadge()"
+                    )
                 }
             }
         }

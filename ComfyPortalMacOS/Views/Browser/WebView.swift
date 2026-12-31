@@ -382,6 +382,27 @@ extension WebView.Coordinator {
     func _webViewFullscreenMayReturn(toInline webView: WKWebView!) {
         self.returnToOriginalTabFromPictureInPicture()
     }
+
+    func _webView(_ webView: WKWebView!, updatedAppBadge badge: NSNumber!, from origin: WKSecurityOrigin!) {
+        guard let badge else { return }
+        viewModel.badgeCount = Int(badge.uint64Value)
+    }
+
+    func _webView(_ webView: WKWebView!, runBeforeUnloadConfirmPanelWithMessage message: String!, initiatedByFrame frame: WKFrameInfo!, completionHandler: ((Bool) -> Void)!) {
+        let alert = NSAlert()
+        alert.messageText = "Leave this page?"
+        alert.informativeText = "Changes you made may not be saved."
+        alert.addButton(withTitle: "Leave")
+        alert.addButton(withTitle: "Stay")
+
+        let shouldLeave = alert.runModal() == .alertFirstButtonReturn
+
+        completionHandler(shouldLeave)
+
+        if !shouldLeave {
+            webView.stopLoading()
+        }
+    }
 }
 
 // MARK: - Alerts

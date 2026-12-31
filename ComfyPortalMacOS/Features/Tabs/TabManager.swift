@@ -168,6 +168,16 @@ final class TabManager {
         /// only regular tab alive
         activeTab?.lastActiveAt = .now
 
+        /// If the tab we're leaving is in fullscreen, bring it back to normal first.
+        /// We check both panes because a split can be fullscreen too.
+        /// closeAllMediaPresentations would also close picture in picture, so we don't use it.
+        let panes = [activeTab, (activeRawTab as? RegularTab)?.split?.webViewModel]
+        for pane in panes {
+            if let webView = pane?.webView, webView.fullscreenState != .notInFullscreen {
+                webView.evaluateJavaScript("document.exitFullscreen(); 0")
+            }
+        }
+
         /// Set activeTab to the destination
         activeTabID = destination.id
 
