@@ -100,6 +100,7 @@ struct WindowBackgroundView: View {
     @Environment(\.colorScheme) private var colorScheme
     let isPrivate: Bool
 
+    @diagnose(DeprecatedDeclaration, as: ignored)
     var body: some View {
         let theme = Constants.Theme(colorScheme)
 

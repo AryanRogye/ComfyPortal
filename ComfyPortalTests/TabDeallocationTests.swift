@@ -22,14 +22,18 @@ struct TabDeallocationTests {
     /// The coordinator matters: the web view holds on to it, and it holds on to the
     /// page. That loop keeps both alive until `cleanUpWebView` breaks it.
     private func makePeek(services: WebViewModelServices) throws -> WebViewModel {
-        let peek = WebViewModel(services: services)
+        let peek = WebViewModel(
+            services: services,
+            profile: .init(id: UUID(), name: "Default", isDefault: true)
+        )
         let coordinator = ComfyPortal.WebView.Coordinator(
-            onOpenLinkInNewTab: { _ in },
+            onOpenLinkInNewTab: { _, _ in },
             onOpenLinkInSplitView: { _ in },
             onFinishDownload: { _, _ in },
             onOpenUrl: { _ in return nil },
             didJustNavigateTo: { _, _ in },
             didJustShiftClickOver: { _ in },
+            returnToOriginalTabFromPictureInPicture: {},
             passwordManager: PasswordManager(),
             webDownloadManager: WebDownloadManager(),
             blockStatsStore: BlockStatsStore(),

@@ -18,14 +18,25 @@ struct PasswordSettings: View {
     @State private var showError: Bool = false
 
     var body: some View {
+        @Bindable var passwordManager = passwordManager
         ScrollView {
             Form {
-                if isAuthenticated {
-                    passwordView
-                } else {
-                    lockedView
+                Section {
+                    Toggle("Password Manager", isOn: $passwordManager.enablePasswordManager)
+                        .toggleStyle(.switch)
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+
+                Section {
+                    if isAuthenticated {
+                        passwordView
+                    } else {
+                        lockedView
+                    }
                 }
             }
+            .formStyle(.grouped)
         }
         .onDisappear {
             isAuthenticated = false
@@ -40,13 +51,7 @@ struct PasswordSettings: View {
 
     @ViewBuilder
     private var lockedView: some View {
-        @Bindable var passwordManager = passwordManager
         VStack(spacing: 16) {
-            Toggle("Password Manager", isOn: $passwordManager.enablePasswordManager)
-                .toggleStyle(.switch)
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .center)
-
             Image(systemName: "lock.shield")
                 .font(.system(size: 64))
 
@@ -115,6 +120,8 @@ struct PasswordSettings: View {
 }
 
 #Preview {
-    PrivacySecuritySettingsView()
+    PasswordSettings()
         .environment(PasswordManager())
+        .environment(AnalyticsManager())
+        .environment(TabManager())
 }

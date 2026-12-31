@@ -73,7 +73,11 @@ extension Tool.Keys {
 
     static let listTabs = Tool.Keys.init(
         named: "ListTabs",
-        description: "Lists regular and pinned tabs with their IDs, titles, URLs, and status.",
+        description:
+        """
+        Lists regular and pinned tabs with their IDs, titles, URLs, and status.
+        If `isHibernated` is True, the tab has no page loaded. Call `WakeTabFromHibernation` on it before using it.
+        """,
         icon: "square.on.square"
     )
 
@@ -146,6 +150,7 @@ extension Tool.Keys {
         """
         Marks the specified tab as being worked on by an agent, so the user can see in the tab UI that it is in use.
         Without this, the webview may be throttled or suspended, so pages can load incompletely and actions can fail.
+        This does not wake a hibernated tab. If `ListTabs` shows `isHibernated: True`, call `WakeTabFromHibernation` first.
         Call this before a series of actions on a tab, and call EndBackgroundTabWork on the same tab when finished.
         """,
         icon: "play.circle",
@@ -193,6 +198,33 @@ extension Tool.Keys {
         parameters: .init(name: "ID", type: "string", description: "The unique identifier of the tab from which to type into the JavaScript console."),
         .init(name: "JavaScript", type: "string", description: "The JavaScript source code to run. Use console.log with a single string for anything you need to read back."),
         required: "ID", "JavaScript"
+    )
+
+    static let isNetworkInspectionEnabled = Tool.Keys.init(
+        named: "IsNetworkInspectionEnabled",
+        description: "Checks whether network request inspection is enabled and network activity is available for retrieval.",
+        icon: "network"
+    )
+
+    static let getNetworkRequests = Tool.Keys.init(
+        named: "GetNetworkRequests",
+        description: "Retrieves captured network requests and their corresponding response statuses from a specified tab. Useful for inspecting API endpoints, diagnosing network failures, and understanding webpage network activity. Requires network inspection to be enabled.",
+        icon: "arrow.left.arrow.right",
+        parameters: .init(name: "ID", type: "string", description: "the unique identifier of the tab from which to retrieve network requests"),
+        required: "ID"
+    )
+
+    static let wakeTabFromHibernation = Tool.Keys.init(
+        named: "WakeTabFromHibernation",
+        description:
+        """
+        Wakes a hibernated tab by loading its page again, without switching the user to it.
+        Call this when `ListTabs` shows `isHibernated: True`. It does nothing if the tab is already awake.
+        Then call `BeginBackgroundTabWork` on the tab, and wait until `ListTabs` shows `isLoadingCurrentUrl: false` before using the page.
+        """,
+        icon: "sunrise",
+        parameters: .init(name: "ID", type: "string", description: "The unique identifier of the tab to wake from hibernation."),
+        required: "ID"
     )
 }
 #endif

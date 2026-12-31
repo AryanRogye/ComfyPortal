@@ -369,6 +369,18 @@ extension AppCoordinator {
             for: Tool[.typeIntoConsole].id,
             action: handleTypeIntoConsole
         )
+        mcpManager.registerAction(
+            for: Tool[.isNetworkInspectionEnabled].id,
+            action: handleIsNetworkInspectionEnabled
+        )
+        mcpManager.registerAction(
+            for: Tool[.getNetworkRequests].id,
+            action: handleGetNetworkRequests
+        )
+        mcpManager.registerAction(
+            for: Tool[.wakeTabFromHibernation].id,
+            action: handleWakeTabFromHibernation
+        )
 #endif
     }
 
@@ -710,7 +722,7 @@ extension AppCoordinator {
         )
     }
 
-    private func returnErrorForTypingIntoConsole() -> CallTool.Result {
+    private func returnErrorForPageInspectionError() -> CallTool.Result {
         return .init(
             content: [.text(text: "Page inspection is off. The user can turn on \"Let Agents Inspect Pages\" in ComfyPortal's MCP settings.", annotations: .none, _meta: .none)],
             isError: true
@@ -721,7 +733,7 @@ extension AppCoordinator {
     private func handleGetConsoleLogs(params: CallTool.Parameters) async throws -> CallTool.Result {
 
         if !Defaults[.allowMCPToReadConsoleAndNetwork] {
-            return returnErrorForTypingIntoConsole()
+            return returnErrorForPageInspectionError()
         }
 
         if let tabID = params.arguments?["ID"]?.stringValue {
@@ -738,7 +750,7 @@ extension AppCoordinator {
     private func handleTypeIntoConsole(params: CallTool.Parameters) async throws -> CallTool.Result {
 
         if !Defaults[.allowMCPToReadConsoleAndNetwork] {
-            return returnErrorForTypingIntoConsole()
+            return returnErrorForPageInspectionError()
         }
 
         if let tabID = params.arguments?["ID"]?.stringValue,
@@ -760,6 +772,57 @@ extension AppCoordinator {
             return paramError(params: "ID, JavaScript")
         }
     }
+
+    // MARK: - Network Inspection Enabled
+    private func handleIsNetworkInspectionEnabled(params: CallTool.Parameters) async throws -> CallTool.Result {
+        return .init(
+            content: [.text(text: "Network Inspection Enabled: \(Defaults[.allowMCPToReadConsoleAndNetwork])",  annotations: .none, _meta: .none)]
+        )
+    }
+
+    // MARK: - Get Netwrok Inspections
+    private func handleGetNetworkRequests(params: CallTool.Parameters) async throws -> CallTool.Result {
+
+        if !Defaults[.allowMCPToReadConsoleAndNetwork] {
+            return returnErrorForPageInspectionError()
+        }
+
+        if let tabID = params.arguments?["ID"]?.stringValue {
+            let results = try tabManager.getNetworkRequests(tabID: tabID)
+
+            if results.isEmpty {
+                return .init(
+                    content: [.text(text: "Network Requests Were Empty",  annotations: .none, _meta: .none)]
+                )
+            }
+
+            let dataEncoded = try JSONEncoder().encode(results)
+            guard let str = String(data: dataEncoded, encoding: .utf8) else {
+                return .init(
+                    content: [.text(text: "Could Not Encode Json",  annotations: .none, _meta: .none)],
+                    isError: true
+                )
+            }
+            return .init(
+                content: [.text(text: str,  annotations: .none, _meta: .none)]
+            )
+        } else {
+            return paramError(params: "ID")
+        }
+    }
+
+    // MARK: - Wake Tab From Hibernation
+    private func handleWakeTabFromHibernation(params: CallTool.Parameters) async throws -> CallTool.Result {
+        if let tabID = params.arguments?["ID"]?.stringValue {
+            try tabManager.wakeTabFromHibernation(tabID: tabID)
+            return .init(
+                content: [.text(text: "Woke Tab From Hibernation",  annotations: .none, _meta: .none)]
+            )
+        } else {
+            return paramError(params: "ID")
+        }
+    }
+
 
     private func pageResultFailed(_ result: String) -> Bool {
         guard let data = result.data(using: .utf8),

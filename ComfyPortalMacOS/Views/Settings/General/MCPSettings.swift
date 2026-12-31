@@ -29,7 +29,7 @@ struct MCPGeneralSettings: View {
     var body: some View {
         @Bindable var mcpManager = mcpManager
 
-        GeneralSettingsOption(header: "MCP") {
+        GeneralSettingsOption {
             GeneralSettingsRow(header: "Enable MCP Server") {
                 Toggle("Enable MCP Server", isOn: $mcpManager.isEnabled)
                     .labelsHidden()
@@ -73,8 +73,7 @@ struct MCPGeneralSettings: View {
                         }
                 }
 
-                HStack {
-
+                VStack {
                     NavigationLink {
                         MCPConfigurationView(mcpManager: mcpManager)
                     } label: {

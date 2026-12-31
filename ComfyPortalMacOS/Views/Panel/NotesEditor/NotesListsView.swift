@@ -83,19 +83,7 @@ private struct NotesPickerPane: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Image(systemName: "magnifyingglass")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                TextField("Search notes", text: $search)
-                    .textFieldStyle(.plain)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 6)
-            .background(.quaternary, in: .rect(cornerRadius: 8))
-            .padding(.horizontal, 10)
-            .padding(.top, 16)
-            .padding(.bottom, 14)
+            header
 
             ScrollView {
                 LazyVStack(spacing: 2) {
@@ -133,6 +121,22 @@ private struct NotesPickerPane: View {
                 }
             }
         }
+    }
+
+    private var header: some View {
+        HStack {
+            Image(systemName: "magnifyingglass")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            TextField("Search notes", text: $search)
+                .textFieldStyle(.plain)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+        .background(.quaternary, in: .rect(cornerRadius: 8))
+        .padding(.horizontal, 10)
+        .padding(.top, 16)
+        .padding(.bottom, 14)
     }
 }
 

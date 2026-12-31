@@ -68,12 +68,13 @@ struct TabManagerTests {
         let tab = try #require(manager.activeTab)
         let webView = try #require(tab.webView)
         let coordinator = ComfyPortal.WebView.Coordinator(
-            onOpenLinkInNewTab: { _ in },
+            onOpenLinkInNewTab: { _, _ in },
             onOpenLinkInSplitView: { _ in },
             onFinishDownload: { _, _ in },
             onOpenUrl: { _ in return nil },
             didJustNavigateTo: { _, _ in },
             didJustShiftClickOver: { _ in },
+            returnToOriginalTabFromPictureInPicture: {},
             passwordManager: PasswordManager(),
             webDownloadManager: WebDownloadManager(),
             blockStatsStore: BlockStatsStore(),
@@ -119,12 +120,13 @@ struct TabManagerTests {
         let tab = try #require(manager.activeTab)
         let webView = try #require(tab.webView)
         let coordinator = ComfyPortal.WebView.Coordinator(
-            onOpenLinkInNewTab: { _ in },
+            onOpenLinkInNewTab: { _, _ in },
             onOpenLinkInSplitView: { _ in },
             onFinishDownload: { _, _ in },
             onOpenUrl: { _ in return nil },
             didJustNavigateTo: { _, _ in },
             didJustShiftClickOver: { _ in },
+            returnToOriginalTabFromPictureInPicture: {},
             passwordManager: PasswordManager(),
             webDownloadManager: WebDownloadManager(),
             blockStatsStore: BlockStatsStore(),

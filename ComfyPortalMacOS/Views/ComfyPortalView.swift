@@ -33,13 +33,6 @@ struct ComfyPortalView: View {
     @State private var error: String?
     @State private var showError: Bool = false
 
-    var isShowingAISidebar: Bool {
-        if let activeTab = tabManager.activeTab, let url = activeTab.currentURL, let host = url.host, host.contains("outlook"), activeTab.showAISidebar {
-            return true
-        }
-        return false
-    }
-
     var target: any Tab? {
         tabManager.activeRawTab
     }

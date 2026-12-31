@@ -26,11 +26,14 @@ final class PasswordManager {
                 passwordPrompt = nil
                 fillSuggestion = nil
                 filledCredentials.removeAll()
+                rememberedUsernames.removeAll()
             }
         }
     }
 
     @ObservationIgnored private var filledCredentials: [UUID: UserWebsitePassword] = [:]
+    /// Emails typed on a screen that had no password field, one per tab.
+    @ObservationIgnored private var rememberedUsernames: [UUID: RememberedUsername] = [:]
     @ObservationIgnored private let passwordKeychain = PasswordKeychainManager()
 
     func handleFocus(_ payload: [String: Any], host: String, webViewID: UUID) {
@@ -43,8 +46,13 @@ final class PasswordManager {
             return
         }
 
-        let credentials = passwordKeychain.loadCredentials(host: host)
-        guard !credentials.isEmpty, !passwordFieldIDs.isEmpty else {
+        let usernameFieldID = payload["usernameFieldID"] as? String
+        var credentials = passwordKeychain.loadCredentials(host: host)
+        if passwordFieldIDs.isEmpty {
+            /// Email-only screen, so a login without a username has nothing to fill in.
+            credentials = usernameFieldID == nil ? [] : credentials.filter { $0.username?.isEmpty == false }
+        }
+        guard !credentials.isEmpty else {
             dismissFillSuggestion(for: webViewID)
             return
         }
@@ -52,7 +60,7 @@ final class PasswordManager {
             webViewID: webViewID,
             host: host,
             fieldID: fieldID,
-            usernameFieldID: payload["usernameFieldID"] as? String,
+            usernameFieldID: usernameFieldID,
             passwordFieldIDs: passwordFieldIDs,
             rect: rect,
             credentials: credentials
@@ -127,6 +135,35 @@ final class PasswordManager {
         }
     }
 
+    // MARK: - Two Screen Logins
+
+    private struct RememberedUsername {
+        let id = UUID()
+        let host: String
+        let username: String
+    }
+
+    /// Holds onto the email from the first login screen, so it can be saved with the
+    /// password from the second one. Forgotten after 5 minutes.
+    ///
+    /// Example: Hulu asks for your email, then shows a screen with only a password field.
+    func rememberUsername(_ username: String, host: String, webViewID: UUID) {
+        guard enablePasswordManager, !username.isEmpty else { return }
+
+        let remembered = RememberedUsername(host: host, username: username)
+        rememberedUsernames[webViewID] = remembered
+        /// The email screen is on its way out, so its suggestions are too.
+        dismissFillSuggestion(for: webViewID)
+
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(300))
+            /// Leave it alone if a newer email replaced this one.
+            if self?.rememberedUsernames[webViewID]?.id == remembered.id {
+                self?.rememberedUsernames[webViewID] = nil
+            }
+        }
+    }
+
     // MARK: - UI Related
     public func showSavePasswordPrompt(
         _ host: String,
@@ -139,6 +176,11 @@ final class PasswordManager {
             var resolvedUsername = username
             if resolvedUsername?.isEmpty == true {
                 resolvedUsername = nil
+            }
+            if resolvedUsername == nil,
+               let remembered = rememberedUsernames[webViewID],
+               remembered.host == host {
+                resolvedUsername = remembered.username
             }
             if resolvedUsername == nil {
                 if let filledCredential,

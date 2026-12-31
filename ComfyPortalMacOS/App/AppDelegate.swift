@@ -42,8 +42,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Open new tabs in the background by default so you don't interrupt the
         user. Use a foreground tab only if they want to watch or need to sign in.
 
+        Before using a tab that was already open, check `isHibernated` in `ListTabs`.
+        A hibernated tab has no page loaded, so reading or clicking in it won't work.
+        If it is True, call `WakeTabFromHibernation` first.
+
         Before reading or interacting with a background tab, you MUST call
-        `BeginBackgroundTabWork` on it. Without this, the webview may be throttled
+        `BeginBackgroundTabWork` on it, after waking it if needed. Without this, the webview may be throttled
         or suspended, so pages can load incompletely and actions can fail.
         """,
         bearerKeychainTokenServiceName: "ComfyPortal.MCP",
@@ -52,7 +56,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             .clickElementIdOnTab, .listTabs, .createNewTab, .imageForTab,
             .scrollTab, .closeTab, .dropFileIntoElement,
             .beginBackgroundTabWork, .endBackgroundTabWork,
-            .isTypingIntoConsoleEnabled, .getConsoleLogs, .typeIntoConsole
+            .isTypingIntoConsoleEnabled, .getConsoleLogs, .typeIntoConsole,
+            .isNetworkInspectionEnabled, .getNetworkRequests, .wakeTabFromHibernation
         ]
     )
 #else

@@ -18,10 +18,41 @@
         ) || null;
     }
 
-    function getVideo() {
-        // Sites can retain unloaded players and thumbnail videos alongside playback.
-        const candidates = videos().filter(video => video.readyState >= 1 && video.videoWidth > 0);
-        return candidates.find(video => !video.paused && !video.ended) || null;
+    // Remember the source too, since feeds reuse video elements for new clips.
+    let lastInteraction;
+    document.addEventListener("pointerdown", event => {
+        const video = event.target;
+        if (event.isTrusted && video instanceof HTMLVideoElement) {
+            lastInteraction = { video: new WeakRef(video), source: video.currentSrc };
+        }
+    }, true);
+
+    function getVideo(automatic) {
+        let best = null;
+        let largestArea = 0;
+        for (const video of videos()) {
+            if (video.paused || video.ended || video.readyState < 1 ||
+                !video.videoWidth || video.disablePictureInPicture) continue;
+            if (!video.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+
+            // Only count the part of the player visible in the viewport.
+            const rect = video.getBoundingClientRect();
+            const width = Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0);
+            const height = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+            if (width <= 0 || height <= 0) continue;
+            if (lastInteraction?.video.deref() === video && lastInteraction.source === video.currentSrc) {
+                return video;
+            }
+
+            // Avoid silently autoplaying previews when switching tabs.
+            if (automatic && (video.muted || video.volume === 0 || video.audioTracks?.length === 0 ||
+                width < 160 || height < 90)) continue;
+            if (width * height > largestArea) {
+                largestArea = width * height;
+                best = video;
+            }
+        }
+        return best;
     }
 
     function result(success, reason, api = null) {
@@ -52,9 +83,9 @@
         });
     }
 
-    async function enter() {
+    async function enter(automatic = true) {
         if (activeVideo()) return result(true, "already-active");
-        const video = getVideo();
+        const video = getVideo(automatic);
         if (!video) return result(false, "no-ready-video");
 
         let api = null;
@@ -102,7 +133,7 @@
     window.__comfyPiP = {
         enter,
         exit,
-        toggle() { return activeVideo() ? exit() : enter(); },
+        toggle() { return activeVideo() ? exit() : enter(false); },
         isActive() { return !!activeVideo(); }
     };
 })();

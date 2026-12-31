@@ -22,6 +22,7 @@ struct WebView: NSViewRepresentable {
     let onOpenUrl: (WKWebViewConfiguration) -> WKWebView?
     let didJustNavigateTo: (URL, String?) -> Void
     let didJustShiftClickOver: (PeekConfig) -> Void
+    let returnToOriginalTabFromPictureInPicture: () -> Void
 
     static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {}
 }
@@ -61,8 +62,12 @@ extension WebView {
 extension WebView {
     func makeCoordinator() -> Coordinator {
         Coordinator(
-            onOpenLinkInNewTab: { url in
-                tabManager.addTab(isPrivate: tabManager.activeTab?.isPrivate ?? false, switchTo: true, loadingUrl: url)
+            onOpenLinkInNewTab: { url, isPrivate in
+                if isPrivate {
+                    tabManager.addTab(isPrivate: true, switchTo: true, loadingUrl: url)
+                } else {
+                    tabManager.addTab(isPrivate: tabManager.activeTab?.isPrivate ?? false, switchTo: true, loadingUrl: url)
+                }
             },
             onOpenLinkInSplitView: { url in
                 tabManager.splitTab(url)
@@ -71,6 +76,7 @@ extension WebView {
             onOpenUrl: onOpenUrl,
             didJustNavigateTo: didJustNavigateTo,
             didJustShiftClickOver: didJustShiftClickOver,
+            returnToOriginalTabFromPictureInPicture: returnToOriginalTabFromPictureInPicture,
             passwordManager: passwordManager,
             webDownloadManager: webDownloadManager,
             blockStatsStore: blockStatsStore,
@@ -84,12 +90,13 @@ extension WebView {
 
         let viewModel: WebViewModel
         var isPlayingVideo: Bool = false
-        let onOpenLinkInNewTab: (URL) -> Void
+        let onOpenLinkInNewTab: (URL, Bool) -> Void
         let onOpenLinkInSplitView: (URL) -> Void
         let onFinishDownload: (CGPoint, URL) -> Void
         let onOpenUrl: (WKWebViewConfiguration) -> WKWebView?
         let didJustNavigateTo: (URL, String?) -> Void
         let didJustShiftClickOver: (PeekConfig) -> Void
+        let returnToOriginalTabFromPictureInPicture: () -> Void
         let passwordManager: PasswordManager
         let webDownloadManager: WebDownloadManager
         let blockStatsStore: BlockStatsStore
@@ -101,12 +108,13 @@ extension WebView {
         private var lastHitTestElementPoint: CGRect = .zero
 
         init(
-            onOpenLinkInNewTab: @escaping (URL) -> Void,
+            onOpenLinkInNewTab: @escaping (URL, Bool) -> Void,
             onOpenLinkInSplitView: @escaping (URL) -> Void,
             onFinishDownload: @escaping (CGPoint, URL) -> Void,
             onOpenUrl: @escaping (WKWebViewConfiguration) -> WKWebView?,
             didJustNavigateTo: @escaping (URL, String?) -> Void,
             didJustShiftClickOver: @escaping (PeekConfig) -> Void,
+            returnToOriginalTabFromPictureInPicture: @escaping () -> Void,
             passwordManager: PasswordManager,
             webDownloadManager: WebDownloadManager,
             blockStatsStore: BlockStatsStore,
@@ -118,6 +126,7 @@ extension WebView {
             self.onOpenUrl = onOpenUrl
             self.didJustNavigateTo = didJustNavigateTo
             self.didJustShiftClickOver = didJustShiftClickOver
+            self.returnToOriginalTabFromPictureInPicture = returnToOriginalTabFromPictureInPicture
             self.passwordManager = passwordManager
             self.webDownloadManager = webDownloadManager
             self.blockStatsStore = blockStatsStore
@@ -373,6 +382,31 @@ extension WebView.Coordinator {
     func webView(_ webView: WKWebView, resourceLoad: _WKResourceLoadInfo, didCompleteWithError error: (any Error)?, response: URLResponse?) {
         viewModel.didFinishNetworkRequest(resourceLoad: resourceLoad, response: response, error: error)
     }
+
+    func _webViewFullscreenMayReturn(toInline webView: WKWebView!) {
+        self.returnToOriginalTabFromPictureInPicture()
+    }
+
+    func _webView(_ webView: WKWebView!, updatedAppBadge badge: NSNumber!, from origin: WKSecurityOrigin!) {
+        guard let badge else { return }
+        viewModel.badgeCount = Int(badge.uint64Value)
+    }
+
+    func _webView(_ webView: WKWebView!, runBeforeUnloadConfirmPanelWithMessage message: String!, initiatedByFrame frame: WKFrameInfo!, completionHandler: ((Bool) -> Void)!) {
+        let alert = NSAlert()
+        alert.messageText = "Leave this page?"
+        alert.informativeText = "Changes you made may not be saved."
+        alert.addButton(withTitle: "Leave")
+        alert.addButton(withTitle: "Stay")
+
+        let shouldLeave = alert.runModal() == .alertFirstButtonReturn
+
+        completionHandler(shouldLeave)
+
+        if !shouldLeave {
+            webView.stopLoading()
+        }
+    }
 }
 
 // MARK: - Alerts
@@ -449,7 +483,7 @@ extension WebView.Coordinator {
         }
 
         if let openLinkInNewWindow = menu.items.first(where: { $0.title == "Open Link in New Window"}) {
-            let index = menu.index(of: openLinkInNewWindow)
+            var index = menu.index(of: openLinkInNewWindow)
 
             let openLinkInSplitView = NSMenuItem(
                 title: "Open Link In Split View",
@@ -460,6 +494,17 @@ extension WebView.Coordinator {
             openLinkInSplitView.representedObject = element?.hitTestResult.absoluteLinkURL
 
             menu.insertItem(openLinkInSplitView, at: index + 1)
+
+            index = index + 1
+
+            let openLinkInPrivateTab = NSMenuItem(
+                title: "Open Link In Private Tab",
+                action: #selector(openLinkInPrivateTab(_:)),
+                keyEquivalent: ""
+            )
+            openLinkInPrivateTab.target = self
+            openLinkInPrivateTab.representedObject = element?.hitTestResult.absoluteLinkURL
+            menu.insertItem(openLinkInPrivateTab, at: index + 1)
         }
 
         return menu
@@ -472,7 +517,12 @@ extension WebView.Coordinator {
 
     @objc private func openLinkInNewTab(_ sender: NSMenuItem) {
         guard let url = sender.representedObject as? URL else { return }
-        onOpenLinkInNewTab(url)
+        onOpenLinkInNewTab(url, false)
+    }
+
+    @objc private func openLinkInPrivateTab(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL else { return }
+        onOpenLinkInNewTab(url, true)
     }
 }
 
@@ -518,6 +568,9 @@ extension WebView.Coordinator: WKScriptMessageHandler {
             passwordManager.handleBlur(payload, webViewID: viewModel.id)
         case "rect":
             passwordManager.updateFieldRect(payload, webViewID: viewModel.id)
+        case "username":
+            guard let username = payload["username"] as? String else { return }
+            passwordManager.rememberUsername(username, host: host, webViewID: viewModel.id)
         case "submit":
             guard let submission = payload["submission"] as? [String: Any],
                   let password = submission["password"] as? String,

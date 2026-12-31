@@ -227,6 +227,17 @@ def developer_id_profile(bundle_id, identity_key, supplied):
                        "Pass --provisioning-profile PATH or install it in Xcode.")
 
 
+def fill_keychain_group(entitlements, info):
+    """Replace $(KEYCHAIN_ACCESS_GROUP) with the value Xcode put in the app's Info.plist.
+
+    Only Xcode fills in build settings, and this script signs from the source entitlements file.
+    """
+    group = info.get("KeychainAccessGroup", "")
+    if not group or group.startswith(".") or "$(" in group:
+        raise RuntimeError(f"App has no usable KeychainAccessGroup in Info.plist: {group!r}")
+    entitlements["keychain-access-groups"] = [group]
+
+
 def sign(app, signing_identity, scratch, app_entitlements):
     app_entitlements.pop("com.apple.security.get-task-allow", None)
     # This managed entitlement needs an Apple-authorized distribution profile.
@@ -313,9 +324,10 @@ def main():
     if source == output.resolve():
         raise RuntimeError("Source and output must differ")
     entitlements = plistlib.loads((ROOT / "ComfyPortalMacOS/ComfyPortalMacOS.entitlements").read_bytes())
+    info = plistlib.loads((source / "Contents/Info.plist").read_bytes())
+    fill_keychain_group(entitlements, info)
     profile = None
     if entitlements.get(PASSKEY):
-        info = plistlib.loads((source / "Contents/Info.plist").read_bytes())
         profile, app_id, team = developer_id_profile(info["CFBundleIdentifier"], key, args.provisioning_profile)
         entitlements["com.apple.application-identifier"] = app_id
         entitlements["com.apple.developer.team-identifier"] = team

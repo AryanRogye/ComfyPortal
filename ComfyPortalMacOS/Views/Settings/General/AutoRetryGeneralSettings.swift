@@ -45,21 +45,14 @@ struct RetryDelayGeneralSettings: View {
     private var autoRetryEnabled
 
     var body: some View {
-        HStack {
-            Spacer()
-            if autoRetryEnabled {
-                Stepper(
-                    "Retry Delay: \(retryDelay)s",
-                    value: $retryDelay,
-                    in: 1...30
-                )
+        if autoRetryEnabled {
+            GeneralSettingsRow(header: "Retry Delay") {
+                SettingsStepper(title: "Retry Delay", value: $retryDelay, range: 1...30, unit: "s")
             }
-            Spacer()
+            .onChange(of: retryDelay) {
+                postRetryDelayDidChange()
+            }
         }
-        .onChange(of: retryDelay) {
-            postRetryDelayDidChange()
-        }
-
     }
 
     /// - Tag: settingsView_retryDelayDidChange_ns

@@ -126,6 +126,19 @@ final class TabManager {
         )
     }
 
+    func switchTo(vm: WebViewModel) {
+        /// first we'll check pinned
+        if let pinned = pinnedTabs.first(where: { $0.id == vm.id }) {
+            switchTo(tab: pinned)
+        }
+        else if let regularTab = tabs.first(where: { $0.id == vm.id }) {
+            switchTo(tab: regularTab)
+        }
+        else if let split = tabs.first(where: { $0.split?.webViewModel.id == vm.id }) {
+            switchTo(tab: split)
+        }
+    }
+
     /// Function is triggered by clicking on another tab
     func switchTo(tab: any Tab) {
         guard allTabs.contains(where: { $0.id == tab.id }) else { return }
@@ -159,6 +172,16 @@ final class TabManager {
         /// set the last used to be now only if its not the
         /// only regular tab alive
         activeTab?.lastActiveAt = .now
+
+        /// If the tab we're leaving is in fullscreen, bring it back to normal first.
+        /// We check both panes because a split can be fullscreen too.
+        /// closeAllMediaPresentations would also close picture in picture, so we don't use it.
+        let panes = [activeTab, (activeRawTab as? RegularTab)?.split?.webViewModel]
+        for pane in panes {
+            if let webView = pane?.webView, webView.fullscreenState != .notInFullscreen {
+                webView.evaluateJavaScript("document.exitFullscreen(); 0")
+            }
+        }
 
         /// Set activeTab to the destination
         activeTabID = destination.id
@@ -1145,6 +1168,30 @@ extension TabManager {
         return tab.webViewModel.consoleMessages
     }
 
+    public func getNetworkRequests(tabID: String) throws -> [WebViewModel.NetworkRequestEntry] {
+        guard let tabID = UUID(uuidString: tabID) else {
+            throw MCPPageError(message: "Cant Construct UUID")
+        }
+        guard let tab = tab(forID: tabID) else {
+            throw MCPPageError(message: "Tab For This ID Does Not Exist")
+        }
+        return tab.webViewModel.networkRequests
+    }
+
+    public func wakeTabFromHibernation(tabID: String) throws {
+        guard let tabID = UUID(uuidString: tabID) else {
+            throw MCPPageError(message: "Cant Construct UUID")
+        }
+        guard let tab = tab(forID: tabID) else {
+            throw MCPPageError(message: "Tab For This ID Does Not Exist")
+        }
+        if let pinned = tab as? PinnedTab {
+            pinned.webViewModel.wake(initialUrl: pinned.initialUrl)
+        } else {
+            tab.webViewModel.wake()
+        }
+    }
+
     public func typeIntoConsole(tabID: String, javascript: String) async throws -> Bool {
         guard let tabID = UUID(uuidString: tabID) else {
             throw MCPPageError(message: "Cant Construct UUID")
@@ -1220,7 +1267,7 @@ extension TabManager {
                 isLoadingCurrentUrl: \(tab.webViewModel.isLoading)
                 isWorkingInBackground: \(tab.webViewModel.isWorkingInBackground)
                 isPinned: False
-                isHibernated: False
+                isHibernated: \(tab.webViewModel.isHibernated ? "True" : "False")
                 """
             )
         }

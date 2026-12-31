@@ -119,31 +119,78 @@ private struct TabIcon: View {
     var useColorOnTabIcon: Bool = false
 
     var body: some View {
-        if tab.isShowingNewTabPage || tab.isShowingWhatsNewPage {
-            Image("ComfyPortalIcon")
-                .resizable()
-                .frame(width: width, height: width)
-        } else if !tab.isPrivate, let favicon = faviconService.favicon(
-            for: tab.currentURL,
-            declaredAt: tab.faviconURL,
-            backgroundColor: backgroundColor,
-            useColorOnTabIcon: useColorOnTabIcon,
-            lightFaviconURL: tab.lightFaviconURL,
-            darkFaviconURL: tab.darkFaviconURL
-        ) {
-            Image(nsImage: favicon)
-                .resizable()
-                .frame(width: 15, height: 15)
-                .clipShape(RoundedRectangle(cornerRadius: 2))
-        } else {
-            RoundedRectangle(cornerRadius: 6)
-                .fill(Color.green.opacity(0.5))
-                .frame(width: 15, height: 15)
-                .overlay {
-                    Image(systemName: tab.isPrivate ? "eye.slash" : "questionmark")
-                        .font(.system(size: 8))
+        ZStack(alignment: .topTrailing) {
+            if tab.isShowingNewTabPage || tab.isShowingWhatsNewPage {
+                Group {
+                    if tab.isPrivate {
+                        Image("ComfyPortalPrivateIcon")
+                            .resizable()
+                    } else {
+                        Image("ComfyPortalIcon")
+                            .resizable()
+                    }
                 }
-        }
+                .frame(width: width, height: width)
+            } else if !tab.isPrivate, let favicon = faviconService.favicon(
+                for: tab.currentURL,
+                declaredAt: tab.faviconURL,
+                backgroundColor: backgroundColor,
+                useColorOnTabIcon: useColorOnTabIcon,
+                lightFaviconURL: tab.lightFaviconURL,
+                darkFaviconURL: tab.darkFaviconURL
+            ) {
+                Image(nsImage: favicon)
+                    .resizable()
+                    .frame(width: 15, height: 15)
+                    .clipShape(RoundedRectangle(cornerRadius: 2))
+            } else {
+                Group {
+                    if tab.isPrivate {
+                        Image("ComfyPortalPrivateIcon")
+                            .resizable()
+                    } else {
+                        Image("ComfyPortalIcon")
+                            .resizable()
+                    }
+                }
+                .frame(width: 15, height: 15)
+            }
 
+            if tab.badgeCount > 0 {
+                Text(tab.badgeCount > 99 ? "99+" : "\(tab.badgeCount)")
+                    .font(.system(size: 9, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 1)
+                    .frame(minWidth: 12, minHeight: 12)
+                    .background(.red, in: Capsule())
+                    .fixedSize()
+                    .offset(x: 7, y: -5)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
+#Preview {
+
+    @Previewable @State var vm = WebViewModel(
+        services: .init(
+            networkFilteringService: NetworkFilteringService(),
+            popupFilteringService: PopupFilteringService(),
+            searchCoordinator: SearchCoordinator()
+        ),
+        profile: .init(id: UUID(), name: "Default", isDefault: true)
+    )
+
+    TabIcon(
+        tab: vm,
+        width: 200,
+        faviconService: FaviconService(),
+    )
+    .frame(width: 200, height: 50)
+    .task {
+        vm.loadHome()
+        vm.badgeCount = 30
     }
 }
