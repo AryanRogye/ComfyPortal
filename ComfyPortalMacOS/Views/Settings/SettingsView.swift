@@ -7,10 +7,11 @@
 
 import SwiftUI
 
-enum SettingsTab: String, Hashable {
+enum SettingsTab: String, Hashable, CaseIterable {
     case general = "General"
     case appearance = "Appearance"
     case privacySecurity = "Privacy"
+    case connections = "Connections"
     case extensions = "Extensions"
     case passwords = "Passwords"
     case network = "Network"
@@ -23,6 +24,7 @@ enum SettingsTab: String, Hashable {
         case .privacySecurity: return "lock.shield"
         case .extensions: return "puzzlepiece.extension"
         case .passwords: return "key"
+        case .connections: return "blocks"
         case .network: return "network"
         case .updates: return "arrow.2.circlepath"
         }
@@ -63,6 +65,12 @@ struct SettingsView: View {
                         Label(SettingsTab.privacySecurity.rawValue, systemImage: SettingsTab.privacySecurity.symbol)
                     }
                     .tag(SettingsTab.privacySecurity)
+
+                ConnectionSettings()
+                    .tabItem {
+                        Label(SettingsTab.connections.rawValue, image: SettingsTab.connections.symbol)
+                    }
+                    .tag(SettingsTab.connections)
 
                 ExtensionSettingsView()
                     .tabItem {

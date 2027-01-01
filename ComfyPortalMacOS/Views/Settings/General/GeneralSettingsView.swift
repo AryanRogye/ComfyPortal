@@ -14,7 +14,6 @@ struct GeneralSettingsView: View {
     var body: some View {
         ScrollView {
             Form {
-
                 // MARK: - Browser Settings
                 Section("Browser") {
                     /// Default Browser
