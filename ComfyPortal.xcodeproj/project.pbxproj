@@ -22,6 +22,8 @@
 		44B4FD080A65CE5951D50108 /* MCPSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15EC2EA6DE3E38BA06F253C8 /* MCPSettings.swift */; };
 		478ABFAEA3C5DC55E0FF2EB0 /* HeaderImageInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 524E257C04DF58EF1E9EC3E3 /* HeaderImageInfo.swift */; };
 		51BEE4C7DC89CC95F832D709 /* PrivacySecuritySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B7DD06088D450E93B0BCEE /* PrivacySecuritySettingsView.swift */; };
+		5E77E9A130F0A10000AA0001 /* SettingsStepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E77E9A130F0A10000AA0003 /* SettingsStepper.swift */; };
+		5E77E9A130F0A10000AA0002 /* SettingsStepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E77E9A130F0A10000AA0003 /* SettingsStepper.swift */; };
 		6030C50634E3C59C065D713B /* ProxyConfigNetworkSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E733322324690A8B0E27F709 /* ProxyConfigNetworkSettings.swift */; };
 		679F85ABC0FA49FF79591AC1 /* GeneralSettingsOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7425FF723CA275720CADCC /* GeneralSettingsOption.swift */; };
 		6E6718F388C6A91706593D03 /* PanelOptionSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D59041AC5E85F15EB46EEA93 /* PanelOptionSettings.swift */; };
@@ -274,7 +276,6 @@
 		9B3384AF30CF5D3600AEF7BF /* BackgroundAgentTabIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B42C41730BE150A00B88CC9 /* BackgroundAgentTabIndicator.swift */; };
 		9B3384B030CF5D3600AEF7BF /* GeneralSettingsOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7425FF723CA275720CADCC /* GeneralSettingsOption.swift */; };
 		9B3384B130CF5D3600AEF7BF /* GeneralSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B83D4CB04BEDA8A85D5020 /* GeneralSettingsRow.swift */; };
-		5E77E9A130F0A10000AA0001 /* SettingsStepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E77E9A130F0A10000AA0003 /* SettingsStepper.swift */; };
 		9B3384B230CF5D3600AEF7BF /* AnalyticsTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B58DACA30C8FE5C001C5A66 /* AnalyticsTokenStore.swift */; };
 		9B3384B330CF5D3600AEF7BF /* TabExpirationSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB9F1C830A56F8E005C7C35 /* TabExpirationSettings.swift */; };
 		9B3384B430CF5D3600AEF7BF /* PrivacySecuritySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B7DD06088D450E93B0BCEE /* PrivacySecuritySettingsView.swift */; };
@@ -422,6 +423,11 @@
 		9B4F805730E4AF8E009C061A /* ArticleBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F805430E4AF8E009C061A /* ArticleBlock.swift */; };
 		9B4F805A30E4B315009C061A /* ReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F805930E4B313009C061A /* ReaderView.swift */; };
 		9B4F805B30E4B315009C061A /* ReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F805930E4B313009C061A /* ReaderView.swift */; };
+		9B4F816330E71E4C009C061A /* 1.20.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816230E71E4C009C061A /* 1.20.json */; };
+		9B4F816430E71E4C009C061A /* 1.20.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816230E71E4C009C061A /* 1.20.json */; };
+		9B4F816630E7215E009C061A /* gmail_unread_count.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816530E72157009C061A /* gmail_unread_count.js */; };
+		9B4F816730E7215E009C061A /* gmail_unread_count.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816530E72157009C061A /* gmail_unread_count.js */; };
+		9B4F816830E7215E009C061A /* gmail_unread_count.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816530E72157009C061A /* gmail_unread_count.js */; };
 		9B54925B30BD151900E0FEED /* NewTabHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54925A30BD151900E0FEED /* NewTabHeaderView.swift */; };
 		9B54928A30BD184800E0FEED /* WhatsNewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54928930BD184500E0FEED /* WhatsNewManager.swift */; };
 		9B54928D30BD1D4D00E0FEED /* WhatsNewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54928C30BD1D4900E0FEED /* WhatsNewView.swift */; };
@@ -645,7 +651,6 @@
 		B0A100010000000000000001 /* WebExtensionHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0A100010000000000000002 /* WebExtensionHost.swift */; };
 		B8B462482FBDA99BDE811FCB /* PasswordSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D870DF1E22B5543AA092183 /* PasswordSettings.swift */; };
 		BD4525FC2A5EE532B87FAB58 /* GeneralSettingsRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B83D4CB04BEDA8A85D5020 /* GeneralSettingsRow.swift */; };
-		5E77E9A130F0A10000AA0002 /* SettingsStepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E77E9A130F0A10000AA0003 /* SettingsStepper.swift */; };
 		C0FFEE57A1E1000000000001 /* WhatsNewDist in Resources */ = {isa = PBXBuildFile; fileRef = 9B5492CE30BD24A600E0FEED /* WhatsNewDist */; };
 		C3F185D5A0EA3C6067C1B63D /* DesktopModeGeneralSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29784DFF82A34120C8523729 /* DesktopModeGeneralSettings.swift */; };
 		CA2000000000000000000000 /* MicrosoftSessionSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1000000000000000000000 /* MicrosoftSessionSnapshot.swift */; };
@@ -686,11 +691,11 @@
 		29784DFF82A34120C8523729 /* DesktopModeGeneralSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DesktopModeGeneralSettings.swift; sourceTree = "<group>"; };
 		2D870DF1E22B5543AA092183 /* PasswordSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PasswordSettings.swift; sourceTree = "<group>"; };
 		38B83D4CB04BEDA8A85D5020 /* GeneralSettingsRow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeneralSettingsRow.swift; sourceTree = "<group>"; };
-		5E77E9A130F0A10000AA0003 /* SettingsStepper.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsStepper.swift; sourceTree = "<group>"; };
 		39B7DD06088D450E93B0BCEE /* PrivacySecuritySettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrivacySecuritySettingsView.swift; sourceTree = "<group>"; };
 		44A45C9FFF3F5808424E991B /* UserAgentGeneralSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UserAgentGeneralSettings.swift; sourceTree = "<group>"; };
 		48E0C500BA71CD962D062990 /* AutoRetryGeneralSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AutoRetryGeneralSettings.swift; sourceTree = "<group>"; };
 		524E257C04DF58EF1E9EC3E3 /* HeaderImageInfo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeaderImageInfo.swift; sourceTree = "<group>"; };
+		5E77E9A130F0A10000AA0003 /* SettingsStepper.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsStepper.swift; sourceTree = "<group>"; };
 		6A7425FF723CA275720CADCC /* GeneralSettingsOption.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeneralSettingsOption.swift; sourceTree = "<group>"; };
 		6BC7D2DF2EEF51516415709A /* NetworkSettings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NetworkSettings.swift; sourceTree = "<group>"; };
 		7A11CE5E0000000000000001 /* ThirdPartyNotices.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ThirdPartyNotices.txt; sourceTree = "<group>"; };
@@ -824,6 +829,9 @@
 		9B4EFDFD308D63350059D101 /* AppLogsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogsView.swift; sourceTree = "<group>"; };
 		9B4F805430E4AF8E009C061A /* ArticleBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleBlock.swift; sourceTree = "<group>"; };
 		9B4F805930E4B313009C061A /* ReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderView.swift; sourceTree = "<group>"; };
+		9B4F816130E71E41009C061A /* 1.20.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.20.md; sourceTree = "<group>"; };
+		9B4F816230E71E4C009C061A /* 1.20.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.20.json; sourceTree = "<group>"; };
+		9B4F816530E72157009C061A /* gmail_unread_count.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = gmail_unread_count.js; sourceTree = "<group>"; };
 		9B54925A30BD151900E0FEED /* NewTabHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTabHeaderView.swift; sourceTree = "<group>"; };
 		9B54927530BD181F00E0FEED /* 1.8.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.8.md; sourceTree = "<group>"; };
 		9B54927630BD181F00E0FEED /* 1.9.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.9.md; sourceTree = "<group>"; };
@@ -1643,6 +1651,7 @@
 				9B58D9EC30C774D9001C5A66 /* 1.16.md */,
 				9BB871ED30D1E0CD00F3DA98 /* 1.18.md */,
 				9B0087B230DA82DC008B465D /* 1.19.md */,
+				9B4F816130E71E41009C061A /* 1.20.md */,
 				9B5492A130BD220300E0FEED /* ReleaseNotes */,
 			);
 			path = WhatsNew;
@@ -1696,6 +1705,7 @@
 				9B58D9ED30C774E5001C5A66 /* 1.16.json */,
 				9BB871EE30D1E0DB00F3DA98 /* 1.18.json */,
 				9B0087B330DA82E9008B465D /* 1.19.json */,
+				9B4F816230E71E4C009C061A /* 1.20.json */,
 			);
 			path = ReleaseNotes;
 			sourceTree = "<group>";
@@ -1918,6 +1928,7 @@
 		9B6F8AD8304E4E3000F6148E /* Javascript */ = {
 			isa = PBXGroup;
 			children = (
+				9B4F816530E72157009C061A /* gmail_unread_count.js */,
 				9B0086FB30DA52F5008B465D /* reader.js */,
 				9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */,
 				9B840829309BBEF60082ED9D /* scrollTab.js */,
@@ -2766,6 +2777,7 @@
 				9B3384D830CF5D3600AEF7BF /* 1.14.json in Resources */,
 				9B3384D930CF5D3600AEF7BF /* 1.15.json in Resources */,
 				9B3384DA30CF5D3600AEF7BF /* 1.10.json in Resources */,
+				9B4F816430E71E4C009C061A /* 1.20.json in Resources */,
 				9B0086FC30DA52F8008B465D /* reader.js in Resources */,
 				9B3384DB30CF5D3600AEF7BF /* 1.8.json in Resources */,
 				9B3384DC30CF5D3600AEF7BF /* 1.11.json in Resources */,
@@ -2773,6 +2785,7 @@
 				9B3384DE30CF5D3600AEF7BF /* NotesEditorDist in Resources */,
 				9B3384DF30CF5D3600AEF7BF /* WhatsNewDist in Resources */,
 				9B3384E030CF5D3600AEF7BF /* PopupFilters.json in Resources */,
+				9B4F816630E7215E009C061A /* gmail_unread_count.js in Resources */,
 				9B3384E130CF5D3600AEF7BF /* outlook-notification.js in Resources */,
 				9B3384E230CF5D3600AEF7BF /* ComfyPortal_Debug.icon in Resources */,
 				9B3384E330CF5D3600AEF7BF /* README.md in Resources */,
@@ -2815,6 +2828,7 @@
 				9B5492A830BD238F00E0FEED /* 1.14.json in Resources */,
 				9B5492AB30BD238F00E0FEED /* 1.15.json in Resources */,
 				9B5492A430BD238F00E0FEED /* 1.10.json in Resources */,
+				9B4F816330E71E4C009C061A /* 1.20.json in Resources */,
 				9B0086FE30DA52F8008B465D /* reader.js in Resources */,
 				9B5492A530BD238F00E0FEED /* 1.8.json in Resources */,
 				9B5492A630BD238F00E0FEED /* 1.11.json in Resources */,
@@ -2822,6 +2836,7 @@
 				CF1000000000000000000001 /* NotesEditorDist in Resources */,
 				C0FFEE57A1E1000000000001 /* WhatsNewDist in Resources */,
 				9B8E2854306C6C2300190F1C /* PopupFilters.json in Resources */,
+				9B4F816830E7215E009C061A /* gmail_unread_count.js in Resources */,
 				9B8E2927306CA2FA00190F1C /* outlook-notification.js in Resources */,
 				9B4EFC75308C078D0059D101 /* ComfyPortal_Debug.icon in Resources */,
 				9B363909307C15A30066AB62 /* README.md in Resources */,
@@ -2864,6 +2879,7 @@
 				9B3635ED307821220066AB62 /* passwordManager.js in Resources */,
 				9BB9F02330A3B5D1005C7C35 /* strip-gradient.js in Resources */,
 				9B3635E63078205B0066AB62 /* mark.js in Resources */,
+				9B4F816730E7215E009C061A /* gmail_unread_count.js in Resources */,
 				9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -3471,7 +3487,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -3488,7 +3504,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.19;
+				MARKETING_VERSION = 1.20;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3516,7 +3532,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -3539,7 +3555,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.19;
+				MARKETING_VERSION = 1.20;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -3619,7 +3635,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -3636,7 +3652,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.19;
+				MARKETING_VERSION = 1.20;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
@@ -3663,7 +3679,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = B9P888266K;
 				ENABLE_APP_SANDBOX = NO;
@@ -3686,7 +3702,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 15.4;
-				MARKETING_VERSION = 1.19;
+				MARKETING_VERSION = 1.20;
 				PRODUCT_MODULE_NAME = ComfyPortal;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;

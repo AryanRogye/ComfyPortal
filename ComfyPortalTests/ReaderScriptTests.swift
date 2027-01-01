@@ -12,6 +12,19 @@ import WebKit
 @Suite(.serialized)
 @MainActor
 struct ReaderScriptTests {
+    @Test
+    func registersIdenticalScriptsOnceAndKeepsDifferentInjectionTimes() {
+        let controller = WKUserContentController()
+        for time in [WKUserScriptInjectionTime.atDocumentStart, .atDocumentStart, .atDocumentEnd] {
+            controller.addUserScriptIfNeeded(WKUserScript(
+                source: "window.test = true",
+                injectionTime: time,
+                forMainFrameOnly: true
+            ))
+        }
+        #expect(controller.userScripts.count == 2)
+    }
+
     private func readerBlocks(withBody body: String) async throws -> [ArticleBlock] {
         let url = try #require(Bundle.main.url(forResource: "reader", withExtension: "js"))
         let script = try String(contentsOf: url, encoding: .utf8)

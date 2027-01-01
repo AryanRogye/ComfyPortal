@@ -1,0 +1,213 @@
+{
+  "title": "ComfyPortal 1.20 — What's New",
+  "sections": [
+    {
+      "heading": "Reading and Browsing",
+      "entries": [
+        {
+          "title": "Reader Mode",
+          "description": [
+            {
+              "text": "Turn a cluttered article into one clean, easy-to-read column. When a page supports it, a page icon appears next to the reload button. Click it to start reading, and click it again to go back.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "A heads-up before you leave",
+          "description": [
+            {
+              "text": "If a site warns that your changes may not be saved, ComfyPortal now asks whether you want to ",
+              "bold": false
+            },
+            {
+              "text": "Leave",
+              "bold": true
+            },
+            {
+              "text": " or ",
+              "bold": false
+            },
+            {
+              "text": "Stay",
+              "bold": true
+            },
+            {
+              "text": ".",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Edit a suggestion before you search",
+          "description": [
+            {
+              "text": "Highlight a suggestion with the arrow keys, then press ",
+              "bold": false
+            },
+            {
+              "text": "→",
+              "bold": true
+            },
+            {
+              "text": " to put it in the address bar and keep typing.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Tabs",
+      "entries": [
+        {
+          "title": "Unread counts on tabs",
+          "description": [
+            {
+              "text": "Sites that support badges can now show a count on their tab icon, so you can see what's waiting without switching tabs.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Open links privately",
+          "description": [
+            {
+              "text": "Right-click a link and choose ",
+              "bold": false
+            },
+            {
+              "text": "Open Link In Private Tab",
+              "bold": true
+            },
+            {
+              "text": ". Private tabs also have their own ComfyPortal icon, so they're easier to spot.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Full screen that lets go",
+          "description": [
+            {
+              "text": "Switching tabs while a video or page is in full screen now takes it out of full screen first.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Picture in Picture",
+      "entries": [
+        {
+          "title": "Back to where you were",
+          "description": [
+            {
+              "text": "Returning a video from Picture in Picture now takes you to the tab it came from.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "The right video pops out",
+          "description": [
+            {
+              "text": "Picture in Picture now picks the main video you're watching instead of a muted preview or a small clip elsewhere on the page.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Passwords",
+      "entries": [
+        {
+          "title": "Fewer keychain prompts",
+          "description": [
+            {
+              "text": "Fixed an issue where macOS kept asking for your Mac password when ComfyPortal used your saved logins. Logins saved in earlier versions won't carry over, so sign in and save them once more.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Better with two-step logins",
+          "description": [
+            {
+              "text": "When a site asks for your email first and your password on the next screen, ComfyPortal can now suggest your login and save both together.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Copy a password with a click",
+          "description": [
+            {
+              "text": "In Settings → Passwords, point to a password to reveal it, then click to copy it.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Settings and Connected Tools",
+      "entries": [
+        {
+          "title": "Tidier General settings",
+          "description": [
+            {
+              "text": "Options are now grouped into clear sections. You can also set a ",
+              "bold": false
+            },
+            {
+              "text": "Retry Delay",
+              "bold": true
+            },
+            {
+              "text": " when ",
+              "bold": false
+            },
+            {
+              "text": "Auto-Retry on Error",
+              "bold": true
+            },
+            {
+              "text": " is on.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Let agents inspect pages",
+          "description": [
+            {
+              "text": "Connected MCP tools can now read a page's console messages and network requests, and run commands in its console. This is off by default because it can expose private info. Turn on ",
+              "bold": false
+            },
+            {
+              "text": "Let Agents Inspect Pages",
+              "bold": true
+            },
+            {
+              "text": " in Settings → General to use it.",
+              "bold": false
+            }
+          ]
+        },
+        {
+          "title": "Wake sleeping tabs",
+          "description": [
+            {
+              "text": "Connected MCP tools can now wake a sleeping tab without pulling you away from your page.",
+              "bold": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "intro": "Read in peace, leave pages on purpose, and let your Mac finally stop asking who you are."
+}
