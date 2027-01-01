@@ -106,18 +106,6 @@ struct ExtensionSettingsView: View {
                 message: Text("\(error, default: "Unknown Error")")
             )
         }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    Task {
-                        await getInstalledExtensions()
-                    }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                }
-                .disabled(isFindingInstalledExtensions)
-            }
-        }
         .fileImporter(
             isPresented: $findExtensionsInFolder,
             allowedContentTypes: [.folder]
@@ -172,7 +160,28 @@ extension ExtensionSettingsView {
                         .tag(ExtensionSettingsSelection.installed(safariExtension.url))
                 }
             } header: {
-                sectionHeader("Your Extensions", isLoading: isFindingInstalledExtensions)
+                HStack {
+                    Text("Your Extensions")
+
+                    Spacer()
+
+                    if isFindingInstalledExtensions {
+                        ProgressView()
+                            .controlSize(.mini)
+                    } else {
+                        Button {
+                            Task {
+                                await getInstalledExtensions()
+                            }
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Reload Extensions")
+                        .padding(.trailing, 16)
+                    }
+                }
             }
 
             if !extensions.isEmpty || isFindingExtensions {
