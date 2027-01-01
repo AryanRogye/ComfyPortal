@@ -418,6 +418,9 @@
 		9B4F805B30E4B315009C061A /* ReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F805930E4B313009C061A /* ReaderView.swift */; };
 		9B4F816330E71E4C009C061A /* 1.20.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816230E71E4C009C061A /* 1.20.json */; };
 		9B4F816430E71E4C009C061A /* 1.20.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816230E71E4C009C061A /* 1.20.json */; };
+		9B4F816630E7215E009C061A /* gmail_unread_count.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816530E72157009C061A /* gmail_unread_count.js */; };
+		9B4F816730E7215E009C061A /* gmail_unread_count.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816530E72157009C061A /* gmail_unread_count.js */; };
+		9B4F816830E7215E009C061A /* gmail_unread_count.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816530E72157009C061A /* gmail_unread_count.js */; };
 		9B54925B30BD151900E0FEED /* NewTabHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54925A30BD151900E0FEED /* NewTabHeaderView.swift */; };
 		9B54928A30BD184800E0FEED /* WhatsNewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54928930BD184500E0FEED /* WhatsNewManager.swift */; };
 		9B54928D30BD1D4D00E0FEED /* WhatsNewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54928C30BD1D4900E0FEED /* WhatsNewView.swift */; };
@@ -818,6 +821,7 @@
 		9B4F805930E4B313009C061A /* ReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderView.swift; sourceTree = "<group>"; };
 		9B4F816130E71E41009C061A /* 1.20.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.20.md; sourceTree = "<group>"; };
 		9B4F816230E71E4C009C061A /* 1.20.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.20.json; sourceTree = "<group>"; };
+		9B4F816530E72157009C061A /* gmail_unread_count.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = gmail_unread_count.js; sourceTree = "<group>"; };
 		9B54925A30BD151900E0FEED /* NewTabHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTabHeaderView.swift; sourceTree = "<group>"; };
 		9B54927530BD181F00E0FEED /* 1.8.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.8.md; sourceTree = "<group>"; };
 		9B54927630BD181F00E0FEED /* 1.9.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.9.md; sourceTree = "<group>"; };
@@ -1905,6 +1909,7 @@
 		9B6F8AD8304E4E3000F6148E /* Javascript */ = {
 			isa = PBXGroup;
 			children = (
+				9B4F816530E72157009C061A /* gmail_unread_count.js */,
 				9B0086FB30DA52F5008B465D /* reader.js */,
 				9BB9F02230A3B5CA005C7C35 /* strip-gradient.js */,
 				9B840829309BBEF60082ED9D /* scrollTab.js */,
@@ -2760,6 +2765,7 @@
 				9B3384DE30CF5D3600AEF7BF /* NotesEditorDist in Resources */,
 				9B3384DF30CF5D3600AEF7BF /* WhatsNewDist in Resources */,
 				9B3384E030CF5D3600AEF7BF /* PopupFilters.json in Resources */,
+				9B4F816630E7215E009C061A /* gmail_unread_count.js in Resources */,
 				9B3384E130CF5D3600AEF7BF /* outlook-notification.js in Resources */,
 				9B3384E230CF5D3600AEF7BF /* ComfyPortal_Debug.icon in Resources */,
 				9B3384E330CF5D3600AEF7BF /* README.md in Resources */,
@@ -2810,6 +2816,7 @@
 				CF1000000000000000000001 /* NotesEditorDist in Resources */,
 				C0FFEE57A1E1000000000001 /* WhatsNewDist in Resources */,
 				9B8E2854306C6C2300190F1C /* PopupFilters.json in Resources */,
+				9B4F816830E7215E009C061A /* gmail_unread_count.js in Resources */,
 				9B8E2927306CA2FA00190F1C /* outlook-notification.js in Resources */,
 				9B4EFC75308C078D0059D101 /* ComfyPortal_Debug.icon in Resources */,
 				9B363909307C15A30066AB62 /* README.md in Resources */,
@@ -2852,6 +2859,7 @@
 				9B3635ED307821220066AB62 /* passwordManager.js in Resources */,
 				9BB9F02330A3B5D1005C7C35 /* strip-gradient.js in Resources */,
 				9B3635E63078205B0066AB62 /* mark.js in Resources */,
+				9B4F816730E7215E009C061A /* gmail_unread_count.js in Resources */,
 				9B69826C2F8F31DB00D437F7 /* ComfyPortal.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -399,8 +399,7 @@ final class WebViewModel: Identifiable {
                     forMainFrameOnly: false,
                     in: .defaultClient
                 )
-                config.userContentController.addUserScript(script)
-                popupBlockingScript = script
+                popupBlockingScript = config.userContentController.addUserScriptIfNeeded(script)
                 appliedPopupBlocking = true
             } catch {
                 popupBlockingError = error.localizedDescription
@@ -866,9 +865,7 @@ extension WebViewModel {
                     in: .defaultClient
                 )
 
-                config.userContentController.addUserScript(script)
-
-                popupBlockingScript = script
+                popupBlockingScript = config.userContentController.addUserScriptIfNeeded(script)
                 appliedPopupBlocking = true
             } catch {
                 popupBlockingError = error.localizedDescription
@@ -958,6 +955,7 @@ extension WebViewModel {
                     self?.isLoading = val
                     self?.updateWebAppearance()
                     self?.checkIfCanUseReader()
+                    if !val { self?.checkIfGmailAndAttachBadge() }
                 }
             }
         )
@@ -1228,6 +1226,25 @@ extension WebViewModel {
     }
 }
 
+// MARK: - Gmail Badge
+extension WebViewModel {
+    private func checkIfGmailAndAttachBadge() {
+        guard let webView else { return }
+        guard !isHibernated else { return }
+
+        guard webView.url?.host() == "mail.google.com" else { return }
+
+        guard let url = Bundle.main.url(
+            forResource: "gmail_unread_count",
+            withExtension: "js"
+        ) else {
+            fatalError("Missing gmail_unread_count.js")
+        }
+        guard let js = try? String(contentsOf: url, encoding: .utf8) else { return }
+        webView.evaluateJavaScript(js)
+    }
+}
+
 // MARK: - Reader Mode
 extension WebViewModel {
     private func checkIfCanUseReader() {
@@ -1478,8 +1495,7 @@ extension WebViewModel {
                 forMainFrameOnly: false,
                 in: .defaultClient
             )
-            configuration.userContentController.addUserScript(script)
-            self.popupBlockingState.popupBlockingScript = script
+            self.popupBlockingState.popupBlockingScript = configuration.userContentController.addUserScriptIfNeeded(script)
             self.popupBlockingState.appliedPopupBlocking = true
             self.popupBlockingState.popupBlockingError = nil
         } catch {
@@ -1601,6 +1617,20 @@ extension WebViewModel {
 }
 
 // MARK: - Scripts
+extension WKUserContentController {
+    /// A reused web view configuration may already contain the bundled scripts.
+    @discardableResult
+    func addUserScriptIfNeeded(_ script: WKUserScript) -> WKUserScript {
+        if let existing = userScripts.first(where: {
+            $0.source == script.source &&
+            $0.injectionTime == script.injectionTime &&
+            $0.isForMainFrameOnly == script.isForMainFrameOnly
+        }) { return existing }
+        addUserScript(script)
+        return script
+    }
+}
+
 extension WebViewModel {
 
     private static func attachScripts(to controller: WKUserContentController) {
@@ -1624,7 +1654,7 @@ extension WebViewModel {
         }
 
         if let js = try? String(contentsOf: url, encoding: .utf8) {
-            controller.addUserScript(WKUserScript(
+            controller.addUserScriptIfNeeded(WKUserScript(
                 source: js,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true,
@@ -1642,7 +1672,7 @@ extension WebViewModel {
         }
 
         if let js = try? String(contentsOf: url, encoding: .utf8) {
-            controller.addUserScript(WKUserScript(
+            controller.addUserScriptIfNeeded(WKUserScript(
                 source: js,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true,
@@ -1657,7 +1687,7 @@ extension WebViewModel {
     /// alternative. DASH.js prefers that API whenever the property exists.
     /// Fall back to MediaSource only in engines missing the native binding.
     private static func attachStreamingCompatibility(to controller: WKUserContentController) {
-        controller.addUserScript(WKUserScript(
+        controller.addUserScriptIfNeeded(WKUserScript(
             source: """
             (() => {
                 if (typeof window.MediaSource === "function" &&
@@ -1682,7 +1712,7 @@ extension WebViewModel {
             fatalError("Missing pictureInPicture.js")
         }
         if let js = try? String(contentsOf: url, encoding: .utf8) {
-            controller.addUserScript(WKUserScript(
+            controller.addUserScriptIfNeeded(WKUserScript(
                 source: js,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true,
@@ -1700,7 +1730,7 @@ extension WebViewModel {
         }
 
         if let js = try? String(contentsOf: url, encoding: .utf8) {
-            controller.addUserScript(WKUserScript(
+            controller.addUserScriptIfNeeded(WKUserScript(
                 source: js,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true,
@@ -1718,7 +1748,7 @@ extension WebViewModel {
         }
 
         if let js = try? String(contentsOf: url, encoding: .utf8) {
-            controller.addUserScript(WKUserScript(
+            controller.addUserScriptIfNeeded(WKUserScript(
                 source: js,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true,
@@ -1736,7 +1766,7 @@ extension WebViewModel {
         }
 
         if let js = try? String(contentsOf: url, encoding: .utf8) {
-            controller.addUserScript(WKUserScript(
+            controller.addUserScriptIfNeeded(WKUserScript(
                 source: js,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true,
@@ -1754,7 +1784,7 @@ extension WebViewModel {
         }
 
         if let js = try? String(contentsOf: url, encoding: .utf8) {
-            controller.addUserScript(WKUserScript(
+            controller.addUserScriptIfNeeded(WKUserScript(
                 source: js,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true,
@@ -1772,7 +1802,7 @@ extension WebViewModel {
         }
 
         if let outlookJS = try? String(contentsOf: url, encoding: .utf8) {
-            controller.addUserScript(WKUserScript(
+            controller.addUserScriptIfNeeded(WKUserScript(
                 source: outlookJS,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true,

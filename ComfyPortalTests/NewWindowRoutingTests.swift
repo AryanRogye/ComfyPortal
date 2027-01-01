@@ -345,7 +345,7 @@ extension NewWindowRoutingTests {
     /// message handlers, the same as when the tab is shown on screen.
     private func makeCoordinator(for vm: WebViewModel, in manager: TabManager) -> ComfyPortal.WebView.Coordinator {
         WebView.Coordinator(
-            onOpenLinkInNewTab: { _ in Issue.record("Unexpected tab navigation") },
+            onOpenLinkInNewTab: { _, _ in Issue.record("Unexpected tab navigation") },
             onOpenLinkInSplitView: { _ in Issue.record("Unexpected split navigation") },
             onFinishDownload: { _, _ in },
             onOpenUrl: { config in
@@ -353,6 +353,7 @@ extension NewWindowRoutingTests {
             },
             didJustNavigateTo: { _, _ in },
             didJustShiftClickOver: { _ in },
+            returnToOriginalTabFromPictureInPicture: {},
             passwordManager: PasswordManager(),
             webDownloadManager: WebDownloadManager(),
             blockStatsStore: BlockStatsStore(),

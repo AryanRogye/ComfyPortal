@@ -292,7 +292,7 @@ struct LocalHostTabTests {
         let webView = try #require(vm.webView)
         let downloadManager = WebDownloadManager()
         let coordinator = WebView.Coordinator(
-            onOpenLinkInNewTab: { _ in Issue.record("Unexpected tab navigation") },
+            onOpenLinkInNewTab: { _, _ in Issue.record("Unexpected tab navigation") },
             onOpenLinkInSplitView: { _ in Issue.record("Unexpected split navigation") },
             onFinishDownload: { _, _ in },
             onOpenUrl: { config in
@@ -300,6 +300,7 @@ struct LocalHostTabTests {
             },
             didJustNavigateTo: { _, _ in },
             didJustShiftClickOver: { _ in },
+            returnToOriginalTabFromPictureInPicture: {},
             passwordManager: PasswordManager(),
             webDownloadManager: downloadManager,
             blockStatsStore: BlockStatsStore(),

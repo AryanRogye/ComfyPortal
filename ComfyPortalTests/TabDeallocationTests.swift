@@ -24,12 +24,13 @@ struct TabDeallocationTests {
     private func makePeek(services: WebViewModelServices) throws -> WebViewModel {
         let peek = WebViewModel(services: services)
         let coordinator = ComfyPortal.WebView.Coordinator(
-            onOpenLinkInNewTab: { _ in },
+            onOpenLinkInNewTab: { _, _ in },
             onOpenLinkInSplitView: { _ in },
             onFinishDownload: { _, _ in },
             onOpenUrl: { _ in return nil },
             didJustNavigateTo: { _, _ in },
             didJustShiftClickOver: { _ in },
+            returnToOriginalTabFromPictureInPicture: {},
             passwordManager: PasswordManager(),
             webDownloadManager: WebDownloadManager(),
             blockStatsStore: BlockStatsStore(),

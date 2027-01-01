@@ -624,14 +624,13 @@ extension WebView.Coordinator: WKScriptMessageHandler {
 
         let controller = webView.configuration.userContentController
 
-        addUserScriptIfNeeded(
+        controller.addUserScriptIfNeeded(
             WKUserScript(
                 source: text,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: false,
                 in: .page
-            ),
-            to: controller
+            )
         )
 
         controller.removeScriptMessageHandler(
@@ -659,14 +658,13 @@ extension WebView.Coordinator: WKScriptMessageHandler {
         /// Goes through `addUserScriptIfNeeded` because this runs every time the
         /// web view is attached (tab switch, split). A second copy of the script
         /// throws "Can't create duplicate variable: 'originalRequestPermission'".
-        addUserScriptIfNeeded(
+        controller.addUserScriptIfNeeded(
             WKUserScript(
                 source: text,
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true,
                 in: .page
-            ),
-            to: controller
+            )
         )
 
         controller.removeScriptMessageHandler(
@@ -699,22 +697,9 @@ extension WebView.Coordinator: WKScriptMessageHandler {
             forMainFrameOnly: true,
             in: world
         )
-        addUserScriptIfNeeded(script, to: webView.configuration.userContentController)
+        webView.configuration.userContentController.addUserScriptIfNeeded(script)
         webView.configuration.userContentController.removeScriptMessageHandler(forName: scriptName, contentWorld: world)
         webView.configuration.userContentController.add(self, contentWorld: world, name: scriptName)
-    }
-
-    private func addUserScriptIfNeeded(
-        _ script: WKUserScript,
-        to controller: WKUserContentController
-    ) {
-        guard !controller.userScripts.contains(where: {
-            $0.source == script.source &&
-            $0.injectionTime == script.injectionTime &&
-            $0.isForMainFrameOnly == script.isForMainFrameOnly
-        }) else { return }
-
-        controller.addUserScript(script)
     }
 
     /// Script Helper

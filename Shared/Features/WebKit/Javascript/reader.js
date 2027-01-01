@@ -19,6 +19,10 @@
  * available at: http://code.google.com/p/arc90labs-readability
  */
 
+// Install the helpers once. Swift calls tuckReader() anew on each activation.
+(() => {
+if (window.tuckReader?.comfyReaderAttached) return;
+
 /**
  * Public constructor.
  * @param {HTMLDocument} doc     The document to parse.
@@ -3106,3 +3110,7 @@ function tuckCleanRuns(runs) {
     var visible = out.some(function (r) { return r.text.trim().length > 0; });
     return visible ? out : [];
 }
+
+tuckReader.comfyReaderAttached = true;
+window.tuckReader = tuckReader;
+})();
