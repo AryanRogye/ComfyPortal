@@ -22,7 +22,7 @@ struct ExtraContentView: View {
             isShowingExtensions.toggle()
         }
         .popover(isPresented: $isShowingExtensions, arrowEdge: .bottom) {
-            AllExtensionsPopover(height: height)
+            AllExtensionsPopover(target: target, height: height)
         }
 
         SearchViewButton("ellipsis", color: target.iconColor, size: height, rotation: 90) {

@@ -100,7 +100,8 @@ struct AIChatMessageView: View {
             networkFilteringService: NetworkFilteringService(),
             popupFilteringService: PopupFilteringService(),
             searchCoordinator: SearchCoordinator()
-        )
+        ),
+        profile: .init(id: UUID(), name: "Default", isDefault: true)
     )
 
     AIChatView(

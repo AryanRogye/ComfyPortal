@@ -179,11 +179,14 @@ struct EnhancedFindButtonStyle: ButtonStyle {
 
 #Preview {
 
-    @Previewable @State var tab = WebViewModel(services: WebViewModelServices(
-        networkFilteringService: NetworkFilteringService(),
-        popupFilteringService: PopupFilteringService(),
-        searchCoordinator: SearchCoordinator()
-    ))
+    @Previewable @State var tab = WebViewModel(
+        services: WebViewModelServices(
+            networkFilteringService: NetworkFilteringService(),
+            popupFilteringService: PopupFilteringService(),
+            searchCoordinator: SearchCoordinator()
+        ),
+        profile: .init(id: UUID(), name: "Default", isDefault: true)
+    )
 
     ZStack {
         Color.black.ignoresSafeArea()

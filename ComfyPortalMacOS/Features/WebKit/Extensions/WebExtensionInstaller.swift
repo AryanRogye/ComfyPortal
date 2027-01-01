@@ -45,6 +45,10 @@ enum WebExtensionInstaller {
 
     /// Removes the installed resources after confirming the folder belongs to this bundle ID.
     /// Uses the discovered install path so older app-name folders can still be removed.
+    static func uninstallWebExtension(_ extensionToRemove: SafariExtension, for profile: BrowserProfile) -> Bool {
+        uninstallWebExtension(extensionToRemove, in: WebExtensionDiscovery.installationDirectory(for: profile.name))
+    }
+
     static func uninstallWebExtension(
         _ extensionToRemove: SafariExtension,
         in installationDirectory: URL = WebExtensionDiscovery.installationDirectory
@@ -76,6 +80,10 @@ enum WebExtensionInstaller {
             return nil
         }
         return try? JSONDecoder().decode(InstalledExtensionInfo.self, from: data)
+    }
+
+    static func installWebExtension(_ `extension`: SafariExtension, for profile: BrowserProfile) -> Bool {
+        installWebExtension(`extension`, in: WebExtensionDiscovery.installationDirectory(for: profile.name))
     }
 
     static func installWebExtension(

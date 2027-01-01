@@ -59,6 +59,7 @@ private struct SuggestedExtension: Identifiable, Hashable {
 
 struct ExtensionSettingsView: View {
 
+    @Environment(ProfileManager.self) private var profileManager
     @State private var findExtensionsInFolder: Bool = false
     @State private var isFindingExtensions: Bool = false
     @State private var isFindingInstalledExtensions: Bool = false
@@ -84,19 +85,33 @@ struct ExtensionSettingsView: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            sidebar
-                .frame(width: 220)
+        VStack(alignment: .leading, spacing: 18) {
 
-            Divider()
+            VStack(alignment: .leading) {
+                Text("Extensions For \(profileManager.selectedProfile.name) Profile")
+                    .font(.title)
+                    .fontWeight(.bold)
 
-            detail
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .clipShape(.rect(cornerRadius: 10))
-        .overlay {
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(Color(nsColor: .separatorColor))
+                Text("Note extensions are per profile. to install extensions on a specific profile, select the profile first and then come back to this screen.")
+                    .font(.callout)
+                    .fontWeight(.medium)
+                    .foregroundStyle(.secondary.opacity(0.7))
+            }
+
+            HStack(spacing: 0) {
+                sidebar
+                    .frame(width: 220)
+
+                Divider()
+
+                detail
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .clipShape(.rect(cornerRadius: 10))
+            .overlay {
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(Color(nsColor: .separatorColor))
+            }
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -271,6 +286,7 @@ extension ExtensionSettingsView {
     private func extensionDetail(_ safariExtension: SafariExtension, isInstalled: Bool) -> some View {
         DetailedExtensionView(
             safariExtension: safariExtension,
+            profile: profileManager.selectedProfile,
             isInstalled: isInstalled,
             didInstall: {
                 Task {
@@ -414,7 +430,11 @@ extension ExtensionSettingsView {
         defer { isFindingExtensions = false }
 
         self.lastUrlSearched = url
-        let foundExtensions = await WebExtensionDiscovery.discover(in: url)
+        let profile = profileManager.selectedProfile
+        let foundExtensions = await WebExtensionDiscovery.discover(
+            in: url,
+            installationDirectory: WebExtensionDiscovery.installationDirectory(for: profile.name)
+        )
         withAnimation {
             extensions = foundExtensions
         }
@@ -427,7 +447,9 @@ extension ExtensionSettingsView {
         isFindingInstalledExtensions = true
         defer { isFindingInstalledExtensions = false }
 
-        let foundInstalledExtensions = await WebExtensionDiscovery.installedExtensions()
+        let profile = profileManager.selectedProfile
+
+        let foundInstalledExtensions = await WebExtensionDiscovery.installedExtensions(for: profile.name)
         withAnimation {
             installedExtensions = foundInstalledExtensions
         }
@@ -442,9 +464,6 @@ extension ExtensionSettingsView {
     /// Pass the `bundleIdentifier` that was just installed to select its new installed row,
     /// or nil to go back to the Add Extensions page.
     private func reloadAfterInstallOrUninstall(thenSelect bundleIdentifier: String?) async {
-        /// Keeps the toolbar's extension buttons in sync with what is installed.
-        WebExtensionStore.shared.requestReload()
-
         await getInstalledExtensions()
 
         if let bundleIdentifier,
@@ -474,6 +493,7 @@ extension ExtensionSettingsView {
 private struct DetailedExtensionView: View {
 
     let safariExtension: SafariExtension
+    let profile: BrowserProfile
     let isInstalled: Bool
     let didInstall: () -> Void
     let didUninstall: () -> Void
@@ -669,7 +689,7 @@ private struct DetailedExtensionView: View {
     }
 
     private func install() {
-        guard WebExtensionInstaller.installWebExtension(safariExtension) else {
+        guard WebExtensionInstaller.installWebExtension(safariExtension, for: profile) else {
             error = "Could not install \(safariExtension.appName)."
             showError = true
             return
@@ -677,22 +697,29 @@ private struct DetailedExtensionView: View {
 
         /// `loadExtensionSync()` only runs once per launch, so call the async loader directly.
         /// It skips extensions that are already loaded.
-        Task {
-            await WebExtensionHost.shared.loadExtension()
+        if profile.isDefault {
+            Task {
+                await WebExtensionHostStore.shared.host(for: profile).loadExtension()
+            }
         }
         didInstall()
     }
 
     private func uninstall() {
-        guard WebExtensionInstaller.uninstallWebExtension(safariExtension) else {
+        guard WebExtensionInstaller.uninstallWebExtension(safariExtension, for: profile) else {
             error = "Could not uninstall \(safariExtension.appName)."
             showError = true
             return
         }
 
+        guard profile.isDefault else {
+            didUninstall()
+            return
+        }
+
         Task {
             do {
-                try await WebExtensionHost.shared.unloadExtensionAndRemoveItsData(safariExtension.bundleIdentifier)
+                try await WebExtensionHostStore.shared.host(for: profile).unloadExtensionAndRemoveItsData(safariExtension.bundleIdentifier)
                 didUninstall()
             } catch {
                 self.error = error.localizedDescription

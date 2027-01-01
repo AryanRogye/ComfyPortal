@@ -24,6 +24,7 @@ class AppCoordinator {
 
     private let shortcuts : Shortcuts
     private let tabManager : TabManager
+    private let profileManager : ProfileManager
     private let faviconService : FaviconService
     private let comfyPortalVM : ComfyPortalViewModel
     private let passwordManager : PasswordManager
@@ -43,6 +44,7 @@ class AppCoordinator {
     init(
         shortcuts : Shortcuts,
         tabManager : TabManager,
+        profileManager : ProfileManager,
         faviconService : FaviconService,
         comfyPortalVM : ComfyPortalViewModel,
         passwordManager : PasswordManager,
@@ -57,6 +59,7 @@ class AppCoordinator {
     ) {
         self.shortcuts = shortcuts
         self.tabManager = tabManager
+        self.profileManager = profileManager
         self.faviconService = faviconService
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
@@ -93,6 +96,7 @@ class AppCoordinator {
     init(
         shortcuts : Shortcuts,
         tabManager : TabManager,
+        profileManager : ProfileManager,
         faviconService : FaviconService,
         comfyPortalVM : ComfyPortalViewModel,
         passwordManager : PasswordManager,
@@ -106,6 +110,7 @@ class AppCoordinator {
     ) {
         self.shortcuts = shortcuts
         self.tabManager = tabManager
+        self.profileManager = profileManager
         self.faviconService = faviconService
         self.comfyPortalVM = comfyPortalVM
         self.passwordManager = passwordManager
@@ -141,6 +146,7 @@ class AppCoordinator {
         openMainApp()
         openWhatsNewIfNeeded()
         assignWebExtensionClosures()
+        assignWebExtensionsPerProfile()
         assignMCPClosures()
 #if canImport(MCPKit)
         mcpManager.startIfEnabled()
@@ -282,8 +288,12 @@ extension AppCoordinator {
         }
     }
 
+    private func assignWebExtensionsPerProfile() {
+        WebExtensionHostStore.shared.warm(for: profileManager.browserProfiles)
+    }
+
     private func assignWebExtensionClosures() {
-        WebExtensionHost.shared.onOpenNewTab = { [weak self] url, isActive in
+        WebExtensionHostStore.shared.onOpenNewTab = { [weak self] url, isActive in
             guard let self else { return nil }
             return self.tabManager.addTab(
                 switchTo: isActive,

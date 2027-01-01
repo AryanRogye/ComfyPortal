@@ -11,8 +11,24 @@ import UniformTypeIdentifiers
 
 /// `nonisolated` so the folder walk does not inherit the target's default `MainActor` isolation.
 nonisolated enum WebExtensionDiscovery: Sendable {
-    static let installationDirectory = URL.applicationSupportDirectory
-        .appendingPathComponent("ComfyPortal", isDirectory: true)
+    static let installationDirectory = installationDirectory(for: "Default")
+
+    /// All profiles keep their installed extensions in their own directory.
+    static func installationDirectory(for profileName: String) -> URL {
+        let folderName = profileName.replacingOccurrences(of: "%", with: "%25")
+            .replacingOccurrences(of: "/", with: "%2F")
+
+        return URL.applicationSupportDirectory
+            .appendingPathComponent("ComfyPortal", isDirectory: true)
+            .appendingPathComponent("Profiles", isDirectory: true)
+            .appendingPathComponent("\(folderName)-Profile", isDirectory: true)
+            .appendingPathComponent("Extensions", isDirectory: true)
+    }
+
+    @concurrent
+    static func installedExtensions(for profileName: String) async -> sending [SafariExtension] {
+        return findAllExtensionsInApplicationsSupport(in: installationDirectory(for: profileName))
+    }
 
     @concurrent
     static func installedExtensions(in directory: URL = installationDirectory) async -> sending [SafariExtension] {

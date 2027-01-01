@@ -174,11 +174,14 @@ private struct TabIcon: View {
 
 #Preview {
 
-    @Previewable @State var vm = WebViewModel(services: .init(
-        networkFilteringService: NetworkFilteringService(),
-        popupFilteringService: PopupFilteringService(),
-        searchCoordinator: SearchCoordinator()
-    ))
+    @Previewable @State var vm = WebViewModel(
+        services: .init(
+            networkFilteringService: NetworkFilteringService(),
+            popupFilteringService: PopupFilteringService(),
+            searchCoordinator: SearchCoordinator()
+        ),
+        profile: .init(id: UUID(), name: "Default", isDefault: true)
+    )
 
     TabIcon(
         tab: vm,

@@ -283,6 +283,9 @@ final class WebViewModel: Identifiable {
     /// Cookie handling for private tabs
     private static let privateDataStore = WKWebsiteDataStore.nonPersistent()
 
+    /// The cookie storage that the `WebViewModel` was created with
+    public let dataStoreCreatedWith: WKWebsiteDataStore
+
     /// Performance Task, loads in a interval
     private var perfMonitor: Task<Void, Never>?
 
@@ -302,6 +305,9 @@ final class WebViewModel: Identifiable {
 
     /// True when a agent is working in the tab
     var isWorkingInBackground = false
+
+    /// Profile for the `WebViewModel`
+    var profile: BrowserProfile
 
     /// Flag to know if the webview is in fullscreen or not
     var isWebViewInFullscreen: Bool {
@@ -345,11 +351,13 @@ final class WebViewModel: Identifiable {
     private(set) var snapshot: NSImage?
 
     @DeinitAttach
-    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices, withConfiguration configuration: WKWebViewConfiguration? = nil) {
+    init(id: UUID = UUID(), pageTitle: String? = nil, isPrivate: Bool = false, services: WebViewModelServices, profile: BrowserProfile, withConfiguration configuration: WKWebViewConfiguration? = nil) {
         self.id = id
         self.isPrivate = isPrivate
         self.pageTitle = pageTitle ?? Defaults[.searchEngine].rawValue
         self.services = services
+        self.dataStoreCreatedWith = profile.websiteDataStore()
+        self.profile = profile
 
 
         let config: WKWebViewConfiguration
@@ -360,9 +368,10 @@ final class WebViewModel: Identifiable {
             /// twice and closing either tab does not remove the other tab's message handlers.
             configuration.userContentController = WKUserContentController()
             config = configuration
+            config.websiteDataStore = isPrivate ? Self.privateDataStore : profile.websiteDataStore()
         } else {
             config = WKWebViewConfiguration()
-            WebExtensionHost.shared.configure(config)
+            WebExtensionHostStore.shared.host(for: profile).configure(config)
             config.preferences.javaScriptCanOpenWindowsAutomatically = false
             config.preferences.isElementFullscreenEnabled = true
             config.preferences.setAllowsPictureInPictureMediaPlayback(true)
@@ -375,8 +384,7 @@ final class WebViewModel: Identifiable {
             config.mediaTypesRequiringUserActionForPlayback = []
             config.allowsAirPlayForMediaPlayback = true
             config.preferences.inactiveSchedulingPolicy = .none
-
-            config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
+            config.websiteDataStore = isPrivate ? Self.privateDataStore : profile.websiteDataStore()
         }
 
         Self.applyProxySettings(to: config.websiteDataStore)
@@ -424,7 +432,7 @@ final class WebViewModel: Identifiable {
         self.popupBlockingState.popupBlockingError = popupBlockingError
         self.popupBlockingState.appliedPopupBlocking = appliedPopupBlocking
 
-        WebExtensionHost.shared.register(id: id, wv)
+        WebExtensionHostStore.shared.host(for: profile).register(id: id, wv)
 
         if !ProcessInfo.isSwiftUIPreview {
             attachNetworkFilters()
@@ -610,12 +618,12 @@ final class WebViewModel: Identifiable {
         requestedURL = url
         isShowingNewTabPage = false
         isShowingWhatsNewPage = false
-        if isPrivate || MicrosoftSessionStore.shared.isReady {
+        guard !isPrivate, let sessionStore = MicrosoftSessionStore.store(for: dataStoreCreatedWith), !sessionStore.isReady else {
             webView?.load(URLRequest(url: url))
             return
         }
         pendingLoadTask = Task { [weak self] in
-            await MicrosoftSessionStore.shared.prepareForNavigation()
+            await sessionStore.prepareForNavigation()
             guard !Task.isCancelled, let self else { return }
             self.webView?.load(URLRequest(url: url))
             self.pendingLoadTask = nil
@@ -826,8 +834,7 @@ extension WebViewModel {
     private func createWebView() -> WebViewContainer {
         let config = WKWebViewConfiguration()
 
-
-        WebExtensionHost.shared.configure(config)
+        WebExtensionHostStore.shared.host(for: profile).configure(config)
 
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.preferences.isElementFullscreenEnabled = true
@@ -842,7 +849,7 @@ extension WebViewModel {
         config.allowsAirPlayForMediaPlayback = true
         config.preferences.inactiveSchedulingPolicy = .none
 
-        config.websiteDataStore = isPrivate ? Self.privateDataStore : WKWebsiteDataStore.default()
+        config.websiteDataStore = isPrivate ? Self.privateDataStore : dataStoreCreatedWith
 
         Self.applyProxySettings(to: config.websiteDataStore)
 
@@ -889,7 +896,7 @@ extension WebViewModel {
 
         wv.isInspectable = true
 
-        WebExtensionHost.shared.register(id: id, wv)
+        WebExtensionHostStore.shared.host(for: profile).register(id: id, wv)
 
         return wv
     }
@@ -1516,11 +1523,11 @@ extension WebViewModel {
 extension WebViewModel {
     public func activateExtension() {
         guard let webView else { return }
-        WebExtensionHost.shared.activate(webView)
+        WebExtensionHostStore.shared.host(for: profile).activate(webView)
     }
     public func closeExtension() {
         guard let webView else { return }
-        WebExtensionHost.shared.close(webView)
+        WebExtensionHostStore.shared.host(for: profile).close(webView)
     }
 }
 

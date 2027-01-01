@@ -8,7 +8,7 @@ enum MicrosoftSessionKeychain {
     /// Builds the lookup for our saved Microsoft sign-in.
     /// kSecUseDataProtectionKeychain picks the newer keychain, which trusts the app
     /// by its signing. The old login keychain asks for your Mac password instead.
-    private static func query() throws -> [String: Any] {
+    private static func query(profileID: UUID?) throws -> [String: Any] {
         let defaults = UserDefaults.standard
         let installationID: String
         if let existing = defaults.string(forKey: installationKey) {
@@ -26,11 +26,17 @@ enum MicrosoftSessionKeychain {
         return [kSecClass as String: kSecClassGenericPassword,
                 kSecUseDataProtectionKeychain as String: true,
                 kSecAttrService as String: service,
-                kSecAttrAccount as String: installationID]
+                kSecAttrAccount as String: account(installationID: installationID, profileID: profileID)]
     }
 
-    static func read() throws -> Data? {
-        var query = try query()
+    /// Keep the original Keychain account for the default profile.
+    static func account(installationID: String, profileID: UUID?) -> String {
+        guard let profileID else { return installationID }
+        return "\(installationID).\(profileID.uuidString)"
+    }
+
+    static func read(profileID: UUID? = nil) throws -> Data? {
+        var query = try query(profileID: profileID)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: CFTypeRef?
@@ -39,8 +45,8 @@ enum MicrosoftSessionKeychain {
         return result as? Data
     }
 
-    static func write(_ data: Data?) throws {
-        let query = try query()
+    static func write(_ data: Data?, profileID: UUID? = nil) throws {
+        let query = try query(profileID: profileID)
         guard let data else {
             try check(SecItemDelete(query as CFDictionary), allowingNotFound: true)
             return
