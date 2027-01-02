@@ -421,6 +421,14 @@
 		9B4F816630E7215E009C061A /* gmail_unread_count.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816530E72157009C061A /* gmail_unread_count.js */; };
 		9B4F816730E7215E009C061A /* gmail_unread_count.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816530E72157009C061A /* gmail_unread_count.js */; };
 		9B4F816830E7215E009C061A /* gmail_unread_count.js in Resources */ = {isa = PBXBuildFile; fileRef = 9B4F816530E72157009C061A /* gmail_unread_count.js */; };
+		9B4F81E830E797FA009C061A /* GmailPersistenceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F81E730E797F4009C061A /* GmailPersistenceStore.swift */; };
+		9B4F81E930E797FA009C061A /* GmailPersistenceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F81E730E797F4009C061A /* GmailPersistenceStore.swift */; };
+		9B4F81EA30E797FA009C061A /* GmailPersistenceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F81E730E797F4009C061A /* GmailPersistenceStore.swift */; };
+		9B4F81EC30E7983D009C061A /* GmailAuthenticationWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F81EB30E79837009C061A /* GmailAuthenticationWindow.swift */; };
+		9B4F81ED30E7983D009C061A /* GmailAuthenticationWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F81EB30E79837009C061A /* GmailAuthenticationWindow.swift */; };
+		9B4F81EE30E7983D009C061A /* GmailAuthenticationWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F81EB30E79837009C061A /* GmailAuthenticationWindow.swift */; };
+		9B4F81F330E7A017009C061A /* ConnectionSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F81F230E7A014009C061A /* ConnectionSettings.swift */; };
+		9B4F81F430E7A017009C061A /* ConnectionSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4F81F230E7A014009C061A /* ConnectionSettings.swift */; };
 		9B54925B30BD151900E0FEED /* NewTabHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54925A30BD151900E0FEED /* NewTabHeaderView.swift */; };
 		9B54928A30BD184800E0FEED /* WhatsNewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54928930BD184500E0FEED /* WhatsNewManager.swift */; };
 		9B54928D30BD1D4D00E0FEED /* WhatsNewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B54928C30BD1D4900E0FEED /* WhatsNewView.swift */; };
@@ -822,6 +830,9 @@
 		9B4F816130E71E41009C061A /* 1.20.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.20.md; sourceTree = "<group>"; };
 		9B4F816230E71E4C009C061A /* 1.20.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = 1.20.json; sourceTree = "<group>"; };
 		9B4F816530E72157009C061A /* gmail_unread_count.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = gmail_unread_count.js; sourceTree = "<group>"; };
+		9B4F81E730E797F4009C061A /* GmailPersistenceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GmailPersistenceStore.swift; sourceTree = "<group>"; };
+		9B4F81EB30E79837009C061A /* GmailAuthenticationWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GmailAuthenticationWindow.swift; sourceTree = "<group>"; };
+		9B4F81F230E7A014009C061A /* ConnectionSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionSettings.swift; sourceTree = "<group>"; };
 		9B54925A30BD151900E0FEED /* NewTabHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTabHeaderView.swift; sourceTree = "<group>"; };
 		9B54927530BD181F00E0FEED /* 1.8.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.8.md; sourceTree = "<group>"; };
 		9B54927630BD181F00E0FEED /* 1.9.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = 1.9.md; sourceTree = "<group>"; };
@@ -1369,6 +1380,7 @@
 				63640409B2CC248504FC6318 /* General */,
 				9B8AECF430A7EEB0002CA64F /* Appearance */,
 				C6B096EF11AAB89A1D8FEE3F /* PrivacySecurity */,
+				9B4F81F130E7A008009C061A /* Connections */,
 				9BE88E8030B6963B003F4E32 /* Extensions */,
 				39E56208B55EA6C82D0FD5E5 /* Passwords */,
 				A54F9C778D782038CB08E6CB /* Network */,
@@ -1616,6 +1628,31 @@
 				9B4F805930E4B313009C061A /* ReaderView.swift */,
 			);
 			path = Reader;
+			sourceTree = "<group>";
+		};
+		9B4F81E530E797DE009C061A /* GmailConnector */ = {
+			isa = PBXGroup;
+			children = (
+				9B4F81EB30E79837009C061A /* GmailAuthenticationWindow.swift */,
+				9B4F81E730E797F4009C061A /* GmailPersistenceStore.swift */,
+			);
+			path = GmailConnector;
+			sourceTree = "<group>";
+		};
+		9B4F81E630E797E5009C061A /* Connector */ = {
+			isa = PBXGroup;
+			children = (
+				9B4F81E530E797DE009C061A /* GmailConnector */,
+			);
+			path = Connector;
+			sourceTree = "<group>";
+		};
+		9B4F81F130E7A008009C061A /* Connections */ = {
+			isa = PBXGroup;
+			children = (
+				9B4F81F230E7A014009C061A /* ConnectionSettings.swift */,
+			);
+			path = Connections;
 			sourceTree = "<group>";
 		};
 		9B54927B30BD181F00E0FEED /* WhatsNew */ = {
@@ -2099,6 +2136,7 @@
 		9B8E2853306C6BE400190F1C /* WebKit */ = {
 			isa = PBXGroup;
 			children = (
+				9B4F81E630E797E5009C061A /* Connector */,
 				9B4F805330E4AF8A009C061A /* Reader */,
 				9B3E85093086785000CF5125 /* LLMProvider */,
 				9B3E84EF308561A600CF5125 /* Download */,
@@ -2888,6 +2926,7 @@
 				9B3383E730CF5D3600AEF7BF /* HoverTabInfoView.swift in Sources */,
 				9B3383E830CF5D3600AEF7BF /* BlockedListView.swift in Sources */,
 				9B3383E930CF5D3600AEF7BF /* LLMView.swift in Sources */,
+				9B4F81EC30E7983D009C061A /* GmailAuthenticationWindow.swift in Sources */,
 				9B3383EA30CF5D3600AEF7BF /* WebView.swift in Sources */,
 				9B3383EB30CF5D3600AEF7BF /* ComfyPortalMacOSApp.swift in Sources */,
 				9B3383EC30CF5D3600AEF7BF /* NewTabHeaderView.swift in Sources */,
@@ -2920,10 +2959,12 @@
 				9B33840730CF5D3600AEF7BF /* SearchView.swift in Sources */,
 				9B33840830CF5D3600AEF7BF /* EmailView.swift in Sources */,
 				9B33840930CF5D3600AEF7BF /* TabHoverConfigSettingsView.swift in Sources */,
+				9B4F81E930E797FA009C061A /* GmailPersistenceStore.swift in Sources */,
 				9B33840A30CF5D3600AEF7BF /* BrowserContentView.swift in Sources */,
 				9B33840B30CF5D3600AEF7BF /* WebExtensionInstaller.swift in Sources */,
 				9B33840C30CF5D3600AEF7BF /* NSTabRow.swift in Sources */,
 				9B33840D30CF5D3600AEF7BF /* Shortcuts.swift in Sources */,
+				9B4F81F330E7A017009C061A /* ConnectionSettings.swift in Sources */,
 				9B33840E30CF5D3600AEF7BF /* AgentPulseDot.swift in Sources */,
 				9B33840F30CF5D3600AEF7BF /* OrbSlot.swift in Sources */,
 				9B33841030CF5D3600AEF7BF /* OutlookControllerView.swift in Sources */,
@@ -3142,6 +3183,7 @@
 				9B54B347307DB71300C78191 /* HoverTabInfoView.swift in Sources */,
 				9B54B34D307DB73700C78191 /* BlockedListView.swift in Sources */,
 				9B3E850F30867B2F00CF5125 /* LLMView.swift in Sources */,
+				9B4F81ED30E7983D009C061A /* GmailAuthenticationWindow.swift in Sources */,
 				9B8E284A306C690F00190F1C /* WebView.swift in Sources */,
 				9B8E280F306C674B00190F1C /* ComfyPortalMacOSApp.swift in Sources */,
 				9B54925B30BD151900E0FEED /* NewTabHeaderView.swift in Sources */,
@@ -3174,10 +3216,12 @@
 				9B8E2901306C7CF100190F1C /* SearchView.swift in Sources */,
 				9B8E2952306DBDF600190F1C /* EmailView.swift in Sources */,
 				9B58D96E30C5FFFF001C5A66 /* TabHoverConfigSettingsView.swift in Sources */,
+				9B4F81E830E797FA009C061A /* GmailPersistenceStore.swift in Sources */,
 				9B8E284C306C693700190F1C /* BrowserContentView.swift in Sources */,
 				9BE88E8730B69E5F003F4E32 /* WebExtensionInstaller.swift in Sources */,
 				9B8E28B3306C75BD00190F1C /* NSTabRow.swift in Sources */,
 				9BA3D41D3074512C006CCCC0 /* Shortcuts.swift in Sources */,
+				9B4F81F430E7A017009C061A /* ConnectionSettings.swift in Sources */,
 				9B42C41C30BE1CFF00B88CC9 /* AgentPulseDot.swift in Sources */,
 				9B58DA5D30C8949E001C5A66 /* OrbSlot.swift in Sources */,
 				9B8E2924306CA26A00190F1C /* OutlookControllerView.swift in Sources */,
@@ -3384,7 +3428,9 @@
 				9B6F8B03304E4E3000F6148E /* PinnedTab.swift in Sources */,
 				9B4F805730E4AF8E009C061A /* ArticleBlock.swift in Sources */,
 				9B54B41130807A5400C78191 /* FindController.swift in Sources */,
+				9B4F81EA30E797FA009C061A /* GmailPersistenceStore.swift in Sources */,
 				9B6F8B04304E4E3000F6148E /* RegularTab.swift in Sources */,
+				9B4F81EE30E7983D009C061A /* GmailAuthenticationWindow.swift in Sources */,
 				9B0031AF308427AC00D360DE /* WebViewScriptMessageHandler.swift in Sources */,
 				9B6F8B06304E4E3000F6148E /* Tab.swift in Sources */,
 				9B6F8B07304E4E3000F6148E /* Tab+removeAndGet.swift in Sources */,
